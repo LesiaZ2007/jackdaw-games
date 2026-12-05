@@ -2,7 +2,7 @@ import type { GameMeta } from '@jackdaw/engine';
 
 export const meta: GameMeta = {
   id: 'wordhoard',
-  name: 'Letterhoard',
+  name: 'Scrabble',
   tagline: 'Build words on a shared board and rack up points.',
   minPlayers: 2,
   maxPlayers: 8,

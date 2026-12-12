@@ -1201,6 +1201,18 @@ describe('trades', () => {
     expect(s.turn).toBe('wren');
   });
 
+  it('refuses an offer that lists a deed twice, leaving the table untouched', () => {
+    const s = traders();
+    const before = structuredClone(s);
+    expect(codeOf(() => offer(s, 'wren', 'rook', { deeds: [1, 1] }, { cash: 50 }))).toBe(
+      'BAD_TRADE',
+    );
+    expect(codeOf(() => offer(s, 'wren', 'rook', { deeds: [1] }, { deeds: [3, 3] }))).toBe(
+      'BAD_TRADE',
+    );
+    expect(s).toEqual(before);
+  });
+
   it('the recipient accepts and the goods change hands', () => {
     let s = offer(traders(), 'wren', 'rook', { deeds: [1], cash: 20 }, { deeds: [3], cash: 50 });
     s = act(s, 'rook', { type: 'accept', id: s.offers[0]!.id });

@@ -51,8 +51,13 @@ export function pollDelay(opts: {
   status: LobbyStatus | null;
   idlePolls: number;
   hidden: boolean;
+  /** How long nothing has changed and nobody has acted, in ms. */
+  idleMs?: number;
 }): number {
   if (opts.hidden) return 8000;
+  // Long-idle screens slow down further. Still well inside the 45s online window.
+  if ((opts.idleMs ?? 0) >= 10 * 60_000) return 12_000;
+  if ((opts.idleMs ?? 0) >= 2 * 60_000) return 6000;
   if (opts.status !== 'in_game') return opts.idlePolls >= 12 ? 4000 : 2500;
   if (opts.idlePolls >= 12) return 3000;
   if (opts.idlePolls >= 4) return 2200;
@@ -111,6 +116,10 @@ export class PollingTransport implements RoomTransport {
   private timerAt: number | null = null;
   private inFlight = false;
   private idlePolls = 0;
+  /** Failed polls in a row, for backing off. */
+  private failures = 0;
+  /** When the lobby last changed or this screen last sent something. */
+  private lastActiveAt = Date.now();
   /** A real-time game's poll interval while it runs (GameUi.livePollMs), or null. */
   private livePollMs: number | null = null;
   private stopped = false;
@@ -157,6 +166,7 @@ export class PollingTransport implements RoomTransport {
     this.heard(snapshot, sentAt);
     // The reply is a fresh read, so it stands in for the "poll right after sending".
     this.idlePolls = 0;
+    this.lastActiveAt = Date.now();
     this.publish(snapshot);
     this.schedule();
     return snapshot;
@@ -194,11 +204,23 @@ export class PollingTransport implements RoomTransport {
     this.clearTimer();
     const hidden = Boolean(this.doc?.hidden);
     const live = this.livePollMs !== null && this.snapshot?.status === 'in_game' && !hidden;
-    const delay = live
+    let delay = live
       ? this.livePollMs!
-      : pollDelay({ status: this.snapshot?.status ?? null, idlePolls: this.idlePolls, hidden });
-    // A game timer due sooner (the next deal, a turn running out): poll just after it.
-    const untilTimer = this.timerAt === null ? Infinity : this.timerAt - serverClock() + 150;
+      : pollDelay({
+          status: this.snapshot?.status ?? null,
+          idlePolls: this.idlePolls,
+          hidden,
+          idleMs: Date.now() - this.lastActiveAt,
+        });
+    // After failed polls (rate limited, down, offline) wait longer each time, up to 15s.
+    if (this.failures > 0)
+      delay = Math.max(delay, Math.min(15_000, 2000 * 2 ** (this.failures - 1)));
+    // A game timer due sooner (the next deal, a turn running out): poll just after it, spread
+    // out so the screens don't all arrive together. A hidden tab doesn't wake for it.
+    const untilTimer =
+      this.timerAt === null || hidden || this.failures > 0
+        ? Infinity
+        : this.timerAt - serverClock() + 150 + Math.random() * 600;
     this.timer = setTimeout(() => void this.poll(), Math.max(100, Math.min(delay, untilTimer)));
   }
 
@@ -230,11 +252,13 @@ export class PollingTransport implements RoomTransport {
       if (!res.ok) throw await readError(res);
       const body = (await res.json()) as LobbySnapshot | UnchangedSnapshot;
       this.heard(body, sentAt);
+      this.failures = 0;
       if ('unchanged' in body) {
         this.idlePolls++;
         if (this.snapshot) this.publish(mergeUnchanged(this.snapshot, body));
       } else {
         this.idlePolls = 0;
+        this.lastActiveAt = Date.now();
         this.publish(body);
       }
       for (const l of this.listeners) l.onReach?.();
@@ -243,6 +267,7 @@ export class PollingTransport implements RoomTransport {
         e instanceof TransportError
           ? e
           : new TransportError(0, 'NETWORK', 'Connection lost. Retrying…');
+      this.failures++;
       for (const l of this.listeners) l.onError?.(err);
       // A lobby that's gone won't come back: stop polling.
       if (err.status === 404) this.stopped = true;

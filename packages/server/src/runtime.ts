@@ -74,6 +74,8 @@ const LOCK_TTL_SECONDS = 10;
 const LOCK_ATTEMPTS = 80;
 /** Presence is rewritten at most this often per id; "online" means seen within 45s. */
 export const PRESENCE_WRITE_MS = 25_000;
+/** Most lobbies the per-instance read cache holds. */
+const READ_CACHE_MAX = 200;
 
 const lobbyKey = (code: string) => `jackdaw:lobby:${code}`;
 const lockKey = (code: string) => `jackdaw:lock:${code}`;
@@ -221,6 +223,7 @@ export function createRoomRuntime(opts: RuntimeOptions) {
 
   // ── Per-instance caches (best effort; each serverless instance has its own) ──────────────
   const readCache = new Map<string, { at: number; value: Promise<Lobby | null> }>();
+  const presenceCache = new Map<string, { at: number; value: Promise<Presence> }>();
   const tokenHashes = new Map<string, string>();
   /** Request times per limiter key, with the window they count over. */
   const hits = new Map<string, { at: number[]; windowMs: number }>();
@@ -331,13 +334,27 @@ export function createRoomRuntime(opts: RuntimeOptions) {
     return doc;
   }
 
+  /** Remembers a read, dropping expired entries (then the oldest) once the cache is full. */
+  function cacheRead(code: string, value: Promise<Lobby | null>) {
+    const t = now();
+    readCache.delete(code);
+    if (readCache.size >= READ_CACHE_MAX) {
+      for (const [key, entry] of readCache) if (t - entry.at >= readCacheMs) readCache.delete(key);
+      for (const key of readCache.keys()) {
+        if (readCache.size < READ_CACHE_MAX) break;
+        readCache.delete(key);
+      }
+    }
+    readCache.set(code, { at: t, value });
+  }
+
   /** A read shared between polls on this instance for under a second. Treat as read-only. */
   function loadShared(code: string): Promise<Lobby | null> {
     if (readCacheMs <= 0) return load(code);
     const hit = readCache.get(code);
     if (hit && now() - hit.at < readCacheMs) return hit.value;
     const value = load(code);
-    readCache.set(code, { at: now(), value });
+    cacheRead(code, value);
     value.catch(() => readCache.delete(code));
     return value;
   }
@@ -355,7 +372,7 @@ export function createRoomRuntime(opts: RuntimeOptions) {
       LOBBY_TTL_SECONDS,
     );
     if (!saved) throw new RoomError(503, 'BUSY', 'The lobby is busy. Try again in a moment.');
-    if (readCacheMs > 0) readCache.set(lobby.code, { at: now(), value: Promise.resolve(lobby) });
+    if (readCacheMs > 0) cacheRead(lobby.code, Promise.resolve(lobby));
   }
 
   async function loadPresence(code: string): Promise<Presence> {
@@ -363,12 +380,35 @@ export function createRoomRuntime(opts: RuntimeOptions) {
     return Object.fromEntries(Object.entries(raw).map(([id, at]) => [id, Number(at)]));
   }
 
+  /** Presence shared between polls on this instance for under a second (like `loadShared`). */
+  function loadPresenceShared(code: string): Promise<Presence> {
+    if (readCacheMs <= 0) return loadPresence(code);
+    const hit = presenceCache.get(code);
+    if (hit && now() - hit.at < readCacheMs) return hit.value;
+    const value = loadPresence(code);
+    rememberPresence(code, value);
+    value.catch(() => presenceCache.delete(code));
+    return value;
+  }
+
+  function rememberPresence(code: string, value: Promise<Presence>) {
+    presenceCache.delete(code);
+    for (const key of presenceCache.keys()) {
+      if (presenceCache.size < READ_CACHE_MAX) break;
+      presenceCache.delete(key);
+    }
+    presenceCache.set(code, { at: now(), value });
+  }
+
   /** Records a check-in, but only writes when the stored one is getting old. */
   async function checkIn(code: string, id: string, presence: Presence): Promise<Presence> {
     const t = now();
     if (t - (presence[id] ?? 0) < PRESENCE_WRITE_MS) return presence;
     await storage.hset(seenKey(code), id, String(t), LOBBY_TTL_SECONDS);
-    return { ...presence, [id]: t };
+    const updated = { ...presence, [id]: t };
+    if (readCacheMs > 0 && presenceCache.has(code))
+      presenceCache.set(code, { at: presenceCache.get(code)!.at, value: Promise.resolve(updated) });
+    return updated;
   }
 
   /**
@@ -733,7 +773,7 @@ export function createRoomRuntime(opts: RuntimeOptions) {
     limitAddress(who.ip, 'polls');
     let lobby = await loadShared(code);
     if (!lobby) throw notFound();
-    let presence = await loadPresence(code);
+    let presence = await loadPresenceShared(code);
 
     const me = who.token ? playerIdForToken(lobby, await tokenKey(who.token)) : null;
     if (me) presence = await checkIn(code, me, presence);
@@ -761,7 +801,18 @@ export function createRoomRuntime(opts: RuntimeOptions) {
     lobby = await checkLink(lobby);
 
     // A game timer that's due fires now (there are no alarms on Vercel).
-    const due = safeTimerAt(lobby, c);
+    // Many screens poll right at a timer, so look again without the lock first: whoever got there
+    // first has already fired it, and the rest only read the result.
+    let due = safeTimerAt(lobby, c);
+    if (due !== null && due <= c.now) {
+      const latest = await load(code);
+      if (!latest) throw notFound();
+      if (latest.version !== lobby.version) {
+        lobby = latest;
+        if (readCacheMs > 0) cacheRead(code, Promise.resolve(latest));
+        due = safeTimerAt(lobby, c);
+      }
+    }
     if (due !== null && due <= c.now) {
       let loaded: Lobby | null = null;
       lobby = (

@@ -182,7 +182,10 @@ export function Ledger({
                   {m.words!.length > 1 && (
                     <span
                       className="wh-ledger__more"
-                      title={m.words!.slice(1).map((w) => w.word).join(', ')}
+                      title={m
+                        .words!.slice(1)
+                        .map((w) => w.word)
+                        .join(', ')}
                     >
                       +{m.words!.length - 1}
                     </span>

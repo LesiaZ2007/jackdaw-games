@@ -22,7 +22,9 @@ export function liveSecret(): string | null {
   const fallback = process.env.JACKDAW_LINK_SECRET || null;
   if (fallback && !warnedFallback) {
     warnedFallback = true;
-    console.warn('[jackdaw] JACKDAW_LIVE_SECRET is not set; live rooms sign with JACKDAW_LINK_SECRET.');
+    console.warn(
+      '[jackdaw] JACKDAW_LIVE_SECRET is not set; live rooms sign with JACKDAW_LINK_SECRET.',
+    );
   }
   return fallback;
 }

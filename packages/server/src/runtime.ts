@@ -766,7 +766,13 @@ export function createRoomRuntime(opts: RuntimeOptions) {
    */
   async function poll(
     code: string,
-    who: { token?: string | null; displayId?: string | null; ip?: string | null },
+    who: {
+      token?: string | null;
+      displayId?: string | null;
+      ip?: string | null;
+      /** An internal read (not a screen): the display id isn't recorded as a TV. */
+      internal?: boolean;
+    },
     sinceVersion?: number | null,
   ): Promise<LobbySnapshot | UnchangedSnapshot> {
     rateLimit(`poll:${who.token ?? who.displayId ?? code}`, limits.polls);
@@ -777,7 +783,7 @@ export function createRoomRuntime(opts: RuntimeOptions) {
 
     const me = who.token ? playerIdForToken(lobby, await tokenKey(who.token)) : null;
     if (me) presence = await checkIn(code, me, presence);
-    else if (who.displayId) {
+    else if (who.displayId && !who.internal) {
       // A display id is client-chosen, so only a few distinct ones are ever recorded: past the
       // cap a new id is still served, just not counted.
       const id = `tv:${who.displayId}`;

@@ -128,6 +128,13 @@ describe('room runtime', () => {
     expect(tv.players).toHaveLength(3);
   });
 
+  it('does not count an internal read as a TV', async () => {
+    const { runtime, code } = await threePlayerLobby();
+    await runtime.poll(code, { displayId: `pass:${code}`, internal: true });
+    const ana = await snap(runtime.poll(code, { token: TOKENS.ana }));
+    expect(ana.displays).toBe(0);
+  });
+
   it('hands host to the longest-connected player after the host is away for 60s', async () => {
     const { runtime, code, clock } = await threePlayerLobby();
     clock.advance(30_000);

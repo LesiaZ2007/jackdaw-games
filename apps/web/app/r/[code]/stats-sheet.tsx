@@ -9,6 +9,7 @@ import type {
   PlayerStats,
 } from '@jackdaw/engine';
 import { Sheet, Token, withNames } from '@jackdaw/ui';
+import { getDeviceToken } from '@/lib/identity';
 import { catalogEntry } from '@/lib/catalog';
 import { nightSummary } from '@/lib/night';
 import { ConfirmButton } from './menu-sheet';
@@ -62,7 +63,10 @@ export function StatsSheet({
   useEffect(() => {
     if (!open) return;
     let live = true;
-    fetch(`/api/lobby/${code}/stats`, { cache: 'no-store' })
+    fetch(`/api/lobby/${code}/stats`, {
+      cache: 'no-store',
+      headers: { 'x-player-token': getDeviceToken() },
+    })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((body) => live && (setData(body), setFailed(false)))
       .catch(() => live && setFailed(true));

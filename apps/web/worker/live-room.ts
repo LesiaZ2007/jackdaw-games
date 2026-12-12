@@ -14,8 +14,16 @@ export interface LiveEnv {
   JACKDAW_LINK_SECRET?: string;
 }
 
-export const liveSecretOf = (env: LiveEnv): string | null =>
-  env.JACKDAW_LIVE_SECRET || env.JACKDAW_LINK_SECRET || null;
+let warnedFallback = false;
+export const liveSecretOf = (env: LiveEnv): string | null => {
+  if (env.JACKDAW_LIVE_SECRET) return env.JACKDAW_LIVE_SECRET;
+  const fallback = env.JACKDAW_LINK_SECRET || null;
+  if (fallback && !warnedFallback) {
+    warnedFallback = true;
+    console.warn('JACKDAW_LIVE_SECRET is not set; live rooms sign with JACKDAW_LINK_SECRET.');
+  }
+  return fallback;
+};
 
 export class LiveRoom {
   private hub: LiveHub | null = null;

@@ -215,14 +215,12 @@ function finish(s: WordhoardState, out: string | null, who?: string): WordhoardS
     (a, m, i) => (m.kind === 'play' && (a < 0 || m.score > s.moves[a]!.score) ? i : a),
     -1,
   );
-  const bestWord = best >= 0 ? s.moves[best]!.words?.[0]?.word : undefined;
+  // Plays and their recap lines come in the same order, so the best play's line is the one at
+  // the same position among the plays.
+  const bestPlay = s.moves.slice(0, best + 1).filter((m) => m.kind === 'play').length - 1;
+  let plays = -1;
   const recap = s.recap.map((e) =>
-    bestWord &&
-    e.tag &&
-    e.text.includes(`played ${bestWord}`) &&
-    e.tag === `${s.moves[best]!.score} pts`
-      ? { ...e, key: true }
-      : e,
+    e.text.startsWith('played ') && ++plays === bestPlay && best >= 0 ? { ...e, key: true } : e,
   );
   return {
     ...s,

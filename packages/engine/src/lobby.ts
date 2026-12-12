@@ -155,20 +155,25 @@ function touch(lobby: Lobby, now: number): Lobby {
 
 /**
  * Posts system lines in chat. Write players as `{playerId}`; their names now are kept with the
- * line so it still reads right after they leave. Ids are unique: the version only grows, and
- * within one version the chat only grows.
+ * line so it still reads right after they leave. Ids are unique even once the chat is full and
+ * old lines drop off the front.
  */
 function say(lobby: Lobby, lines: string[], now: number): Lobby {
   if (lines.length === 0) return lobby;
   const known = new Map(lobby.players.map((p) => [p.id, p.name]));
+  const used = new Set(lobby.chat.map((m) => m.id));
   const messages = lines.map((text, i): ChatMessage => {
     const names: Record<string, string> = {};
     for (const [, id] of text.matchAll(/\{([A-Za-z0-9_-]+)\}/g)) {
       const name = known.get(id!);
       if (name) names[id!] = name;
     }
+    let n = lobby.chat.length + i;
+    while (used.has(`sys-${lobby.version}-${n}`)) n++;
+    const id = `sys-${lobby.version}-${n}`;
+    used.add(id);
     return {
-      id: `sys-${lobby.version}-${lobby.chat.length + i}`,
+      id,
       system: true,
       text,
       at: now,
@@ -968,6 +973,7 @@ function botMove(
  * can't change until the session does, so the bot's full move computation runs once, not per read.
  */
 const botHasMove = new WeakMap<Session, Map<string, boolean>>();
+const botHasMoveByVersion = new Map<string, boolean>();
 
 function botHasMoveAt(lobby: Lobby, ctx: Pick<Ctx, 'games'>, time: number): boolean {
   const session = lobby.session!;
@@ -981,9 +987,20 @@ function botHasMoveAt(lobby: Lobby, ctx: Pick<Ctx, 'games'>, time: number): bool
   if (!byKey) botHasMove.set(session, (byKey = new Map()));
   const known = byKey.get(key);
   if (known !== undefined) return known;
+  // A later poll reads the lobby afresh (a new object), but the same saved version has the same
+  // answer, so it's remembered by version too.
+  const shared = `${lobby.code}|${lobby.version}|${session.id}|${session.seq}|${session.startedAt}|${JSON.stringify(session.rngState)}|${key}`;
+  const again = botHasMoveByVersion.get(shared);
+  if (again !== undefined) {
+    byKey.set(key, again);
+    return again;
+  }
   const has = botMove(lobby, { games: ctx.games, now: time }) !== null;
   if (byKey.size > 8) byKey.clear();
   byKey.set(key, has);
+  if (botHasMoveByVersion.size >= 200)
+    botHasMoveByVersion.delete(botHasMoveByVersion.keys().next().value!);
+  botHasMoveByVersion.set(shared, has);
   return has;
 }
 

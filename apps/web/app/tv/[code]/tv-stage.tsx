@@ -176,27 +176,4 @@ function useStageHeight(initial: number) {
   return [setEl, height] as const;
 }
 
-/** Keeps the TV from dimming or sleeping while a lobby is on screen (where supported). */
-export function useWakeLock() {
-  useEffect(() => {
-    let lock: WakeLockSentinel | null = null;
-    let cancelled = false;
-    const request = async () => {
-      try {
-        if (document.visibilityState === 'visible' && 'wakeLock' in navigator) {
-          lock = await navigator.wakeLock.request('screen');
-          if (cancelled) void lock.release();
-        }
-      } catch {
-        // Not allowed here (e.g. no user gesture yet, or an old browser): the screen may sleep.
-      }
-    };
-    void request();
-    document.addEventListener('visibilitychange', request);
-    return () => {
-      cancelled = true;
-      document.removeEventListener('visibilitychange', request);
-      void lock?.release().catch(() => {});
-    };
-  }, []);
-}
+export { useWakeLock } from '@/lib/wake-lock';

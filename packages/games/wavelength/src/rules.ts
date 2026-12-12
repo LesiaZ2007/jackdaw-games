@@ -638,7 +638,7 @@ function reveal(s: WavelengthState, now: number): WavelengthState {
   const who = s.mode === 'teams' ? TEAM_NAME[r.team] : 'The team';
   const callText =
     s.mode === 'teams' && r.call
-      ? ` ${TEAM_NAME[other(r.team)]} called ${r.call}: ${callPoint ? '+1' : 'wrong'}.`
+      ? ` ${TEAM_NAME[other(r.team)]} called ${r.call} — ${callPoint ? '+1' : 'missed'}.`
       : '';
   return {
     ...s,

@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type KeyboardEvent,
   type PointerEvent,
 } from 'react';
 import { NEUTRAL, type Armies, type Owner } from '../board';
@@ -220,10 +221,11 @@ export function RiskMap({
   };
 
   // Roundels about 22px across on screen, names about 11px tall, whatever the zoom. On the TV
-  // the roundels grow with `scale` but the names only a little, so they don't run together.
+  // the roundels grow with `scale` and the names reach about 22px (they were barely readable
+  // across a room), kept apart by the paper halo around each name.
   const r = (11 * scale) / px;
   const showNames = names || px > 1.15;
-  const font = (11 * (1 + (scale - 1) * 0.35)) / px;
+  const font = (scale > 1 ? 13.75 * scale : 11) / px;
   // A name near the edge of the frame slides in so its letters aren't cut off by it.
   const nameX = (x: number, lines: string[]) => {
     const half = Math.max(...lines.map((l) => l.length)) * font * 0.36;
@@ -238,7 +240,7 @@ export function RiskMap({
         ref={svg}
         viewBox={`${x0} ${y0} ${vw} ${vh}`}
         preserveAspectRatio="xMidYMid meet"
-        role="img"
+        role={onPick ? 'group' : 'img'}
         aria-label={`Map of ${map.name}`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -309,6 +311,19 @@ export function RiskMap({
               data-owner={hidden ? 'fog' : who}
               style={{ '--rk-own': colour(who) } as CSSProperties}
               onClick={() => pick(t.id)}
+              {...(onPick
+                ? {
+                    role: 'button',
+                    tabIndex: 0,
+                    'aria-label': t.name,
+                    'aria-pressed': t.id === selected,
+                    onKeyDown: (e: KeyboardEvent<SVGGElement>) => {
+                      if (e.key !== 'Enter' && e.key !== ' ') return;
+                      e.preventDefault();
+                      onPick(t.id);
+                    },
+                  }
+                : {})}
             >
               <title>{t.name}</title>
               <path d={t.path} className="rk-terr__land" />

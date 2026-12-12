@@ -72,6 +72,15 @@
 .rk-terr.is-pickable {
   cursor: pointer;
 }
+.rk-terr:focus {
+  outline: none;
+}
+.rk-terr:focus-visible .rk-terr__line {
+  stroke: var(--or);
+  stroke-opacity: 1;
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
 .rk-terr.is-dim {
   opacity: 0.35;
 }

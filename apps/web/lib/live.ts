@@ -6,8 +6,8 @@ import { toErrorBody, type RoomRuntime } from '@jackdaw/server';
 
 /** A pass outlives the round's planned end by this much, so a phone can still reconnect. */
 const PASS_SPARE_MS = LIVE_GRACE_MS + 60_000;
-/** The TV polls as this display while it fetches its pass. */
-const TV_DISPLAY = 'live-tv-pass';
+/** The TV's pass is fetched as this display, one per lobby so lobbies don't share a limit. */
+const tvDisplay = (code: string) => `live-tv-pass:${code}`;
 
 type Out = { status: number; body: unknown };
 const fail = (status: number, code: string, message: string): Out => ({
@@ -16,9 +16,21 @@ const fail = (status: number, code: string, message: string): Out => ({
 });
 
 /** The secret live rooms sign with: JACKDAW_LIVE_SECRET, else the linked games' secret. */
+let warnedFallback = false;
 export function liveSecret(): string | null {
-  return process.env.JACKDAW_LIVE_SECRET || process.env.JACKDAW_LINK_SECRET || null;
+  if (process.env.JACKDAW_LIVE_SECRET) return process.env.JACKDAW_LIVE_SECRET;
+  const fallback = process.env.JACKDAW_LINK_SECRET || null;
+  if (fallback && !warnedFallback) {
+    warnedFallback = true;
+    console.warn(
+      '[jackdaw] JACKDAW_LIVE_SECRET is not set; live rooms sign with JACKDAW_LINK_SECRET.',
+    );
+  }
+  return fallback;
 }
+
+/** Biggest live-result report accepted, in bytes. */
+export const LIVE_RESULT_MAX = 64 * 1024;
 
 /** Live rooms run only on the Cloudflare deployment (NEXT_PUBLIC_LIVE=1 is set by its build). */
 export const liveOn = (): boolean => process.env.NEXT_PUBLIC_LIVE === '1';
@@ -37,7 +49,7 @@ export async function issueLivePass(
   let snap;
   try {
     snap = who.tv
-      ? await runtime.poll(code, { displayId: TV_DISPLAY })
+      ? await runtime.poll(code, { displayId: tvDisplay(code), internal: true })
       : await runtime.poll(code, { token: who.token ?? null });
   } catch (e) {
     const { status, body } = toErrorBody(e);

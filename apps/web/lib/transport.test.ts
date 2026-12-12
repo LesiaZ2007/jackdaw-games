@@ -109,6 +109,64 @@ describe('PollingTransport live polling', () => {
   });
 });
 
+describe('PollingTransport pacing', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('backs off after failed polls and resets on success', async () => {
+    vi.useFakeTimers();
+    let calls = 0;
+    const fetch = vi.fn(() => {
+      calls += 1;
+      if (calls <= 2) return Promise.reject(new Error('offline'));
+      return Promise.resolve(new Response(JSON.stringify(snap('waiting')), { status: 200 }));
+    });
+    const t = new PollingTransport({
+      code: 'ABCD',
+      token: 'tok-0123456789abcdef',
+      fetch: fetch as unknown as typeof globalThis.fetch,
+    });
+    t.subscribe(() => {});
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(2500);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    // The second failure waits 4s, not the usual 2.5s.
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1100);
+    expect(fetch).toHaveBeenCalledTimes(3);
+    t.close();
+  });
+
+  it('slows down after minutes with nothing happening', async () => {
+    vi.useFakeTimers();
+    const fetch = vi.fn(() =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify(
+            fetch.mock.calls.length === 1
+              ? snap('waiting')
+              : { unchanged: true, version: 1, online: [], displays: 0 },
+          ),
+          { status: 200 },
+        ),
+      ),
+    );
+    const t = new PollingTransport({
+      code: 'ABCD',
+      token: 'tok-0123456789abcdef',
+      fetch: fetch as unknown as typeof globalThis.fetch,
+    });
+    t.subscribe(() => {});
+    await vi.advanceTimersByTimeAsync(3 * 60_000);
+    const before = fetch.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(60_000);
+    // At the 6s pace, a minute holds about ten polls (not the 15 of the 4s pace).
+    expect(fetch.mock.calls.length - before).toBeLessThanOrEqual(10);
+    t.close();
+  });
+});
+
 describe('livePollFor', () => {
   const ui = (over: Partial<GameUi>) => ({ maze: over as GameUi });
 

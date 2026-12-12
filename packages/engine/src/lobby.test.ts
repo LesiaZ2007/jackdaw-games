@@ -32,7 +32,7 @@ import {
 import { z } from 'zod';
 import { createRng, mixSeed } from './rng';
 import { counterGame } from './testing/counter-game';
-import { systemText, type Avatar } from './protocol';
+import { CHAT_LIMIT, systemText, type Avatar } from './protocol';
 
 const games = { counter: counterGame };
 const ctx = (now = 1_000): Ctx => ({ now, games });
@@ -450,6 +450,22 @@ describe('platform additions', () => {
     expect(lines.at(-1)).toBe('Game over. Reached 3');
     expect(lobby.chat.every((m) => m.system || m.playerId)).toBe(true);
     expect(new Set(lobby.chat.map((m) => m.id)).size).toBe(lobby.chat.length);
+  });
+
+  it('keeps system line ids unique once the chat is full', () => {
+    let lobby = lobbyWith(3);
+    for (let i = 0; i < 80; i++) {
+      lobby = leave(lobby, 'p3', ctx());
+      lobby = join(
+        lobby,
+        { tokenKey: `x${i}`, newPlayerId: 'p3', name: 'P3', palette },
+        ctx(),
+      ).lobby;
+    }
+    expect(lobby.chat).toHaveLength(CHAT_LIMIT);
+    lobby = leave(lobby, 'p1', ctx()); // a leave plus a host change, in one step
+    const ids = lobby.chat.map((m) => m.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
   it('system lines keep the names of players who have left', () => {

@@ -64,7 +64,9 @@ function unlockAudio() {
 /** Two soft bell notes, a fourth apart, made on the spot (no sound files). */
 export function chime() {
   const ctx = audio;
-  if (!ctx || ctx.state !== 'running') return;
+  if (!ctx) return;
+  // iOS suspends the audio when the page was in the background: wake it, and skip this one.
+  if (ctx.state !== 'running') return void ctx.resume().catch(() => {});
   const t0 = ctx.currentTime + 0.02;
   [659.25, 880].forEach((freq, i) => {
     const osc = ctx.createOscillator();

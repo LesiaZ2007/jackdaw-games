@@ -238,7 +238,9 @@ const known = new Map<string, boolean>();
  * for a phone). Null until the answer is in; an empty list if the lookup fails, since the server
  * checks again on Play anyway.
  */
-function useUnknownWords(words: string[] | null): string[] | null {
+function useUnknownWords(raw: string[] | null): string[] | null {
+  // Sorted and without repeats, the way the server spells the question (one cached answer).
+  const words = raw ? [...new Set(raw)].sort() : null;
   const key = words?.join(',') ?? '';
   const [answer, setAnswer] = useState<{ key: string; unknown: string[] } | null>(null);
   const cached = words?.every((w) => known.has(w))

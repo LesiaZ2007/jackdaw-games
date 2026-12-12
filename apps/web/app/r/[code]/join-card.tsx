@@ -22,6 +22,9 @@ import {
 } from '@/lib/identity';
 import { catalogEntry } from '@/lib/catalog';
 
+/** How many times a removed player's knock is repeated before it waits for a tap. */
+const KNOCK_TRIES = 30;
+
 /** Pick an avatar nobody else in the lobby has, preferring the one this device used before. */
 function freeAvatar(taken: Avatar[], preferred: Avatar | null): Avatar {
   const crests = new Set(taken.map((a) => a.crest));
@@ -105,11 +108,26 @@ export function JoinCard({
   useEffect(() => {
     retry.current = join;
   });
+  // It slows from every 4s to every 12s and stops after a while ("Ask again" starts it over).
+  const [gaveUp, setGaveUp] = useState(false);
   useEffect(() => {
-    if (!asking) return;
-    const t = setInterval(() => void retry.current(), 4000);
-    return () => clearInterval(t);
-  }, [asking]);
+    if (!asking || gaveUp) return;
+    let tries = 0;
+    let t: ReturnType<typeof setTimeout>;
+    const next = () => {
+      t = setTimeout(
+        () => {
+          tries++;
+          if (tries >= KNOCK_TRIES) return setGaveUp(true);
+          void retry.current();
+          next();
+        },
+        Math.min(12_000, 4000 + 4000 * Math.floor(tries / 5)),
+      );
+    };
+    next();
+    return () => clearTimeout(t);
+  }, [asking, gaveUp]);
 
   async function redeem() {
     if (rejoin.trim().length !== 6) return setError('Rejoin codes are 6 letters.');
@@ -165,6 +183,18 @@ export function JoinCard({
             The host removed you from this lobby. They&rsquo;ve been asked whether to let you back
             in; you&rsquo;ll be seated as soon as they say yes.
           </p>
+          {gaveUp && (
+            <button
+              type="button"
+              className="jd-link"
+              onClick={() => {
+                setGaveUp(false);
+                void retry.current();
+              }}
+            >
+              Ask again
+            </button>
+          )}
           <button type="button" className="jd-link" onClick={onStopAsking}>
             Stop asking
           </button>

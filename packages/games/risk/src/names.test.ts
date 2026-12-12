@@ -4,9 +4,9 @@ import { shortName } from './ui/names';
 describe('shortName', () => {
   it('shortens compass words in long names', () => {
     expect(shortName('Western United States')).toBe('W. US');
-    expect(shortName('Northwest Territory')).toBe('NW Territory');
+    expect(shortName('Northwest Territory')).toBe('NW Terr.');
     expect(shortName('Southern Europe')).toBe('S. Europe');
-    expect(shortName('Great Britain')).toBe('Gt. Britain');
+    expect(shortName('Great Britain')).toBe('Britain');
     expect(shortName('Central America')).toBe('C. America');
     expect(shortName('Eastern Australia')).toBe('E. Australia');
   });

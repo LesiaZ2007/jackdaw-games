@@ -1,6 +1,8 @@
 // Territory names as lettered on the map.
 
 const SHORT: [RegExp, string][] = [
+  [/^Great Britain$/, 'Britain'],
+  [/^Northwest Territory$/, 'NW Terr.'],
   [/\bUnited States\b/, 'US'],
   [/^Northwest\b/, 'NW'],
   [/^Northeast\b/, 'NE'],
@@ -11,7 +13,6 @@ const SHORT: [RegExp, string][] = [
   [/^(?:Eastern|East)\b/, 'E.'],
   [/^(?:Western|West)\b/, 'W.'],
   [/^Central\b/, 'C.'],
-  [/^Great\b/, 'Gt.'],
 ];
 
 /** A compact name for the TV map, where long names crowd each other ("W. Europe"). */

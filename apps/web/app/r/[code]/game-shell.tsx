@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import type { ClientMessage, LobbySnapshot } from '@jackdaw/engine';
 import type { LobbyChat, ScreenPlayer } from '@jackdaw/ui';
 import { catalogEntry } from '@/lib/catalog';
@@ -35,13 +35,20 @@ export function GameShell({
   const ui = entry?.ui;
   const seated = s.players.find((p) => p.id === s.me)?.seated ?? false;
 
+  // Kept in a ref so `sendAction` stays the same function across moves: a game's own debounce
+  // timers (which depend on it) aren't cancelled every time the sequence number moves.
+  const live = useRef(session);
+  useEffect(() => {
+    live.current = session;
+  });
   const sendAction = useCallback(
     async (action: unknown) => {
-      if (!session) return false;
-      const next = await send({ type: 'action', sessionId: session.id, seq: session.seq, action });
+      const now = live.current;
+      if (!now) return false;
+      const next = await send({ type: 'action', sessionId: now.id, seq: now.seq, action });
       return next !== null;
     },
-    [send, session],
+    [send],
   );
 
   if (!session || !ui) {

@@ -11,6 +11,7 @@ import { forgetSeat, rememberedSeat, rememberSeat } from '@/lib/identity';
 import { readSeen, unreadCount, writeSeen } from '@/lib/unread';
 import { useTurnAlert } from '@/lib/alerts';
 import { useLobby } from '@/lib/use-lobby';
+import { useWakeLock } from '@/lib/wake-lock';
 import { LobbyBar, type Panel } from './bar';
 import { Chat } from './chat';
 import { GameShell } from './game-shell';
@@ -217,6 +218,8 @@ export function LobbyRoom({ code }: { code: string }) {
     (snapshot?.view === undefined || !snapshot.players.find((p) => p.id === snapshot.me)?.seated);
   const fit =
     status === 'in_game' && (watching || Boolean(catalogEntry(snapshot?.session?.gameId)?.ui?.fit));
+  // A phone mid-game stays awake, so a turn isn't missed behind a dimmed screen.
+  useWakeLock(status === 'in_game');
   const wide = useMedia(WIDE);
   const wideOwn = useMedia(WIDE_OWN);
   const watchPhone = useMedia(WATCH_PHONE);

@@ -58,7 +58,7 @@ export function roundMoment(
   const team = t.mode === 'teams' ? TEAM_NAME[r.team] : 'The team';
   const callNote =
     t.mode === 'teams' && r.call
-      ? ` ${TEAM_NAME[other(r.team)]} called ${r.call}${r.callPoint ? ': +1' : ', wrong'}.`
+      ? ` ${TEAM_NAME[other(r.team)]} called ${r.call} — ${r.callPoint ? '+1' : 'missed'}.`
       : '';
   const detail = `“${r.clue}” by ${name(r.psychic)}: ${r.points ? `+${r.points}` : 'no points'}.${callNote}`;
   const mine = me ? t.teams[me] : undefined;

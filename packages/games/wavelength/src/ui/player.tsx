@@ -401,7 +401,7 @@ function NextRound({
         {pointsLine(last)}
         {last.call && (
           <span className="wl-stamp__call">
-            {TEAM_NAME[other(last.team)]} called {last.call}: {last.callPoint ? '+1' : 'wrong'}
+            {TEAM_NAME[other(last.team)]} called {last.call} — {last.callPoint ? '+1' : 'missed'}
           </span>
         )}
       </p>

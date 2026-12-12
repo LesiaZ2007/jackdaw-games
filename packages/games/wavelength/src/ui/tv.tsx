@@ -99,8 +99,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
             {pointsLine(last)}
             {last.call && (
               <span className="wl-stamp__call">
-                {TEAM_NAME[last.team === 'sun' ? 'moon' : 'sun']} called {last.call}:{' '}
-                {last.callPoint ? '+1' : 'wrong'}
+                {TEAM_NAME[last.team === 'sun' ? 'moon' : 'sun']} called {last.call} — {last.callPoint ? '+1' : 'missed'}
               </span>
             )}
           </p>

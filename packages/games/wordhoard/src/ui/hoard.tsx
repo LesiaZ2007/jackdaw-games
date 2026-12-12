@@ -179,6 +179,14 @@ export function Ledger({
                 </span>
                 <span className="wh-ledger__word">
                   {word}
+                  {m.words!.length > 1 && (
+                    <span
+                      className="wh-ledger__more"
+                      title={m.words!.slice(1).map((w) => w.word).join(', ')}
+                    >
+                      +{m.words!.length - 1}
+                    </span>
+                  )}
                   {best === m && <GoldSeal />}
                 </span>
                 <span className="wh-ledger__pts" aria-label={`${m.score} points`}>

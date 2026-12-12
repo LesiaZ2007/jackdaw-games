@@ -1360,6 +1360,11 @@ button.wh-sq:focus-visible {
   font: 800 var(--led-word) / 1.05 var(--font-display);
   overflow-wrap: anywhere;
 }
+.wh-ledger__more {
+  flex: none;
+  color: var(--ink-2);
+  font: 700 0.6em / 1 var(--font-plaque);
+}
 .wh-ledger__pts {
   align-self: center;
   padding: 6px 12px 4px 0;

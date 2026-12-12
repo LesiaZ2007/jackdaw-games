@@ -155,20 +155,25 @@ function touch(lobby: Lobby, now: number): Lobby {
 
 /**
  * Posts system lines in chat. Write players as `{playerId}`; their names now are kept with the
- * line so it still reads right after they leave. Ids are unique: the version only grows, and
- * within one version the chat only grows.
+ * line so it still reads right after they leave. Ids are unique even once the chat is full and
+ * old lines drop off the front.
  */
 function say(lobby: Lobby, lines: string[], now: number): Lobby {
   if (lines.length === 0) return lobby;
   const known = new Map(lobby.players.map((p) => [p.id, p.name]));
+  const used = new Set(lobby.chat.map((m) => m.id));
   const messages = lines.map((text, i): ChatMessage => {
     const names: Record<string, string> = {};
     for (const [, id] of text.matchAll(/\{([A-Za-z0-9_-]+)\}/g)) {
       const name = known.get(id!);
       if (name) names[id!] = name;
     }
+    let n = lobby.chat.length + i;
+    while (used.has(`sys-${lobby.version}-${n}`)) n++;
+    const id = `sys-${lobby.version}-${n}`;
+    used.add(id);
     return {
-      id: `sys-${lobby.version}-${lobby.chat.length + i}`,
+      id,
       system: true,
       text,
       at: now,

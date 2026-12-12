@@ -15,6 +15,7 @@ import type { MapDef } from '../maps';
 import { armyColour } from './armies';
 import { LandDecor, SeaDecor } from './decor';
 import './risk.css';
+import { shortName } from './names';
 
 /** What's in the frame: the map point at its center, and the zoom (1 = the whole map fits). */
 interface View {
@@ -221,11 +222,13 @@ export function RiskMap({
   };
 
   // Roundels about 22px across on screen, names about 11px tall, whatever the zoom. On the TV
-  // the roundels grow with `scale` and the names reach about 22px (they were barely readable
-  // across a room), kept apart by the paper halo around each name.
+  // the roundels grow with `scale` and the names reach about 17px (readable across a room),
+  // shortened and kept apart by the paper halo around each name.
   const r = (11 * scale) / px;
   const showNames = names || px > 1.15;
-  const font = (scale > 1 ? 13.75 * scale : 11) / px;
+  const font = (scale > 1 ? 10.5 * scale : 11) / px;
+  // On the TV the long names are shortened so neighbors don't run into each other.
+  const lines = (name: string) => nameLines(scale > 1 ? shortName(name) : name);
   // A name near the edge of the frame slides in so its letters aren't cut off by it.
   const nameX = (x: number, lines: string[]) => {
     const half = Math.max(...lines.map((l) => l.length)) * font * 0.36;
@@ -358,9 +361,9 @@ export function RiskMap({
           if (fog && !(t.id in owner))
             return showNames ? (
               <g key={t.id} className="rk-roundel is-fog" onClick={() => pick(t.id)}>
-                <text x={nameX(x, nameLines(t.name))} y={y} className="rk-name" fontSize={font}>
-                  {nameLines(t.name).map((line, i) => (
-                    <tspan key={i} x={nameX(x, nameLines(t.name))} dy={i ? '1.05em' : '0.36em'}>
+                <text x={nameX(x, lines(t.name))} y={y} className="rk-name" fontSize={font}>
+                  {lines(t.name).map((line, i) => (
+                    <tspan key={i} x={nameX(x, lines(t.name))} dy={i ? '1.05em' : '0.36em'}>
                       {line}
                     </tspan>
                   ))}
@@ -380,13 +383,13 @@ export function RiskMap({
               )}
               {showNames && (
                 <text
-                  x={nameX(x, nameLines(t.name))}
+                  x={nameX(x, lines(t.name))}
                   y={y + r + font * 1.05}
                   className="rk-name"
                   fontSize={font}
                 >
-                  {nameLines(t.name).map((line, i) => (
-                    <tspan key={i} x={nameX(x, nameLines(t.name))} dy={i ? '1.05em' : 0}>
+                  {lines(t.name).map((line, i) => (
+                    <tspan key={i} x={nameX(x, lines(t.name))} dy={i ? '1.05em' : 0}>
                       {line}
                     </tspan>
                   ))}

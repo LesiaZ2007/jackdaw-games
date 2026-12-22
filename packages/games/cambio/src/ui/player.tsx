@@ -12,7 +12,7 @@ import {
 } from '@jackdaw/ui';
 import { cardName, housePower } from '../cards';
 import { PEEK_MS, lastRoundPlayed, type CambioAction, type CambioPlayerView } from '../rules';
-import { useAfter, useGlimpses, useSwapFlight } from './hooks';
+import { useAfter, useShowScores, useGlimpses, useSwapFlight } from './hooks';
 import {
   SLOT_NAME,
   discardLabel,
@@ -24,7 +24,7 @@ import {
   ruleLine,
   statusLine,
 } from './logic';
-import { GameCard, HouseContext } from './pieces';
+import { GameCard, HouseContext, numbered } from './pieces';
 import {
   CambioBand,
   CambioTable,
@@ -169,7 +169,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         : null,
     look,
   };
-  const scoring = v.phase === 'scoring' || v.phase === 'over';
+  const scoring = useShowScores(v.phase, fresh !== null);
 
   return (
     <HouseContext.Provider value={v.house}>
@@ -179,7 +179,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         data-count={v.players.length}
       >
         <header className="cmb__head">
-          <h2 className="jd-display">{statusLine(v, v.me, name)}</h2>
+          <h2 className="jd-display">{numbered(statusLine(v, v.me, name))}</h2>
           <div className="cmb__sub">
             <span>{scoring ? 'Lowest wins' : roundLine(v)}</span>
             <TurnClock t={v} now={now} />
@@ -198,7 +198,6 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                 players={players}
                 me={v.me}
                 caller={v.last!.caller}
-                flip
                 size="phone"
               />
             </div>
@@ -218,9 +217,13 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             </div>
             <section className="cmb-side" aria-label="Your cards">
               <MyGrid v={v} slots={slots} ctl={ctl} meP={meP} />
-              <Dock v={v} name={name} now={now} busy={busy} send={send} sel={sel} />
+              <div className="cmb-controls">
+                <Dock v={v} name={name} now={now} busy={busy} send={send} sel={sel} />
+                <div className="cmb-running">
+                  <Scores t={v} players={players} me={v.me} />
+                </div>
+              </div>
             </section>
-            <Scores t={v} players={players} me={v.me} />
           </>
         )}
 
@@ -241,7 +244,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   );
 };
 
-/** Your four cards, large, with a gold ring on them when it's your turn. */
+/** Your four cards, large, with a double rule on them when it's your turn. */
 function MyGrid({
   v,
   slots,
@@ -279,7 +282,7 @@ function MyGrid({
               note={s.note}
               can={ok}
               picked={ctl.picked(v.me, slot)}
-              lock={v.caller === v.me}
+              lock={v.caller === v.me && !v.hands}
               eye={eye ? `${eye} looked at this card` : undefined}
               slotKey={`${v.me}:${slot}`}
               className="cmb-me__card"
@@ -288,15 +291,18 @@ function MyGrid({
             />
           );
         })}
-        {v.caller === v.me && <span className="cmb-ribbon">Cambio</span>}
+        {v.caller === v.me && !v.hands && <span className="cmb-ribbon">Cambio</span>}
       </div>
-      {v.turns < v.players.length && v.phase !== 'peek' && v.house.peekSlots.length > 0 && (
-        <p className="cmb-me__hint">
-          {v.house.peekSlots.length === 1
-            ? 'Bottom left: your opening peek'
-            : 'Bottom two: your opening peek'}
-        </p>
-      )}
+      {!v.hands &&
+        v.turns < v.players.length &&
+        v.phase !== 'peek' &&
+        v.house.peekSlots.length > 0 && (
+          <p className="cmb-me__hint">
+            {v.house.peekSlots.length === 1
+              ? 'Bottom left: your opening peek'
+              : 'Bottom two: your opening peek'}
+          </p>
+        )}
     </div>
   );
 }

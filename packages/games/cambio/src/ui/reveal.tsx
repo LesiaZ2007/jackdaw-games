@@ -1,11 +1,11 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Token, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import { DEFAULT_HOUSE, cardName, houseValue } from '../cards';
 import type { CambioReveal } from '../rules';
 import { GameCard, HouseContext } from './pieces';
-import { num } from './logic';
+import { num, delta } from './logic';
 import { HandsList, HouseRules } from './table';
 import './cambio.css';
 
@@ -26,6 +26,7 @@ function ScorePad({
   cards?: boolean;
 }) {
   const byId = new Map(players.map((p) => [p.id, p]));
+  const low = Math.min(...rv.players.map((id) => rv.scores[id] ?? 0));
   return (
     <table className={`cmb-pad${cards ? ' cmb-pad--cards' : ''}`}>
       <caption className="jd-label">Score pad · lowest wins</caption>
@@ -42,14 +43,17 @@ function ScorePad({
         </tr>
       </thead>
       <tbody>
-        {rv.players.map((id, i) => {
+        {rv.players.map((id) => {
           const p = byId.get(id);
+          const total = rv.scores[id] ?? 0;
+          const gap = total - low;
+          const rank = rv.players.findIndex((pid) => (rv.scores[pid] ?? 0) === total) + 1;
           const nm = id === me ? 'You' : (p?.name ?? 'Someone');
           return (
             <tr key={id} className={id === me ? 'is-me' : undefined}>
               <th scope="row">
                 <span className="cmb-pad__who">
-                  <span className="cmb-pad__rank">{i + 1}</span>
+                  <span className="cmb-pad__rank">{rank}</span>
                   {p && <Token avatar={p.avatar} away={!p.online} />}
                   <span className="cmb-pad__name" title={p?.name}>
                     {nm}
@@ -77,7 +81,9 @@ function ScorePad({
                   {num(r.scored[id] ?? 0)}
                 </td>
               ))}
-              <td className="cmb-pad__total">{num(rv.scores[id] ?? 0)}</td>
+              <td className={gap ? 'cmb-pad__total' : 'cmb-pad__total is-low'}>
+                {num(total)} <small>{gap ? delta(gap) : 'Lowest'}</small>
+              </td>
             </tr>
           );
         })}
@@ -89,18 +95,32 @@ function ScorePad({
 /** The results on a phone: the score pad, then everyone's last hand face up. */
 export const Reveal: NonNullable<GameUi['Reveal']> = ({ result, players, me }) => {
   const rv = result.reveal as CambioReveal;
+  const [hands, setHands] = useState(false);
   const last = rv.history[rv.history.length - 1];
   return (
     <HouseContext.Provider value={rv.house ?? DEFAULT_HOUSE}>
       <div className="cmb cmb-reveal">
-        <section aria-label="Score pad">
-          <ScorePad rv={rv} players={players} me={me} />
-          <p className="cmb-reveal__note">A boxed score is a Cambio call.</p>
-        </section>
-        <HouseRules house={rv.house ?? DEFAULT_HOUSE} mode="list" />
         {last && (
-          <section aria-label="Last hands">
-            <h3 className="jd-label">Last hands, round {last.round}</h3>
+          <nav className="cmb-pages" aria-label="Final results">
+            <button type="button" aria-pressed={!hands} onClick={() => setHands(false)}>
+              Score pad
+            </button>
+            <button type="button" aria-pressed={hands} onClick={() => setHands(true)}>
+              Last hands
+            </button>
+          </nav>
+        )}
+        <section aria-label="Score pad" hidden={hands}>
+          <ScorePad rv={rv} players={players} me={me} />
+          <p className="cmb-reveal__note">
+            A boxed score is a Cambio call. The gap is measured from the lowest total.
+          </p>
+        </section>
+        {last && (
+          <section aria-label="Last hands" hidden={!hands}>
+            <h3 className="jd-label">
+              Last hands, round <span className="cmb-number">{last.round}</span>
+            </h3>
             <HandsList
               order={rv.players}
               hands={rv.lastHands}
@@ -111,6 +131,7 @@ export const Reveal: NonNullable<GameUi['Reveal']> = ({ result, players, me }) =
             />
           </section>
         )}
+        <HouseRules house={rv.house ?? DEFAULT_HOUSE} mode="list" />
       </div>
     </HouseContext.Provider>
   );

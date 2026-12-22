@@ -9,17 +9,9 @@ import {
   type ScreenPlayer,
 } from '@jackdaw/ui';
 import { lastRoundPlayed, type CambioTableView } from '../rules';
-import { useAfter, useSwapFlight } from './hooks';
-import {
-  dropLine,
-  houseRules,
-  rankRound,
-  roundLine,
-  roundMoment,
-  ruleLine,
-  statusLine,
-} from './logic';
-import { HouseContext } from './pieces';
+import { useAfter, useShowScores, useSwapFlight } from './hooks';
+import { dropLine, rankRound, roundLine, roundMoment, ruleLine, statusLine } from './logic';
+import { HouseContext, numbered } from './pieces';
 import {
   CambioBand,
   CambioTable,
@@ -69,13 +61,13 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
   const [fresh, dismiss] = useMoment(t.last?.round ?? 0);
   const settled = useAfter(fresh !== null, 1600);
   const moment = fresh !== null && settled ? roundMoment(t, null, name) : null;
-  const scoring = t.phase === 'scoring' || t.phase === 'over';
+  const scoring = useShowScores(t.phase, fresh !== null);
 
   return (
     <HouseContext.Provider value={t.house}>
       <div className="cmb cmb-tv" ref={root}>
         <header className="cmb-tv__head">
-          <h2 className="jd-display">{statusLine(t, null, name)}</h2>
+          <h2 className="jd-display">{numbered(statusLine(t, null, name))}</h2>
           <TurnClock t={t} now={now} />
           <p>{roundLine(t)}</p>
         </header>
@@ -93,7 +85,6 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
                 hands={t.hands ?? t.last.hands}
                 players={players}
                 caller={t.last.caller}
-                flip
                 size="tv"
               />
               <BetweenRounds t={t} now={now} />
@@ -113,10 +104,12 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
         <aside className="cmb-tv__side">
           <Scores t={t} players={players} tv />
           <HouseRules house={t.house} mode="tv" />
-          <section className="cmb-tv__feed">
-            <h3 className="jd-label">Play by play</h3>
-            <PlayByPlay moves={t.moves} name={name} limit={houseRules(t.house).length ? 3 : 5} />
-          </section>
+          {t.moves.length > 0 && (
+            <section className="cmb-tv__feed">
+              <h3 className="jd-label">Play by play</h3>
+              <PlayByPlay moves={t.moves} name={name} limit={3} />
+            </section>
+          )}
         </aside>
 
         <CambioBand t={t} name={name} />

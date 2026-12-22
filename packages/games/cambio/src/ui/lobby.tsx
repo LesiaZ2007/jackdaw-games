@@ -2,11 +2,11 @@
 
 import type { CSSProperties } from 'react';
 import { AddSeat, PlayerReaction, Token, seatTransition, type GameUi } from '@jackdaw/ui';
-import { GameCard } from './pieces';
+import { GameCard, numbered } from './pieces';
 import './cambio.css';
 
 /**
- * The Cambio lobby's seats: the purpure felt of the game with everyone round it in seat order (you
+ * The Cambio lobby's seats: the wool table with everyone round it in seat order (you
  * at the bottom, as you'll sit) and the empty places waiting. The middle shows the stock and the
  * game length. The host gets a "+" on each empty seat to seat a computer player.
  */
@@ -38,7 +38,7 @@ export const LobbySeats: NonNullable<GameUi['LobbySeats']> = ({
           <GameCard />
         </span>
         <p>
-          {goal}
+          {numbered(goal)}
           <small>{notes ? 'Keep notes' : 'Remember it yourself'}</small>
         </p>
       </div>

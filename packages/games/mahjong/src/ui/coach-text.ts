@@ -1,9 +1,4 @@
-import {
-  countVisibleFromPublic,
-  evaluateClaim,
-  shanten,
-  suggestDiscardTile,
-} from '../coach';
+import { countVisibleFromPublic, evaluateClaim, shanten, suggestDiscardTile } from '../coach';
 import type { MahjongPlayerView } from '../rules';
 import { countsFromTiles, tileKind, tileName } from '../tiles';
 

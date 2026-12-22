@@ -65,3 +65,18 @@ screen shows four and the queen, and nothing more.
 
 When the lobby ends the game early, the player with the fewest cards left leads. If every player
 is level, there is no result yet.
+
+## Table and finish
+
+Sage or bottle-green baize has a fine weave and a stitched leather edge.
+In solo play, the top piles are labeled Foundations. A stitched line encloses the common piles. A narrow
+band identifies the deck on the backs and the latest card on each foundation.
+Covered ranks keep a small suit visible beside them.
+
+On phones the stock, waste and Hint sit below the columns. The wide layout puts
+them to the right. Each back frames the bouquet detail. The face-down fans open
+deeply at the deal and tighten as face-up runs grow. Counts, ranks and times use
+lining tabular figures. The TV uses the public piles and visible layouts only.
+The result view pairs a large bouquet with every winner, the fewest cards left
+and the elapsed time. Blocked hands compare remaining counts. No private deal is
+reconstructed from the result.

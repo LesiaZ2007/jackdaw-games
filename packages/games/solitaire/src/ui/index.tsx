@@ -1,17 +1,36 @@
 'use client';
 
-import { clockMs, type GameUi } from '@jackdaw/ui';
+import { clockMs, SeatTrack, useTheme, type GameUi } from '@jackdaw/ui';
 import type { SolitaireReveal } from '../rules';
-import { PlayerScreen } from './player';
+import { PlayerScreen, names } from './player';
 import { TvScreen, WatchScreen } from './tv';
 
 /** Under each player's verdict: cards still to go and cards put up, fewest left first. */
-const Reveal: NonNullable<GameUi['Reveal']> = ({ result, players }) => {
+const Reveal: NonNullable<GameUi['Reveal']> = ({ result, players, me }) => {
+  const look = useTheme();
   const r = result.reveal as SolitaireReveal;
   const name = (id: string) => players.find((p) => p.id === id)?.name ?? 'Someone';
   const ids = Object.keys(r.left).sort((a, b) => r.left[a]! - r.left[b]!);
+  const best = r.left[ids[0]!] ?? 0;
   return (
-    <div className="sol-reveal">
+    <div className="sol sol-reveal" data-look={look}>
+      <header className="sol-finish">
+        <div>
+          <span>{r.blocked ? 'Table blocked' : best === 0 ? 'Cleared out' : 'Fewest left'}</span>
+          <h2>
+            {names(result.winners, name)} · <span className="sol-number">{best}</span> left
+          </h2>
+          {me && r.left[me] !== undefined && (
+            <strong>
+              {result.winners.includes(me)
+                ? result.winners.length > 1
+                  ? 'You tied for first'
+                  : 'You won'
+                : `You finished ${r.left[me]! - best} ${r.left[me]! - best === 1 ? 'card' : 'cards'} behind`}
+            </strong>
+          )}
+        </div>
+      </header>
       <table>
         <thead>
           <tr>
@@ -73,6 +92,25 @@ export const solitaireUi: GameUi = {
     },
   },
   fit: true,
+  edge: true,
+  LobbySeats: ({ seats, max, onSeat, onAddBot, reactions }) => (
+    <div className="sol sol-lobby">
+      <SeatTrack
+        seats={seats}
+        cols={Math.min(max, 3)}
+        spaces={Math.min(max, Math.ceil((seats.length + 1) / 3) * 3)}
+        onSeat={onSeat}
+        onAddBot={onAddBot}
+        reactions={reactions}
+        transitions
+      />
+    </div>
+  ),
+  TvReveal: (props) => (
+    <div className="sol-tv-result">
+      <Reveal {...props} me={null} />
+    </div>
+  ),
   PlayerScreen,
   TvScreen,
   WatchScreen,

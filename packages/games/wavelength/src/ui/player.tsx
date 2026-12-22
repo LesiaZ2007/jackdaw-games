@@ -20,7 +20,7 @@ import {
   type WavelengthPlayerView,
   type WavelengthTableView,
 } from '../rules';
-import { Dial, useDialSync } from './dial';
+import { Lettering, Dial, useDialSync } from './dial';
 import { cardOf, pointsLine, roundLine, roundMoment, statusLine, teamWord } from './words';
 import './wavelength.css';
 
@@ -87,11 +87,17 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, sendAction, now, ..
         {r.clue && v.phase !== 'clue' ? (
           <>
             <p className="wl__by">{name(r.psychic)}’s clue</p>
-            <h2 className="wl__clue">{r.clue}</h2>
+            <h2 className="wl__clue">
+              <Lettering text={r.clue} />
+            </h2>
           </>
         ) : (
           <h2 className="jd-display wl__status">
-            {psychic && v.phase === 'clue' ? 'You’re the psychic' : statusLine(v, name)}
+            {psychic && v.phase === 'clue' ? (
+              'You’re the psychic'
+            ) : (
+              <Lettering text={statusLine(v, name)} />
+            )}
           </h2>
         )}
       </header>
@@ -104,6 +110,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, sendAction, now, ..
           target={v.target}
           open={shown || psychic}
           onTurn={guessing && !busy ? dial.turn : undefined}
+          revealed={shown}
           marks={marks}
           team={r.team}
           label={guessing ? `Turn the dial toward the clue` : undefined}
@@ -273,7 +280,10 @@ function Dock({
                 disabled={busy}
                 onClick={() => void send({ type: 'call', side })}
               >
-                {side === 'left' ? 'Left' : 'Right'} ({votes(side)})
+                <span>
+                  {side === 'left' ? 'Left' : 'Right'} (
+                  <span className="wl-number">{votes(side)}</span>)
+                </span>
               </Plaque>
             ))}
           </div>
@@ -314,9 +324,13 @@ export function Offer({ v }: { v: WavelengthTableView }) {
     <ul className="wl-offer" aria-label="The cards on offer">
       {v.round.spectrums.map(([l, r], i) => (
         <li key={i} className="wl-card">
-          <span>{l}</span>
+          <span>
+            <Lettering text={l} />
+          </span>
           <span className="wl-card__line" aria-hidden="true" />
-          <span>{r}</span>
+          <span>
+            <Lettering text={r} />
+          </span>
         </li>
       ))}
     </ul>
@@ -358,9 +372,13 @@ function ClueForm({
             className="wl-card"
             onClick={() => setPick(i as 0 | 1)}
           >
-            <span>{l}</span>
+            <span>
+              <Lettering text={l} />
+            </span>
             <span className="wl-card__line" aria-hidden="true" />
-            <span>{r}</span>
+            <span>
+              <Lettering text={r} />
+            </span>
           </button>
         ))}
       </div>
@@ -398,10 +416,11 @@ function NextRound({
   return (
     <section className="wl-dock" aria-label="Next round">
       <p className={`wl-stamp wl-stamp--${last.points}`} key={last.n}>
-        {pointsLine(last)}
+        <Lettering text={pointsLine(last)} />
         {last.call && (
           <span className="wl-stamp__call">
-            {TEAM_NAME[other(last.team)]} called {last.call} — {last.callPoint ? '+1' : 'missed'}
+            {TEAM_NAME[other(last.team)]} called {last.call} —{' '}
+            {last.callPoint ? <span className="wl-number">+1</span> : 'missed'}
           </span>
         )}
       </p>

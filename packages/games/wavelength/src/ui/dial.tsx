@@ -2,6 +2,7 @@
 
 import {
   useCallback,
+  useId,
   useEffect,
   useRef,
   useState,
@@ -41,6 +42,45 @@ const BANDS: [number, number, 2 | 3 | 4][] = [
   [6, 10, 2],
 ];
 
+// One cut per degree, with longer cuts every five and ten degrees.
+const graduations = Array.from({ length: 181 }, (_, i) => {
+  const v = (i * 100) / 180;
+  return `M${at(v, R - 1)}L${at(v, R - (i % 10 === 0 ? 8 : i % 5 === 0 ? 5.5 : 3))}`;
+}).join('');
+
+function Engraving() {
+  return (
+    <g className="wl-engraving" aria-hidden="true">
+      {[15, 19, 37, 38, 58, 78, 80, 82].map((r) => (
+        <circle key={r} cx={CX} cy={CY} r={r} />
+      ))}
+      {Array.from({ length: 19 }, (_, i) => (
+        <g key={i} transform={`rotate(${i * 10 - 90} 100 104)`}>
+          <path d="M100 84V27 M99 46H101 M99 67H101" />
+          <path
+            className="wl-ray"
+            d={i % 3 === 0 ? 'M98 97L100 88L102 97L100 95Z' : 'M99 97L100 92L101 97Z'}
+          />
+        </g>
+      ))}
+      <circle cx={CX} cy={CY} r={55} strokeDasharray=".45 1.47" />
+    </g>
+  );
+}
+
+/** Keep the instrument lettering and set embedded counts in lining figures. */
+export function Lettering({ text }: { text: string }) {
+  return text.split(/([+−-]?\d+(?:\.\d+)?)/).map((part, i) =>
+    i % 2 ? (
+      <span className="wl-number" key={i}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 export interface DialProps {
   spectrum: Spectrum | null;
   /** Where the needle points. */
@@ -49,6 +89,8 @@ export interface DialProps {
   target: number | null;
   /** Open the shutter (the psychic's view, or the reveal). */
   open: boolean;
+  /** Hold the final guess still while the shutter lifts. */
+  revealed?: boolean;
   /** Drag to turn it; absent, the dial is read-only. */
   onTurn?: (v: number, done: boolean) => void;
   /** The needle follows a finger right now, so it shouldn't ease. */
@@ -61,15 +103,12 @@ export interface DialProps {
   label?: string;
 }
 
-/**
- * The dial board: a half-moon of sable card ticked like a radio tuner, the spectrum's two words on
- * plaques at either end, the target zone printed in bands under a shutter, and the needle.
- */
 export function Dial({
   spectrum,
   value,
   target,
   open,
+  revealed,
   onTurn,
   live,
   marks,
@@ -77,6 +116,7 @@ export function Dial({
   size = 'phone',
   label,
 }: DialProps) {
+  const face = useId();
   const svg = useRef<SVGSVGElement>(null);
   const dragging = useRef(false);
 
@@ -119,29 +159,13 @@ export function Dial({
     e.preventDefault();
   };
 
-  const ticks = [];
-  for (let i = 0; i <= 40; i++) {
-    const v = i * 2.5;
-    const long = i % 4 === 0;
-    const [x1, y1] = at(v, R - 1.5);
-    const [x2, y2] = at(v, R - (long ? 8 : 4.5));
-    ticks.push(
-      <line
-        key={i}
-        x1={x1}
-        y1={y1}
-        x2={x2}
-        y2={y2}
-        className={long ? 'wl-tick wl-tick--long' : 'wl-tick'}
-      />,
-    );
-  }
-
   const [left, right] = spectrum ?? ['?', '?'];
   const turn = (value - 50) * 1.8;
 
   return (
-    <div className={`wl-dial wl-dial--${size}${onTurn ? ' is-live' : ''}`}>
+    <div
+      className={`wl-dial wl-dial--${size}${onTurn ? ' is-live' : ''}${revealed ? ' is-revealed' : ''}`}
+    >
       <svg
         ref={svg}
         viewBox="0 0 200 112"
@@ -162,18 +186,25 @@ export function Dial({
         onKeyDown={key}
       >
         <defs>
-          <clipPath id="wl-face">
+          <clipPath id={face}>
             <path d={`M${CX - R} ${CY}A${R} ${R} 0 0 1 ${CX + R} ${CY}Z`} />
           </clipPath>
         </defs>
-        <path
-          className="wl-dial__rim"
-          d={`M${CX - R - 5} ${CY}A${R + 5} ${R + 5} 0 0 1 ${CX + R + 5} ${CY}Z`}
+        <image
+          className="wl-brass"
+          href="/games/wavelength/limb.webp"
+          x="1"
+          y="5"
+          width="198"
+          height="99"
+          preserveAspectRatio="none"
         />
         <path className="wl-dial__face" d={`M${CX - R} ${CY}A${R} ${R} 0 0 1 ${CX + R} ${CY}Z`} />
 
-        <g clipPath="url(#wl-face)">
-          {target !== null &&
+        <g clipPath={`url(#${face})`}>
+          <Engraving />
+          {open &&
+            target !== null &&
             BANDS.map(([a, b, pts]) => (
               <path
                 key={a}
@@ -181,7 +212,8 @@ export function Dial({
                 className={`wl-band wl-band--${pts}`}
               />
             ))}
-          {target !== null &&
+          {open &&
+            target !== null &&
             BANDS.map(([a, b, pts]) => {
               const [x, y] = at(target + (a + b) / 2, R - 17);
               return (
@@ -189,7 +221,7 @@ export function Dial({
                   key={`n${a}`}
                   x={x}
                   y={y}
-                  className="wl-band__n"
+                  className={`wl-band__n wl-band__n--${pts}`}
                   textAnchor="middle"
                   dominantBaseline="central"
                 >
@@ -199,14 +231,17 @@ export function Dial({
             })}
           <g className={open ? 'wl-shutter is-open' : 'wl-shutter'}>
             <path d={`M${CX - R} ${CY}A${R} ${R} 0 0 1 ${CX + R} ${CY}Z`} />
-            <path
-              className="wl-shutter__rule"
-              d={`M${CX - R + 10} ${CY}A${R - 10} ${R - 10} 0 0 1 ${CX + R - 10} ${CY}`}
-            />
+            <g clipPath={`url(#${face})`}>
+              <Engraving />
+            </g>
           </g>
         </g>
 
-        {ticks}
+        <path
+          className="wl-scale"
+          d="M17 104 A83 83 0 0 1 183 104 M83 104 A17 17 0 0 1 117 104 M8 104H192"
+        />
+        <path className="wl-graduations" d={graduations} />
 
         {marks?.map((m) => {
           const [x1, y1] = at(m.value, R - 12);
@@ -231,11 +266,16 @@ export function Dial({
           <line x1={CX} y1={CY} x2={CX} y2={CY - R + 6} className="wl-needle__shaft" />
           {onTurn && <circle cx={CX} cy={CY - R + 12} r={6} className="wl-needle__knob" />}
         </g>
-        <circle cx={CX} cy={CY} r={9} className={`wl-needle__cap wl-needle__cap--${team}`} />
+        <circle cx={CX} cy={CY} r={7} className={`wl-needle__cap wl-needle__cap--${team}`} />
+        <circle cx={CX} cy={CY} r={2.4} className="wl-pin" />
       </svg>
       <div className="wl-dial__ends" aria-hidden="true">
-        <span className="wl-end wl-end--left">{left}</span>
-        <span className="wl-end wl-end--right">{right}</span>
+        <span className="wl-end wl-end--left">
+          <Lettering text={left} />
+        </span>
+        <span className="wl-end wl-end--right">
+          <Lettering text={right} />
+        </span>
       </div>
     </div>
   );

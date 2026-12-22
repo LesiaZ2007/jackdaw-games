@@ -336,7 +336,8 @@ export function Waiting({
               onAddBot={addBot}
             />
           )}
-          {mine && (
+          {/* the shelves need the room on the host's screen; guests keep their look and reactions */}
+          {mine && !(showPicker && isHost) && (
             <div className="lob-you">
               <AvatarButton avatar={mine.avatar} size={56} onClick={() => onOpen('me')} />
               <span className="lob-you__who">

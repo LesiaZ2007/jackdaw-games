@@ -417,9 +417,11 @@
   stroke: var(--ink);
   stroke-width: 3;
 }
-.lob--picking .lob-you,
 .lob--picking .lob-tools {
   display: none;
+}
+.lob--picking .lob-you {
+  grid-column: 1 / -1;
 }
 
 @media (min-width: 768px) {

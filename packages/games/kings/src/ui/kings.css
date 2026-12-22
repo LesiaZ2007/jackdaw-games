@@ -1,6 +1,6 @@
 /*
- * Kings: the cover's map. Ten flat, saturated realms between heavy black borders, on black, so the
- * board glows like stained glass. The same day and night. All of the game's colors are here.
+ * Kings: the cover's map. Ten flat, saturated realms between heavy black borders on
+ * black. The same day and night. All of the game's colors are here.
  */
 
 .kg {
@@ -126,12 +126,7 @@
 }
 .kg-cell.is-bad {
   color: var(--kg-paper);
-  background-image: repeating-linear-gradient(-45deg, var(--kg-ink) 0 4px, transparent 4px 12px);
-}
-.kg-cell.is-bad .kg-king {
-  paint-order: stroke;
-  stroke: var(--kg-ink);
-  stroke-width: 5;
+  background-image: repeating-linear-gradient(-45deg, #15110ecc 0 6px, #15110e99 6px 12px);
 }
 /* Solved: each king jumps for joy, a beat apart. */
 .kg-board.is-solved .kg-king {
@@ -149,11 +144,11 @@
     transform: translateY(0) scale(1);
   }
 }
-.kg-king {
-  fill: currentColor;
-}
 .kg-king.is-hollow {
-  opacity: 0.3;
+  opacity: 0.4;
+}
+.kg-king.is-hollow path:nth-child(2) {
+  fill: none;
 }
 .kg-king.is-gold {
   color: var(--kg-or);

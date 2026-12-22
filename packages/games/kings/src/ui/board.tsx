@@ -14,8 +14,8 @@ export interface BoardHint {
 }
 
 /**
- * The king is the cover's: a heavy K wearing a crown (the letter is from Bowlby One, SIL Open Font
- * License). `hollow` outlines it (a king not yet placed) and `gold` colors it (a finished set).
+ * The king, in the house line style: a crown with a cross on top. `hollow` outlines it (a king
+ * not yet placed) and `gold` fills it (a finished set).
  */
 export function KingMark({
   size,
@@ -34,11 +34,21 @@ export function KingMark({
       aria-hidden="true"
       className={`kg-king${hollow ? ' is-hollow' : ''}${gold ? ' is-gold' : ''}`}
     >
-      <path className="kg-king__crown" d="M6 2.2l4.6 3.6L16 .8l5.4 5 4.6-3.6-1.6 9.6H7.6z" />
       <path
-        className="kg-king__k"
-        d="M5.6 15.5 5.5 14.6Q5.5 14 5.7 13.8Q6 13.8 7 13.8Q8 13.8 8.8 13.8L10.6 13.8Q11.2 13.8 12.1 13.8Q13.1 13.8 13.4 14Q13.3 16.7 13.3 20.4L13.8 20.5Q14 20 14.5 19.2Q15 18.3 15.1 18.2L15.3 17.9Q15.3 17.8 15.7 17.1Q16.2 16.3 16.6 15.4Q17.1 14.4 17.6 13.9Q18.5 13.9 19.9 13.9Q21.2 13.9 23 13.9Q24.7 14 25.6 14Q21.9 19.6 20.3 21.8L20.6 22.2Q21.1 22.8 22.9 25.4Q24.8 28 25.6 29.1L25.9 29.6Q26.5 30.4 26.5 30.5Q26.5 30.6 26.4 30.7H26.3Q25.6 30.6 25.1 30.6Q24.7 30.6 23.9 30.7H18Q15.9 27.5 13.7 23.8Q13.6 24.7 13.4 28V28.1L13.4 30.6Q13.3 30.8 12 30.8L11.8 30.8H11L7.3 30.8H6.1Q5.7 30.8 5.5 30.6L5.5 30.5V28.9L5.5 27.1V20.9Z"
+        d="M16 3v6M13 6h6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
       />
+      <path
+        d="M5 13l4.5 3.5L16 10l6.5 6.5L27 13l-2.5 12h-17z"
+        fill="currentColor"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path d="M7.5 28h17" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
     </svg>
   );
 }
@@ -164,7 +174,7 @@ export function Board({
             }}
           >
             {m === 2 ? (
-              <KingMark size="82%" />
+              <KingMark size="62%" />
             ) : m === 1 || (auto && faint[i]) ? (
               <span className="kg-cross" aria-hidden="true" />
             ) : null}

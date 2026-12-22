@@ -65,7 +65,7 @@ a king belongs.
 
 ## Look
 
-The cover's map: ten flat, saturated realms between heavy black borders, on black, the same day and night. The borders tell the realms apart, so color never has to do it alone. A king is the cover's heavy K wearing a crown. A tap crosses a square out, a second places a king, a third clears; dragging crosses out a row of squares. Kings that break a rule turn pale on black stripes. Auto-cross (per device) faintly crosses out what your kings rule out.
+The cover's map: ten flat, saturated realms between heavy black borders, on black, the same day and night. The borders tell the realms apart, so color never has to do it alone. A king is the game's own crown, unchanged. A tap crosses a square out, a second places a king, a third clears; dragging crosses out a row of squares. Kings that break a rule turn pale on darkened stripes. Auto-cross (per device) faintly crosses out what your kings rule out.
 
 The TV gives every player a card: their place, clock, the puzzle they're on, a crown for each king
 placed, and a stamp when they solve one. Above sits the race clock (the countdown once it's

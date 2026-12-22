@@ -19,12 +19,13 @@ const setup = (playerIds: string[], seed = 'gofish'): GoFishState =>
 
 describe('Go Fish bots', () => {
   it('remember the whole game when no window is given', () => {
+    const base = gofish.getPlayerView(setup(['a', 'b', 'c']), 'a', {} as never);
+    const entry = { got: 0, fishedMatch: false, booksMade: [] };
     const view = {
-      ids: ['a', 'b', 'c'],
-      books: { a: [], b: [], c: [] },
+      ...base,
       log: [
-        { seq: 1, asker: 'b', target: 'c', rank: '7', got: 0, fishedMatch: false, booksMade: [] },
-        { seq: 2, asker: 'c', target: 'b', rank: '9', got: 0, fishedMatch: false, booksMade: [] },
+        { ...entry, seq: 1, asker: 'b', target: 'c', rank: '7' },
+        { ...entry, seq: 2, asker: 'c', target: 'b', rank: '9' },
       ],
     } as unknown as Parameters<typeof buildMemory>[0];
     expect(buildMemory(view, 0).holds.b!.has('7')).toBe(true);

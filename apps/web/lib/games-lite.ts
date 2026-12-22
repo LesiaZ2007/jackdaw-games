@@ -24,6 +24,9 @@ import { meta as uno } from '@jackdaw/game-uno/meta';
 import { meta as wavelength } from '@jackdaw/game-wavelength/meta';
 import { meta as wordhoard } from '@jackdaw/game-wordhoard/meta';
 import { meta as zap } from '@jackdaw/game-zap/meta';
+import { meta as inkling } from '@jackdaw/game-inkling/meta';
+import { meta as fours } from '@jackdaw/game-fours/meta';
+import { meta as scarecrow } from '@jackdaw/game-scarecrow/meta';
 import type { Field, GameArt, Heraldic } from '@jackdaw/ui';
 
 /**
@@ -126,7 +129,9 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   eights: ['', 'Call the suit'],
   fandango: ['Plays like', 'LinkedIn’s Tango'],
   fictionary: ['', 'Bluff your friends'],
+  fours: ['Plays like', 'Connections'],
   hearts: ['', 'Shoot the moon'],
+  inkling: ['Plays like', 'Wordle'],
   kings: ['Plays like', 'LinkedIn’s Queens'],
   mafia: ['Includes', 'Werewolf'],
   maze: ['Plays like', 'Pac-Man'],
@@ -135,6 +140,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   risk: ['', 'Take over the world'],
   rps: ['', 'Everyone at once'],
   'secret-hitler': ['', 'Pass laws, trust no one'],
+  scarecrow: ['Plays like', 'Hangman'],
   solitaire: ['', 'Race to clear out'],
   uno: ['', 'Match it and shout'],
   wavelength: ['', 'One clue, one dial'],
@@ -191,6 +197,9 @@ const BOXES: [GameMeta, Field, string][] = [
   [wavelength, 'bendy', 'dial'],
   [wordhoard, 'semee', 'tiles'],
   [zap, 'bendy', 'bolt'],
+  [inkling, 'semee', 'letter'],
+  [fours, 'checky', 'drawers'],
+  [scarecrow, 'semee', 'crow'],
 ];
 
 /** Every playable game's box, by kind and then by name: the order of the full catalog. */
@@ -219,6 +228,7 @@ export const SHELVES: Shelf[] = [
     title: 'Two can play',
     games: [
       'wordhoard',
+      'inkling',
       'maze',
       'battleship',
       'zap',
@@ -231,7 +241,16 @@ export const SHELVES: Shelf[] = [
   {
     id: 'party',
     title: 'Party games',
-    games: ['mafia', 'wavelength', 'fictionary', 'codenames', 'avalon', 'rps', 'secret-hitler'],
+    games: [
+      'mafia',
+      'wavelength',
+      'fictionary',
+      'scarecrow',
+      'codenames',
+      'avalon',
+      'rps',
+      'secret-hitler',
+    ],
   },
   {
     id: 'cards',
@@ -246,6 +265,16 @@ export const SHELVES: Shelf[] = [
   {
     id: 'quick',
     title: 'Quick ones',
-    games: ['fandango', 'zap', 'kings', 'maze', 'rps', 'crossword'],
+    games: [
+      'inkling',
+      'fours',
+      'scarecrow',
+      'fandango',
+      'zap',
+      'kings',
+      'maze',
+      'rps',
+      'crossword',
+    ],
   },
 ];

@@ -1,0 +1,539 @@
+/*
+ * Four of a Kind: wooden picture blocks in a dark tray. One side of each block has its word, over a
+ * faint piece of a magpie; the other has a quarter of a painted bird. All its colors are here.
+ */
+.fok {
+  --fok-tray: #241a14;
+  --fok-text: #f3e8d0;
+  --fok-face: #efe3c6;
+  --fok-side: #a98f63;
+  --fok-word: #241a14;
+  --fok-pick: #e0923f;
+  --fok-pick-side: #93541a;
+  --fok-bird: 0.2;
+  --gap: 5px;
+  --font: var(--ff-rozha), var(--font-display);
+  --ink: var(--fok-text);
+  --ink-2: #cdbd9f;
+  --rule: #f3e8d033;
+  color: var(--fok-text);
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .fok {
+    --fok-tray: #16110e;
+    --fok-face: #3d3129;
+    --fok-side: #0a0706;
+    --fok-word: #f3e8d0;
+    --fok-bird: 0.26;
+  }
+}
+:root[data-theme='dark'] .fok {
+  --fok-tray: #16110e;
+  --fok-face: #3d3129;
+  --fok-side: #0a0706;
+  --fok-word: #f3e8d0;
+  --fok-bird: 0.26;
+}
+.fok-k0 {
+  --k: #d98a3d;
+  --k-side: #8d5118;
+  --k-ink: #241a14;
+  --bird: url('/games/fours/hoopoe.webp');
+  --bird-size: auto 235%;
+  --bird-at: right calc(var(--tw) * -0.75) top 12%;
+}
+.fok-k1 {
+  --k: #2f5d50;
+  --k-side: #15352c;
+  --k-ink: #f6ecd6;
+  --bird: url('/games/fours/owl.webp');
+  --bird-size: auto 250%;
+  --bird-at: right calc(var(--tw) * 0.12) top 3%;
+}
+.fok-k2 {
+  --k: #b6433a;
+  --k-side: #6e1f19;
+  --k-ink: #fff4e2;
+  --bird: url('/games/fours/swan.webp');
+  --bird-size: auto 138%;
+  --bird-at: right calc(var(--tw) * 0.05) top 8%;
+}
+.fok-k3 {
+  --k: #ddcfa8;
+  --k-side: #98865a;
+  --k-ink: #241a14;
+  --bird: url('/games/fours/peregrine.webp');
+  --bird-size: auto 265%;
+  --bird-at: right calc(var(--tw) * -0.35) top 3%;
+}
+
+/* ── A picture, cut in four ────────────────────────────────────────────── */
+/* Whatever holds a cut sets --tw and --th (a block's size) and --i (which quarter). */
+.fok-cut {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--k);
+  color: var(--k-ink);
+  box-shadow: inset 0 0 0 1.5px #ffffff30;
+}
+.fok-plate {
+  position: absolute;
+  top: 0;
+  left: calc(var(--i) * -1 * (var(--tw) + var(--gap)));
+  width: calc(4 * var(--tw) + 3 * var(--gap));
+  height: 100%;
+}
+.fok-plate > i {
+  position: absolute;
+  inset: 0;
+  background: var(--bird) var(--bird-at) / var(--bird-size) no-repeat;
+}
+.fok-plate > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 54%;
+  padding: 0 calc(var(--th) * 0.12);
+  display: grid;
+  align-content: center;
+  gap: calc(var(--th) * 0.05);
+  text-align: left;
+}
+.fok-plate b {
+  font: 400 clamp(17px, calc(var(--th) * 0.24), 44px) / 1.02 var(--font);
+  text-wrap: balance;
+}
+.fok-plate small {
+  font: 700 clamp(14px, calc(var(--th) * 0.145), 24px) / 1.12 var(--font-body);
+}
+.fok-strip {
+  display: grid;
+  grid-template-columns: repeat(4, var(--tw));
+  gap: var(--gap);
+  height: var(--th);
+}
+.fok-strip > span {
+  position: relative;
+}
+
+/* ── The page ──────────────────────────────────────────────────────────── */
+.fok--phone {
+  container: fok / size;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--fok-tray);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.fok-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 6px max(8px, env(safe-area-inset-bottom));
+}
+.fok-board {
+  min-height: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 8px;
+}
+.fok-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  justify-items: center;
+  align-items: baseline;
+  gap: 12px;
+  padding: 0 8px;
+  font: 700 18px/1.2 var(--font-body);
+}
+.fok-head > * {
+  white-space: nowrap;
+}
+.fok-head time {
+  grid-column: 3;
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+.fok-head .jr-call {
+  grid-column: 2;
+  grid-row: 1;
+  color: #ff9d86;
+}
+.fok-tray {
+  container-type: size;
+  position: relative;
+  min-height: 0;
+}
+
+/* ── A block ───────────────────────────────────────────────────────────── */
+.fok-block {
+  --tw: calc((100cqw - 3 * var(--gap)) / 4);
+  --th: calc((100cqh - 3 * var(--gap) - 6px) / 4);
+  appearance: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--tw);
+  height: var(--th);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fok-word);
+  cursor: pointer;
+  transform: translate(
+    calc(var(--x) * (var(--tw) + var(--gap))),
+    calc(var(--y) * (var(--th) + var(--gap)))
+  );
+  transition: transform 520ms cubic-bezier(0.3, 0.9, 0.3, 1);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.fok-block:disabled {
+  cursor: default;
+}
+.fok-block:focus-visible {
+  outline: 3px solid var(--fok-text);
+  outline-offset: 2px;
+  z-index: 2;
+}
+.fok-turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 190ms var(--ease-out);
+}
+.fok-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--fok-face);
+  box-shadow: 0 4px 0 var(--fok-side);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transition:
+    background-color 160ms,
+    box-shadow 160ms;
+}
+/* This block's piece of the magpie, which runs across all sixteen */
+.fok-face::before,
+.fok-blank::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--py) * -1 * (var(--th) + var(--gap)));
+  left: calc(var(--px) * -1 * (var(--tw) + var(--gap)));
+  width: calc(4 * var(--tw) + 3 * var(--gap));
+  height: calc(4 * var(--th) + 3 * var(--gap));
+  background: url('/games/fours/magpie.webp') center / contain no-repeat;
+  filter: grayscale(1);
+  opacity: var(--fok-bird);
+}
+.fok-face > span {
+  position: relative;
+  max-width: 100%;
+  padding: 0 4px;
+  text-align: center;
+  font: 400
+    clamp(14px, min(calc((var(--tw) - 10px) / var(--len) / 0.63), calc(var(--th) * 0.3)), 40px) / 1
+    var(--font);
+}
+.fok-block.is-out {
+  color: #241a14;
+}
+.is-out .fok-turn {
+  transform: translateY(-5px);
+}
+.is-out .fok-face {
+  background: var(--fok-pick);
+  box-shadow: 0 9px 0 var(--fok-pick-side);
+}
+.fok-block:not(:disabled):active .fok-turn {
+  transform: translateY(3px);
+}
+.is-stuck .fok-turn {
+  animation: fok-no 440ms;
+}
+@keyframes fok-no {
+  15%,
+  55% {
+    transform: translate(-6px, -5px) rotate(-1.4deg);
+  }
+  35%,
+  75% {
+    transform: translate(6px, -5px) rotate(1.4deg);
+  }
+}
+/* Found: into the row, then over they go */
+.fok-block .fok-cut {
+  transform: rotateX(180deg);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.is-found .fok-turn {
+  transform: perspective(700px) rotateX(-180deg);
+  transition: transform 620ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition-delay: calc(480ms + var(--i) * 130ms);
+}
+
+/* ── Under the blocks ──────────────────────────────────────────────────── */
+.fok-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 8px 0;
+  font: 700 18px/1.2 var(--font-body);
+}
+.fok-spares {
+  display: inline-flex;
+  gap: 0.35em;
+}
+.fok-spares i {
+  width: 1.05em;
+  height: 1.05em;
+  background: #efe3c6;
+  box-shadow: 0 0.16em 0 #a98f63;
+  transition:
+    transform 420ms var(--ease-out),
+    opacity 420ms;
+}
+.fok-spares i.is-gone {
+  transform: rotate(38deg) scale(0.45);
+  opacity: 0.4;
+}
+.fok-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr;
+  gap: 8px;
+  padding: 0 2px 4px;
+}
+.fok-btn {
+  appearance: none;
+  height: 50px;
+  border: 2px solid #f3e8d088;
+  background: none;
+  color: var(--fok-text);
+  font: 400 21px/1 var(--font);
+  cursor: pointer;
+  transition:
+    transform 120ms var(--ease-out),
+    background-color 160ms,
+    opacity 160ms;
+}
+.fok-btn.is-main {
+  border-color: transparent;
+  background: var(--fok-pick);
+  box-shadow: 0 4px 0 var(--fok-pick-side);
+  color: #241a14;
+}
+.fok-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.fok-btn.is-main:disabled {
+  background: #6b5a45;
+  box-shadow: 0 4px 0 #3b2f24;
+  color: var(--fok-text);
+  opacity: 0.8;
+}
+.fok-btn:not(:disabled):active {
+  transform: translateY(3px);
+}
+.fok-btn:focus-visible {
+  outline: 3px solid var(--fok-text);
+  outline-offset: 2px;
+}
+.fok-side {
+  max-height: 122px;
+  overflow: hidden auto;
+}
+.fok-tally {
+  display: inline-flex;
+  gap: 3px;
+}
+.fok-tally i {
+  width: 14px;
+  height: 14px;
+  background: var(--k);
+}
+
+/* ── TV ────────────────────────────────────────────────────────────────── */
+.fok-tv {
+  --u: var(--vh, 1vh);
+  --gap: calc(0.5 * var(--u));
+  height: 100%;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  gap: calc(3 * var(--u));
+  padding: calc(3 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u));
+  background: var(--fok-tray);
+  overflow: hidden;
+}
+.fok-tv__head {
+  display: flex;
+  align-items: baseline;
+  gap: calc(3 * var(--u));
+  font-size: calc(3.4 * var(--u));
+}
+.fok-tv__head h1 {
+  margin: 0;
+  font: 400 calc(9 * var(--u)) / 1 var(--font);
+}
+.fok-tv__head p {
+  margin: 0;
+}
+.fok-tv__head .jr-call {
+  color: #ff9d86;
+}
+.fok-tv__head > b {
+  margin-left: auto;
+  font: 400 calc(8 * var(--u)) / 1 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.fok-row {
+  min-height: 0;
+  display: grid;
+  grid-template: repeat(var(--lines), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr));
+  gap: calc(3 * var(--u)) calc(4 * var(--u));
+}
+.fok-chest {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: calc(1.2 * var(--u));
+}
+.fok-chest header,
+.fok-chest footer {
+  display: flex;
+  align-items: center;
+  gap: calc(1.2 * var(--u));
+  font: 700 calc(2.7 * var(--u)) / 1.1 var(--font-body);
+}
+.fok-chest header {
+  font-size: calc(3.4 * var(--u));
+}
+.fok-chest header b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fok-chest header strong {
+  font: 400 calc(5.4 * var(--u)) / 1 var(--font);
+}
+.fok-chest footer {
+  justify-content: space-between;
+}
+.fok-chest__who {
+  position: relative;
+  display: grid;
+}
+.fok-mini {
+  container-type: size;
+  display: grid;
+  gap: var(--gap);
+}
+.fok-mini .fok-strip {
+  --tw: calc((100cqw - 3 * var(--gap)) / 4);
+  --th: calc((100cqh - 3 * var(--gap)) / 4);
+}
+.fok-blank {
+  overflow: hidden;
+  background: var(--fok-face);
+}
+.fok-watch {
+  --u: 5px;
+  gap: 10px;
+  padding: 10px;
+}
+.fok-watch .fok-row {
+  flex: 1;
+  grid-template: none / repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(210px, 1fr);
+  overflow: hidden auto;
+}
+
+/* ── Results ───────────────────────────────────────────────────────────── */
+.fok-answers {
+  --s: 1px;
+  container-type: inline-size;
+  display: grid;
+  gap: calc(18 * var(--s));
+  padding: calc(8 * var(--s));
+  background: var(--fok-tray);
+}
+.fok-answers--tv {
+  --s: calc(0.13 * var(--vh, 1vh));
+}
+.fok-answers ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--gap);
+}
+.fok-answers .fok-strip {
+  --tw: calc((100cqw - 3 * var(--gap)) / 4);
+  --th: calc(92 * var(--s));
+}
+.fok-answers em {
+  display: block;
+  padding: 3px 6px 6px;
+  font-style: normal;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+@container fok (min-width: 760px) {
+  .fok-main {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(260px, 340px);
+    gap: 14px 36px;
+    padding: 16px 28px 20px;
+  }
+  .fok-main.is-solo {
+    grid-template-columns: minmax(0, 1000px);
+    justify-content: center;
+  }
+  .fok-head,
+  .fok-foot {
+    font-size: 21px;
+    padding: 0 2px;
+  }
+  .fok-tools {
+    grid-column: 1;
+    width: min(100%, 620px);
+    justify-self: center;
+  }
+  .fok-side {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+    max-height: 100%;
+  }
+  .fok-side .jr-lanes {
+    --lane: 58px;
+  }
+}
+@container fok (max-height: 600px) {
+  .fok-side {
+    max-height: 41px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fok *,
+  .fok *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,9 @@
+# Scarecrow
+
+Guess a phrase letter by letter before seven crows land, alone or as a race over the same phrases. After Hangman, without the hanging.
+
+**Look.** The box is the screen: heavy black wood type standing on thick rules across a mustard field, at dusk in the dark look. Long words are set in tall, narrow type, as a poster would. A wrong letter brings a crow down onto the wire. When a phrase is found the letters hop and the crows scatter. When it is lost the crows leave the wire and land on the places nobody filled, as they do in the title on the lid. A letter that is in the phrase leaves its rule behind on the keys; a wrong one fades. The TV shows each player's rules, filled places and crows, never a letter. The crow is cut from an 18th-century plate by François-Nicolas Martinet, public domain.
+
+**Rules.** One to ten phrases, about anything or one subject. Every place a letter goes is filled at once. The seventh crow ends a phrase. A phrase is worth seven points less one a crow, and nothing when lost; time breaks ties. Once someone finishes, the rest have ninety seconds. Each letter is checked by the server, which sends back only the letters found.
+
+**Bots.** They call common letters, and the sharper they are the more often they think of phrases that fit what they can see.

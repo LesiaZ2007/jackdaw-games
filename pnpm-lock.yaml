@@ -74,9 +74,15 @@ importers:
       '@jackdaw/game-fictionary':
         specifier: workspace:*
         version: link:../../packages/games/fictionary
+      '@jackdaw/game-fours':
+        specifier: workspace:*
+        version: link:../../packages/games/fours
       '@jackdaw/game-hearts':
         specifier: workspace:*
         version: link:../../packages/games/hearts
+      '@jackdaw/game-inkling':
+        specifier: workspace:*
+        version: link:../../packages/games/inkling
       '@jackdaw/game-kings':
         specifier: workspace:*
         version: link:../../packages/games/kings
@@ -98,6 +104,9 @@ importers:
       '@jackdaw/game-rps':
         specifier: workspace:*
         version: link:../../packages/games/rps
+      '@jackdaw/game-scarecrow':
+        specifier: workspace:*
+        version: link:../../packages/games/scarecrow
       '@jackdaw/game-secret-hitler':
         specifier: workspace:*
         version: link:../../packages/games/secret-hitler
@@ -406,6 +415,28 @@ importers:
         specifier: 19.3.0
         version: 19.3.0
 
+  packages/games/fours:
+    dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
+      '@jackdaw/race':
+        specifier: workspace:*
+        version: link:../../race
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
   packages/games/hearts:
     dependencies:
       '@jackdaw/cards':
@@ -414,6 +445,31 @@ importers:
       '@jackdaw/engine':
         specifier: workspace:*
         version: link:../../engine
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
+  packages/games/inkling:
+    dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
+      '@jackdaw/game-wordhoard':
+        specifier: workspace:*
+        version: link:../wordhoard
+      '@jackdaw/race':
+        specifier: workspace:*
+        version: link:../../race
       '@jackdaw/ui':
         specifier: workspace:*
         version: link:../../ui
@@ -567,6 +623,28 @@ importers:
         specifier: 19.3.0
         version: 19.3.0
 
+  packages/games/scarecrow:
+    dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
+      '@jackdaw/race':
+        specifier: workspace:*
+        version: link:../../race
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
   packages/games/secret-hitler:
     dependencies:
       '@jackdaw/engine':
@@ -673,6 +751,22 @@ importers:
       zod:
         specifier: 4.6.7
         version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
+  packages/race:
+    dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../ui
     devDependencies:
       '@types/react':
         specifier: 19.3.0

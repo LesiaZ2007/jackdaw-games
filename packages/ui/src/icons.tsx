@@ -195,6 +195,27 @@ export const GLYPHS: Record<string, ReactNode> = {
       <circle cx="32" cy="46" r="3" />
     </g>
   ),
+  /** A block of metal type, its letter cut in relief (Inkling). */
+  letter: (
+    <g {...stroke(3.4)}>
+      <path d="M12 8h32v36H12zM44 8l8 8v36H20l-8-8M44 44l8 8" />
+      <path d="M20 36l8-20 8 20M23 29h10" />
+    </g>
+  ),
+  /** A crow on a wire (Scarecrow). */
+  crow: (
+    <g {...stroke(3.4)}>
+      <path d="M8 18l10-3c2-5 11-6 14 1 2 6 8 9 14 15l9 11-13-4c-8 3-17 1-20-6-2-5-2-9-4-13z" />
+      <path d="M29 39l-3 13M36 40l1 12M6 53h52M23 17h.1" />
+    </g>
+  ),
+  /** A chest of four drawers, one pulled out (Four of a Kind). */
+  drawers: (
+    <g {...stroke(3.4)}>
+      <path d="M10 8h44v44H10zM10 30h44M32 8v22M14 52v5M50 52v5" />
+      <path d="M36 33h14v13H36zM18 38h8M18 19h6M40 19h6M40 40h6" />
+    </g>
+  ),
   /** A quill pen writing a line, its feather cut in barbs (Fictionary). */
   quill: (
     <g {...stroke(3.4)}>

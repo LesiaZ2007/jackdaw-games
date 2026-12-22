@@ -1,0 +1,82 @@
+/* The shared race strip: a ruled score sheet whose rows slide as the order changes. */
+.jr-lanes {
+  --lane: 40px;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  height: calc(var(--lanes) * var(--lane));
+  width: 100%;
+  font-family: var(--font-body);
+  color: var(--ink);
+}
+.jr-lane {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--lane);
+  display: grid;
+  grid-template-columns: 1.4em auto minmax(0, 1fr) auto auto 2.2em;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--rule);
+  transform: translateY(calc(var(--row) * 100%));
+  transition: transform 420ms var(--ease-out);
+}
+.jr-lane__place {
+  grid-column: 1;
+  font-family: var(--font-plaque);
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.jr-lane__token {
+  position: relative;
+  display: grid;
+}
+.jr-lane__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.jr-lane__at {
+  grid-column: 5;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--step--1);
+}
+.jr-lane__points {
+  grid-column: 6;
+  text-align: right;
+  font-family: var(--font-plaque);
+  font-weight: 800;
+  font-size: var(--step-1);
+  font-variant-numeric: tabular-nums;
+}
+.jr-lane.is-me {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.jr-lanes--tv {
+  --lane: calc(8.2 * var(--vh, 1vh));
+  font-size: calc(3 * var(--vh, 1vh));
+}
+.jr-lanes--tv .jr-lane__at {
+  font-size: calc(2.5 * var(--vh, 1vh));
+}
+.jr-lanes--tv .jr-lane__points {
+  font-size: calc(4.2 * var(--vh, 1vh));
+}
+.jr-call {
+  margin: 0;
+  font-family: var(--font-plaque);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--danger);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jr-lane {
+    transition: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { botFate, GameError, type BotLevel, type GameModule } from '@jackdaw/engine';
+import { botFate, GameError, type BotLevel, type GameModule, type Rng } from '@jackdaw/engine';
 import {
   announceRun,
   boardOf,
@@ -18,33 +18,58 @@ import {
 import { z } from 'zod';
 import { KINDS, phrasesOf, type Kind } from './bank';
 import { meta } from './meta';
+import {
+  checkGuesser,
+  checkSetter,
+  closeTurn,
+  guessersOf,
+  HURRY_MS,
+  openTurn,
+  phraseProblem,
+  startGuessing,
+  tidy,
+  turnsResult,
+  type LastPhrase,
+  type Setting,
+} from './turns';
 
 /**
- * Scarecrow: guess a phrase letter by letter. Everyone gets the same phrases in the same order. A
+ * Hangman, with crows: guess a phrase letter by letter. Everyone gets the same phrases in the same order. A
  * letter that isn't there brings a crow, and the seventh crow ends the phrase. A phrase found is
  * worth one point and one more for each crow that never came; the quicker run breaks a tie. The
- * server holds the phrases, so a phone only ever learns the letters it has found.
+ * server holds the phrases, so a phone only ever learns the letters it has found. The phrases come
+ * from the bank, or the players take turns putting them in (turns.ts).
  */
 export const CROWS = 7;
 export const MAX_PHRASES = 10;
 
 export const optionsSchema = z.object({
+  /** Missing in lobbies saved before players could choose. */
+  from: z.enum(['list', 'players']).default('list').describe('Phrases from'),
+  turns: z.number().int().min(1).max(3).default(1).describe('Turns each'),
   phrases: z.number().int().min(1).max(MAX_PHRASES).describe('Phrases'),
   kind: z.enum(['any', 'animals', 'food', 'places', 'home', 'sayings']).describe('About'),
 });
 export type ScarecrowOptions = z.infer<typeof optionsSchema>;
 
-export const actionSchema = z.object({
-  type: z.literal('letter'),
-  /** Which phrase (0-based), so a late resend can't count against the next one. */
-  board: z.number().int().min(0).max(MAX_PHRASES),
-  letter: z.string().regex(/^[a-z]$/),
-});
+/** Which phrase (0-based), so a late resend can't count against the next one. */
+const board = z.number().int().min(0).max(60);
+export const actionSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('letter'), board, letter: z.string().regex(/^[a-z]$/) }),
+  /** The setter's phrase; without one, the bank picks. */
+  z.object({
+    type: z.literal('set'),
+    board,
+    text: z.string().max(60).optional(),
+    clue: z.string().max(40).optional(),
+  }),
+]);
 export type ScarecrowAction = z.infer<typeof actionSchema>;
 
 export interface Phrase {
   text: string;
-  kind: Kind;
+  /** Missing for a phrase a player put in. */
+  kind?: Kind;
 }
 export interface ScarecrowState {
   run: Run;
@@ -52,6 +77,9 @@ export interface ScarecrowState {
   phrases: Phrase[];
   /** Secret from everyone else: the letters each player has tried on every phrase so far. */
   tried: Record<string, string[][]>;
+  /** Set while players take turns putting in phrases. */
+  setting?: Setting;
+  last?: LastPhrase;
 }
 
 /** What the table may see of a player's phrase: which places are filled, never with what. */
@@ -62,6 +90,9 @@ export interface Progress {
 export interface ScarecrowTableView {
   run: Run;
   progress: Record<string, Progress>;
+  /** Taking turns: whose phrase it is, how far everyone is, and the phrase before it. */
+  setting?: Setting & { n: number };
+  last?: LastPhrase;
 }
 export interface PhraseView {
   /** The phrase, word by word; null where the letter hasn't been found. */
@@ -82,7 +113,7 @@ export interface ScarecrowPlayerView extends ScarecrowTableView {
   finished: PhraseView[];
 }
 export interface ScarecrowReveal {
-  phrases: { text: string; kind: string; crows: Record<string, number | null> }[];
+  phrases: { text: string; kind: string; setter?: string; crows: Record<string, number | null> }[];
 }
 
 const missesIn = (text: string, tried: string[]) => tried.filter((c) => !text.includes(c));
@@ -93,21 +124,28 @@ function phraseView(p: Phrase, tried: string[], over: boolean): PhraseView {
   const misses = missesIn(p.text, tried);
   return {
     words: p.text.split(' ').map((w) => [...w].map((c) => (tried.includes(c) ? c : null))),
-    kind: KINDS[p.kind],
+    kind: p.kind ? KINDS[p.kind] : '',
     hits: tried.filter((c) => p.text.includes(c)),
     misses,
     ...(over ? { answer: p.text, won: misses.length < CROWS } : {}),
   };
 }
 
+/** The phrase a player is on: their own pace through the bank, or the turn everyone shares. */
+const boardFor = (s: ScarecrowState, id: string): number => boardOf(s.run, id);
+
 function tableView(s: ScarecrowState): ScarecrowTableView {
   return {
     run: s.run,
+    ...(s.setting ? { setting: { ...s.setting, n: boardFor(s, s.setting.setter) } } : {}),
+    ...(s.last ? { last: s.last } : {}),
     progress: Object.fromEntries(
       s.run.players.map((id) => {
         // Once done, the last phrase stays up.
         const n = Math.min(boardOf(s.run, id), s.run.count - 1);
-        const v = phraseView(s.phrases[n]!, s.tried[id]![n] ?? [], false);
+        const p = s.phrases[n];
+        if (!p) return [id, { filled: [], crows: 0 }];
+        const v = phraseView(p, s.tried[id]![n] ?? [], false);
         return [
           id,
           { filled: v.words.map((w) => w.map((c) => c !== null)), crows: v.misses.length },
@@ -123,14 +161,17 @@ function result(s: ScarecrowState, early: boolean) {
   const seen = Math.max(0, ...s.run.players.map((id) => boardOf(s.run, id)));
   const phrases = s.phrases.slice(0, Math.max(seen, early ? 0 : s.run.count)).map((p, n) => ({
     text: p.text,
-    kind: KINDS[p.kind] as string,
+    kind: p.kind ? (KINDS[p.kind] as string) : '',
+    ...(s.setting ? { setter: s.run.players[n % s.run.players.length]! } : {}),
     crows: Object.fromEntries(
       s.run.players.map((id) => [
         id,
-        s.run.done[id]![n]?.won ? missesIn(p.text, s.tried[id]![n]!).length : null,
+        s.run.done[id]![n]?.won ? missesIn(p.text, s.tried[id]![n] ?? []).length : null,
       ]),
     ),
   }));
+  // Nobody guesses their own phrase.
+  for (const p of phrases) if (p.setter) delete p.crows[p.setter];
   const facts: { label: string; text: string; playerIds?: string[]; tone?: 'good' | 'bad' }[] = [];
   for (const p of phrases)
     for (const [id, crows] of Object.entries(p.crows))
@@ -144,7 +185,9 @@ function result(s: ScarecrowState, early: boolean) {
   const wrong = new Map<string, number>();
   for (const id of s.run.players)
     s.tried[id]!.forEach((tried, n) =>
-      missesIn(s.phrases[n]!.text, tried).forEach((c) => wrong.set(c, (wrong.get(c) ?? 0) + 1)),
+      missesIn(s.phrases[n]!.text, tried ?? []).forEach((c) =>
+        wrong.set(c, (wrong.get(c) ?? 0) + 1),
+      ),
     );
   const worst = [...wrong].sort((a, b) => b[1] - a[1])[0];
   if (worst && worst[1] > 2)
@@ -153,7 +196,7 @@ function result(s: ScarecrowState, early: boolean) {
       text: `${worst[0].toUpperCase()} brought ${worst[1]} crows, more than any other letter.`,
       tone: 'bad',
     });
-  return runResult(s.run, {
+  const base = runResult(s.run, {
     unit: 'phrase',
     early,
     reveal: { phrases } satisfies ScarecrowReveal,
@@ -166,7 +209,7 @@ function result(s: ScarecrowState, early: boolean) {
               rows: s.run.players.map((playerId) => ({
                 playerId,
                 value: s.tried[playerId]!.reduce(
-                  (n, tried, i) => n + missesIn(s.phrases[i]!.text, tried).length,
+                  (n, tried, i) => n + missesIn(s.phrases[i]!.text, tried ?? []).length,
                   0,
                 ),
               })),
@@ -175,7 +218,25 @@ function result(s: ScarecrowState, early: boolean) {
         }
       : {}),
   });
+  return s.setting ? turnsResult(s.run, base) : base;
 }
+
+/** Puts a phrase in play for everyone but the setter. */
+const withPhrase = (s: ScarecrowState, p: Phrase, clue: string, now: number): ScarecrowState => ({
+  ...s,
+  phrases: [...s.phrases, p],
+  setting: startGuessing(s.setting!, clue, now),
+});
+
+/** Ends the turn and hands it to the next player, unless that was the last one. */
+function nextTurn(s: ScarecrowState, now: number): ScarecrowState {
+  const n = boardFor(s, s.setting!.setter);
+  const { run, last } = closeTurn(s.run, s.setting!, s.phrases[n]!.text, n, now, pointsFor);
+  return { ...s, run, last, setting: run.over ? s.setting! : openTurn(run, n + 1, now) };
+}
+
+const bankPhrase = (s: ScarecrowState, rng: Rng): Phrase =>
+  rng.pick(phrasesOf('any').filter((p) => !s.phrases.some((q) => q.text === p.text)));
 
 /** Milliseconds a bot thinks before each letter. */
 function botWait(level: BotLevel, key: string): number {
@@ -194,17 +255,40 @@ export const scarecrow: GameModule<
   meta,
   optionsSchema,
   actionSchema,
-  defaultOptions: (n) => ({ phrases: n === 1 ? 1 : 3, kind: 'any' }),
+  defaultOptions: (n) => ({ from: 'list', turns: 1, phrases: n === 1 ? 1 : 3, kind: 'any' }),
 
-  setup: ({ playerIds, options, rng, now }) => ({
-    run: startRun(playerIds, options.phrases, now, 90_000),
-    phrases: rng.shuffle(phrasesOf(options.kind)).slice(0, options.phrases),
-    tried: Object.fromEntries(playerIds.map((id) => [id, []])),
-  }),
+  validateOptions: (o, n) =>
+    o.from === 'players' && n < 2 ? 'Taking turns needs at least two players.' : null,
+
+  setup({ playerIds, options, rng, now }) {
+    const tried = Object.fromEntries(playerIds.map((id) => [id, []]));
+    if (options.from === 'players') {
+      const run = startRun(rng.shuffle(playerIds), playerIds.length * options.turns, now);
+      return { run, phrases: [], tried, setting: openTurn(run, 0, now) };
+    }
+    return {
+      run: startRun(playerIds, options.phrases, now, 90_000),
+      phrases: rng.shuffle(phrasesOf(options.kind)).slice(0, options.phrases),
+      tried,
+    };
+  },
 
   getPlayerView(s, me) {
     const board = boardOf(s.run, me);
     const mine = s.tried[me] ?? [];
+    if (s.setting) {
+      const p = s.phrases[board];
+      // The setter sees their own phrase; a guesser sees it whole once they're through.
+      const over = me === s.setting.setter || s.setting.out[me] !== undefined;
+      return {
+        ...tableView(s),
+        me,
+        board,
+        since: s.setting.since,
+        phrase: p && !s.run.over ? phraseView(p, mine[board] ?? [], over) : null,
+        finished: [],
+      };
+    }
     return {
       ...tableView(s),
       me,
@@ -216,8 +300,21 @@ export const scarecrow: GameModule<
   },
   getTableView: tableView,
 
-  applyAction(s, id, action, _rng, now) {
-    checkTurn(s.run, id, action.board);
+  applyAction(s, id, action, rng, now) {
+    if (action.type === 'set') {
+      if (!s.setting) throw new GameError('NO_TURNS', 'The phrases come from the list this time.');
+      checkSetter(s.run, s.setting, id, action.board !== boardFor(s, id));
+      if (action.text === undefined) {
+        const p = bankPhrase(s, rng);
+        return withPhrase(s, p, KINDS[p.kind!], now);
+      }
+      const text = tidy(action.text);
+      const problem = phraseProblem(text);
+      if (problem) throw new GameError('BAD_PHRASE', problem);
+      return withPhrase(s, { text }, action.clue?.trim().replace(/\s+/g, ' ') ?? '', now);
+    }
+    if (s.setting) checkGuesser(s.run, s.setting, id, action.board !== boardFor(s, id));
+    else checkTurn(s.run, id, action.board);
     const mine = s.tried[id]!;
     const before = mine[action.board] ?? [];
     if (before.includes(action.letter))
@@ -228,6 +325,12 @@ export const scarecrow: GameModule<
     const crows = missesIn(text, next).length;
     const won = solved(text, next);
     if (!won && crows < CROWS) return { ...s, tried };
+    if (s.setting) {
+      const out = { ...s.setting.out, [id]: { won, crows, at: now } };
+      const limitAt = Math.min(s.setting.limitAt, now + HURRY_MS);
+      const on = { ...s, tried, setting: { ...s.setting, out, limitAt } };
+      return guessersOf(s.run, s.setting).every((x) => out[x]) ? nextTurn(on, now) : on;
+    }
     const n = action.board + 1;
     return {
       ...s,
@@ -249,25 +352,53 @@ export const scarecrow: GameModule<
     };
   },
 
-  nextTimer: (s) => runTimer(s.run),
-  onTimer: (s, timer, _rng, now) => {
+  nextTimer: (s) =>
+    s.setting
+      ? s.run.over
+        ? null
+        : { id: `${s.setting.stage}${boardFor(s, s.setting.setter)}`, at: s.setting.limitAt }
+      : runTimer(s.run),
+  onTimer: (s, timer, rng, now) => {
+    if (s.setting) {
+      const due = `${s.setting.stage}${boardFor(s, s.setting.setter)}`;
+      if (s.run.over || timer !== due || now < s.setting.limitAt) return s;
+      if (s.setting.stage === 'guess') return nextTurn(s, now);
+      const p = bankPhrase(s, rng);
+      return withPhrase(s, p, KINDS[p.kind!], now);
+    }
     const run = closeRun(s.run, timer, now);
     return run === s.run ? s : { ...s, run };
   },
-  waitingOn: (s) => runWaiting(s.run),
-  announce: (prev, next) =>
-    announceRun(
+  waitingOn: (s) =>
+    !s.setting
+      ? runWaiting(s.run)
+      : s.run.over
+        ? []
+        : s.setting.stage === 'write'
+          ? [s.setting.setter]
+          : guessersOf(s.run, s.setting).filter((id) => !s.setting!.out[id]),
+  announce(prev, next) {
+    if (next.setting)
+      return prev?.setting ? [] : [`Take turns putting in a phrase. ${CROWS} crows and it's lost.`];
+    return announceRun(
       prev?.run ?? null,
       next.run,
       `${plural(next.run.count, 'phrase')} to find before ${CROWS} crows land.`,
-    ),
+    );
+  },
   getResult: (s) => (s.run.over ? result(s, false) : null),
   partialResult: (s) => result(s, !s.run.over),
 
   botDelayMs: 1200,
   bot({ view, playerId, now, level, rng }) {
     const p = view.phrase;
-    if (view.run.over || !p) return null;
+    if (view.run.over) return null;
+    const turn = view.setting;
+    if (turn?.stage === 'write')
+      return turn.setter === playerId && now > turn.since + botWait(level, `${playerId}:${turn.n}`)
+        ? { type: 'set', board: view.board }
+        : null;
+    if (!p || p.answer !== undefined) return null;
     const tried = [...p.hits, ...p.misses];
     let due = view.since;
     for (let i = 0; i <= tried.length; i++)

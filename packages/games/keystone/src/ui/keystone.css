@@ -1,23 +1,27 @@
 /*
- * Keystone: masonry in four flat colors. Pale stone against an ocher sky, one red keystone, and a
- * doorway dark enough to read a word in. At night the sky is dark and the light is on inside.
+ * Keystone: a carved stone gate with a red keystone, against a tapestry sown with flowers. By day the
+ * cloth is pale green and at night it's nearly black. All the game's colors are in this block.
  */
 .kst {
-  --kst-sky: #f3b13c;
-  --kst-stone: #fdf3df;
-  --kst-key: #c9302c;
-  --kst-on-key: #fff6e6;
-  --kst-door: #2a1a1f;
-  --kst-in: #fdf3df;
-  --kst-in-key: #ff7d6b;
-  --kst-line: #2a1a1f;
-  --kst-text: #2a1a1f;
-  --kst-ground: #2a1a1f;
-  --kst-on-ground: #fdf3df;
-  --ink: var(--kst-text);
-  --ink-2: #6a4a2c;
-  --rule: #2a1a1f33;
-  color: var(--kst-text);
+  --kst-sky: #cedcd2;
+  --kst-stone: #dec7a5;
+  --kst-key: #a4392a;
+  --kst-on-key: #fff6ec;
+  --kst-door: #1b2a2a;
+  --kst-in: #f7eedd;
+  --kst-in-key: #f0907d;
+  --kst-line: #22302f;
+  --kst-text: #29201f;
+  --kst-on-ground: #f7eedd;
+  --kst-panel: #e3ebe2;
+  --kst-on-sky: #182d2d;
+  --kst-art: url('/games/keystone/field-day.webp');
+  --kst-lamp: 1;
+  --kst-face: var(--ff-fell), var(--font-display);
+  --ink: var(--kst-on-sky);
+  --ink-2: #3f5450;
+  --rule: #182d2d33;
+  color: var(--kst-on-sky);
   font-family: var(--font-body);
   user-select: none;
   -webkit-user-select: none;
@@ -25,27 +29,31 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .kst {
-    --kst-sky: #2b2130;
-    --kst-stone: #cdbfae;
-    --kst-door: #f3b13c;
-    --kst-in: #2a1a1f;
-    --kst-in-key: #8f1512;
-    --kst-line: #1b141f;
-    --kst-ground: #1b141f;
-    --kst-on-sky: #f6e7cf;
-    --ink-2: #cdb9a0;
+    --kst-sky: #132827;
+    --kst-stone: #b99f85;
+    --kst-key: #8e3028;
+    --kst-door: #0b1615;
+    --kst-line: #0b1615;
+    --kst-panel: #1c3533;
+    --kst-on-sky: #e2ebde;
+    --kst-art: url('/games/keystone/field-night.webp');
+    --kst-lamp: 0.82;
+    --ink-2: #b9cabb;
+    --rule: #e2ebde33;
   }
 }
 :root[data-theme='dark'] .kst {
-  --kst-sky: #2b2130;
-  --kst-stone: #cdbfae;
-  --kst-door: #f3b13c;
-  --kst-in: #2a1a1f;
-  --kst-in-key: #8f1512;
-  --kst-line: #1b141f;
-  --kst-ground: #1b141f;
-  --kst-on-sky: #f6e7cf;
-  --ink-2: #cdb9a0;
+  --kst-sky: #132827;
+  --kst-stone: #b99f85;
+  --kst-key: #8e3028;
+  --kst-door: #0b1615;
+  --kst-line: #0b1615;
+  --kst-panel: #1c3533;
+  --kst-on-sky: #e2ebde;
+  --kst-art: url('/games/keystone/field-night.webp');
+  --kst-lamp: 0.82;
+  --ink-2: #b9cabb;
+  --rule: #e2ebde33;
 }
 .kst--phone {
   container: kst / size;
@@ -56,7 +64,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--kst-sky);
+  background: var(--kst-sky) var(--kst-art) center top / 340px;
 }
 
 /* ── Score and clock ───────────────────────────────────────────────────── */
@@ -108,7 +116,7 @@
 /* ── The arch ──────────────────────────────────────────────────────────── */
 .kst-scene {
   flex: 0 1 auto;
-  aspect-ratio: 400 / 336;
+  aspect-ratio: 826 / 690;
   min-height: 0;
   padding: 10px 10px 0;
   display: flex;
@@ -122,24 +130,20 @@
 .kst-door {
   fill: var(--kst-door);
 }
-.kst-pier rect,
+.kst-masonry {
+  filter: brightness(var(--kst-lamp));
+}
 .kst-stone path {
-  fill: var(--kst-stone);
-  stroke: var(--kst-line);
-  stroke-width: 4;
-  stroke-linejoin: round;
+  fill: transparent;
 }
 .kst-stone text {
-  font: 900 56px var(--font-plaque);
+  font: 400 104px var(--kst-face);
   fill: var(--kst-text);
   pointer-events: none;
 }
-.kst-stone.is-key path {
-  fill: var(--kst-key);
-}
 .kst-stone.is-key text {
   fill: var(--kst-on-key);
-  font-size: 68px;
+  font-size: 136px;
 }
 .kst-stone[role='button'] {
   cursor: pointer;
@@ -148,7 +152,15 @@
   -webkit-tap-highlight-color: transparent;
 }
 .kst-stone:focus-visible path {
+  stroke: var(--kst-key);
   stroke-width: 9;
+}
+.kst-stone.is-key:focus-visible path {
+  stroke: var(--kst-on-key);
+}
+/* The stone gives under a thumb: its face darkens as the letter sinks. */
+.kst-stone:active path {
+  fill: #29201f33;
 }
 @keyframes kst-hit-0 {
   30% {
@@ -167,12 +179,12 @@
   animation: kst-hit-1 170ms var(--ease-out);
 }
 .kst-stone {
-  transform-origin: 200px 214px;
+  transform-origin: 448px 480px;
 }
 .kst-word,
 .kst-said {
-  font-family: var(--font-plaque);
-  font-weight: 900;
+  font-family: var(--kst-face);
+  font-weight: 400;
   fill: var(--kst-in);
 }
 .kst-word .is-key {
@@ -243,8 +255,7 @@
   padding: 0 11px;
   background: var(--kst-stone);
   color: var(--kst-text);
-  font: 800 20px/1 var(--font-plaque);
-  letter-spacing: 0.02em;
+  font: 400 22px/1 var(--kst-face);
 }
 @keyframes kst-lay {
   from {
@@ -280,8 +291,8 @@
   min-height: 58px;
   border: 0;
   border-radius: 0;
-  background: var(--kst-sky);
-  color: var(--kst-on-sky, var(--kst-text));
+  background: var(--kst-panel);
+  color: var(--kst-on-sky);
   font: 800 23px/1 var(--font-plaque);
   cursor: pointer;
   touch-action: manipulation;
@@ -292,7 +303,7 @@
 }
 .kst-keys button:disabled {
   cursor: default;
-  background: color-mix(in srgb, var(--kst-sky) 82%, var(--kst-line));
+  background: color-mix(in srgb, var(--kst-panel) 86%, var(--kst-line));
   color: color-mix(in srgb, currentColor 55%, transparent);
 }
 @keyframes kst-hurry {
@@ -330,8 +341,8 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--kst-sky);
-  color: var(--kst-on-sky, var(--kst-text));
+  background: var(--kst-sky) var(--kst-art) center top / 420px;
+  color: var(--kst-on-sky);
 }
 .kst-gate {
   position: relative;
@@ -421,6 +432,18 @@
 }
 .kst-tv {
   flex-direction: row;
+}
+.kst-walls p {
+  background: var(--kst-panel);
+}
+.kst-head,
+.kst-field {
+  background: var(--kst-panel);
+}
+.kst-field {
+  margin: 0;
+  padding-block: 8px;
+  border-bottom: 2px solid var(--kst-line);
 }
 .kst-tv .kst-gate {
   flex: 0 0 40%;

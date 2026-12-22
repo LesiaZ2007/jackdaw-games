@@ -15,6 +15,7 @@ import { boardOf, finished, pointsOf, ranking, tookOf } from '@jackdaw/race';
 import { columnsFor, LastCall, place, useTick } from '@jackdaw/race/ui';
 import type { ScarecrowTableView } from '../rules';
 import { breakLines, Fence, Letter } from './parts';
+import { Before } from './turns';
 import './scarecrow.css';
 
 /** Everyone's field: which places they've filled and the crows on their fence, never a letter. */
@@ -27,7 +28,9 @@ function Fields({
   players: ScreenPlayer[];
   reactions: Reaction[];
 }) {
-  const order = ranking(t.run);
+  const s = t.setting;
+  // Nobody guesses their own phrase, so the setter has no field.
+  const order = ranking(t.run).filter((id) => id !== s?.setter);
   // A field is wide and low, so it takes fewer columns than a tall board would.
   const cols =
     order.length <= 2 ? 1 : order.length <= 8 ? 2 : Math.min(3, columnsFor(order.length));
@@ -39,8 +42,8 @@ function Fields({
       {order.map((id, i) => {
         const p = players.find((x) => x.id === id);
         const { filled, crows } = t.progress[id]!;
-        const done = finished(t.run, id);
-        const entry = done ? t.run.done[id]!.at(-1) : undefined;
+        const done = s ? s.out[id] !== undefined : finished(t.run, id);
+        const entry = s ? s.out[id] : done ? t.run.done[id]!.at(-1) : undefined;
         const lines = breakLines(
           filled.map((w) => w.length),
           8,
@@ -54,11 +57,17 @@ function Fields({
               </span>
               <b>{p?.name ?? 'Someone'}</b>
               <span>
-                {done
-                  ? `${place(i)}, ${clockMs(tookOf(t.run, id))}`
-                  : t.run.count > 1
-                    ? `${boardOf(t.run, id) + 1} of ${t.run.count}`
-                    : ''}
+                {s
+                  ? entry
+                    ? entry.won
+                      ? 'Found it'
+                      : 'Lost it'
+                    : ''
+                  : done
+                    ? `${place(i)}, ${clockMs(tookOf(t.run, id))}`
+                    : t.run.count > 1
+                      ? `${boardOf(t.run, id) + 1} of ${t.run.count}`
+                      : ''}
               </span>
               <strong>{pointsOf(t.run, id)}</strong>
             </header>
@@ -86,7 +95,7 @@ function Fields({
               ))}
             </div>
             <Fence
-              key={boardOf(t.run, id)}
+              key={s ? s.n : boardOf(t.run, id)}
               crows={crows}
               gone={entry ? (entry.won ? 'won' : undefined) : undefined}
             />
@@ -98,11 +107,11 @@ function Fields({
 }
 
 const Title = () => (
-  <span className="scw-title" role="img" aria-label="Scarecrow">
-    {[...'scarecrow'].map((c, i) => (
+  <span className="scw-title" role="img" aria-label="Hangman">
+    {[...'hangman'].map((c, i) => (
       <span key={i} className="scw-place">
-        {i === 2 || i === 7 ? (
-          <i className={`scw-crow${i === 7 ? ' is-flipped' : ''}`} />
+        {i === 1 || i === 5 ? (
+          <i className={`scw-crow${i === 5 ? ' is-flipped' : ''}`} />
         ) : (
           <Letter c={c} />
         )}
@@ -111,7 +120,43 @@ const Title = () => (
   </span>
 );
 
-export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...props }) => {
+/** Taking turns on the TV: who is choosing, then everyone's fields filling up. */
+const TvTurns: GameUi['TvScreen'] = ({ tableView, reactions, now, ...props }) => {
+  const t = tableView as ScarecrowTableView;
+  const s = t.setting!;
+  const players = props.players as ScreenPlayer[];
+  const setter = players.find((p) => p.id === s.setter);
+  const name = setter?.name ?? 'Someone';
+  const writing = s.stage === 'write' && !t.run.over;
+  useTick();
+  return (
+    <div className="scw scw-tv">
+      <header className="scw-tv__head">
+        <Title />
+        <span className="scw-tv__clue">
+          {writing ? '' : `${name}’s phrase${s.clue ? `: ${s.clue}` : ''}`}
+        </span>
+        <b>{clockMs(Math.max(0, s.limitAt - now()))}</b>
+      </header>
+      {writing ? (
+        <div className="scw-tv__write">
+          <p>
+            {setter && <Token avatar={setter.avatar} size={96} />}
+            {name} is choosing a phrase
+          </p>
+          {t.last && <Before last={t.last} players={players} />}
+        </div>
+      ) : (
+        <Fields t={t} players={players} reactions={reactions} />
+      )}
+    </div>
+  );
+};
+
+export const TvScreen: GameUi['TvScreen'] = (props) =>
+  (props.tableView as ScarecrowTableView).setting ? <TvTurns {...props} /> : <TvRace {...props} />;
+
+const TvRace: GameUi['TvScreen'] = ({ tableView, reactions, now, ...props }) => {
   const t = tableView as ScarecrowTableView;
   const players = props.players as ScreenPlayer[];
   useTick();
@@ -152,14 +197,18 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
   now,
 }) => {
   const t = tableView as ScarecrowTableView;
+  const writing = t.setting?.stage === 'write' && !t.run.over;
   useTick();
   return (
     <div className="scw scw--phone scw-watch">
       <header className="scw-head">
-        <b>Watching</b>
+        <b>{writing ? 'Choosing a phrase' : 'Watching'}</b>
         <LastCall run={t.run} now={now} />
-        <time>{clockMs(now() - t.run.startedAt)}</time>
+        <time>
+          {clockMs(t.setting ? Math.max(0, t.setting.limitAt - now()) : now() - t.run.startedAt)}
+        </time>
       </header>
+      {writing && t.last && <Before last={t.last} players={players as ScreenPlayer[]} />}
       <Fields t={t} players={players as ScreenPlayer[]} reactions={reactions} />
     </div>
   );

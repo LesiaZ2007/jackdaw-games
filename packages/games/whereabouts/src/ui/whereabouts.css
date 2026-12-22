@@ -1,15 +1,21 @@
 /*
- * Whereabouts: an airline's route map in two inks. The sea is vermilion, the land is bare paper, and
- * everything else is black. In the dark it's the night flight. All the game's colors are here.
+ * Whereabouts: an old sea chart, with a compass, ships and a serpent in the empty seas and a
+ * graduated edge. By day the water is pale blue and the land bare parchment; at night it's a chart
+ * read by lamplight. All the game's colors are here.
  */
 .wha {
-  --wha-sea: #ee4b2b;
-  --wha-land: #ffe3d0;
-  --wha-ink: #1b1210;
-  --wha-paper: #fff6ee;
+  --wha-sea: #a9cdd8;
+  --wha-shoal: #c6dfe4;
+  --wha-land: #e6dcc0;
+  --wha-ink: #15303f;
+  --wha-paper: #e9f0ec;
+  --wha-mark: #99372d;
+  --wha-line: #15303f24;
+  --wha-seas: 0.8;
+  --wha-face: var(--ff-fell), var(--font-display);
   --ink: var(--wha-ink);
-  --ink-2: #5a4640;
-  --rule: #1b121033;
+  --ink-2: #3c5766;
+  --rule: #15303f33;
   color: var(--wha-ink);
   font-family: var(--font-body);
   user-select: none;
@@ -18,21 +24,29 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .wha {
-    --wha-sea: #2a0f12;
-    --wha-land: #b03a24;
-    --wha-ink: #ffe9da;
-    --wha-paper: #170809;
-    --ink-2: #d9b5a5;
-    --rule: #ffe9da33;
+    --wha-sea: #1b3d55;
+    --wha-shoal: #2c5570;
+    --wha-land: #5f7a70;
+    --wha-ink: #f0ead8;
+    --wha-paper: #101d2e;
+    --wha-mark: #ffab8d;
+    --wha-line: #dde9f026;
+    --wha-seas: 0.55;
+    --ink-2: #b9cbd6;
+    --rule: #f0ead833;
   }
 }
 :root[data-theme='dark'] .wha {
-  --wha-sea: #2a0f12;
-  --wha-land: #b03a24;
-  --wha-ink: #ffe9da;
-  --wha-paper: #170809;
-  --ink-2: #d9b5a5;
-  --rule: #ffe9da33;
+  --wha-sea: #1b3d55;
+  --wha-shoal: #2c5570;
+  --wha-land: #5f7a70;
+  --wha-ink: #f0ead8;
+  --wha-paper: #101d2e;
+  --wha-mark: #ffab8d;
+  --wha-line: #dde9f026;
+  --wha-seas: 0.55;
+  --ink-2: #b9cbd6;
+  --rule: #f0ead833;
 }
 .wha--phone,
 .wha-tv {
@@ -76,6 +90,57 @@
 .wha-land {
   fill: var(--wha-land);
 }
+.wha-shoal {
+  fill: none;
+  stroke: var(--wha-shoal);
+  stroke-linejoin: round;
+}
+.wha-grid,
+.wha-winds {
+  fill: none;
+  stroke: var(--wha-line);
+}
+.wha-seas image {
+  opacity: var(--wha-seas);
+}
+/* The edge of the chart, marked off in degrees */
+.wha-map::after {
+  --step: 34px;
+  --band: 7px;
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1.5px solid var(--wha-ink);
+  background:
+    repeating-linear-gradient(
+        90deg,
+        var(--wha-ink) 0 var(--step),
+        var(--wha-paper) 0 calc(2 * var(--step))
+      )
+      top / 100% var(--band),
+    repeating-linear-gradient(
+        90deg,
+        var(--wha-paper) 0 var(--step),
+        var(--wha-ink) 0 calc(2 * var(--step))
+      )
+      bottom / 100% var(--band),
+    repeating-linear-gradient(
+        var(--wha-ink) 0 var(--step),
+        var(--wha-paper) 0 calc(2 * var(--step))
+      )
+      left / var(--band) 100%,
+    repeating-linear-gradient(
+        var(--wha-paper) 0 var(--step),
+        var(--wha-ink) 0 calc(2 * var(--step))
+      )
+      right / var(--band) 100%;
+  background-repeat: no-repeat;
+}
+.wha-tv .wha-map::after {
+  --step: 64px;
+  --band: 12px;
+}
 .wha-lake {
   fill: var(--wha-sea);
 }
@@ -85,8 +150,9 @@
 }
 .wha-zoom {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
+  right: 18px;
+  bottom: 18px;
+  z-index: 1;
   display: grid;
   cursor: default;
 }
@@ -139,9 +205,16 @@
   top: calc(var(--y) - 11px);
   width: 22px;
   height: 22px;
-  border: 6px solid var(--wha-ink);
+  border: 6px solid var(--wha-mark);
   border-radius: 50%;
   background: var(--wha-paper);
+  animation: wha-drop 260ms cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+@keyframes wha-drop {
+  from {
+    transform: translateY(-26px) scale(1.7);
+    opacity: 0;
+  }
 }
 .wha-cross span {
   position: absolute;
@@ -150,11 +223,11 @@
   color: var(--wha-paper);
 }
 .wha-cross span:nth-of-type(1) {
-  left: 0;
+  left: 8px;
   top: calc(var(--y) - 10px);
 }
 .wha-cross span:nth-of-type(2) {
-  top: 0;
+  top: 8px;
   left: calc(var(--x) - 18px);
 }
 /* ── Routes ────────────────────────────────────────────────────────────── */
@@ -164,11 +237,16 @@
   stroke-width: 2;
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
+}
+.wha-routes path.is-other {
   animation: wha-fly 1100ms cubic-bezier(0.5, 0, 0.2, 1) backwards;
-  animation-delay: calc(450ms + var(--i) * 90ms);
+  animation-delay: calc(150ms + var(--i) * 90ms);
 }
 .wha-routes path.is-me {
   stroke-width: 4;
+}
+.wha-routes path.is-me:not(.is-other) {
+  stroke: var(--wha-mark);
 }
 @keyframes wha-fly {
   from {
@@ -186,20 +264,73 @@
   left: 0;
   top: 0;
 }
-.wha-place i {
-  --d: 26px;
+/* X marks the spot */
+.wha-place svg {
+  --d: 34px;
   position: absolute;
   left: calc(var(--d) / -2);
   top: calc(var(--d) / -2);
   width: var(--d);
   height: var(--d);
-  border: calc(var(--d) * 0.27) solid var(--wha-ink);
-  border-radius: 50%;
-  background: var(--wha-paper);
-  animation: wha-land 420ms cubic-bezier(0.2, 1.6, 0.4, 1) 300ms backwards;
+  overflow: visible;
+  fill: none;
+  stroke: var(--wha-mark);
+  stroke-width: 5.5;
+  paint-order: stroke;
+  filter: drop-shadow(0 0 0 var(--wha-paper));
+  animation: wha-land 420ms cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
 }
-.wha-tv .wha-place i {
-  --d: 40px;
+.wha-tv .wha-place svg {
+  --d: 56px;
+}
+.wha-ship {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.wha-ship i {
+  position: absolute;
+  left: -38px;
+  top: -58px;
+  width: 76px;
+  height: 55px;
+  background: url('/games/whereabouts/ship.webp') center / contain no-repeat;
+  animation: wha-swell 900ms ease-in-out infinite alternate;
+  transform-origin: 50% 100%;
+  transition:
+    scale 400ms,
+    translate 400ms;
+}
+.wha-ship.is-west i {
+  scale: -1 1;
+}
+/* Once it's in, it lies above the mark, clear of the pins nearby. */
+.wha-ship.is-moored i {
+  translate: 0 -10px;
+  scale: 0.7;
+}
+.wha-ship.is-moored.is-west i {
+  scale: -0.7 0.7;
+}
+@keyframes wha-swell {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+/* The distance isn't told before the ship gets there. */
+.is-sailing .wha-off > *,
+.is-sailing .wha-best,
+.is-sailing.is-show .wha-ask em {
+  animation: wha-tell 300ms 2800ms backwards;
+}
+@keyframes wha-tell {
+  from {
+    opacity: 0;
+  }
 }
 @keyframes wha-land {
   from {
@@ -224,11 +355,9 @@
   font: 700 16px/1.2 var(--font-body);
 }
 .wha-name {
-  --h: min(calc(168cqw / var(--len)), 84px, calc(112px / var(--lines)));
+  --h: min(calc(172cqw / var(--len)), 62px, calc(92px / var(--lines)));
   display: block;
-  font: 900 var(--h) / 0.9 var(--font-plaque);
-  text-transform: uppercase;
-  letter-spacing: -0.005em;
+  font: 400 var(--h) / 0.98 var(--wha-face);
 }
 .wha-name span {
   display: block;
@@ -260,8 +389,8 @@
   background: var(--wha-ink);
 }
 .wha-clock.is-short {
-  background: var(--wha-paper);
-  color: var(--wha-ink);
+  background: var(--wha-mark);
+  color: var(--wha-paper);
   animation: wha-tick 1s infinite;
   transform-origin: 100% 0;
 }
@@ -431,8 +560,7 @@
   border-top: calc(2 * var(--s)) solid var(--wha-ink);
 }
 .wha-reveal b {
-  font: 900 calc(26 * var(--s)) / 0.95 var(--font-plaque);
-  text-transform: uppercase;
+  font: 400 calc(27 * var(--s)) / 1 var(--wha-face);
 }
 .wha-reveal li > span:nth-child(2) {
   grid-row: 2;
@@ -468,5 +596,6 @@
   .wha *::after {
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

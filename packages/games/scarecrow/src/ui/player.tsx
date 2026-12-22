@@ -1,26 +1,20 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { clockMs, useMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import { finished, pointsOf, ranking, tookOf } from '@jackdaw/race';
 import { LastCall, Lanes, LaterVerdict, place, useTick } from '@jackdaw/race/ui';
-import type { PhraseView, ScarecrowAction, ScarecrowPlayerView } from '../rules';
-import { Fence, Letter, Phrase } from './parts';
+import type { ScarecrowAction, ScarecrowPlayerView } from '../rules';
+import { Keys } from './keys';
+import { Fence, Phrase, spoken } from './parts';
+import { Turns } from './turns';
 import './scarecrow.css';
 
-const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+export const PlayerScreen: GameUi['PlayerScreen'] = (props) =>
+  (props.view as ScarecrowPlayerView).setting ? <Turns {...props} /> : <Race {...props} />;
 
-const spoken = (p: PhraseView) =>
-  p.words.map((w) => w.map((c) => c?.toUpperCase() ?? 'blank').join(' ')).join(', ');
-
-/** Scarecrow on a phone: the phrase on its rules, the fence below it, and the letters. */
-export const PlayerScreen: GameUi['PlayerScreen'] = ({
-  view,
-  sendAction,
-  now,
-  reactions,
-  ...props
-}) => {
+/** Hangman on a phone: the phrase on its rules, the fence below it, and the letters. */
+const Race: GameUi['PlayerScreen'] = ({ view, sendAction, now, reactions, ...props }) => {
   const v = view as ScarecrowPlayerView;
   const players = props.players as ScreenPlayer[];
   const solo = v.run.players.length === 1;
@@ -47,20 +41,6 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     },
     [live, sent, sendAction, v.board, v.phrase],
   );
-  const keys = useRef(say);
-  useEffect(() => {
-    keys.current = say;
-  });
-  useEffect(() => {
-    const on = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || !/^[a-z]$/i.test(e.key)) return;
-      if ((e.target as HTMLElement | null)?.closest('input, textarea, select, dialog')) return;
-      void keys.current(e.key.toLowerCase());
-    };
-    window.addEventListener('keydown', on);
-    return () => window.removeEventListener('keydown', on);
-  }, []);
-
   return (
     <div className="scw scw--phone">
       <div className={`scw-main${solo ? ' is-solo' : ''}`}>
@@ -84,30 +64,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           crows={showing.misses.length}
           gone={over ? (showing.won ? 'won' : 'lost') : undefined}
         />
-        {live && (
-          <div className="scw-keys" aria-label="Letters">
-            {ROWS.map((row) => (
-              <div key={row}>
-                {[...row].map((c) => {
-                  const hit = showing.hits.includes(c);
-                  const miss = showing.misses.includes(c);
-                  return (
-                    <button
-                      key={c}
-                      type="button"
-                      className={`scw-key${hit ? ' is-hit' : miss ? ' is-miss' : ''}${sent?.letter === c ? ' is-sent' : ''}`}
-                      disabled={hit || miss}
-                      onClick={() => void say(c)}
-                      aria-label={hit ? `${c}, in it` : miss ? `${c}, not in it` : c}
-                    >
-                      <Letter c={c} />
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        )}
+        {live && <Keys phrase={showing} sent={sent?.letter} say={(c) => void say(c)} />}
         {doneAll && (
           <ol className="scw-said" aria-label="Your phrases">
             {v.finished.map((f, i) => (

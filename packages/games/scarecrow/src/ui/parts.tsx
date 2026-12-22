@@ -1,6 +1,10 @@
 import type { CSSProperties } from 'react';
 import { WOOD } from '@jackdaw/ui/wood';
-import { CROWS } from '../rules';
+import { CROWS, type PhraseView } from '../rules';
+
+/** A phrase read aloud, blanks and all. */
+export const spoken = (p: PhraseView) =>
+  p.words.map((w) => w.map((c) => c?.toUpperCase() ?? 'blank').join(' ')).join(', ');
 
 /** One letter of heavy wood type, standing on its rule. */
 export function Letter({ c }: { c: string }) {

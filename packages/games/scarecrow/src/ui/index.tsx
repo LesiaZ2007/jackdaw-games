@@ -5,7 +5,7 @@ import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
 import { TvScreen, WatchScreen } from './tv';
 
-/** Scarecrow: heavy type on rules across a mustard field, and the crows. It uses Jackdaw's lobby. */
+/** Hangman: heavy type on rules across a misty field, and the crows. It uses Jackdaw's lobby. */
 export const scarecrowUi: GameUi = {
   art: { band: 'sable', field: 'semee', glyph: 'crow' },
   about: {
@@ -14,26 +14,32 @@ export const scarecrowUi: GameUi = {
     pictures: [
       {
         src: '/games/scarecrow/phone.webp',
-        alt: 'Scarecrow on a phone: a phrase in heavy black type on a mustard field, with the letters below.',
+        alt: 'Hangman on a phone: a phrase in heavy type over a misty field, with the letters below.',
       },
       {
         src: '/games/scarecrow/desktop.webp',
-        alt: 'Scarecrow on a laptop: a phrase in heavy black type on a mustard field, with the letters below.',
+        alt: 'Hangman on a laptop: a phrase in heavy type over a misty field, with the letters below.',
         desktop: true,
       },
     ],
     steps: [
-      'The host picks how many phrases to play and what they’re about.',
+      'The host picks where phrases come from: the list, or the players, one at a time.',
       'Tap a letter. If it’s in the phrase, it goes in everywhere it belongs.',
       'If it isn’t, a crow lands on the fence. Seven crows and the phrase is theirs.',
       'A phrase found with no crows is worth 7 points, and one less for each crow.',
-      'Most points wins, and speed breaks a tie. Once someone finishes, the rest have a minute and a half.',
+      'Taking turns, whoever chose the phrase scores the crows an average guesser drew, but nothing if nobody finds it.',
+      'Most points wins. With the list, speed breaks a tie, and once someone finishes the rest have a minute and a half.',
     ],
     credit:
       'After the old pencil game Hangman. The crow is from an 18th-century plate by François-Nicolas Martinet. Lettering drawn from Alfa Slab One by JM Solé.',
   },
   optionHelp: {
-    phrases: 'Everyone gets the same phrases, in the same order.',
+    from: {
+      list: 'Everyone races through the same phrases.',
+      players: 'One player puts in a phrase and everyone else guesses it.',
+    },
+    turns: 'How many phrases each player puts in, when players choose them.',
+    phrases: 'From the list: everyone gets the same ones, in the same order.',
     kind: {
       any: 'A bit of everything.',
       animals: 'Fur, fins and feathers.',

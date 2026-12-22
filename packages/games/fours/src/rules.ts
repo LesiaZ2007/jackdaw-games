@@ -328,7 +328,7 @@ export const fours: GameModule<
     announceRun(
       prev?.run ?? null,
       next.run,
-      `${plural(next.run.count, 'cabinet')} to sort, ${MISTAKES} mistakes each.`,
+      `${plural(next.run.count, 'puzzle')} to sort, ${MISTAKES} mistakes each.`,
     ),
   getResult: (s) => (s.run.over ? result(s, false) : null),
   partialResult: (s) => result(s, !s.run.over),

@@ -1,21 +1,24 @@
 /*
- * Four of a Kind: wooden picture blocks in a dark tray. One side of each block has its word, over a
+ * Four of a Kind: picture blocks in a linen tray, pale by day and deep green at night. One side of each block has its word, over a
  * faint piece of a magpie; the other has a quarter of a painted bird. All its colors are here.
  */
 .fok {
-  --fok-tray: #241a14;
-  --fok-text: #f3e8d0;
-  --fok-face: #efe3c6;
-  --fok-side: #a98f63;
-  --fok-word: #241a14;
-  --fok-pick: #e0923f;
-  --fok-pick-side: #93541a;
-  --fok-bird: 0.2;
+  --fok-tray: #c2cfc7;
+  --fok-text: #22332e;
+  --fok-face: #dce3d9;
+  --fok-side: #93a89b;
+  --fok-word: #21352f;
+  --fok-pick: #76503f;
+  --fok-pick-side: #4d3226;
+  --fok-on-pick: #f7f1e8;
+  --fok-seam: #a4bcad;
+  --fok-call: #8a2f22;
+  --fok-bird: 0.08;
   --gap: 5px;
-  --font: var(--ff-rozha), var(--font-display);
+  --font: var(--ff-fell), var(--font-display);
   --ink: var(--fok-text);
-  --ink-2: #cdbd9f;
-  --rule: #f3e8d033;
+  --ink-2: #42554e;
+  --rule: #22332e33;
   color: var(--fok-text);
   user-select: none;
   -webkit-user-select: none;
@@ -23,48 +26,64 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .fok {
-    --fok-tray: #16110e;
-    --fok-face: #3d3129;
-    --fok-side: #0a0706;
-    --fok-word: #f3e8d0;
-    --fok-bird: 0.26;
+    --fok-tray: #172726;
+    --fok-text: #d6e6de;
+    --fok-face: #304341;
+    --fok-side: #0e1a19;
+    --fok-word: #eff5ec;
+    --fok-pick: #e1b491;
+    --fok-pick-side: #8d6347;
+    --fok-on-pick: #21302d;
+    --fok-seam: #48625d;
+    --fok-call: #f0b3a2;
+    --fok-bird: 0.1;
+    --ink-2: #a9bfb5;
+    --rule: #d6e6de33;
   }
 }
 :root[data-theme='dark'] .fok {
-  --fok-tray: #16110e;
-  --fok-face: #3d3129;
-  --fok-side: #0a0706;
-  --fok-word: #f3e8d0;
-  --fok-bird: 0.26;
+  --fok-tray: #172726;
+  --fok-text: #d6e6de;
+  --fok-face: #304341;
+  --fok-side: #0e1a19;
+  --fok-word: #eff5ec;
+  --fok-pick: #e1b491;
+  --fok-pick-side: #8d6347;
+  --fok-on-pick: #21302d;
+  --fok-seam: #48625d;
+  --fok-call: #f0b3a2;
+  --fok-bird: 0.1;
+  --ink-2: #a9bfb5;
+  --rule: #d6e6de33;
 }
 .fok-k0 {
-  --k: #d98a3d;
-  --k-side: #8d5118;
-  --k-ink: #241a14;
+  --k: #d2ab84;
+  --k-side: #8f6b49;
+  --k-ink: #2c2219;
   --bird: url('/games/fours/hoopoe.webp');
   --bird-size: auto 235%;
   --bird-at: right calc(var(--tw) * -0.75) top 12%;
 }
 .fok-k1 {
-  --k: #2f5d50;
-  --k-side: #15352c;
-  --k-ink: #f6ecd6;
+  --k: #52766a;
+  --k-side: #2f4a41;
+  --k-ink: #f7f5ea;
   --bird: url('/games/fours/owl.webp');
   --bird-size: auto 250%;
   --bird-at: right calc(var(--tw) * 0.12) top 3%;
 }
 .fok-k2 {
-  --k: #b6433a;
-  --k-side: #6e1f19;
-  --k-ink: #fff4e2;
+  --k: #97564c;
+  --k-side: #613129;
+  --k-ink: #fdf3ea;
   --bird: url('/games/fours/swan.webp');
   --bird-size: auto 138%;
   --bird-at: right calc(var(--tw) * 0.05) top 8%;
 }
 .fok-k3 {
-  --k: #ddcfa8;
-  --k-side: #98865a;
-  --k-ink: #241a14;
+  --k: #b9c4cc;
+  --k-side: #76858f;
+  --k-ink: #1f2b33;
   --bird: url('/games/fours/peregrine.webp');
   --bird-size: auto 265%;
   --bird-at: right calc(var(--tw) * -0.35) top 3%;
@@ -165,7 +184,7 @@
 .fok-head .jr-call {
   grid-column: 2;
   grid-row: 1;
-  color: #ff9d86;
+  color: var(--fok-call);
 }
 .fok-tray {
   container-type: size;
@@ -217,7 +236,9 @@
   display: grid;
   place-items: center;
   background: var(--fok-face);
-  box-shadow: 0 4px 0 var(--fok-side);
+  box-shadow:
+    inset 0 0 0 1px var(--fok-seam),
+    0 4px 0 var(--fok-side);
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   transition:
@@ -247,7 +268,7 @@
     var(--font);
 }
 .fok-block.is-out {
-  color: #241a14;
+  color: var(--fok-on-pick);
 }
 .is-out .fok-turn {
   transform: translateY(-5px);
@@ -300,8 +321,10 @@
 .fok-spares i {
   width: 1.05em;
   height: 1.05em;
-  background: #efe3c6;
-  box-shadow: 0 0.16em 0 #a98f63;
+  background: var(--fok-face);
+  box-shadow:
+    0 0 0 1px var(--fok-seam),
+    0 0.16em 0 var(--fok-side);
   transition:
     transform 420ms var(--ease-out),
     opacity 420ms;
@@ -319,7 +342,7 @@
 .fok-btn {
   appearance: none;
   height: 50px;
-  border: 2px solid #f3e8d088;
+  border: 2px solid var(--fok-text);
   background: none;
   color: var(--fok-text);
   font: 400 21px/1 var(--font);
@@ -333,17 +356,17 @@
   border-color: transparent;
   background: var(--fok-pick);
   box-shadow: 0 4px 0 var(--fok-pick-side);
-  color: #241a14;
+  color: var(--fok-on-pick);
 }
 .fok-btn:disabled {
   opacity: 0.45;
   cursor: default;
 }
 .fok-btn.is-main:disabled {
-  background: #6b5a45;
-  box-shadow: 0 4px 0 #3b2f24;
+  background: var(--fok-seam);
+  box-shadow: 0 4px 0 var(--fok-side);
   color: var(--fok-text);
-  opacity: 0.8;
+  opacity: 1;
 }
 .fok-btn:not(:disabled):active {
   transform: translateY(3px);
@@ -392,11 +415,11 @@
   margin: 0;
 }
 .fok-tv__head .jr-call {
-  color: #ff9d86;
+  color: var(--fok-call);
 }
 .fok-tv__head > b {
   margin-left: auto;
-  font: 400 calc(8 * var(--u)) / 1 var(--font);
+  font: 800 calc(8 * var(--u)) / 1 var(--font-plaque);
   font-variant-numeric: tabular-nums;
 }
 .fok-row {
@@ -430,7 +453,7 @@
   white-space: nowrap;
 }
 .fok-chest header strong {
-  font: 400 calc(5.4 * var(--u)) / 1 var(--font);
+  font: 800 calc(5.4 * var(--u)) / 1 var(--font-plaque);
 }
 .fok-chest footer {
   justify-content: space-between;

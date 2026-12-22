@@ -19,24 +19,29 @@ export function Clock({ until, now }: { until: number; now: () => number }) {
   );
 }
 
-// The arch, in a box 400 wide: seven stones round a half circle, on two piers.
-const X = 200;
-const Y = 214;
-const OUT = 192;
-const IN = 102;
-const at = (r: number, turn: number) => {
-  const a = Math.PI * (1 - turn / 7);
-  return [(X + r * Math.cos(a)).toFixed(1), (Y - r * Math.sin(a)).toFixed(1)] as const;
-};
-const stone = (i: number) => {
-  // The keystone stands out at both ends.
-  const [out, inn] = i === 3 ? [OUT + 20, IN - 12] : [OUT, IN];
-  const [a, b, c, d] = [at(out, i), at(out, i + 1), at(inn, i + 1), at(inn, i)];
-  return i === 3
-    ? `M${a}L${b}L${c}L${d}z`
-    : `M${a}A${out} ${out} 0 0 1 ${b}L${c}A${inn} ${inn} 0 0 0 ${d}z`;
-};
-const middle = (i: number) => at(i === 3 ? 151 : 147, i + 0.5);
+// The arch is a picture, 900 square: seven stones on two piers with a jackdaw carved on each. These
+// are the stones' corners and the middles of their faces, from left to right.
+const HALF = [
+  'M52 480L92 303L248 380L222 480z',
+  'M92 303L204 150L317 298L248 380z',
+  'M204 150L358 65L404 257L317 298z',
+];
+const mirror = (d: string) =>
+  d.replace(/([ML])(\d+)/g, (_, c: string, x: string) => c + (897 - +x));
+const STONES = [
+  ...HALF,
+  'M358 65Q449 38 541 65L496 257Q450 246 404 257z',
+  ...[...HALF].reverse().map(mirror),
+];
+const MIDDLES = [
+  [143, 412],
+  [208, 280],
+  [317, 192],
+  [450, 155],
+  [580, 192],
+  [689, 280],
+  [754, 412],
+] as const;
 
 /** `letters` from left to right, the keystone fourth. `children` stand in the doorway. */
 export function Arch({
@@ -56,23 +61,15 @@ export function Arch({
   return (
     <svg
       className="kst-arch"
-      viewBox="0 0 400 340"
+      viewBox="36 40 826 672"
       preserveAspectRatio="xMidYMax meet"
       role="group"
       aria-label={label}
     >
-      <path
-        className="kst-door"
-        d={`M${X - IN - 4} 340V${Y}a${IN + 4} ${IN + 4} 0 0 1 ${2 * IN + 8} 0V340z`}
-      />
-      {[X - OUT, X + IN].map((x) => (
-        <g key={x} className="kst-pier">
-          <rect x={x} y={Y} width={OUT - IN} height={62} />
-          <rect x={x - (x < X ? 6 : 0)} y={Y + 62} width={OUT - IN + 6} height={66} />
-        </g>
-      ))}
+      <path className="kst-door" d="M215 720V470a233 226 0 0 1 466 0V720z" />
+      <image href="/games/keystone/arch.webp" width="900" height="900" className="kst-masonry" />
       {[...letters].map((c, i) => {
-        const [x, y] = middle(i);
+        const [x, y] = MIDDLES[i]!;
         const hit = pressed?.letter === c ? ` is-hit-${pressed.n % 2}` : '';
         return (
           <g
@@ -98,7 +95,7 @@ export function Arch({
               },
             })}
           >
-            <path d={stone(i)} />
+            <path d={STONES[i]} />
             <text x={x} y={y} dy="0.36em" textAnchor="middle" aria-hidden={Boolean(onLetter)}>
               {c.toUpperCase()}
             </text>

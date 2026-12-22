@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { meta } from './meta';
 import { type Go, bans, key, point, place, score, group, handicap } from './board';
 import { choose } from './bot';
-const schema = z.object({
+export const schema = z.object({
   size: z.enum(['9', '13', '19']),
   komi: z.enum(['0', '0.5', '5.5', '6.5', '7.5']),
   scoring: z.enum(['Area', 'Territory']),

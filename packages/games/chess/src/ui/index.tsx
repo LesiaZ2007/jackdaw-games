@@ -3,8 +3,18 @@ import { useState } from 'react';
 import type { GameUi } from '@jackdaw/ui';
 import { Grid, Table, screens, active, type Screen } from '@jackdaw/boards/ui';
 import { legal, type Chess, type Move } from '../position';
-import { Bird } from './birds';
 import './chess.css';
+const roles = ['', 'pawn', 'knight', 'bishop', 'rook', 'queen', 'king'];
+function Piece({ v }: { v: number }) {
+  return (
+    <img
+      className="rookery-piece"
+      src={'/games/chess/' + (v > 0 ? 'ivory' : 'walnut') + '-' + roles[Math.abs(v)] + '.webp'}
+      alt=""
+      draggable={false}
+    />
+  );
+}
 
 /** The pieces a side has taken, worth most first, standing on the floor beside the board. */
 function Tray({ taken, side }: { taken: string; side: number }) {
@@ -17,7 +27,7 @@ function Tray({ taken, side }: { taken: string; side: number }) {
   return (
     <span className="rookery-tray" role="img" aria-label={pieces.length + ' taken'}>
       {pieces.map((v, i) => (
-        <Bird key={i} v={v} />
+        <Piece key={i} v={v} />
       ))}
     </span>
   );
@@ -48,24 +58,18 @@ function Game(screen: Screen<Chess>) {
     else if (targets.length) play(targets[0]!);
     else select(p.cells[i]! * p.turn > 0 && pick !== i ? i : undefined);
   }
-  const { last } = p;
-  const castle =
-    last?.from !== undefined &&
-    Math.abs(p.cells[last.to]!) === 6 &&
-    Math.abs(last.to - last.from) === 2
-      ? { from: last.from + (last.to > last.from ? 3 : -4), to: (last.from + last.to) / 2 }
-      : undefined;
-  const draw = (i: number) => (p.cells[i]! * p.turn > 0 ? <Bird v={p.cells[i]!} /> : null);
+  const draw = (i: number) => (p.cells[i]! * p.turn > 0 ? <Piece v={p.cells[i]!} /> : null);
   return (
     <Table
       screen={screen}
       world="rookery"
       shape={1}
       sides={[
-        { name: 'White', mark: <Bird v={6} />, tray: <Tray taken={p.taken} side={1} /> },
-        { name: 'Black', mark: <Bird v={-6} />, tray: <Tray taken={p.taken} side={-1} /> },
+        { name: 'White', mark: <Piece v={6} />, tray: <Tray taken={p.taken} side={1} /> },
+        { name: 'Black', mark: <Piece v={-6} />, tray: <Tray taken={p.taken} side={-1} /> },
       ]}
-      status={promotion ? 'Promote' : p.check ? 'Check' : undefined}
+      status={promotion ? 'Promote' : p.check ? 'Check' : p.rookFiles ? 'Chess960' : undefined}
+      extra={t.rounds.at(-1)?.reason === 'Checkmate' ? <p>{t.log.at(-1)}</p> : undefined}
       record={
         <div className="rookery-book" aria-label="Moves" tabIndex={0}>
           {Array.from(
@@ -83,34 +87,37 @@ function Game(screen: Screen<Chess>) {
       controls={promotion?.map((m) => (
         <button
           key={m.promotion}
-          aria-label={'Promote to ' + ['', '', 'knight', 'bishop', 'rook', 'queen'][m.promotion!]}
+          aria-label={'Promote to ' + roles[m.promotion!]}
           onClick={() => play(m)}
         >
-          <Bird v={m.promotion! * p.turn} />
+          <Piece v={m.promotion! * p.turn} />
         </button>
       ))}
     >
       <Grid
         p={p}
         revision={t.log.length}
-        companion={castle}
+        companion={p.companion}
         w={8}
         flip={me === t.ids[1]}
-        selected={pick}
+        selected={mine ? pick : undefined}
         tap={mine ? tap : undefined}
         dragPiece={draw}
         label={(i) => {
           const v = p.cells[i]!;
-          return v
-            ? (v > 0 ? 'White ' : 'Black ') +
-                ['', 'pawn', 'knight', 'bishop', 'rook', 'queen', 'king'][Math.abs(v)]
-            : 'empty';
+          return v ? (v > 0 ? 'White ' : 'Black ') + roles[Math.abs(v)] : 'empty';
         }}
         paint={({ i, v }) => (
           <>
-            {v !== 0 && <Bird v={v} />}
+            {v !== 0 && <Piece v={v} />}
             {moves.some((m) => m.from === pick && m.to === i) && <i className="rookery-dot" />}
-            {p.check && v === 6 * p.turn && <span className="rookery-check">!</span>}
+            {p.check &&
+              v === 6 * p.turn &&
+              (t.rounds.at(-1)?.reason === 'Checkmate' ? (
+                <span className="rookery-mate" />
+              ) : (
+                <span className="rookery-check">!</span>
+              ))}
           </>
         )}
       />
@@ -122,24 +129,27 @@ export const chessUi: GameUi = {
   art: { band: 'vert', field: 'checky', glyph: 'aviary' },
   about: {
     description:
-      'Two flocks face off across a checkered floor. Trap the other king before your time runs out.',
+      'Play at your pace with carved ivory and walnut pieces. Try a shuffled back rank in Chess960.',
     pictures: [
       {
         src: '/games/chess/phone.webp',
-        alt: 'Chess on a phone: bird-shaped pieces on a brick red and cream board, on a tiled floor that runs to the edges of the screen.',
+        alt: 'Chess on a phone: carved pieces on limestone and clay checks.',
       },
       {
         src: '/games/chess/desktop.webp',
-        alt: 'Chess on a laptop: bird-shaped pieces on a brick red and cream board, on a tiled floor that runs to the edges of the screen.',
+        alt: 'Chess on a laptop: carved pieces on limestone and clay checks.',
         desktop: true,
       },
     ],
     steps: [
       'White opens. Tap a piece and a marked square or drag it there.',
-      'Castle by moving the king two squares. Take en passant on the very next turn. Pick a piece when a pawn reaches the end.',
+      'Castle by moving the king two squares, or onto its rook in Chess960. Take en passant on the very next turn. Pick a piece when a pawn reaches the end.',
       'Checkmate wins. Stalemate, insufficient material, three repetitions or fifty moves each without a capture or pawn move draw.',
     ],
     credit: 'Traditional chess.',
   },
-  optionHelp: { clock: 'Minutes per side. 15+10 adds ten seconds after each move.' },
+  optionHelp: {
+    clock:
+      'Minutes per side plus seconds per move. Both opening moves are free. Timed games have no undo.',
+  },
 };

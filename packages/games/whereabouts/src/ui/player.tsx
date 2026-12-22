@@ -5,7 +5,7 @@ import { type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import type { Spot } from '../geo';
 import { kmText, miText, type WhereaboutsAction, type WhereaboutsPlayerView } from '../rules';
 import { WorldMap } from './map';
-import { Clock, Cross, Name, Routes, viewOf } from './parts';
+import { Clock, Cross, Name, Routes, trailOf, viewOf } from './parts';
 import './whereabouts.css';
 
 const CHEERS: [number, string][] = [
@@ -74,7 +74,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const waiting = v.players.length - (asking ? v.pinned.length : v.ready.length);
 
   return (
-    <div className={`wha wha--phone is-${v.phase}`}>
+    <div className={`wha wha--phone is-${v.phase}${mine ? ' is-sailing' : ''}`}>
       <WorldMap
         label={
           asking
@@ -92,6 +92,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         focus={{
           key: `${v.round}${asking ? 'ask' : 'show'}`,
           points: v.answer ? viewOf(v.answer, mine ? v.me : undefined) : null,
+          trail: v.answer ? trailOf(v.answer, v.me) : undefined,
         }}
       >
         {(p) =>

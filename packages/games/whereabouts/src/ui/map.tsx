@@ -101,7 +101,47 @@ function around(pts: Point[], size: Size, inset: Inset, closest = 0.9): Camera {
   return c;
 }
 
+/** The voyage to the answer: down to the pin, along the way, then back to take everything in. */
+const DOWN_MS = 800;
+const SAIL_MS = 2000;
+const BACK_MS = 1000;
+const ease = (p: number) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2);
+const between = (a: Camera, b: Camera, e: number): Camera => ({
+  x: a.x + (b.x - a.x) * e,
+  y: a.y + (b.y - a.y) * e,
+  k: Math.exp(Math.log(a.k) + (Math.log(b.k) - Math.log(a.k)) * e),
+});
+/** A point part of the way along a line of points. */
+export function along(way: Point[], s: number): Point {
+  const n = s * (way.length - 1);
+  const i = Math.min(way.length - 2, Math.floor(n));
+  const [a, b] = [way[i]!, way[i + 1]!];
+  return { x: a.x + (b.x - a.x) * (n - i), y: a.y + (b.y - a.y) * (n - i) };
+}
+
+/** What a mapmaker puts in the empty seas, in map units. They fade as the map comes closer. */
+const SEAS = [
+  { art: 'rose', at: toMap({ lat: -33, lon: 84 }), w: 640, h: 658 },
+  { art: 'ship', at: toMap({ lat: -30, lon: -17 }), w: 470, h: 341 },
+  { art: 'serpent', at: toMap({ lat: -37, lon: -118 }), w: 700, h: 333 },
+  { art: 'ship', at: toMap({ lat: 38, lon: -168 }), w: 400, h: 290 },
+];
+const GRID = [
+  ...Array.from({ length: 24 }, (_, i) => `M${i * 300} 0V${HEIGHT}`),
+  ...[-45, -30, -15, 0, 15, 30, 45, 60, 75].map(
+    (lat) => `M0 ${toMap({ lat, lon: 0 }).y.toFixed(1)}H${WIDTH}`,
+  ),
+].join('');
+/** Sailing lines, out from the compass rose. */
+const WINDS = Array.from({ length: 16 }, (_, i) => {
+  const a = (i * Math.PI) / 8;
+  const { x, y } = SEAS[0]!.at;
+  return `M${x} ${y}l${(3400 * Math.cos(a)).toFixed(0)} ${(3400 * Math.sin(a)).toFixed(0)}`;
+}).join('');
+
 export interface Projection {
+  /** How far along the voyage is, 0 to 1. It's 1 whenever there isn't one. */
+  sail: number;
   size: Size;
   /** Where a spot is in the window, in pixels. */
   at: (spot: Spot) => Point;
@@ -125,7 +165,8 @@ export function WorldMap({
   pin,
 }: {
   onPoint?: (spot: Spot) => void;
-  focus?: { key: string; points: Point[] | null };
+  /** With a `trail`, the camera follows it from end to end on the way. */
+  focus?: { key: string; points: Point[] | null; trail?: Point[] };
   /** Read once each time the camera sets off. */
   inset?: (size: Size) => Inset;
   children?: (p: Projection) => ReactNode;
@@ -141,6 +182,7 @@ export function WorldMap({
     size: null,
     fly: 0,
   });
+  const [voyage, setVoyage] = useState<{ key?: string; s: number }>({ s: 1 });
   const move = useCallback((c: Camera) => {
     const { size } = live.current;
     if (!size) return;
@@ -198,27 +240,56 @@ export function WorldMap({
     to.x = beside(to.x, from.x);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const began = performance.now();
-    const ms = still ? 1 : 1100;
-    const run = (t: number) => {
-      const p = clamp((t - began) / ms, 0, 1);
-      const e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
-      move({
-        x: from.x + (to.x - from.x) * e,
-        y: from.y + (to.y - from.y) * e,
-        k: Math.exp(Math.log(from.k) + (Math.log(to.k) - Math.log(from.k)) * e),
-      });
+    const trail = still ? undefined : target.current.focus?.trail;
+    let run = (t: number) => {
+      const p = clamp((t - began) / (still ? 1 : 1100), 0, 1);
+      move(between(from, to, ease(p)));
+      if (p === 0) setVoyage({ key, s: 1 });
       if (p < 1) live.current.fly = requestAnimationFrame(run);
+      else setVoyage({ key, s: 1 });
     };
+    if (trail) {
+      const edge = target.current.inset?.(size) ?? { l: 0, r: 0, t: 0, b: 0 };
+      const near = clamp(to.k * 1.7, covers(size) * 1.5, 1.3);
+      const over = (p: Point, k: number): Camera => ({
+        x: p.x - (edge.l - edge.r) / 2 / k,
+        y: p.y - (edge.t - edge.b) / 2 / k,
+        k,
+      });
+      const start = over(trail[0]!, near);
+      start.x = beside(start.x, from.x);
+      // The trail and the camera have to be on the same copy of the map.
+      const shift = start.x - over(trail[0]!, near).x;
+      const end = over(trail.at(-1)!, near);
+      end.x += shift;
+      const home = { ...to, x: beside(to.x, end.x) };
+      run = (t: number) => {
+        const ms = t - began;
+        const s = ease(clamp((ms - DOWN_MS) / SAIL_MS, 0, 1));
+        if (ms < DOWN_MS) move(between(from, start, ease(clamp(ms / DOWN_MS, 0, 1))));
+        else if (ms < DOWN_MS + SAIL_MS) {
+          const c = over(along(trail, s), near * (1 - 0.35 * Math.sin(Math.PI * s)));
+          move({ ...c, x: c.x + shift });
+        } else move(between(end, home, ease(clamp((ms - DOWN_MS - SAIL_MS) / BACK_MS, 0, 1))));
+        setVoyage({ key, s });
+        if (ms < DOWN_MS + SAIL_MS + BACK_MS) live.current.fly = requestAnimationFrame(run);
+      };
+    }
     cancelAnimationFrame(live.current.fly);
     live.current.fly = requestAnimationFrame(run);
     const state = live.current;
     return () => cancelAnimationFrame(state.fly);
   }, [key, ready, move]);
 
+  /** A hand on the map stops the camera, and the ship is there at once. */
+  const halt = useCallback(() => {
+    cancelAnimationFrame(live.current.fly);
+    setVoyage((v) => (v.s === 1 ? v : { ...v, s: 1 }));
+  }, []);
+
   /** Zooms by a factor, keeping one point of the window where it is. */
   const zoom = useCallback(
     (by: number, px?: number, py?: number) => {
-      cancelAnimationFrame(live.current.fly);
       const { cam, size } = live.current;
       if (!cam || !size) return;
       const dx = (px ?? size.w / 2) - size.w / 2;
@@ -232,14 +303,30 @@ export function WorldMap({
     const el = box.current!;
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
-      cancelAnimationFrame(live.current.fly);
+      halt();
       const r = el.getBoundingClientRect();
       const lines = e.deltaMode === 1 ? 24 : 1;
       zoom(Math.exp(-e.deltaY * lines * 0.0022), e.clientX - r.left, e.clientY - r.top);
     };
     el.addEventListener('wheel', wheel, { passive: false });
     return () => el.removeEventListener('wheel', wheel);
-  }, [zoom]);
+  }, [zoom, halt]);
+  /** The buttons and keys zoom in one smooth glide. */
+  const glide = (by: number) => {
+    halt();
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) return zoom(by);
+    const began = performance.now();
+    let done = 0;
+    const run = (t: number) => {
+      const p = clamp((t - began) / 320, 0, 1);
+      const e = 1 - (1 - p) ** 3;
+      zoom(by ** (e - done));
+      done = e;
+      if (p < 1) live.current.fly = requestAnimationFrame(run);
+    };
+    live.current.fly = requestAnimationFrame(run);
+  };
 
   // One finger moves the map, two zoom it, and a finger that comes down and goes up again points.
   const fingers = useRef(new Map<number, { x: number; y: number }>());
@@ -250,7 +337,7 @@ export function WorldMap({
   };
   const down = (e: PointerEvent) => {
     if (e.button !== 0) return;
-    cancelAnimationFrame(live.current.fly);
+    halt();
     const p = where(e);
     fingers.current.set(e.pointerId, p);
     tap.current = fingers.current.size === 1 ? p : null;
@@ -289,15 +376,15 @@ export function WorldMap({
   };
   const keys = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === '+' || e.key === '=') return zoom(1.5);
-    if (e.key === '-') return zoom(1 / 1.5);
+    if (e.key === '+' || e.key === '=') return glide(1.5);
+    if (e.key === '-') return glide(1 / 1.5);
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[
       e.key
     ];
     const { cam } = live.current;
     if (!step || !cam || !onPoint) return;
     e.preventDefault();
-    cancelAnimationFrame(live.current.fly);
+    halt();
     const at = pin ? toMap(pin) : { x: cam.x, y: cam.y };
     const by = (e.shiftKey ? 60 : 12) / cam.k;
     const x = at.x + step[0]! * by;
@@ -306,6 +393,7 @@ export function WorldMap({
     move({ ...cam, x, y });
   };
 
+  const sail = voyage.key === key ? voyage.s : focus?.trail ? 0 : 1;
   const id = useId();
   const px = (p: Point, by = p.x) => ({
     x: (p.x + beside(by, cam!.x) - by - cam!.x) * cam!.k + size!.w / 2,
@@ -332,6 +420,23 @@ export function WorldMap({
                 transform={`translate(${size.w / 2 - cam.x * cam.k} ${size.h / 2 - cam.y * cam.k}) scale(${cam.k})`}
               >
                 <g id={id}>
+                  <path className="wha-winds" d={WINDS} strokeWidth={1 / cam.k} />
+                  <path className="wha-grid" d={GRID} strokeWidth={1 / cam.k} />
+                  {cam.k < 1.5 && (
+                    <g className="wha-seas" opacity={clamp((1.5 - cam.k) * 2, 0, 1)}>
+                      {SEAS.map(({ art, at, w, h }, i) => (
+                        <image
+                          key={i}
+                          href={`/games/whereabouts/${art}.webp`}
+                          x={at.x - w / 2}
+                          y={at.y - h / 2}
+                          width={w}
+                          height={h}
+                        />
+                      ))}
+                    </g>
+                  )}
+                  <path className="wha-shoal" d={art.land} strokeWidth={9 / cam.k} />
                   <path className="wha-land" d={art.land} />
                   <path className="wha-lake" d={art.lakes} />
                   <path className="wha-border" d={art.borders} strokeWidth={1 / cam.k} />
@@ -341,15 +446,15 @@ export function WorldMap({
               </g>
             )}
           </svg>
-          {children?.({ size, px, at: (spot) => px(toMap(spot)) })}
+          {children?.({ sail, size, px, at: (spot) => px(toMap(spot)) })}
         </>
       )}
       {onPoint && (
         <div className="wha-zoom" onPointerDown={(e) => e.stopPropagation()}>
-          <button type="button" aria-label="Zoom in" onClick={() => zoom(1.8)}>
+          <button type="button" aria-label="Zoom in" onClick={() => glide(1.8)}>
             +
           </button>
-          <button type="button" aria-label="Zoom out" onClick={() => zoom(1 / 1.8)}>
+          <button type="button" aria-label="Zoom out" onClick={() => glide(1 / 1.8)}>
             −
           </button>
         </div>

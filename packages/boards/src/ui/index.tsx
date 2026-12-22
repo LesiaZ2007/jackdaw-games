@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, type ComponentType, type ReactNode, type CSSProperties } from 'react';
-import { useTheme, useMoment, VerdictMoment, type GameUi } from '@jackdaw/ui';
+import { useTheme, type GameUi, type GameResultsProps } from '@jackdaw/ui';
 import type { TvScreenProps } from '@jackdaw/engine';
 import { seat, wins, type View, type Board, type Action } from '../index';
 export { Grid } from './grid';
@@ -9,9 +9,37 @@ export interface Screen<P extends Board> extends TvScreenProps<View<P>> {
   me?: string;
   sendAction?: (a: Action) => Promise<boolean>;
   tv?: boolean;
+  result?: boolean;
 }
 export function screens<P extends Board>(Game: ComponentType<Screen<P>>) {
+  function Final({
+    result,
+    players,
+    me,
+    tv,
+  }: Pick<GameResultsProps, 'result' | 'players' | 'me'> & { tv?: boolean }) {
+    const board = (result.reveal as { board?: View<P> } | null)?.board;
+    if (!board) return <p>{result.summary}</p>;
+    return (
+      <Game
+        tableView={board}
+        players={players}
+        me={me ?? undefined}
+        tv={tv}
+        reactions={[]}
+        now={() => board.since}
+        result
+      />
+    );
+  }
   return {
+    // The final position, inside Jackdaw's own results with the recap and the night's scores.
+    Reveal: (props) => (
+      <div className="jdduel-final">
+        <Final {...props} me={null} />
+      </div>
+    ),
+    TvReveal: (props) => <Final {...props} me={null} tv />,
     fit: true,
     edge: true,
     PlayerScreen: (props) => <Game {...props} />,
@@ -30,45 +58,25 @@ function Clock({ ms, since, now }: { ms: number; since?: number; now: () => numb
     function update() {
       const left = Math.max(0, ms + since! - now());
       set(left);
-      if (left) handle = window.setTimeout(update, (left % 1000 || 1000) + 5);
+      if (left)
+        handle = window.setTimeout(
+          update,
+          Math.min(left, left <= 20000 ? 100 : left % 1000 || 1000) + 2,
+        );
     }
     update();
     return () => clearTimeout(handle);
   }, [ms, since, now]);
-  const secs = Math.ceil((since === undefined ? ms : time) / 1000);
+  const left = since === undefined ? ms : time,
+    urgent = left < 20000;
+  const secs = Math.ceil(left / 1000);
   return (
-    <b>
-      {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}
+    <b data-urgent={urgent}>
+      {urgent
+        ? (Math.ceil(left / 100) / 10).toFixed(1) + 's'
+        : Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0')}
     </b>
   );
-}
-function Moment({
-  outcome,
-  title,
-  detail,
-  tv,
-  dismiss,
-}: {
-  outcome: 'win' | 'draw' | 'loss' | 'reveal';
-  title: string;
-  detail: string;
-  tv?: boolean;
-  dismiss: () => void;
-}) {
-  const [ready, set] = useState(false);
-  useEffect(() => {
-    const id = setTimeout(() => set(true), 1500);
-    return () => clearTimeout(id);
-  }, []);
-  return ready ? (
-    <VerdictMoment
-      title={title}
-      detail={detail}
-      outcome={outcome}
-      size={tv ? 'tv' : 'phone'}
-      onDone={dismiss}
-    />
-  ) : null;
 }
 /** What a side is called, the piece it plays, and what it has won so far. */
 export interface Side {
@@ -110,17 +118,27 @@ export function Table<P extends Board>({
   vars?: Record<string, string | number>;
 }) {
   const { tableView: t, me, players, sendAction: send, now, tv } = screen;
-  const theme = useTheme(),
-    [fresh, dismiss] = useMoment(t.rounds.length);
+  const theme = useTheme();
   const [menu, setMenu] = useState<'options' | 'resign' | null>(null);
   const name = (i: number) => players.find((p) => p.id === t.ids[i])?.name ?? 'Away';
   const turn = seat(t.p.turn),
     mine = active(screen),
     offer = t.offer,
     asking = offer && t.ids[seat(offer.side)] === me;
-  const last = t.rounds.at(-1),
-    win = last && last.winner ? t.ids[seat(last.winner)] : undefined;
-  const title = win ? name(seat(last!.winner)) + ' wins' : 'Draw';
+  const last = t.rounds.at(-1);
+  const series = screen.result && t.bestOf > 1;
+  const winner = series ? Math.sign(wins(t.rounds, 1) - wins(t.rounds, -1)) : last?.winner;
+  const win = winner ? t.ids[seat(winner)] : undefined;
+  const playing = me && t.ids.includes(me);
+  const outcome = !win
+    ? 'Draw'
+    : playing
+      ? win === me
+        ? 'You won'
+        : 'You lost'
+      : name(seat(winner!)) + ' wins';
+  const title =
+    outcome + (series ? ' · Series' : t.bestOf > 1 ? ' · Board ' + t.rounds.length : '');
   const action = (a: Action) => {
     setMenu(null);
     void send?.(a);
@@ -142,6 +160,7 @@ export function Table<P extends Board>({
             className="jdduel-seat"
             data-place={i === near ? 'near' : 'far'}
             data-side={i}
+            data-seal={!!t.pauseUntil && (!win || win === id)}
             data-turn={turn === i && !t.pauseUntil}
           >
             <span className="jdduel-mark">{sides[i]!.mark}</span>
@@ -160,20 +179,22 @@ export function Table<P extends Board>({
                 <Clock
                   now={now}
                   ms={t.time[i]!}
-                  since={turn === i && !t.pauseUntil ? t.since : undefined}
+                  since={turn === i && t.ply >= 2 && !t.pauseUntil ? t.since : undefined}
                 />
               </span>
             )}
             {sides[i]!.tray}
           </div>
         ))}
-        <div className="jdduel-mid">
+        <div className="jdduel-mid" data-final={!!t.pauseUntil}>
           <p className="jdduel-note" role="status">
             {t.pauseUntil ? title : mine ? 'Your move' : name(turn) + ' to move'}
           </p>
           <p className="jdduel-latest">
             {t.pauseUntil
-              ? last?.reason
+              ? [last?.reason, series ? wins(t.rounds, 1) + '–' + wins(t.rounds, -1) : undefined]
+                  .filter(Boolean)
+                  .join(' · ')
               : [status, latest ?? t.log.at(-1)].filter(Boolean).join(' · ') ||
                 sides[turn]!.name + ' opens'}
           </p>
@@ -204,12 +225,16 @@ export function Table<P extends Board>({
                 </>
               ) : menu ? (
                 <>
-                  <button disabled={!t.canUndo} onClick={() => action({ type: 'undo' })}>
-                    Undo
-                  </button>
+                  {!t.time.length && (
+                    <button disabled={!t.canUndo} onClick={() => action({ type: 'undo' })}>
+                      Undo
+                    </button>
+                  )}
                   <button onClick={() => action({ type: 'draw' })}>Offer draw</button>
-                  <button onClick={() => setMenu('resign')}>Resign</button>
                   <button onClick={() => setMenu(null)}>Back</button>
+                  <button className="jdduel-danger" onClick={() => setMenu('resign')}>
+                    Resign
+                  </button>
                 </>
               ) : (
                 <>
@@ -221,16 +246,6 @@ export function Table<P extends Board>({
           )}
         </div>
       </div>
-      {fresh !== null && last && t.pauseUntil && (
-        <Moment
-          key={fresh}
-          tv={tv}
-          title={title}
-          detail={last.reason}
-          dismiss={dismiss}
-          outcome={!me ? 'reveal' : !win ? 'draw' : win === me ? 'win' : 'loss'}
-        />
-      )}
     </section>
   );
 }

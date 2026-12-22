@@ -3,7 +3,6 @@
 import {
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -14,19 +13,18 @@ import { finished, plural, pointsOf, ranking, tookOf } from '@jackdaw/race';
 import { LastCall, Lanes, LaterVerdict, place, useTick } from '@jackdaw/race/ui';
 import { around } from '../field';
 import { HULLS, MAX_OPEN, type SoundingsAction, type SoundingsPlayerView } from '../rules';
-import { Chart, Danger, Mine, Ship } from './chart';
+import { Chart, Flag, Mine, Ship } from './chart';
 import './soundings.css';
 
 function savedMarks(key: string): ReadonlySet<number> {
   try {
     return new Set(JSON.parse(sessionStorage.getItem(key) ?? '[]') as number[]);
   } catch {
-    // Private windows may refuse storage; marks then last until a refresh.
     return new Set();
   }
 }
 
-/** Marks live on this phone only; they survive a refresh, and nobody else ever needs them. */
+/** Flags stay on this phone only and persist across refreshes via sessionStorage. */
 function useMarks(key: string): [ReadonlySet<number>, (cells: number[], on: boolean) => void] {
   const [held, setHeld] = useState(() => ({ key, marks: savedMarks(key) }));
   if (held.key !== key) setHeld({ key, marks: savedMarks(key) });
@@ -41,7 +39,7 @@ function useMarks(key: string): [ReadonlySet<number>, (cells: number[], on: bool
         try {
           sessionStorage.setItem(key, JSON.stringify([...marks]));
         } catch {
-          // as above
+          // ignore storage errors in private browsing
         }
         return { key, marks };
       }),
@@ -50,10 +48,9 @@ function useMarks(key: string): [ReadonlySet<number>, (cells: number[], on: bool
   return [held.marks, set];
 }
 
-/** Milliseconds, for telling a tap from the end of a hold. */
 const ticks = () => performance.now();
 
-/** True while the chart would be bigger lying on its side. */
+/** True when turning the board sideways fits larger squares. */
 function useWide(cols: number, rows: number) {
   const ref = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(false);
@@ -69,32 +66,6 @@ function useWide(cols: number, rows: number) {
   return [ref, wide] as const;
 }
 
-/**
- * The land as drawn: when squares open, the shore draws back ring by ring from the last tap. Land
- * never comes back within a chart, and a new chart starts as it is.
- */
-function useTide(land: boolean[], key: number, from: number, cols: number): boolean[] {
-  const [shown, setShown] = useState({ key, land });
-  if (shown.key !== key) setShown({ key, land });
-  const now = useRef(shown);
-  useEffect(() => {
-    now.current = shown;
-  });
-  useEffect(() => {
-    const far = (i: number) =>
-      Math.hypot((i % cols) - (from % cols), Math.floor(i / cols) - Math.floor(from / cols));
-    let ring = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 99 : 0.6;
-    const t = setInterval(() => {
-      const next = land.map((on, i) => on || (now.current.land[i]! && far(i) > ring));
-      if (next.some((on, i) => on !== now.current.land[i])) setShown({ key, land: next });
-      if (!next.some((on, i) => on && !land[i])) clearInterval(t);
-      ring += 0.8;
-    }, 45);
-    return () => clearInterval(t);
-  }, [land, key, from, cols]);
-  return shown.key === key ? shown.land : land;
-}
-
 export const PlayerScreen: GameUi['PlayerScreen'] = ({
   view,
   sendAction,
@@ -108,24 +79,24 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const doneAll = finished(v.run, v.me);
   useTick();
 
-  // The finished chart stays up under the verdict, then the next one takes its place.
   const [freshBoard, dismiss] = useMoment(v.board);
   const closing = freshBoard !== null && freshBoard > 0;
   const chart = (closing || doneAll) && v.last ? v.last : v.chart!;
   const over = chart.won !== undefined;
   const board = over ? v.board - 1 : v.board;
   const live = !over;
+  const won = Boolean(chart.won);
+  const lost = over && !won;
   const took = (n: number) => {
     const all = v.run.done[v.me]!;
     return all[n]!.at - (n ? all[n - 1]!.at : v.run.startedAt);
   };
 
   const [marks, mark] = useMarks(`soundings:${v.run.startedAt}:${v.me}:${board}`);
-  const [marking, setMarking] = useState(false);
+  const [flagging, setFlagging] = useState(false);
   const [box, wide] = useWide(chart.cols, chart.rows);
   const ns = around(chart);
 
-  // Quick taps go together: one request opens everything tapped while the last one was away.
   const queue = useRef<{ board: number; cells: number[] }>({ board: 0, cells: [] });
   const busy = useRef(false);
   const latest = useRef(v);
@@ -133,14 +104,12 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     latest.current = v;
   });
   const [waiting, setWaiting] = useState<number[]>([]);
-  const [last, setLast] = useState(chart.start);
   const flush = async () => {
     if (busy.current) return;
     busy.current = true;
     const hits = v.chart?.hits.length ?? 0;
     try {
       for (;;) {
-        // Anything tapped before the news of a mine, or already open by now, is dropped.
         const { chart: c, board: at } = latest.current;
         const q = queue.current;
         const cells =
@@ -154,7 +123,6 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           board: q.board,
           cells: cells.slice(0, MAX_OPEN),
         } satisfies SoundingsAction);
-        // The view arrives with the answer; let it render before looking at it.
         await new Promise((r) => setTimeout(r, 0));
         if (!sent) break;
       }
@@ -172,7 +140,6 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     const q = queue.current;
     queue.current = { board, cells: [...(q.board === board ? q.cells : []), ...fresh] };
     setWaiting((w) => [...w, ...fresh]);
-    setLast(fresh[0]!);
     void flush();
   };
   const flip = (cell: number) => {
@@ -183,29 +150,15 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const tap = (cell: number) => {
     const n = chart.cells[cell]!;
     if (n === null) {
-      // A marked square never opens by a slip of the thumb: tapping it takes the mark off.
-      if (marking || marks.has(cell)) flip(cell);
+      if (flagging || marks.has(cell)) flip(cell);
       else open([cell]);
     } else if (n > 0) {
-      // A number with all its mines marked opens the rest around it.
       const known = ns[cell]!.filter((i) => chart.cells[i] === -1 || marks.has(i)).length;
       if (known === n) open(ns[cell]!);
     }
   };
 
-  const land = useTide(
-    useMemo(
-      () => chart.cells.map((n, i) => n === null || (n < 0 && !chart.hits.includes(i))),
-      [chart.cells, chart.hits],
-    ),
-    board,
-    last,
-    chart.cols,
-  );
-
-  // A long press marks, whichever tool is in hand.
   const press = useRef<{ x: number; y: number; timer: ReturnType<typeof setTimeout> } | null>(null);
-  /** When a hold or right click last marked something, so the click that follows does nothing. */
   const held = useRef(0);
   const lift = () => {
     if (press.current) clearTimeout(press.current.timer);
@@ -243,23 +196,50 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   };
 
   const left = chart.mines - chart.hits.length - marks.size;
+  const lives = Math.max(0, HULLS - chart.hits.length);
+  const showHint = live && chart.moves < 3;
+
   const cells = chart.cells.map((n, i) => {
-    const marked = n === null && marks.has(i);
+    const flagged = marks.has(i);
+    const covered = n === null;
     const hit = chart.hits.includes(i);
+    const wrongFlag = lost && flagged && n !== -1;
+    const winFlag = won && n === -1 && !hit;
     const x = i % chart.cols;
     const y = Math.floor(i / chart.cols);
+    const stateClass = hit
+      ? ' is-hit'
+      : wrongFlag
+        ? ' is-open is-wrong'
+        : covered || winFlag
+          ? ' is-land'
+          : ' is-open';
+    const desc = hit
+      ? 'mine hit'
+      : wrongFlag
+        ? 'wrong flag'
+        : winFlag
+          ? 'flagged mine'
+          : covered
+            ? flagged
+              ? 'flagged'
+              : 'covered'
+            : n === -1
+              ? 'mine'
+              : n === 0
+                ? 'empty'
+                : String(n);
     return (
       <button
         key={i}
         type="button"
         data-cell={i}
         tabIndex={i === cursor ? 0 : -1}
-        className={`snd-cell${n === null || (land[i] && n >= 0) ? ' is-land' : ''}${waiting.includes(i) && n === null ? ' is-waiting' : ''}${hit ? ' is-hit' : ''}`}
+        className={`snd-cell${stateClass}${waiting.includes(i) && covered ? ' is-waiting' : ''}`}
         style={{ gridArea: wide ? `${x + 1} / ${y + 1}` : `${y + 1} / ${x + 1}` }}
-        aria-label={`Row ${(wide ? x : y) + 1}, column ${(wide ? y : x) + 1}: ${n === null ? (marked ? 'marked' : 'covered') : n < 0 ? 'mine' : n === 0 ? 'open water' : n}`}
+        aria-label={`Row ${(wide ? x : y) + 1}, column ${(wide ? y : x) + 1}: ${desc}`}
         onClick={(e) => {
           setCursor(i);
-          // A press from the keyboard has no pointer behind it (detail 0) and always counts.
           if (e.detail === 0 || ticks() - held.current > 700) tap(i);
         }}
         onPointerDown={(e) => {
@@ -282,12 +262,16 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           hold(i);
         }}
       >
-        {marked ? (
-          <Danger />
+        {hit ? (
+          <Mine />
+        ) : wrongFlag ? (
+          <Flag wrong />
+        ) : winFlag || (covered && flagged) ? (
+          <Flag />
         ) : n === -1 ? (
           <Mine />
-        ) : n && !land[i] ? (
-          <span className={`snd-num is-${Math.min(n, 4)}`}>{n}</span>
+        ) : n && n > 0 ? (
+          <span className={`snd-num is-${n}`}>{n}</span>
         ) : null}
       </button>
     );
@@ -297,28 +281,46 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     <div className="snd snd--phone">
       <div className={`snd-main${solo ? ' is-solo' : ''}`}>
         <header className="snd-head">
-          <span
-            className="snd-hulls"
-            role="img"
-            aria-label={`${plural(HULLS - chart.hits.length, 'hull')} left`}
-          >
-            {Array.from({ length: HULLS }, (_, i) => (
-              <Ship key={i} sunk={i >= HULLS - chart.hits.length} />
-            ))}
+          <span className="snd-lives" role="img" aria-label={`Lives: ${lives} of ${HULLS}`}>
+            <span className="snd-lives__label">Lives</span>
+            <span className="snd-hulls">
+              {Array.from({ length: HULLS }, (_, i) => (
+                <Ship key={i} sunk={i >= lives} />
+              ))}
+            </span>
           </span>
-          <span>
-            {doneAll && !solo
-              ? `${place(ranking(v.run).indexOf(v.me))} place`
-              : v.run.count > 1
-                ? `Chart ${board + 1} of ${v.run.count}`
-                : ''}
+          <span className="snd-left" aria-label={`${left} mines left`}>
+            <Flag />
+            <b>{left}</b>
           </span>
+          {doneAll && !solo ? (
+            <span className="snd-round">{place(ranking(v.run).indexOf(v.me))} place</span>
+          ) : v.run.count > 1 ? (
+            <span className="snd-round">
+              Board {board + 1} of {v.run.count}
+            </span>
+          ) : null}
           <LastCall run={v.run} me={v.me} now={now} />
           <time>
             {clockMs(doneAll ? tookOf(v.run, v.me) : over ? took(board) : now() - v.since)}
           </time>
         </header>
+
+        {showHint && <p className="snd-hint">A number says how many mines touch that square.</p>}
+
+        {won && (
+          <div className="snd-sail-lane" aria-hidden="true">
+            <img className="snd-sail-ship" src="/games/soundings/ship.webp" alt="" />
+          </div>
+        )}
+
         <div className="snd-sheet" ref={box}>
+          <img
+            className="snd-ornament snd-ornament--compass"
+            src="/games/soundings/compass.webp"
+            alt=""
+            aria-hidden="true"
+          />
           <div
             className="snd-frame"
             key={board}
@@ -331,34 +333,35 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               } as CSSProperties
             }
           >
-            <Chart
-              cols={chart.cols}
-              rows={chart.rows}
-              turned={wide}
-              rose={chart.start}
-              covered={land}
-              label="The chart"
-            >
+            <Chart cols={chart.cols} rows={chart.rows} turned={wide} label="Minesweeper board">
               <div className="snd-grid">{cells}</div>
             </Chart>
           </div>
+          <img
+            className="snd-ornament snd-ornament--serpent"
+            src="/games/soundings/serpent.webp"
+            alt=""
+            aria-hidden="true"
+          />
         </div>
+
         {(live || closing) && (
           <div
             className={`snd-tools${live ? '' : ' is-over'}`}
             role="group"
             aria-label="What a tap does"
           >
-            <button type="button" aria-pressed={!marking} onClick={() => setMarking(false)}>
+            <button type="button" aria-pressed={!flagging} onClick={() => setFlagging(false)}>
               Open
             </button>
-            <button type="button" aria-pressed={marking} onClick={() => setMarking(true)}>
-              <Danger />
-              Mark
+            <button type="button" aria-pressed={flagging} onClick={() => setFlagging(true)}>
+              <Flag />
+              Flag
               <b>{left}</b>
             </button>
           </div>
         )}
+
         {!solo && (
           <aside className="snd-side">
             <Lanes
@@ -368,12 +371,11 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               now={now}
               reactions={reactions}
               extra={(id) => {
-                // Your own lane stays with the chart on show.
                 const p =
                   closing && id === v.me && v.last
                     ? { hits: v.last.hits.length, open: v.last.won ? 1 : 0, of: 1 }
                     : v.progress[id]!;
-                if (!p.open) return <span className="snd-pct">Sunk</span>;
+                if (!p.open) return <span className="snd-pct">Lost</span>;
                 return (
                   <span className="snd-pct">
                     {p.hits > 0 && (
@@ -390,17 +392,18 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           </aside>
         )}
       </div>
+
       {closing && v.last && (
         <LaterVerdict
           key={freshBoard}
           outcome={v.last.won ? 'win' : 'loss'}
-          title={v.last.won ? 'Charted' : 'Sunk'}
+          title={v.last.won ? 'Board cleared' : 'Hit 3 mines'}
           detail={
             v.last.won
-              ? `${v.last.hits.length === 0 ? 'Not a scratch' : v.last.hits.length === 1 ? 'One mine hit' : `${v.last.hits.length} mines hit`}. ${pointsOf(v.run, v.me)} points so far.`
-              : 'That was the third mine.'
+              ? `${v.last.hits.length === 0 ? 'Clean run' : v.last.hits.length === 1 ? '1 mine hit' : `${v.last.hits.length} mines hit`}. ${pointsOf(v.run, v.me)} points so far.`
+              : 'All mines are now shown.'
           }
-          after={v.last.won ? 1500 : 2200}
+          after={v.last.won ? 1500 : 2100}
           ms={2600}
           onDone={dismiss}
         />

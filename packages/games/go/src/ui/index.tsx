@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import type { GameUi } from '@jackdaw/ui';
 import { Grid, Table, screens, active, type Screen } from '@jackdaw/boards/ui';
-import { handicap, point, place, score, type Go } from '../board';
+import { handicap, point, place, tally, type Go } from '../board';
 import './go.css';
 function Wood({ n }: { n: number }) {
   return (
@@ -84,13 +84,9 @@ function Stone({ v }: { v: number }) {
       stroke="var(--slate)"
       strokeWidth="1.6"
     >
-      <circle cx="25" cy="26" r="22" />
-      <path
-        d="M8 26A17 17 0 0 1 25 9M12 20Q13 16 22 13"
-        stroke={v === 1 ? 'var(--shell)' : 'var(--grain)'}
-        opacity=".55"
-        fill="none"
-      />
+      <circle cx="25" cy="23" r="21.5" />
+      <path d="M6 24Q9 5 28 5Q13 10 6 24" stroke="none" fill={v === 1 ? '#888e98' : '#fff'} />
+      <path d="M12 39Q34 49 45 22Q42 42 24 44Z" fill="var(--slate)" opacity=".2" stroke="none" />
     </svg>
   );
 }
@@ -128,7 +124,9 @@ function Game(screen: Screen<Go>) {
       {point(i, n)}
     </>
   );
-  const totals = marking ? score(p) : p.captures;
+  const counted = marking ? tally(p) : undefined;
+  const totals = counted?.total ?? p.captures;
+  const finished = t.pauseUntil && t.rounds.at(-1)?.reason.startsWith('Black ');
   return (
     <Table
       screen={screen}
@@ -138,7 +136,7 @@ function Game(screen: Screen<Go>) {
         { name: 'Black', mark: <Stone v={1} />, score: totals[0] },
         { name: 'White', mark: <Stone v={-1} />, score: totals[1] },
       ]}
-      art={<div className="sugi-print" />}
+
       status={
         marking
           ? p.agreed
@@ -152,7 +150,10 @@ function Game(screen: Screen<Go>) {
       }
       extra={
         <p className="sugi-terms">
-          {p.territory ? 'Territory' : 'Area'} · Komi {p.komi} · {marking ? 'Score' : 'Captures'}
+          {finished
+            ? 'Margin ' + Math.abs(totals[0]! - totals[1]!)
+            : (p.territory ? 'Territory' : 'Area') + ' · ' + (marking ? 'Score' : 'Captures')}{' '}
+          · Komi {p.komi}
         </p>
       }
       controls={
@@ -165,7 +166,7 @@ function Game(screen: Screen<Go>) {
         ) : (
           <>
             <button disabled={!legal} onClick={() => tap(ghost!)}>
-              Confirm {ghost !== undefined && point(ghost, n)}
+              Place {ghost !== undefined && point(ghost, n)}
             </button>
             <button onClick={() => send?.({ type: 'pass' })}>Pass</button>
           </>
@@ -176,7 +177,7 @@ function Game(screen: Screen<Go>) {
         w={n}
         p={p}
         revision={p.moves}
-        selected={ghost}
+        selected={mine ? ghost : undefined}
         letters="ABCDEFGHJKLMNOPQRST"
         art={<Wood n={n} />}
         tap={mine ? tap : undefined}
@@ -187,14 +188,26 @@ function Game(screen: Screen<Go>) {
         }
         paint={({ i, v, selected }) => (
           <>
-            {v ? (
+            {finished && counted?.owners[i] ? (
+              <svg
+                className="sugi-hatch"
+                viewBox="0 0 10 10"
+                aria-label={counted.owners[i] === 1 ? 'Black territory' : 'White territory'}
+              >
+                <path
+                  d="M1 5L5 1M1 9L9 1M5 9L9 5"
+                  stroke={counted.owners[i] === 1 ? 'var(--slate)' : 'var(--shell)'}
+                  strokeWidth="1.8"
+                />
+              </svg>
+            ) : v && !(finished && p.dead.includes(i)) ? (
               <Stone v={v} />
             ) : selected ? (
               <span className="sugi-ghost">
                 <Stone v={p.turn} />
               </span>
             ) : null}
-            {p.dead.includes(i) && <b>×</b>}
+            {!finished && p.dead.includes(i) && <b>×</b>}
           </>
         )}
       />
@@ -210,11 +223,11 @@ export const goUi: GameUi = {
     pictures: [
       {
         src: '/games/go/phone.webp',
-        alt: 'Go on a phone: black and white stones on a wooden board, beside a print of a samurai fighting with a Go board.',
+        alt: 'Go on a phone: slate and shell stones on a thick kaya board framed in brocade.',
       },
       {
         src: '/games/go/desktop.webp',
-        alt: 'Go on a laptop: black and white stones on a wooden board, beside a print of a samurai fighting with a Go board.',
+        alt: 'Go on a laptop: slate and shell stones on a thick kaya board framed in brocade.',
         desktop: true,
       },
     ],

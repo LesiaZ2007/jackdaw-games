@@ -32,7 +32,7 @@ import {
 import { meta } from './meta';
 
 /**
- * Three Peaks: TriPeaks with every card face up. Take cards one higher or one lower than the last;
+ * TriPeaks with every card face up. Take cards one higher or one lower than the last;
  * the longer the run, the more each is worth. The pack is the daylight, one card to the hour. Moves
  * are made on the phone and sent in a bunch whenever an hour is turned.
  */

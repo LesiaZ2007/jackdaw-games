@@ -213,15 +213,15 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             className={
               word ? 'kst-word' : `kst-said${said ? (said.good ? ' is-good' : ' is-no') : ''}`
             }
-            x="200"
-            y="258"
+            x="448"
+            y="590"
             textAnchor="middle"
             style={{
               fontSize: word
-                ? Math.min(74, 325 / Math.max(1, word.length))
+                ? Math.min(150, 640 / Math.max(1, word.length))
                 : said?.good
-                  ? Math.min(72, 380 / shown.length)
-                  : Math.min(27, 420 / Math.max(1, shown.length)),
+                  ? Math.min(140, 780 / shown.length)
+                  : Math.min(56, 860 / Math.max(1, shown.length)),
             }}
           >
             {word

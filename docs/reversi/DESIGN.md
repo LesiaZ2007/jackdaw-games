@@ -1,6 +1,6 @@
 # Reversi
 
-**Look.** Black and white fight over the screen itself. The two grounds meet at the share of discs each side holds, and the boundary slides as discs turn. The board and the choices are signal orange, and the counts are as large as they fit. Discs flip outward from the one just placed. The title on the lid is printed twice, the second time turned over.
+**Look.** A brocade border frames the celadon board. Shell and lacquer discs flip outward from the move. An iris tracks the balance on the score rail and caps the larger share at the finish.
 
 **Rules.** A disc must trap a line. A side with no move passes by itself. Legal moves can be shown or hidden.
 

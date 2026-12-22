@@ -29,7 +29,7 @@ import {
 import { meta } from './meta';
 
 /**
- * Soundings: open every square of water without touching a mine. A number counts the mines around
+ * Minesweeper: open every square of water without touching a mine. A number counts the mines around
  * it. Everyone gets the same charts in the same order, and each has one square open to begin with
  * and never needs a guess. The third mine sinks you. The mines stay on the server; marks are the
  * player's own business and never leave their phone.
@@ -40,7 +40,7 @@ export const MAX_CHARTS = 5;
 export const MAX_OPEN = 12;
 
 export const optionsSchema = z.object({
-  charts: z.number().int().min(1).max(MAX_CHARTS).describe('Charts'),
+  charts: z.number().int().min(1).max(MAX_CHARTS).describe('Boards'),
   size: z.enum(['cove', 'bay', 'strait']).describe('Water'),
 });
 export type SoundingsOptions = z.infer<typeof optionsSchema>;
@@ -169,22 +169,22 @@ function result(s: SoundingsState, early: boolean) {
     const clean = s.run.done[id]!.filter((e, n) => e.won && !s.logs[id]![n]!.hits.length).length;
     if (clean)
       facts.push({
-        label: 'Clean hull',
-        text: `{${id}} charted ${clean === 1 ? 'a chart' : plural(clean, 'chart')} without touching a mine.`,
+        label: 'Clean run',
+        text: `{${id}} cleared ${clean === 1 ? 'a board' : plural(clean, 'board')} without touching a mine.`,
         playerIds: [id],
         tone: 'good',
       });
     const sunk = s.run.done[id]!.filter((e) => !e.won).length;
     if (sunk)
       facts.push({
-        label: 'Down with the ship',
-        text: `{${id}} found ${plural(sunk * HULLS, 'mine')} the hard way${sunk > 1 ? `, on ${plural(sunk, 'chart')}` : ''}.`,
+        label: 'Three mines',
+        text: `{${id}} found ${plural(sunk * HULLS, 'mine')} the hard way${sunk > 1 ? `, on ${plural(sunk, 'board')}` : ''}.`,
         playerIds: [id],
         tone: 'bad',
       });
   }
   return runResult(s.run, {
-    unit: 'chart',
+    unit: 'board',
     early,
     reveal: { charts } satisfies SoundingsReveal,
     facts: facts.slice(0, 4),
@@ -257,7 +257,7 @@ export const soundings: GameModule<
     const open = new Set(log.open);
     const hits = [...log.hits];
     for (const c of action.cells) {
-      if (c >= depth.length) throw new GameError('OFF_CHART', "That's off the chart.");
+      if (c >= depth.length) throw new GameError('OFF_CHART', "That's off the board.");
       if (open.has(c) || hits.includes(c)) continue;
       if (depth[c]! < 0) {
         // The rest of a handful was tapped before this was known, so it stays covered.
@@ -278,15 +278,15 @@ export const soundings: GameModule<
       {
         won,
         points: won ? pointsFor(hits.length) : 0,
-        note: won ? (hits.length ? plural(hits.length, 'mine') : 'Clean') : 'Sunk',
+        note: won ? (hits.length ? plural(hits.length, 'mine') : 'Clean') : 'Lost',
       },
       now,
       {
-        unit: 'chart',
+        unit: 'board',
         text: won
-          ? `{${id}} charted ${s.run.count > 1 ? `chart ${n + 1}` : 'it all'} ${hits.length ? `and hit ${plural(hits.length, 'mine')}` : 'without a scratch'} (${clock(now - sinceOf(s.run, id))})`
-          : `{${id}} hit a third mine and sank with ${plural(water(s) - open.size, 'square')} to go`,
-        tag: won ? (hits.length ? plural(hits.length, 'mine') : 'Clean') : 'Sunk',
+          ? `{${id}} cleared ${s.run.count > 1 ? `board ${n + 1}` : 'the board'} ${hits.length ? `and hit ${plural(hits.length, 'mine')}` : 'without a scratch'} (${clock(now - sinceOf(s.run, id))})`
+          : `{${id}} hit a third mine with ${plural(water(s) - open.size, 'square')} to go`,
+        tag: won ? (hits.length ? plural(hits.length, 'mine') : 'Clean') : 'Lost',
         tone: won ? (hits.length ? undefined : 'good') : 'bad',
       },
     );
@@ -304,7 +304,7 @@ export const soundings: GameModule<
     announceRun(
       prev?.run ?? null,
       next.run,
-      `${plural(next.run.count, 'chart')} to fill in. The third mine sinks you.`,
+      `${plural(next.run.count, 'board')} to fill in. The third mine ends it.`,
     ),
   getResult: (s) => (s.run.over ? result(s, false) : null),
   partialResult: (s) => result(s, !s.run.over),

@@ -12,7 +12,7 @@
   --ikl-cross: #a99a79;
   --ikl-set: #191a17;
   --ikl-mix: multiply;
-  --ikl-off: 0.045;
+  --ikl-off: 0.014;
   position: relative;
   isolation: isolate;
   color: var(--ikl-ink);

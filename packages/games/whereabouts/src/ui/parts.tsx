@@ -5,7 +5,7 @@ import { PlayerReaction, Token, type ScreenPlayer } from '@jackdaw/ui';
 import type { Reaction } from '@jackdaw/engine';
 import { route, toMap, type Spot } from '../geo';
 import type { Answer } from '../rules';
-import type { Point, Projection } from './map';
+import { along, type Point, type Projection } from './map';
 
 const line = (pts: Point[]) =>
   `M${pts.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}`;
@@ -22,7 +22,7 @@ export function Cross({ p, spot }: { p: Projection; spot: Spot }) {
     >
       <i />
       <i />
-      <b />
+      <b key={`${spot.lat} ${spot.lon}`} />
       <span>{deg(spot.lat, 'N', 'S')}</span>
       <span>{deg(spot.lon, 'E', 'W')}</span>
     </div>
@@ -30,8 +30,8 @@ export function Cross({ p, spot }: { p: Projection; spot: Spot }) {
 }
 
 /**
- * The answer: a line flown from every pin to the place itself, the way an airline draws its routes.
- * Furthest pins are drawn first, so the closest is on top.
+ * The answer: a course sailed from every pin to the place itself. Yours goes first, with a ship on it
+ * and the camera behind; then everyone else's, furthest first, so the closest is on top.
  */
 export function Routes({
   p,
@@ -58,19 +58,44 @@ export function Routes({
     [answer],
   );
   const home = toMap(answer).x;
+  const course = all.find(({ id }) => id === me)?.way;
+  const ship = course && {
+    ...p.px(along(course, 1 - p.sail), home),
+    west: course[0]!.x < course.at(-1)!.x,
+  };
   return (
     <>
       <svg className="wha-routes" width={p.size.w} height={p.size.h} aria-hidden="true">
-        {all.map(({ id, way }, i) => (
-          <path
-            key={id}
-            className={id === me || !me ? 'is-me' : ''}
-            d={line(way.map((q) => p.px(q, home)).reverse())}
-            pathLength={1}
-            style={{ '--i': i } as CSSProperties}
-          />
-        ))}
+        {all.map(({ id, way }, i) =>
+          id === me ? (
+            <path
+              key={id}
+              className="is-me"
+              d={line(way.map((q) => p.px(q, home)).reverse())}
+              pathLength={1}
+              style={{ strokeDashoffset: 1 - p.sail }}
+            />
+          ) : (
+            p.sail === 1 && (
+              <path
+                key={id}
+                className={me ? 'is-other' : 'is-other is-me'}
+                d={line(way.map((q) => p.px(q, home)).reverse())}
+                pathLength={1}
+                style={{ '--i': i } as CSSProperties}
+              />
+            )
+          ),
+        )}
       </svg>
+      {ship && (
+        <span
+          className={`wha-ship${ship.west ? ' is-west' : ''}${p.sail === 1 ? ' is-moored' : ''}`}
+          style={{ transform: `translate(${ship.x}px, ${ship.y}px)` }}
+        >
+          <i />
+        </span>
+      )}
       {all.map(({ id, way }) => {
         const who = players.find((x) => x.id === id);
         const { x, y } = p.px(way.at(-1)!, home);
@@ -88,9 +113,13 @@ export function Routes({
           )
         );
       })}
-      <span className="wha-place" style={{ transform: `translate(${to.x}px, ${to.y}px)` }}>
-        <i />
-      </span>
+      {p.sail > 0.96 && (
+        <span className="wha-place" style={{ transform: `translate(${to.x}px, ${to.y}px)` }}>
+          <svg viewBox="-12 -12 24 24" aria-hidden="true">
+            <path d="M-8-8L8 8M8-8L-8 8" />
+          </svg>
+        </span>
+      )}
     </>
   );
 }
@@ -102,6 +131,12 @@ export const viewOf = (answer: Answer, me?: string): Point[] => [
     g && (!me || id === me) ? route(answer, g) : [],
   ),
 ];
+
+/** The course from a player's pin to the place, for the camera to follow. */
+export function trailOf(answer: Answer, me: string): Point[] | undefined {
+  const g = answer.guesses[me];
+  return g ? route(answer, g).reverse() : undefined;
+}
 
 /** The time left, in seconds. */
 export function Clock({ until, now }: { until: number; now: () => number }) {

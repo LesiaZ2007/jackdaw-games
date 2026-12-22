@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Soundings: chart the water one square at a time and stay off the mines",
+  "description": "Minesweeper: chart the water one square at a time and stay off the mines",
   "exports": {
     ".": "./src/index.ts",
     "./meta": "./src/meta.ts",

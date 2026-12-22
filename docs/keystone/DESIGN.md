@@ -4,7 +4,7 @@ A word hunt in seven letters, one of which has to be in every word. It plays lik
 
 **Idea.** The letter every word needs is what a keystone is to an arch. So the seven letters are the seven stones of an arch, the keystone at the top. The word being spelled stands in the doorway, and each word found is a brick in the wall the arch stands on. On the TV everyone's wall goes up side by side, with the clock in the doorway.
 
-**Look.** Masonry in four flat colors with one ink line: pale stone, an ocher sky, a dark doorway, one red. Red only ever means the keystone, Enter, or a word with all seven letters (long words on the TV). At night the sky is dark and the light is on in the doorway. On the cover, eight stones spell the name and the keystone stands between the S and the T.
+**Look.** A carved stone arch in front of a hill town, painted like the edge of a manuscript. Each of the seven stones holds a letter, cut into it, and the keystone is the only red one. Red only ever means the keystone, Enter, or a word with all seven letters. The word being spelled stands in the doorway. By day the fields are pale green; in the dark it's a deep blue evening.
 
 **Rules.** Four letters or more, any letter as often as you like, the keystone in each word. Four letters score 1, longer words a point a letter, and all seven letters 7 more. At the end, words only one player found count double. Alone, half of the points in the everyday words is a win.
 

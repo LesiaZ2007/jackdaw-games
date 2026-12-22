@@ -52,16 +52,18 @@ export interface View<P extends Board> {
 export interface State<P extends Board, O> extends Omit<View<P>, 'log' | 'canUndo' | 'ply'> {
   options: O;
   inc: number;
+  initial: number[];
+  completed?: View<P>;
   keys: string[];
   events: Entry[];
   done?: boolean;
-  undo?: { p: P; time: number[]; keyCount: number };
+  undo?: { p: P; keyCount: number };
 }
 interface Rules<P extends Board, O> {
   meta: GameMeta;
   schema: z.ZodType<O>;
   defaults: O;
-  start: (options: O, round: number) => P;
+  start: (options: O, round: number, rng: Rng) => P;
   clock?: (options: O) => [number, number];
   series?: (options: O) => number;
   play: (
@@ -97,7 +99,7 @@ export function duel<P extends Board, O>(
     ids: s.ids,
     ply: s.events.length,
     log: (r.moveList ? s.events : s.events.slice(-1)).map((e) => e.text),
-    canUndo: !!s.undo,
+    canUndo: !s.time.length && !!s.undo,
     offer: s.offer,
     time: s.time,
     since: s.since,
@@ -108,7 +110,7 @@ export function duel<P extends Board, O>(
   // Leave the final board on screen through the verdict. The next timer advances or settles it.
   function finish(s: S, d: Decision, now: number): S {
     const time = s.time.slice();
-    if (time.length) time[seat(s.p.turn)] = Math.max(0, deadline(s) - now);
+    if (running(s)) time[seat(s.p.turn)] = Math.max(0, deadline(s) - now);
     return {
       ...s,
       time,
@@ -118,6 +120,8 @@ export function duel<P extends Board, O>(
       undo: undefined,
     };
   }
+  // Each opening move earns its increment before either clock can run.
+  const running = (s: S) => s.time.length > 0 && s.events.length >= 2;
   const deadline = (s: S) => s.since + s.time[seat(s.p.turn)]!;
   const flag = (s: S, now: number) =>
     finish(s, r.flag?.(s.p) ?? { winner: -s.p.turn, reason: 'Time ran out' }, now);
@@ -130,7 +134,7 @@ export function duel<P extends Board, O>(
           ? s.rounds[0]!.reason
           : a + '–' + b + ' after ' + s.rounds.length + ' boards';
 
-    const initial = r.values(r.start(s.options, 0));
+    const initial = s.initial ?? r.values(s.p);
     let bestIndex = -1,
       largest = 0;
     for (const [j, e] of events.entries()) {
@@ -174,7 +178,7 @@ export function duel<P extends Board, O>(
         playerId,
         outcome: !winner ? 'draw' : i === seat(winner) ? 'win' : 'loss',
       })),
-      reveal: { rounds: s.rounds },
+      reveal: { rounds: s.rounds, board: s.pauseUntil ? view(s) : s.completed },
       recap: s.rounds.flatMap((d, i) => [
         ...events
           .filter((e) => e.round === i + 1)
@@ -214,14 +218,15 @@ export function duel<P extends Board, O>(
     optionsSchema: r.schema,
     defaultOptions: () => r.defaults,
     actionSchema,
-    setup({ playerIds, options, now }) {
-      const p = r.start(options, 0),
+    setup({ playerIds, options, now, rng }) {
+      const p = r.start(options, 0, rng),
         [base, inc] = r.clock?.(options) ?? [0, 0];
       return {
         ids: playerIds.slice(0, 2),
         p,
         options,
         keys: r.key ? [r.key(p)] : [],
+        initial: r.values(p),
         events: [],
         time: base ? [base, base] : [],
         since: now,
@@ -235,10 +240,10 @@ export function duel<P extends Board, O>(
     applyAction(s, id, a, _rng, now) {
       const side = s.ids[0] === id ? 1 : s.ids[1] === id ? -1 : 0;
       requireMove(side && !s.done && !s.pauseUntil);
-      if (s.time.length && deadline(s) <= now) return flag(s, now);
+      if (running(s) && deadline(s) <= now) return flag(s, now);
       if (a.type === 'resign') return finish(s, { winner: -side, reason: 'Resignation' }, now);
       if (a.type === 'undo' || a.type === 'draw') {
-        requireMove(!s.offer && (a.type === 'draw' || s.undo));
+        requireMove(!s.offer && (a.type === 'draw' || (!s.time.length && s.undo)));
         return { ...s, offer: { type: a.type, side } };
       }
       if (a.type === 'decline' || a.type === 'accept') {
@@ -246,15 +251,10 @@ export function duel<P extends Board, O>(
         if (a.type === 'decline') return { ...s, offer: undefined };
         requireMove(side !== s.offer.side);
         if (s.offer.type === 'draw') return finish(s, { winner: 0, reason: 'Draw agreed' }, now);
-        requireMove(s.undo);
-        // Time spent stays spent, and an increment goes back with the move that earned it.
-        const left = s.time.map((ms, i) =>
-          Math.min(s.undo!.time[i]!, i === seat(s.p.turn) ? deadline(s) - now : ms),
-        );
+        requireMove(!s.time.length && s.undo);
         return {
           ...s,
           p: s.undo.p,
-          time: left,
           since: now,
           events: s.events.slice(0, -1),
           keys: s.keys.slice(0, s.undo.keyCount),
@@ -265,7 +265,7 @@ export function duel<P extends Board, O>(
       requireMove(side === s.p.turn);
       const move = r.play(s.p, a, s.keys),
         time = s.time.slice();
-      if (time.length) time[seat(side)] = deadline(s) - now + s.inc;
+      if (time.length) time[seat(side)]! += s.inc - (running(s) ? now - s.since : 0);
       const next: S = {
         ...s,
         p: move.p,
@@ -273,7 +273,9 @@ export function duel<P extends Board, O>(
         since: now,
         offer: undefined,
         undo:
-          move.recordUndo === false ? undefined : { p: s.p, time: s.time, keyCount: s.keys.length },
+          time.length || move.recordUndo === false
+            ? undefined
+            : { p: s.p, keyCount: s.keys.length },
         events: [
           ...s.events,
           { side, text: move.text, values: r.values(move.p), round: s.rounds.length + 1 },
@@ -287,25 +289,32 @@ export function duel<P extends Board, O>(
         ? null
         : s.pauseUntil
           ? { id: 'round', at: s.pauseUntil }
-          : s.time.length
+          : running(s)
             ? { id: 'clock', at: deadline(s) }
             : null,
-    onTimer(s, id, _rng, now) {
+    onTimer(s, id, rng, now) {
       if (s.done) return s;
       if (!s.pauseUntil)
-        return id === 'clock' && s.time.length && now >= deadline(s) ? flag(s, now) : s;
+        return id === 'clock' && running(s) && now >= deadline(s) ? flag(s, now) : s;
       if (id !== 'round' || now < s.pauseUntil) return s;
       const n = s.rounds.length;
       if (n >= s.bestOf || Math.abs(wins(s.rounds, 1) - wins(s.rounds, -1)) > s.bestOf - n)
         return { ...s, done: true };
-      return { ...s, p: r.start(s.options, n), since: now, pauseUntil: undefined };
+      return {
+        ...s,
+        completed: view(s),
+        p: r.start(s.options, n, rng),
+        since: now,
+        pauseUntil: undefined,
+      };
     },
     waitingOn: (s) => (s.pauseUntil ? [] : [s.ids[seat(s.offer ? -s.offer.side : s.p.turn)]!]),
     announce: (prev, s) =>
       prev && prev.rounds.length < s.rounds.length ? [s.rounds.at(-1)!.reason] : [],
     getResult: (s) => (s.done ? result(s) : null),
     partialResult: (s) => (s.bestOf > 1 && s.rounds.length ? result(s) : null),
-    botDelayMs: 950,
+    botDelayMs: (s) =>
+      s.time.length ? Math.min(500, Math.floor(s.time[seat(s.p.turn)]! / 300)) : 950,
     bot({ playerId, view: v, rng, level }) {
       if (v.pauseUntil) return null;
       if (v.offer && v.ids[seat(-v.offer.side)] === playerId)

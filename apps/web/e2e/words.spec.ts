@@ -56,10 +56,10 @@ test('Inkling prints a guess from the keys and the keyboard, and refuses a non-w
   await expect(page.locator('.is-set')).toHaveCount(4);
 });
 
-test('Scarecrow fills in letters and brings crows, from the keys and the keyboard', async ({
+test('Hangman fills in letters and brings crows, from the keys and the keyboard', async ({
   page,
 }) => {
-  await open(page, 'Scarecrow');
+  await open(page, 'Hangman');
   await expect(page.getByLabel('0 of 7 crows')).toBeVisible();
   await fits(page, '.scw-key, .scw-place', SIZES);
   await page.keyboard.type('e');
@@ -87,22 +87,22 @@ test('Four of a Kind picks, shuffles and counts a wrong four', async ({ page }) 
   ).toBeVisible();
 });
 
-test('Soundings opens water, marks a square and never opens a marked one', async ({ page }) => {
-  await open(page, 'Soundings');
+test('Minesweeper opens squares, flags one and never opens a flagged one', async ({ page }) => {
+  await open(page, 'Minesweeper');
   const covered = page.getByRole('button', { name: /: covered$/ });
   await expect(covered.first()).toBeVisible();
   await fits(page, '.snd-cell, .snd-tools button', SIZES);
   const before = await covered.count();
   const square = page.locator('.snd-cell.is-land').first();
   const cell = page.locator(`[data-cell="${await square.getAttribute('data-cell')}"]`);
-  await page.getByRole('button', { name: /^Mark/ }).click();
+  await page.getByRole('button', { name: /^Flag/ }).click();
   await cell.click();
-  await expect(cell).toHaveAccessibleName(/: marked$/);
+  await expect(cell).toHaveAccessibleName(/: flagged$/);
   await page.getByRole('button', { name: 'Open', exact: true }).click();
   await cell.click();
   await expect(cell).toHaveAccessibleName(/: covered$/);
   await cell.click();
   // Water or a mine: either way it's no longer covered.
-  await expect(cell).not.toHaveAccessibleName(/: (covered|marked)$/);
+  await expect(cell).not.toHaveAccessibleName(/: (covered|flagged)$/);
   expect(await covered.count()).toBeLessThan(before);
 });

@@ -1,15 +1,18 @@
 /*
- * Scarecrow: black type on black rules across a mustard field, as on the box. In the dark the field
- * is at dusk. All the game's colors are in this block.
+ * Hangman: heavy type on its rules across an open sky, over a woodcut field. By day the field is in
+ * mist, and in the dark it's dusk. All the game's colors are in this block.
  */
 .scw {
-  --scw-field: #e6ad30;
-  --scw-ink: #17130f;
-  --scw-soft: #17130f38;
-  --scw-crow: none;
+  --scw-field: #bccdd2;
+  --scw-ink: #1a2734;
+  --scw-edge: #dfe8ea;
+  --scw-soft: #1a273438;
+  --scw-card: #dae4e7;
+  --scw-bad: #84291f;
+  --scw-art: url('/games/scarecrow/field-day.webp');
   --ink: var(--scw-ink);
-  --ink-2: #4a3710;
-  --rule: #17130f40;
+  --ink-2: #33434f;
+  --rule: #1a273440;
   color: var(--scw-ink);
   user-select: none;
   -webkit-user-select: none;
@@ -17,24 +20,35 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .scw {
-    --scw-field: #55280f;
-    --scw-ink: #f2bc45;
-    --scw-soft: #f2bc4540;
-    --ink-2: #dba95a;
-    --rule: #f2bc4540;
+    --scw-field: #2b3850;
+    --scw-ink: #f0ebdd;
+    --scw-edge: #1c2536;
+    --scw-soft: #f0ebdd40;
+    --scw-card: #202b3f;
+    --scw-bad: #f0b09c;
+    --scw-art: url('/games/scarecrow/field-night.webp');
+    --ink-2: #c5cfdb;
+    --rule: #f0ebdd40;
   }
 }
 :root[data-theme='dark'] .scw {
-  --scw-field: #55280f;
-  --scw-ink: #f2bc45;
-  --scw-soft: #f2bc4540;
-  --ink-2: #dba95a;
-  --rule: #f2bc4540;
+  --scw-field: #2b3850;
+  --scw-ink: #f0ebdd;
+  --scw-edge: #1c2536;
+  --scw-soft: #f0ebdd40;
+  --scw-card: #202b3f;
+  --scw-bad: #f0b09c;
+  --scw-art: url('/games/scarecrow/field-night.webp');
+  --ink-2: #c5cfdb;
+  --rule: #f0ebdd40;
 }
-.scw--phone,
-.scw-tv,
 .scw-reveal {
   background: var(--scw-field);
+}
+/* A phone is too narrow for the tree, so it gets the village and the open sky. */
+.scw--phone,
+.scw-tv {
+  background: var(--scw-field) var(--scw-art) 14% 100% / cover no-repeat;
 }
 
 /* ── Type and crows ────────────────────────────────────────────────────── */
@@ -529,4 +543,147 @@
   .is-lost .scw-crow {
     visibility: hidden;
   }
+}
+
+/* ── Taking turns ──────────────────────────────────────────────────────── */
+.scw-note {
+  margin: 0;
+  padding: 0 16px;
+  text-align: center;
+  font: 700 19px/1.3 var(--font-body);
+}
+.scw-writer,
+.scw-wait {
+  grid-row: 2 / 5;
+  min-height: 0;
+  align-self: center;
+}
+.scw-writer {
+  display: grid;
+  gap: 12px;
+  width: min(100% - 28px, 460px);
+  margin: 0 auto;
+  padding: 18px;
+  background: var(--scw-card);
+  border: 2px solid var(--scw-ink);
+}
+.scw-writer h2 {
+  margin: 0;
+  font: 800 26px/1.1 var(--font-plaque);
+}
+.scw-writer label {
+  display: grid;
+  gap: 4px;
+  font: 700 16px/1.2 var(--font-body);
+}
+.scw-writer input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 2px solid var(--scw-ink);
+  border-radius: 0;
+  background: var(--scw-edge);
+  color: var(--scw-ink);
+  font: 700 20px var(--font-body);
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.scw-writer p {
+  margin: 0;
+  font: 500 16px/1.3 var(--font-body);
+}
+.scw-writer p.is-bad {
+  color: var(--scw-bad);
+  font-weight: 700;
+}
+.scw-writer__go {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.scw-writer__go > * {
+  min-width: 0;
+  padding-inline: 8px;
+}
+.scw-wait > p {
+  margin: 0;
+  text-align: center;
+  font: 800 24px/1.2 var(--font-body);
+}
+.scw-before {
+  display: grid;
+  gap: 14px;
+  text-align: center;
+  font: 700 19px/1.35 var(--font-body);
+}
+.scw-before p {
+  margin: 0;
+  padding: 0 16px;
+}
+.scw-before .scw-stage {
+  height: min(34cqh, 220px);
+}
+.scw-reveal small {
+  font: 700 calc(17 * var(--s)) / 1.2 var(--font-body);
+}
+.scw-tv__clue {
+  font: 800 calc(4.6 * var(--u)) / 1 var(--font-body);
+}
+.scw-tv__write {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  align-content: center;
+  gap: calc(6 * var(--u));
+}
+.scw-tv__write > p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(3 * var(--u));
+  font: 800 calc(7 * var(--u)) / 1.1 var(--font-body);
+}
+.scw-tv__write .scw-before {
+  font-size: calc(3.6 * var(--u));
+}
+.scw-tv__write .scw-stage {
+  height: calc(26 * var(--u));
+}
+@container scw (min-width: 760px) {
+  .scw-writer,
+  .scw-wait {
+    grid-row: 2 / 5;
+  }
+}
+
+/* Names and scores sit on plain paper, never on the drawing. */
+.scw-side,
+.scw-tv .scw-field {
+  background: var(--scw-card);
+  border: 2px solid var(--scw-ink);
+}
+.scw-side {
+  margin: 0 8px;
+}
+.scw-tv .scw-field {
+  padding: calc(1.6 * var(--u)) calc(2.4 * var(--u)) 0;
+}
+.scw-tv__head > b,
+.scw-tv__clue {
+  padding: calc(1 * var(--u)) calc(1.6 * var(--u));
+  background: var(--scw-field);
+}
+.scw-tv__clue:empty {
+  display: none;
+}
+/* The crow's own feathers are nearly the color of the night. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .scw-crow {
+    filter: brightness(1.65) saturate(0.7);
+  }
+}
+:root[data-theme='dark'] .scw-crow {
+  filter: brightness(1.65) saturate(0.7);
 }

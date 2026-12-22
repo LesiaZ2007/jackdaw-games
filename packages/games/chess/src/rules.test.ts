@@ -7,13 +7,78 @@ import { fen, legal, make, insufficient } from './position';
 const { start, act } = exercise(chess, (p, rng) => ({ type: 'move', ...rng.pick(legal(p)) }));
 const play = (s: ReturnType<typeof start>, from: number, to: number) =>
   act(s, { type: 'move', from, to });
-it('charges time and adds increments, even with a draw pending', () => {
-  const s = act(start({ clock: '15+10' }), { type: 'move', from: 52, to: 36 }, 'Wren', 4200);
-  expect(s.time).toEqual([905800, 900000]);
-  const offer = act(s, { type: 'draw' });
+it('starts after each side opens, credits increments and keeps running through offers', () => {
+  const initial = start({ clock: 'Blitz 3+2' });
+  expect(chess.nextTimer!(initial)).toBeNull();
+  const first = act(initial, { type: 'move', from: 52, to: 36 }, 'Wren', 300000);
+  expect(first.time).toEqual([182000, 180000]);
+  expect(chess.nextTimer!(first)).toBeNull();
+  expect(() => act(first, { type: 'undo' })).toThrow();
+  const both = act(first, { type: 'move', from: 12, to: 28 }, 'Rook', 600000);
+  expect(chess.nextTimer!(both)?.at).toBe(782000);
+  const next = act(both, { type: 'move', from: 62, to: 45 }, 'Wren', 607000);
+  expect(next.time).toEqual([177000, 182000]);
+  expect(chess.getTableView(next).canUndo).toBe(false);
+  const offer = act(next, { type: 'draw' }, 'Wren', 610000);
   const timer = chess.nextTimer!(offer)!;
-  expect(timer.at).toBe(904200);
-  expect(chess.onTimer!(offer, timer.id, createRng(2), timer.at).rounds[0]?.winner).toBe(1);
+  expect(timer.at).toBe(789000);
+  expect(chess.onTimer!(offer, 'clock', createRng(2), timer.at - 1)).toBe(offer);
+  const end = chess.onTimer!(offer, 'clock', createRng(2), timer.at);
+  expect(end.rounds[0]?.winner).toBe(1);
+  expect(end.time).toEqual([177000, 0]);
+  expect(act(offer, { type: 'accept' }, 'Rook', timer.at)).toEqual(end);
+  expect(chess.onTimer!(end, 'clock', createRng(2), timer.at + 1)).toBe(end);
+});
+it('offers the specified time controls', () => {
+  expect(start().time).toEqual([]);
+  for (const [clock, minutes, seconds] of [
+    ['Bullet 1+0', 1, 0],
+    ['Blitz 3+2', 3, 2],
+    ['Blitz 5+0', 5, 0],
+    ['Rapid 10+5', 10, 5],
+    ['Classical 30+0', 30, 0],
+  ] as const) {
+    const s = start({ clock });
+    expect(s.time).toEqual([minutes * 60000, minutes * 60000]);
+    expect(s.inc).toBe(seconds * 1000);
+  }
+});
+it('draws on a flag if the other side lacks mating material', () => {
+  const s = play(play(start({ clock: 'Bullet 1+0' }), 52, 36), 12, 28);
+  for (const [row, winner] of [
+    ['4k3', 0],
+    ['2b1k3', 0],
+    ['1n2k3', 0],
+    ['1n2k1n1', -1],
+    ['r3k3', -1],
+  ] as const) {
+    const p = { ...s.p, ...fen(row + '/8/8/8/8/8/8/3QK3 w - - 0') };
+    expect(chess.onTimer!({ ...s, p }, 'clock', createRng(2), 60000).rounds[0]?.winner).toBe(
+      winner,
+    );
+  }
+});
+it('paces bullet bots within their budget', () => {
+  let s = start({ clock: 'Bullet 1+0', variant: 'Chess960' });
+  const rng = createRng(19);
+  for (let i = 0; i < 800 && !s.pauseUntil; i++) {
+    const playerId = chess.waitingOn!(s)[0]!,
+      view = chess.getTableView(s);
+    const pace = chess.botDelayMs!;
+    const now = s.since + Math.ceil(1.8 * (typeof pace === 'function' ? pace(s) : pace)) + 30;
+    const move = chess.bot!({
+      view,
+      tableView: view,
+      playerId,
+      playerIds: s.ids,
+      level: 'easy',
+      rng,
+      now,
+    })!;
+    s = act(s, move, playerId, now);
+  }
+  expect(s.pauseUntil).toBeDefined();
+  expect(s.rounds[0]?.reason).not.toBe('Time ran out');
 });
 it('detects mate and reports figurine notation', () => {
   const s = play(play(play(play(start(), 53, 45), 12, 28), 54, 38), 3, 39);
@@ -60,11 +125,14 @@ it('moves both pieces when castling and removes an en passant victim', () => {
   expect(s.p.cells[27]).toBe(0);
   expect(s.p.taken).toBe('♟');
 });
-it('undo never gives time back', () => {
-  let s = act(start({ clock: '15+10' }), { type: 'move', from: 52, to: 36 }, 'Wren', 60000);
-  s = act(s, { type: 'undo' }, 'Wren', 61000);
-  s = act(s, { type: 'accept' }, 'Rook', 90000);
-  // White loses the increment, Black the thirty seconds spent deciding.
-  expect(s.time).toEqual([850000, 870000]);
-  expect(s.p.turn).toBe(1);
+it('castles onto the rook in Chess960 without capturing it', () => {
+  const s = start({ clock: 'No clock', variant: 'Chess960' });
+  Object.assign(s.p, fen('4k3/8/8/8/8/8/8/1R3KR1 w KQ - 0'), { rookFiles: [6, 1] });
+  const q = play(s, 61, 62);
+  expect(q.p.cells.slice(61)).toEqual([4, 6, 0]);
+  expect(q.p.taken).toBe('');
+  expect(q.events[0]?.text).toBe('O-O');
+  expect(q.p.companion).toEqual({ from: 62, to: 61 });
+  expect(q.p.rights).toBe(0);
+  expect(play(s, 57, 49).p.rights).toBe(1);
 });

@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Three Peaks: TriPeaks, where every card you turn is an hour of daylight",
+  "description": "TriPeaks: TriPeaks, where every card you turn is an hour of daylight",
   "exports": {
     ".": "./src/index.ts",
     "./meta": "./src/meta.ts",

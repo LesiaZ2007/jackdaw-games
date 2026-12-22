@@ -8,7 +8,7 @@ const T0 = 1_000_000;
 const start = (ids: string[], texts: string[]): ScarecrowState => ({
   ...scarecrow.setup({
     playerIds: ids,
-    options: { phrases: texts.length, kind: 'any' },
+    options: { from: 'list', turns: 1, phrases: texts.length, kind: 'any' },
     rng: createRng(3),
     now: T0,
   }),
@@ -103,7 +103,7 @@ describe('scarecrow', () => {
         const r = createRng(seed);
         let s = scarecrow.setup({
           playerIds: ['a'],
-          options: { phrases: 3, kind: 'any' },
+          options: { from: 'list', turns: 1, phrases: 3, kind: 'any' },
           rng: r,
           now: T0,
         });

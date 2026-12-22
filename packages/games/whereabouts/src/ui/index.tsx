@@ -5,20 +5,20 @@ import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
 import { TvScreen, WatchScreen } from './tv';
 
-/** Whereabouts: the world in two inks, and every guess flown home. It uses Jackdaw's lobby. */
+/** Whereabouts: an old sea chart, and every guess sailed home. It uses Jackdaw's lobby. */
 export const whereaboutsUi: GameUi = {
   art: { band: 'gules', field: 'semee', glyph: 'route' },
   about: {
     description:
-      'A place comes up and everyone puts a pin where they think it is: cities, capitals, landmarks and natural wonders. Then every pin flies to the right spot, and the closest scores the most. Play alone or with up to 15.',
+      'A place comes up and everyone puts a pin where they think it is: cities, capitals, landmarks and natural wonders. Then a ship sails from your pin to the right spot, and the closest scores the most. Play alone or with up to 15.',
     pictures: [
       {
         src: '/games/whereabouts/phone.webp',
-        alt: 'Whereabouts on a phone: a map of the world in vermilion and paper, with a line from each pin to the right place.',
+        alt: 'Whereabouts on a phone: an old sea chart of the world, with a course from each pin to the right place.',
       },
       {
         src: '/games/whereabouts/desktop.webp',
-        alt: 'Whereabouts on a laptop: a map of the world in vermilion and paper, with a line from each pin to the right place.',
+        alt: 'Whereabouts on a laptop: an old sea chart of the world, with a course from each pin to the right place.',
         desktop: true,
       },
     ],

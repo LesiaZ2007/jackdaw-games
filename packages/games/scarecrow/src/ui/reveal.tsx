@@ -20,6 +20,9 @@ function Phrases({
       {rv.phrases.map((p) => (
         <li key={p.text}>
           <Phrase words={p.text.split(' ').map((w) => [...w])} label={p.text} />
+          {p.setter && (
+            <small>From {players.find((x) => x.id === p.setter)?.name ?? 'someone'}</small>
+          )}
           <span className="scw-reveal__who">
             {players
               .filter((x) => x.id in p.crows)

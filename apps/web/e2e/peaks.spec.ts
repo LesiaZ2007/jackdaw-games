@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 
-test('Three Peaks takes cards next in rank, turns the hours, and keeps its place', async ({
+test('TriPeaks takes cards next in rank, turns the hours, and keeps its place', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 667 });
@@ -11,10 +11,10 @@ test('Three Peaks takes cards next in rank, turns the hours, and keeps its place
   await page.getByRole('button', { name: 'Create a lobby' }).click();
   await page.waitForURL(/\/r\/[A-Z]{4}$/);
   await page
-    .getByRole('button', { name: /^Three Peaks\b/ })
+    .getByRole('button', { name: /^TriPeaks\b/ })
     .first()
     .click();
-  await page.getByRole('button', { name: 'Start Three Peaks' }).click();
+  await page.getByRole('button', { name: 'Start TriPeaks' }).click();
   const slabs = page.locator('.tpk-slab');
   await expect(slabs).toHaveCount(28);
 

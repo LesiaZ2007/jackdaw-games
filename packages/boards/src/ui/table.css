@@ -240,50 +240,95 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.jdduel-tools {
+
+/* The final position inside the results: a table of its own size, not the whole screen. */
+.jdduel-final {
+  height: min(72vh, 620px);
   display: flex;
+}
+.jdduel-final > .jdduel {
+  flex: 1;
+  height: auto;
+}
+.jdduel-tools {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
   gap: 6px;
-  align-items: center;
-  min-height: 46px;
+  align-items: stretch;
+  font-size: clamp(15px, min(4cqw, 2.3cqh), 23px);
+}
+.jdduel-tools:has(> button:nth-child(4):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row;
 }
 .jdduel-tools > span {
-  flex: 1.4;
+  align-self: center;
 }
 .jdduel-tools button {
-  flex: 1;
-  min-width: 44px;
-  min-height: 46px;
-  padding: 0 0.3em;
-  font: 800 1em/1.05 var(--lettering);
+  min-width: 0;
+  min-height: max(46px, 2.4em);
+  padding: 0 2px;
+  font: 700 1em/1.05 var(--lettering);
+  white-space: nowrap;
   color: var(--type);
-  background: none;
-  border: 2px solid currentColor;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 62%, transparent);
   border-radius: 0;
   cursor: pointer;
-  transition: transform 0.15s ease;
 }
-.jdduel-tools button:first-child:not(:only-child):enabled {
+.jdduel-tools button:first-of-type:not(.jdduel-danger, :only-child),
+.jdduel-tools button:active:enabled {
   background: var(--button);
   border-color: var(--button);
   color: var(--button-ink);
 }
+.jdduel-tools button.jdduel-danger {
+  border-inline-start: 6px double currentColor;
+}
 .jdduel-tools button:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: default;
 }
-.jdduel-tools button:active {
-  transform: translateY(2px);
+.jdduel-tools button:enabled:active {
+  box-shadow: inset 0 0 0 3px currentColor;
 }
 .jdduel-tools button:focus-visible {
-  outline: 3px solid var(--mark);
+  outline: 3px solid var(--type);
   outline-offset: 2px;
+}
+.jdduel-clock b {
+  font: 700 1.45em/1.2 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+.jdduel-clock b[data-urgent='true'] {
+  background: var(--mark);
+  color: var(--ebony);
+  padding: 0.08em 0.2em;
+  border-bottom: 3px double currentColor;
+}
+.jdduel-seat[data-seal='true'] .jdduel-who b,
+.sugi .jdduel-seat[data-seal='true'] .jdduel-score {
+  background: var(--button);
+  color: var(--button-ink);
+  padding: 0.1em 0.3em;
+  border: 3px double currentColor;
+}
+.jdduel-mid[data-final='true'] .jdduel-note {
+  animation: jdduel-ready 0.32s ease-out;
+}
+@container duel (max-height:620px) and (max-aspect-ratio:1.1) {
+  .jdduel-table {
+    font-size: 15px;
+  }
 }
 @container duel (max-height: 560px) and (max-aspect-ratio: 1.1) {
   .jdduel-seat {
     padding-block: 3px;
   }
   .jdduel-latest {
-    display: none;
+    font-size: 0.9em;
   }
 }
 /* Beside the board: a laptop, a tablet on its side, the TV. */
@@ -317,16 +362,18 @@
     font-size: 1.1em;
     white-space: normal;
   }
-  .jdduel-score,
-  .jdduel-clock b {
+  .jdduel-score {
     font-size: 2.4em;
   }
+  .jdduel-tools:has(> :nth-child(3)) {
+    font-size: clamp(14px, 1.46cqw, 20px);
+  }
   .jdduel-tools {
-    flex-wrap: wrap;
-    max-width: 24em;
+    max-width: 26em;
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .jdduel,
   .jdduel *,
   .jdduel *::before,
   .jdduel *::after {

@@ -13,8 +13,11 @@ it('drops, blocks, scores and alternates the opener', () => {
   expect(choose(s.p, 'hard', createRng(4))).toEqual({ type: 'move', to: 0 });
   s = act(act(s, { type: 'move', to: 2 }), { type: 'move', to: 0 });
   expect(s.p.line).toHaveLength(4);
+  expect(s.p.previous).toBe(50);
   expect(fourrow.partialResult!(s)?.winners).toEqual(['Wren']);
-  expect(fourrow.onTimer!(s, 'round', createRng(2), 5200).p.turn).toBe(-1);
+  const next = fourrow.onTimer!(s, 'round', createRng(2), 5200);
+  expect(next.p.turn).toBe(-1);
+  expect(fourrow.partialResult!(next)?.reveal).toMatchObject({ board: { p: s.p } });
 });
 it('requires five on the wide rack and never wraps rows', () => {
   const s = start({ board: '9 × 7 · five', bestOf: '1' });

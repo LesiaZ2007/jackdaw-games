@@ -76,6 +76,17 @@
   width: min(15cqw, 41cqh);
   margin-right: 32%;
 }
+.dpet-suit {
+  font: 400 min(17cqw, 24cqh) / 0.9 var(--font-body);
+  color: var(--jdck-type);
+}
+.dpet-suit[data-red='true'] {
+  color: #e2483a;
+}
+.dpet-suit + b {
+  max-width: 12em;
+  text-align: center;
+}
 .dpet-trump {
   position: absolute;
   inset: 0;
@@ -92,6 +103,11 @@
   align-content: center;
   gap: 5cqh 6cqw;
   justify-content: center;
+}
+/* Between bouts the names stand in the dark, clear of the flowers. */
+.dpet-pairs[data-empty='true'] {
+  width: 50%;
+  margin-right: auto;
 }
 .dpet .dpet-pairs button {
   position: relative;
@@ -116,9 +132,13 @@
   display: grid;
   justify-items: center;
   max-width: 100%;
-  padding: 0.5em 0.9em;
-  background: var(--jdck-ground);
-  font: 400 1.9em/1.05 var(--jdck-title);
+  font: 400 2.2em/1.05 var(--jdck-title);
+  /* the painting's own darkness, gathered behind the letters */
+  text-shadow:
+    0 0 0.12em var(--jdck-ground),
+    0 0 0.3em var(--jdck-ground),
+    0 0 0.6em var(--jdck-ground),
+    0 0 0.9em var(--jdck-ground);
 }
 .dpet-center i {
   font: 700 0.6em/1.5 var(--font-body);
@@ -175,7 +195,13 @@
     width: min(15cqw, 19cqh);
     margin: 0;
   }
-  .dpet-pairs {
+  .dpet-suit {
+    font-size: 15cqh;
+  }
+  .dpet-suit + b {
+    margin-left: -3em;
+  }
+  .dpet .dpet-pairs {
     width: 100%;
     gap: 3cqh 7cqw;
   }

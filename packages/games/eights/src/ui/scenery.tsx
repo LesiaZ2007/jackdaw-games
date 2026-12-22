@@ -121,7 +121,7 @@ export function Train({
   step: number;
 }) {
   return (
-    <div className="jdck-seats o8-train" data-step={step}>
+    <div className="jdck-seats o8-train" data-step={step} data-long={ids.length > 5}>
       {ids.map((id) => (
         <div
           key={id}

@@ -8,9 +8,15 @@ import type { Scores } from '..';
 export function playerName(players: ScreenPlayer[], id: string, me?: string) {
   return me === id ? 'You' : (players.find((p) => p.id === id)?.name ?? 'Away');
 }
-/** A seat's name: bots drop their title, since a phone has room for one word a seat. */
-export const seatName = (players: ScreenPlayer[], id: string, me?: string) =>
-  playerName(players, id, me).replace(/^Bot /, '');
+/**
+ * A seat's name. Bots drop their title, since a phone has room for one word a seat, unless a
+ * person at the table goes by the same name.
+ */
+export const seatName = (players: ScreenPlayer[], id: string, me?: string) => {
+  const full = playerName(players, id, me);
+  const short = full.replace(/^Bot /, '');
+  return players.some((p) => p.id !== id && p.name === short) ? full : short;
+};
 export function Scoresheet({
   ids,
   players,

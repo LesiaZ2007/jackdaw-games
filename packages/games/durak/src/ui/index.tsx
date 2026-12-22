@@ -4,7 +4,7 @@ import type { GameUi, ScreenPlayer } from '@jackdaw/ui';
 import type { View, Table as Board, Action } from '../rules';
 import './durak.css';
 import { marks, suit, short, type Code } from '@jackdaw/cards';
-import { Hand, Card, Pile, Scoresheet, Table, playerName } from '@jackdaw/cards/ui';
+import { Hand, Card, Pile, Scoresheet, Table, playerName, seatName } from '@jackdaw/cards/ui';
 
 const back = (
   <image
@@ -167,22 +167,33 @@ function Screen({
       }
     >
       <div className="dpet-stock" data-piece="spent">
-        <div>
-          {t.stock > 1 && (
-            <div className="dpet-trump">
-              <Card card={t.trump} travel={false} />
+        {t.stock ? (
+          <>
+            <div>
+              {t.stock > 1 && (
+                <div className="dpet-trump">
+                  <Card card={t.trump} travel={false} />
+                </div>
+              )}
+              {t.stock > 1 ? <Pile count={t.stock} /> : <Card card={t.trump} travel={false} />}
             </div>
-          )}
-          {t.stock !== 1 ? <Pile count={t.stock} /> : <Card card={t.trump} travel={false} />}
-        </div>
-        <b>{t.stock} left</b>
+            <b>{t.stock} left</b>
+          </>
+        ) : (
+          <>
+            <i className="dpet-suit" data-red={/[hd]/i.test(suit(t.trump))}>
+              {marks[suit(t.trump)]}
+            </i>
+            <b>is trump. No more cards to draw.</b>
+          </>
+        )}
       </div>
-      <div className="dpet-pairs" data-many={t.pairs.length > 3}>
+      <div className="dpet-pairs" data-many={t.pairs.length > 3} data-empty={!t.pairs.length}>
         {!t.pairs.length ? (
           <div className="dpet-center">
-            <b>{name(t.attacker)}</b>
+            <b>{seatName(players, t.attacker, me)}</b>
             <i>{t.attacker === me ? 'attack' : 'attacks'}</i>
-            <b>{t.defender === me ? 'you' : name(t.defender)}</b>
+            <b>{t.defender === me ? 'you' : seatName(players, t.defender)}</b>
           </div>
         ) : (
           t.pairs.map(({ attack, by, cover }) => (

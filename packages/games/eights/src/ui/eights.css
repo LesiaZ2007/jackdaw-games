@@ -345,3 +345,24 @@
   margin-top: 0.5em;
   font-size: 1.7em;
 }
+.octo8 .o8-train[data-long='true'] .o8-car > span {
+  white-space: normal;
+}
+/* A long train on a phone: names run up the side of each car, so none is cut short. */
+@container game (max-width: 480px) {
+  .octo8 .o8-train[data-long='true'] .o8-car > span {
+    justify-self: center;
+    height: 4.6em;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    text-align: right;
+    padding: 0.5em 0 0;
+  }
+  .octo8 .o8-train[data-long='true'] .o8-windows i {
+    height: 0.55em;
+  }
+  .octo8 .o8-train[data-long='true'] b {
+    font-size: 1.4em;
+  }
+}

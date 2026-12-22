@@ -3,7 +3,6 @@ import {
   evaluateClaim,
   shanten,
   suggestDiscardTile,
-  tilesAwayPhrase,
 } from '../coach';
 import type { MahjongPlayerView } from '../rules';
 import { countsFromTiles, tileKind, tileName } from '../tiles';
@@ -59,8 +58,7 @@ export function coachLine(view: MahjongPlayerView | null | undefined, me: string
     const visible = countVisibleFromPublic(view.discards, view.melds);
     const best = suggestDiscardTile(view.hand, view.myMelds.length, visible);
     if (!best) return 'Choose a tile to throw away.';
-    const away = tilesAwayPhrase(best.shantenAfter);
-    return `${away} Throw away the ${tileName(best.kind)}: ${best.reason}.`;
+    return `Throw away the ${tileName(best.kind)}: ${best.reason}.`;
   }
 
   // Someone else's turn: only worth a line when one tile would win.

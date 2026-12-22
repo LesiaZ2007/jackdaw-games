@@ -469,7 +469,7 @@ export function explainDiscard(
     return `leaves you ready, waiting on ${waits}`;
   }
   if (copiesLeft === 0 && isHonor(kind)) {
-    return 'it only works in threes, and you have one';
+    return 'it can’t make a run, and you only have one';
   }
   if (copiesLeft === 0 && isTerminal(kind) && !hasNeighbor) {
     return 'nothing in your hand goes with it';

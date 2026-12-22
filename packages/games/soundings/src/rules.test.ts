@@ -105,7 +105,7 @@ describe('soundings', () => {
     expect(mid.cells[x]).toBe(-1);
     expect(mid.cells[hidden]).toBeNull();
     s = open(s, 'a', [z]);
-    expect(s.run.done.a![0]).toMatchObject({ won: false, points: 0, note: 'Sunk' });
+    expect(s.run.done.a![0]).toMatchObject({ won: false, points: 0, note: 'Lost' });
     expect(soundings.getPlayerView(s, 'a').last!.cells[hidden]).toBe(-1);
   });
 
@@ -134,7 +134,7 @@ describe('soundings', () => {
   it('refuses squares already open, off the chart, or on a finished chart', () => {
     const s = start(['a', 'b'], 2);
     expect(() => open(s, 'a', [s.fields[0]!.start])).toThrow(/already open/);
-    expect(() => open(s, 'a', [63])).toThrow(/off the chart/);
+    expect(() => open(s, 'a', [63])).toThrow(/off the board/);
     const on = finish(s, 'a');
     expect(() =>
       soundings.applyAction(on, 'a', { type: 'open', board: 0, cells: [1] }, rng, T0),

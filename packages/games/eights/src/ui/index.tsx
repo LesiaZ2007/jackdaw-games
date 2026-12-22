@@ -144,11 +144,7 @@ function Screen({
         winners,
         title: t.event,
         detail:
-          'Hand ' +
-          t.completed +
-          ' · Ticket punched for +' +
-          (t.last?.[winners[0]!] ?? 0) +
-          ' pts',
+          'Hand ' + t.completed + ' · Ticket punched for +' + (t.last?.[winners[0]!] ?? 0) + ' pts',
       }}
       actions={
         eight ? (

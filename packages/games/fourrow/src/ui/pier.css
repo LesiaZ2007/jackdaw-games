@@ -1,55 +1,85 @@
+/*
+ * Four in a Row: the whole screen is one punched sheet, and the discs fall behind it. All the
+ * game's colors are in this block.
+ */
 .pierdrop {
-  --face: #24638a;
-  --rail: #174564;
-  --edge: #102d43;
-  --rim: #ffe6bd;
-  --cream: #ffdf9d;
-  --red: #bf372a;
-  --mark: #faf3cc;
-  --accent: #a13225;
-  --hole: #122a3c;
+  --lettering: var(--ff-jost, 'Jost'), 'Futura', sans-serif;
+  --sheet: #1f49c6;
+  --hole: #0f2a80;
+  --red: #ff4a2f;
+  --yellow: #ffc91f;
+  --ground: var(--sheet);
+  --type: #fff;
+  --button: #fff;
+  --button-ink: #17389c;
+  --mark: #fff;
+  --rim: #fff;
 }
 .pierdrop[data-look='dark'] {
-  --face: #265576;
-  --rail: #153853;
-  --cream: #f4cd86;
-  --red: #c04635;
-  --accent: #91382c;
-  --hole: #101f30;
+  --sheet: #14286a;
+  --hole: #080f2e;
+  --red: #e8452c;
+  --yellow: #efb91c;
 }
 .pierdrop .jdduel-frame {
-  border-radius: 3%;
-  border-bottom: 0.32em solid var(--edge);
+  scale: 0.97;
 }
+/* Discs come in from under the top edge. */
 .pierdrop .jdduel-grid {
-  box-shadow: 0 4px 0 var(--edge);
+  overflow: hidden;
+  background: linear-gradient(var(--hole), var(--hole)) center / calc(100% - 6px) calc(100% - 6px)
+    no-repeat;
 }
-.pierdrop .jdduel-cell:before {
+.pierdrop .jdduel-piece {
+  z-index: 0;
+}
+.pierdrop .jdduel-cell::before {
   content: '';
   position: absolute;
+  z-index: 1;
+  inset: -1px;
+  background: radial-gradient(circle closest-side, transparent 85%, var(--sheet) 86%);
+}
+.pierdrop .jdduel-rank,
+.pierdrop .jdduel-file {
+  display: none;
+}
+.pierdrop .jdduel-cell[data-trace]::after,
+.pierdrop .jdduel-cell[data-focus='true']::after {
   inset: 7%;
-  border-radius: 50%;
-  background: var(--hole);
-  box-shadow:
-    0 0.32cqw 0 var(--rim),
-    inset 0 0.65cqw 0 var(--edge);
-}
-.pierdrop .jdduel-cell[data-trace]:after,
-.pierdrop .jdduel-cell[data-focus='true']:after {
+  border: max(2px, 0.6cqw) solid var(--mark);
   border-radius: 50%;
 }
-.pierdrop-token,
+.pierdrop-token {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: var(--red);
+}
+/* The yellow disc has a ring cut in it, so the sides differ by more than color. */
+.pierdrop-token[data-side='-1'] {
+  background: radial-gradient(
+    circle closest-side,
+    var(--yellow) 48%,
+    #c98d00 49% 58%,
+    var(--yellow) 59%
+  );
+}
+.jdduel-mark .pierdrop-token,
+.jdduel-hand .pierdrop-token {
+  position: relative;
+  inset: auto;
+  width: 92%;
+  height: 92%;
+}
 .pierdrop-ghost {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.pierdrop-ghost {
-  opacity: 0.62;
+  opacity: 0.55;
 }
 .pierdrop .jdduel-travel {
-  animation: pierdrop-fall 0.44s both;
+  z-index: 0;
+  animation: pierdrop-fall 0.5s both;
 }
 @keyframes pierdrop-fall {
   0% {
@@ -61,34 +91,58 @@
     animation-timing-function: ease-out;
   }
   78% {
-    transform: translateY(-24%);
+    transform: translateY(-20%);
     animation-timing-function: ease-in;
   }
-  90% {
+  90%,
+  100% {
     transform: none;
   }
-  96% {
-    transform: translateY(-5%);
-  }
 }
-.pierdrop-win {
-  position: absolute;
+.pierdrop-bar {
   z-index: 4;
-  inset: 0;
-  border-radius: 50%;
-  border: 0.65cqw double var(--cream);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .pierdrop-win {
-    animation: pierdrop-cheer 0.42s ease-out 0.45s both;
-  }
+.pierdrop-bar path {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 0.86;
+  stroke-dasharray: 1 2;
+  animation: pierdrop-join 0.5s cubic-bezier(0.5, 0, 0.2, 1) 0.5s backwards;
 }
-@keyframes pierdrop-cheer {
+.pierdrop-bar path[data-side='-1'] {
+  stroke: var(--yellow);
+}
+@keyframes pierdrop-join {
   0% {
+    stroke-dashoffset: 1;
     opacity: 0;
-    transform: scale(0.4);
   }
-  65% {
-    transform: scale(1.18);
+  1% {
+    opacity: 1;
+  }
+}
+.pierdrop .jdduel-tools button {
+  border-radius: 99px;
+}
+
+/* The next disc to fall, big enough to read across a room. */
+.pierdrop-next {
+  display: none;
+}
+@container duel (min-aspect-ratio: 1.1) {
+  .pierdrop-next {
+    display: block;
+    position: relative;
+    order: -1;
+    width: min(38cqh, 24cqw);
+    aspect-ratio: 1;
+    margin-bottom: 0.5em;
+    animation: pierdrop-next 0.4s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+}
+@keyframes pierdrop-next {
+  from {
+    transform: translateY(-14%);
+    opacity: 0;
   }
 }

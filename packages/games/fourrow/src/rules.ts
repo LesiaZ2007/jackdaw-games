@@ -34,7 +34,7 @@ export const fourrow = duel<Rack, z.infer<typeof schema>>({
   defaults: { board: '7 × 6', bestOf: '1' },
   choose,
   series: (o) => Number(o.bestOf),
-  measure: 'Tokens on the rack',
+  measure: 'Discs on the board',
   values: (p) => [1, -1].map((s) => p.cells.filter((v) => v === s).length),
   start({ board }, round) {
     const w = parseInt(board),
@@ -61,7 +61,7 @@ export const fourrow = duel<Rack, z.infer<typeof schema>>({
       end: q.line.length
         ? { winner: p.turn, reason: p.target + ' in a row' }
         : q.cells.every(Boolean)
-          ? { winner: 0, reason: 'Full rack' }
+          ? { winner: 0, reason: 'The board is full' }
           : undefined,
     };
   },

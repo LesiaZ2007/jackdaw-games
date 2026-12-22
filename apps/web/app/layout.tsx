@@ -6,9 +6,11 @@ import {
   Germania_One,
   Grenze,
   IM_Fell_Double_Pica,
+  Jost,
   Montserrat,
   Rozha_One,
   Ruslan_Display,
+  Shippori_Mincho,
   Staatliches,
 } from 'next/font/google';
 import '@jackdaw/ui/tokens.css';
@@ -51,6 +53,18 @@ const rozha = Rozha_One({
   subsets: ['latin'],
   weight: '400',
   variable: '--ff-rozha',
+  preload: false,
+});
+const jost = Jost({
+  subsets: ['latin'],
+  weight: '800',
+  variable: '--ff-jost',
+  preload: false,
+});
+const shippori = Shippori_Mincho({
+  subsets: ['latin'],
+  weight: '800',
+  variable: '--ff-shippori',
   preload: false,
 });
 const station = Staatliches({
@@ -121,7 +135,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${display.variable} ${code.variable} ${plaque.variable} ${body.variable} ${shoHeader.variable} ${shoText.variable} ${fell.variable} ${ruslan.variable} ${rozha.variable} ${station.variable}`}
+      className={`${display.variable} ${code.variable} ${plaque.variable} ${body.variable} ${shoHeader.variable} ${shoText.variable} ${fell.variable} ${ruslan.variable} ${rozha.variable} ${jost.variable} ${shippori.variable} ${station.variable}`}
       suppressHydrationWarning
     >
       <head>

@@ -3,8 +3,25 @@ import { useState } from 'react';
 import type { GameUi } from '@jackdaw/ui';
 import { Grid, Table, screens, active, type Screen } from '@jackdaw/boards/ui';
 import { legal, type Chess, type Move } from '../position';
-import { Bird, Folio } from './birds';
+import { Bird } from './birds';
 import './chess.css';
+
+/** The pieces a side has taken, worth most first, standing on the floor beside the board. */
+function Tray({ taken, side }: { taken: string; side: number }) {
+  // The chess characters run king to pawn, white (U+2654) and then black (U+265A).
+  const pieces = [...taken]
+    .map((c) => c.codePointAt(0)!)
+    .filter((c) => c < 0x265a === side < 0)
+    .sort()
+    .map((c) => (side < 0 ? 0x265a - c : c - 0x2660));
+  return (
+    <span className="rookery-tray" role="img" aria-label={pieces.length + ' taken'}>
+      {pieces.map((v, i) => (
+        <Bird key={i} v={v} />
+      ))}
+    </span>
+  );
+}
 
 function Game(screen: Screen<Chess>) {
   const { tableView: t, me, sendAction } = screen,
@@ -43,14 +60,12 @@ function Game(screen: Screen<Chess>) {
     <Table
       screen={screen}
       world="rookery"
-      labels={['White', 'Black']}
-      art={<Folio />}
+      shape={1}
+      sides={[
+        { name: 'White', mark: <Bird v={6} />, tray: <Tray taken={p.taken} side={1} /> },
+        { name: 'Black', mark: <Bird v={-6} />, tray: <Tray taken={p.taken} side={-1} /> },
+      ]}
       status={promotion ? 'Promote' : p.check ? 'Check' : undefined}
-      extra={
-        <div className="rookery-tray" aria-label="Captured pieces">
-          {[...p.taken].sort().join('') || '–'}
-        </div>
-      }
       record={
         <div className="rookery-book" aria-label="Moves" tabIndex={0}>
           {Array.from(
@@ -107,7 +122,7 @@ export const chessUi: GameUi = {
   art: { band: 'vert', field: 'checky', glyph: 'aviary' },
   about: {
     description:
-      'Two flocks face off on the library table. Trap the other king before your time runs out.',
+      'Two flocks face off across a checkered floor. Trap the other king before your time runs out.',
     steps: [
       'White opens. Tap a piece and a marked square or drag it there.',
       'Castle by moving the king two squares. Take en passant on the very next turn. Pick a piece when a pawn reaches the end.',

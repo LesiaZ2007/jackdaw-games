@@ -14,7 +14,7 @@ it('drops, blocks, scores and alternates the opener', () => {
   s = act(act(s, { type: 'move', to: 2 }), { type: 'move', to: 0 });
   expect(s.p.line).toHaveLength(4);
   expect(fourrow.partialResult!(s)?.winners).toEqual(['Wren']);
-  expect(fourrow.onTimer!(s, 'round', createRng(2), 4200).p.turn).toBe(-1);
+  expect(fourrow.onTimer!(s, 'round', createRng(2), 5200).p.turn).toBe(-1);
 });
 it('requires five on the wide rack and never wraps rows', () => {
   const s = start({ board: '9 × 7 · five', bestOf: '1' });

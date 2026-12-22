@@ -113,7 +113,7 @@ export function duel<P extends Board, O>(
       ...s,
       time,
       rounds: [...s.rounds, d],
-      pauseUntil: now + 4200,
+      pauseUntil: now + 5200,
       offer: undefined,
       undo: undefined,
     };

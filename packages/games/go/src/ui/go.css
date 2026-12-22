@@ -54,6 +54,12 @@
 .sugi-terms {
   font-size: 0.9em;
 }
+/* A short one has no room for the terms, which the lobby also shows. */
+@container duel (max-aspect-ratio: 1.1) and (max-height: 639px) {
+  .sugi-terms {
+    display: none;
+  }
+}
 /* A tall phone has room for a strip of the print over the board. */
 @container duel (max-aspect-ratio: 1.1) and (min-height: 640px) {
   .sugi .jdduel-table {

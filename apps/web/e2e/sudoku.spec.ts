@@ -36,7 +36,7 @@ test('Sudoku: a digit, a note, a clash and a hint', async ({ browser }) => {
   await page.getByRole('button', { name: 'Notes' }).click();
   await pad.getByRole('button', { name: new RegExp(`^Note ${digit},`) }).click();
   await expect(square).toHaveAccessibleName(new RegExp(`notes ${digit}`));
-  await page.getByRole('button', { name: 'Notes' }).click();
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
   await pad.getByRole('button', { name: new RegExp(`^Place ${digit},`) }).click();
   await expect(square).toHaveAccessibleName(new RegExp(`${digit}, clashes`));
   await page.getByRole('button', { name: 'Hint' }).click();

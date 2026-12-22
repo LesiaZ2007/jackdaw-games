@@ -65,6 +65,9 @@ importers:
       '@jackdaw/game-crossword':
         specifier: workspace:*
         version: link:../../packages/games/crossword
+      '@jackdaw/game-dominoes':
+        specifier: workspace:*
+        version: link:../../packages/games/dominoes
       '@jackdaw/game-durak':
         specifier: workspace:*
         version: link:../../packages/games/durak
@@ -392,6 +395,25 @@ importers:
         version: 19.3.0
 
   packages/games/crossword:
+    dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
+  packages/games/dominoes:
     dependencies:
       '@jackdaw/engine':
         specifier: workspace:*

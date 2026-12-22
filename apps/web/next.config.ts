@@ -60,6 +60,7 @@ const config: NextConfig = {
     '@jackdaw/game-sudoku',
     '@jackdaw/game-ultimate',
     '@jackdaw/game-yacht',
+    '@jackdaw/game-dominoes',
     '@jackdaw/game-fourrow',
     '@jackdaw/boards',
     '@jackdaw/game-battleship',

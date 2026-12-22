@@ -164,6 +164,21 @@ export const GLYPHS: Record<string, ReactNode> = {
       <circle cx="42" cy="39" r="4" />
     </g>
   ),
+  domino: (
+    <g {...stroke(3)}>
+      <path d="M20 5H44V59H20ZM20 32H44" />
+      <g fill="currentColor" stroke="none">
+        <circle cx="26" cy="12" r="3" />
+        <circle cx="38" cy="25" r="3" />
+        <circle cx="32" cy="18.5" r="3" />
+        <circle cx="26" cy="39" r="3" />
+        <circle cx="38" cy="39" r="3" />
+        <circle cx="26" cy="52" r="3" />
+        <circle cx="38" cy="52" r="3" />
+        <circle cx="32" cy="45.5" r="3" />
+      </g>
+    </g>
+  ),
   cutter: (
     <g {...stroke(3)}>
       <path d="M30 4V47M28 9L9 42H28ZM33 12Q48 24 56 42H33" />

@@ -5,6 +5,7 @@ import { meta as chess } from '@jackdaw/game-chess/meta';
 import { meta as go } from '@jackdaw/game-go/meta';
 import { meta as mancala } from '@jackdaw/game-mancala/meta';
 import { meta as sudoku } from '@jackdaw/game-sudoku/meta';
+import { meta as dominoes } from '@jackdaw/game-dominoes/meta';
 import { meta as yacht } from '@jackdaw/game-yacht/meta';
 import { meta as ultimate } from '@jackdaw/game-ultimate/meta';
 import { meta as reversi } from '@jackdaw/game-reversi/meta';
@@ -210,6 +211,7 @@ const BOXES: [GameMeta, Field, string][] = [
   [mancala, 'semee', 'pits'],
   [ultimate, 'fretty', 'nine'],
   [yacht, 'wavy', 'cutter'],
+  [dominoes, 'lozengy', 'domino'],
   [sudoku, 'lozengy', 'digits'],
   [fourrow, 'paly', 'rack'],
   [battleship, 'fretty', 'ship'],
@@ -274,6 +276,7 @@ export const SHELVES: Shelf[] = [
       'inkling',
       'reversi',
       'mancala',
+      'dominoes',
       'ultimate',
       'maze',
       'battleship',

@@ -125,7 +125,6 @@ export function Home() {
             </Link>
             <nav aria-label="Main">
               <Link href="/games">Games</Link>
-              <Link href="/demo">Sample room</Link>
               <Link href="/tv" aria-label="Show a lobby on a TV">
                 TV
               </Link>

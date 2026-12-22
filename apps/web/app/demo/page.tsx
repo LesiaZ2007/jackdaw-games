@@ -6,6 +6,8 @@ import { catalogEntry } from '../../lib/catalog';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
+  // Opened from an outside link only; nothing on this site points here.
+  robots: { index: false, follow: false },
   title: 'Solo Demo vs Bots',
   description:
     'Play UNO, Cambio, Battleship, WordHoard, and more against bird bots right in your browser.',

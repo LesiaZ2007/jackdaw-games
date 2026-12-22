@@ -14,6 +14,9 @@ import { meta as maze } from '@jackdaw/game-maze/meta';
 import { meta as monopoly } from '@jackdaw/game-monopoly/meta';
 import { meta as poker } from '@jackdaw/game-poker/meta';
 import { meta as risk } from '@jackdaw/game-risk/meta';
+import { meta as durak } from '@jackdaw/game-durak/meta';
+import { meta as eights } from '@jackdaw/game-eights/meta';
+import { meta as hearts } from '@jackdaw/game-hearts/meta';
 import { meta as rps } from '@jackdaw/game-rps/meta';
 import { meta as secretHitler } from '@jackdaw/game-secret-hitler/meta';
 import { meta as solitaire } from '@jackdaw/game-solitaire/meta';
@@ -102,10 +105,44 @@ export const kindOrder = (category: GameCategory) => KINDS.findIndex((k) => k.ki
  * its own color"), so a game never changes color between the home page, the catalog, the lobby
  * and the TV. Its field pattern and emblem stay its own.
  */
-export const boxArt = (art: Pick<GameArt, 'field' | 'glyph'>, category: GameCategory): GameArt => ({
+export const boxArt = (art: Pick<GameArt, 'field' | 'glyph'>, meta: GameMeta): GameArt => ({
   ...art,
-  band: KIND_INFO[category].tint,
+  band: KIND_INFO[meta.category].tint,
+  cover: meta.id in CAPTIONS ? `/covers/${meta.id}` : undefined,
 });
+
+/**
+ * The line under a game's cover: what it plays like, for the names people know it by, or what
+ * you do in it. The part in the second place is set bold. Every game with a printed cover
+ * (`public/covers/<id>.webp`) has one.
+ */
+export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
+  avalon: ['', 'Find the traitors'],
+  backgammon: ['', 'Race home first'],
+  battleship: ['Plays like', 'Battleship'],
+  cambio: ['', 'Remember and swap'],
+  catan: ['', 'Settle, trade, build'],
+  codenames: ['Plays like', 'Codenames'],
+  crossword: ['', 'Solve together or race'],
+  durak: ['', 'Don’t be the fool'],
+  eights: ['', 'Call the suit'],
+  fandango: ['Plays like', 'LinkedIn’s Tango'],
+  fictionary: ['', 'Bluff your friends'],
+  hearts: ['', 'Shoot the moon'],
+  kings: ['Plays like', 'LinkedIn’s Queens'],
+  mafia: ['Includes', 'Werewolf'],
+  maze: ['Plays like', 'Pac-Man'],
+  monopoly: ['', 'Buy up the town'],
+  poker: ['', 'Texas Hold’em'],
+  risk: ['', 'Take over the world'],
+  rps: ['', 'Everyone at once'],
+  'secret-hitler': ['', 'Pass laws, trust no one'],
+  solitaire: ['', 'Race to clear out'],
+  uno: ['', 'Match it and shout'],
+  wavelength: ['', 'One clue, one dial'],
+  wordhoard: ['Plays like', 'Scrabble'],
+  zap: ['Plays like', 'LinkedIn’s Zip'],
+};
 
 /** Short kind labels, in the shared order. */
 export const CATEGORY_LABEL = Object.fromEntries(KINDS.map((k) => [k.kind, k.label])) as Record<
@@ -146,6 +183,9 @@ const BOXES: [GameMeta, Field, string][] = [
   [monopoly, 'fretty', 'house'],
   [poker, 'lozengy', 'cards'],
   [risk, 'checky', 'banners'],
+  [durak, 'fretty', 'durak'],
+  [eights, 'bendy', 'eights'],
+  [hearts, 'semee', 'hearts'],
   [rps, 'paly', 'rps'],
   [secretHitler, 'lozengy', 'ballot'],
   [solitaire, 'bendy', 'patience'],
@@ -160,9 +200,56 @@ const BOXES: [GameMeta, Field, string][] = [
 /** Every playable game's box, by kind and then by name: the order of the full catalog. */
 export const boxes: BoxEntry[] = BOXES.map(([meta, field, glyph]) => ({
   meta,
-  art: boxArt({ field, glyph }, meta.category),
+  art: boxArt({ field, glyph }, meta),
 })).sort(
   (a, b) =>
     kindOrder(a.meta.category) - kindOrder(b.meta.category) ||
     a.meta.name.localeCompare(b.meta.name),
 );
+
+/**
+ * The home page's shelves. A shelf is a reason to pick a game, not its category, so a game can
+ * stand on more than one, and every shelf has at least a full row on a wide screen. A test
+ * checks that every game is on one.
+ */
+export interface Shelf {
+  id: 'two' | 'party' | 'cards' | 'boards' | 'quick';
+  title: string;
+  games: string[];
+}
+export const SHELVES: Shelf[] = [
+  {
+    id: 'two',
+    title: 'Two can play',
+    games: [
+      'wordhoard',
+      'maze',
+      'battleship',
+      'zap',
+      'crossword',
+      'backgammon',
+      'cambio',
+      'eights',
+    ],
+  },
+  {
+    id: 'party',
+    title: 'Party games',
+    games: ['mafia', 'wavelength', 'fictionary', 'codenames', 'avalon', 'rps', 'secret-hitler'],
+  },
+  {
+    id: 'cards',
+    title: 'Card games',
+    games: ['hearts', 'poker', 'uno', 'durak', 'eights', 'solitaire', 'cambio'],
+  },
+  {
+    id: 'boards',
+    title: 'Board games',
+    games: ['catan', 'risk', 'backgammon', 'monopoly', 'wordhoard', 'battleship'],
+  },
+  {
+    id: 'quick',
+    title: 'Quick ones',
+    games: ['fandango', 'zap', 'kings', 'maze', 'rps', 'crossword'],
+  },
+];

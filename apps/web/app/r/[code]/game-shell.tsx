@@ -101,7 +101,7 @@ export function GameShell({
         ui.fullBleed
           ? 'game-shell game-shell--bleed'
           : ui.fit
-            ? 'game-shell game-shell--fit'
+            ? `game-shell game-shell--fit${ui.edge ? ' game-shell--edge' : ''}`
             : 'game-shell'
       }
     >

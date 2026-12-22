@@ -11,6 +11,9 @@ import { crossword } from '@jackdaw/game-crossword';
 import { uno } from '@jackdaw/game-uno';
 import { poker } from '@jackdaw/game-poker';
 import { risk } from '@jackdaw/game-risk';
+import { durak } from '@jackdaw/game-durak';
+import { eights } from '@jackdaw/game-eights';
+import { hearts } from '@jackdaw/game-hearts';
 import { rps } from '@jackdaw/game-rps';
 import { secretHitler } from '@jackdaw/game-secret-hitler';
 import { wavelength } from '@jackdaw/game-wavelength';
@@ -42,6 +45,9 @@ export const games: GameRegistry = {
   [uno.meta.id]: uno,
   [poker.meta.id]: poker,
   [risk.meta.id]: risk,
+  [durak.meta.id]: durak,
+  [eights.meta.id]: eights,
+  [hearts.meta.id]: hearts,
   [rps.meta.id]: rps,
   [secretHitler.meta.id]: secretHitler,
   [wavelength.meta.id]: wavelength,

@@ -17,6 +17,12 @@ export interface GameArt {
   band: Heraldic;
   field: Field;
   glyph: string;
+  /**
+   * The game's printed cover, as a path without its ending: `/covers/chess` stands for
+   * `/covers/chess.webp` (640px) and `/covers/chess-small.webp` (280px). Without one, the box is
+   * drawn from the field and emblem.
+   */
+  cover?: string;
 }
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;

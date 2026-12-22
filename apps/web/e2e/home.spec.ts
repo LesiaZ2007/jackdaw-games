@@ -31,22 +31,48 @@ test('the token on the home page opens the crest and color picker and remembers 
   ).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('Browse the games scrolls down to the games, which filter by kind', async ({ page }) => {
+test('Browse the games scrolls down to the shelves, which turn, search and fit a group', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   const games = page.getByRole('heading', { name: 'The games', level: 2 });
   await expect(games).not.toBeInViewport();
   await page.getByRole('button', { name: 'Browse the games' }).click();
   await expect(games).toBeInViewport();
-  await page.getByLabel('Kind').selectOption('card');
-  await expect(page.getByRole('link', { name: /Poker/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Rock Paper Scissors/ })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Clear filters' }).click();
-  await page
-    .getByRole('link', { name: /Rock Paper Scissors/ })
-    .first()
-    .click();
+
+  // The arrows turn a shelf to its last covers, then stop.
+  const last = page.getByRole('region', { name: 'Card games' }).getByRole('link').last();
+  await expect(last).not.toBeInViewport({ ratio: 0.9 });
+  const more = page.getByRole('button', { name: 'More of Card games' });
+  await more.click();
+  await expect(last).toBeInViewport({ ratio: 0.9 });
+  await expect(more).toBeDisabled();
+
+  // A group size leaves out what won't fit.
+  await page.getByLabel('Find games by group size').selectOption('12');
+  await expect(page.getByRole('link', { name: /^Mafia/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Poker/ })).toHaveCount(0);
+  await page.getByLabel('Find games by group size').selectOption('');
+
+  // The index finds a game by name, however it's spelled.
+  await page.getByRole('button', { name: 'Index' }).click();
+  await page.getByLabel('Find a game by name').fill('rock-paper');
+  const entry = page.getByRole('link', { name: /Rock Paper Scissors/ });
+  await expect(entry).toHaveCount(1);
+  await entry.click();
   await page.waitForURL(/\/games\/rps$/);
+});
+
+test('Surprise me draws a game that fits the group', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Find games by group size').selectOption('15');
+  await page.getByRole('button', { name: 'Surprise me' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Play this one' });
+  await expect(sheet.getByRole('button', { name: 'Draw again' })).toBeEnabled();
+  await expect(sheet.getByText(/–15 players/)).toBeVisible();
+  await sheet.getByRole('link', { name: 'See the game' }).click();
+  await page.waitForURL(/\/games\/[a-z-]+$/);
 });
 
 test('a short link opens its lobby, and other short paths are not found', async ({ page }) => {

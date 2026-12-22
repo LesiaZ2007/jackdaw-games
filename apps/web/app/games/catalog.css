@@ -185,7 +185,7 @@
 /* ── Detail ──────────────────────────────────────────────────────────────── */
 .cat-detail__hero {
   position: relative;
-  height: 150px;
+  min-height: 150px;
   display: grid;
   place-items: center;
   color: var(--on-fill);
@@ -204,6 +204,17 @@
   position: absolute;
   inset: 6px;
   border: 1px solid color-mix(in srgb, var(--on-fill) 55%, transparent);
+}
+.cat-detail__cover {
+  position: relative;
+  z-index: 1;
+  width: min(220px, 30svh);
+  aspect-ratio: 1;
+  margin-block: 18px;
+  border: 2px solid var(--ink);
+  box-shadow:
+    0 0 0 4px var(--paper),
+    0 0 0 5px var(--ink);
 }
 .cat-detail__dev {
   width: 96px;
@@ -494,7 +505,7 @@
   }
   .cat-panel .cat-detail__hero {
     border-top: 0;
-    height: 140px;
+    min-height: 140px;
   }
   .cat-pics--phone {
     display: none;

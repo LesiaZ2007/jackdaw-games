@@ -236,6 +236,25 @@ export const GLYPHS: Record<string, ReactNode> = {
       <path d="M8 58h48" />
     </g>
   ),
+  hearts: (
+    <g {...stroke(3)}>
+      <path d="M31 53C16 42 5 33 5 22a14 14 0 0 1 26-7 14 14 0 0 1 26 7C57 33 46 42 31 53Z" />
+      <path d="M32 20a12 12 0 1 0 10 17A15 15 0 0 1 32 20Z" />
+    </g>
+  ),
+  durak: (
+    <g {...stroke(3)}>
+      <path d="M32 57V33M32 51Q8 50 6 33Q26 32 32 51Q38 32 58 33Q56 50 32 51ZM32 33Q13 33 10 9L24 19L32 5L40 19L54 9Q51 33 32 33Z" />
+      <circle cx="32" cy="25" r="4" />
+    </g>
+  ),
+  eights: (
+    <g {...stroke(3)}>
+      <path d="M15 6H49V58H15ZM5 24V40M59 24V40" />
+      <circle cx="32" cy="23" r="8" />
+      <circle cx="32" cy="40" r="9" />
+    </g>
+  ),
   /** A column of cards fanned down, an ace beside it (Solitaire). */
   patience: (
     <g {...stroke(3.4)}>

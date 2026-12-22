@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="316" viewBox="0 0 520 316" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<g id="die"><path d="M0 0l23-10 23 10v26L23 38 0 26ZM0 0l23 12L46 0M23 12v26M3 6v18l16 8M27 15v17l16-8V7"/><g fill="#111"><ellipse cx="23" cy="0" rx="3" ry="1.5"/><circle cx="8" cy="12" r="1.4"/><circle cx="15" cy="24" r="1.4"/><circle cx="31" cy="25" r="1.4"/><circle cx="35" cy="19" r="1.4"/><circle cx="39" cy="13" r="1.4"/></g></g>
+<path id="foot" d="M0 7V-8M-6 -4L0 3 6 -4" stroke-width="2"/>
+<path id="star" d="M0-8L2-2 8 0 2 2 0 8-2 2-8 0-2-2Z"/>
+<g id="quill"><path d="M0 64Q13 29 53 1M6 50Q4 28 23 17L22 24 27 14Q37 6 58 0Q51 23 34 30L25 31 31 34Q15 38 6 50Z"/><path d="M12 42L14 29M16 37L20 24M22 31L32 27M27 25L40 20M33 20L45 15M31 21L36 11M40 13L44 8"/></g>
+<g id="piece"><path d="M-7 0a11 11 0 1 1 14 0Q3 3 9 4Q13 7 6 9Q5 19 15 29Q23 32 18 35H-18Q-23 32-15 29Q-5 19-6 9Q-13 7-9 4Q-3 3-7 0Z M-8 5H8M-6 9H6M-15 29H15M-17 32H17M-3 12L-9 26M0 17L-4 26M-7-9Q-6-15 0-15"/></g></defs>
+<use href="#quill" transform="translate(15 25) rotate(-6)"/><use href="#die" transform="translate(235 82) rotate(-21)"/><use href="#piece" transform="translate(413 52) rotate(27)"/>
+<use href="#foot" transform="translate(83 251) rotate(30)"/><use href="#foot" transform="translate(110 237) rotate(42)"/><use href="#foot" transform="translate(118 207) rotate(24)"/><use href="#foot" transform="translate(139 192) rotate(10)"/>
+<use href="#piece" transform="translate(243 235) rotate(-22)"/><use href="#quill" transform="translate(395 183) rotate(24)"/><use href="#die" transform="translate(471 245) rotate(17) scale(.75)"/>
+<use href="#foot" transform="translate(326 102) rotate(112)"/><use href="#foot" transform="translate(337 124) rotate(126)"/><use href="#foot" transform="translate(366 132) rotate(102)"/>
+<use href="#star" x="92" y="128"/><use href="#star" x="156" y="40"/><use href="#star" x="207" y="160"/><use href="#star" x="330" y="281"/><use href="#star" x="475" y="143"/><use href="#star" x="34" y="281"/>
+</svg>

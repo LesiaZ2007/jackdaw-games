@@ -1,0 +1,305 @@
+.jdck-card {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5/7;
+  color: var(--jdck-ink, var(--sable));
+  background: var(--jdck-paper, var(--on-fill));
+  border-radius: 7% / 5%;
+  box-shadow:
+    0 0 0 1px var(--jdck-ink, var(--sable)),
+    0 3px 0 var(--shadow),
+    0 6px 10px -5px var(--shadow);
+  font-family: var(--font-code);
+  pointer-events: none;
+}
+.jdck-card[data-red='true'] {
+  color: var(--jdck-red, var(--gules));
+}
+.jdck-card svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.jdck-pile,
+.jdck-empty,
+.jdck-pile i {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 5/7;
+}
+.jdck-empty {
+  border: 2px dashed currentColor;
+  border-radius: 6%;
+}
+.jdck-pile i {
+  position: absolute;
+  inset: 0;
+  background: var(--jdck-paper);
+  border-radius: 6%;
+  box-shadow:
+    0 2px var(--jdck-ink),
+    0 4px var(--jdck-paper),
+    0 5px var(--jdck-ink),
+    0 7px var(--jdck-paper),
+    0 8px var(--jdck-ink);
+}
+.jdck-trick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 1.5%;
+  isolation: isolate;
+}
+.jdck-trick > span {
+  width: min(18%, 44cqh);
+  min-width: 0;
+  flex-shrink: 1;
+}
+.jdck-trick b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  white-space: nowrap;
+  margin-top: 0.4em;
+  font: 700 1em/1.2 var(--font-plaque);
+}
+.jdck {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto clamp(154px, 35cqh, 260px);
+  grid-template-areas: 'head' 'seats' 'field' 'event' 'action' 'hand';
+  color: var(--jdck-type);
+  background: var(--jdck-ground);
+  font: 700 clamp(15px, 2.7cqh, 21px)/1.12 var(--font-body);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+.jdck > header {
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4em 0.65em;
+  font-family: var(--font-plaque);
+  gap: 0.8em;
+  white-space: nowrap;
+}
+.jdck > header strong {
+  font: 400 1.9em/1 var(--jdck-title);
+}
+.jdck-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+}
+.jdck-seats {
+  grid-area: seats;
+  display: flex;
+  justify-content: space-evenly;
+  padding: 0.35em 0;
+  gap: 1px;
+  align-items: stretch;
+}
+.jdck-seats > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  text-align: center;
+  justify-items: center;
+  padding: 0.16em 0.2em;
+}
+.jdck-seats span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jdck-seats b {
+  font-family: var(--font-plaque);
+  font-size: 1.1em;
+}
+.jdck-seats [data-active='true'] {
+  color: var(--jdck-accent);
+}
+.jdck-field {
+  grid-area: field;
+  position: relative;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+}
+.jdck-event {
+  grid-area: event;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0.42em 0.25em;
+  font-weight: 800;
+}
+.jdck-actions {
+  grid-area: action;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 2px 0;
+  min-height: 48px;
+  z-index: 2;
+}
+.jdck button {
+  appearance: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  background: none;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  border: none;
+  min-width: 44px;
+  min-height: 44px;
+  -webkit-tap-highlight-color: transparent;
+}
+.jdck button:disabled {
+  cursor: default;
+}
+.jdck-actions button,
+.jdck-hand > button {
+  font: 800 1.12em/1 var(--font-plaque);
+  padding: 0 0.72em;
+  background: var(--jdck-accent);
+  color: var(--jdck-ground);
+  box-shadow: 0 3px 0 var(--shadow);
+  transition: transform 160ms ease;
+}
+.jdck-actions button:disabled {
+  opacity: 0.56;
+}
+.jdck-actions button:active {
+  transform: translateY(2px);
+}
+.jdck-hand {
+  grid-area: hand;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+.jdck-hand > button {
+  padding: 0;
+}
+.jdck-rows {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  padding-top: 12px;
+}
+.jdck-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 0;
+  flex: 0 1 auto;
+}
+.jdck-row:last-child {
+  flex: none;
+}
+.jdck .jdck-choice {
+  display: block;
+  flex: none;
+  position: relative;
+  touch-action: none;
+  cursor: grab;
+  transition: translate 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.jdck-choice:disabled .jdck-card {
+  opacity: 0.72;
+  box-shadow: 0 0 0 1px var(--jdck-ink);
+}
+.jdck-choice:disabled {
+  background: var(--jdck-ground);
+  border-radius: 7%;
+}
+.jdck-lift {
+  display: block;
+  pointer-events: none;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.jdck-choice[aria-pressed='true'],
+.jdck-choice:focus-visible {
+  z-index: 4;
+}
+.jdck-choice[aria-pressed='true'] .jdck-lift {
+  transform: translateY(-13px);
+  outline: 3px solid var(--jdck-accent);
+  border-radius: 7%;
+}
+.jdck-choice[data-drag='true'] {
+  transition: none;
+  z-index: 9;
+  pointer-events: none;
+  cursor: grabbing;
+}
+.jdck-choice[data-drag='true'] .jdck-lift {
+  transform: scale(1.07);
+}
+@media (hover: hover) {
+  .jdck-choice:enabled:not([aria-pressed='true']):hover .jdck-lift {
+    transform: translateY(-6px);
+  }
+}
+@container game (max-width: 480px) {
+  .jdck-seats span {
+    font-size: 0.88em;
+  }
+}
+@container game (min-width:720px) {
+  .jdck:not(.jdck-tv) {
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto min(33cqh, 260px);
+    font-size: clamp(18px, 2.7cqh, 26px);
+  }
+}
+.jdck-tv {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: 'head' 'seats' 'field' 'event';
+  font-size: calc(3.3 * var(--vh, 1vh));
+}
+.jdck-tv > header {
+  display: none;
+}
+.jdck-tv .jdck-event {
+  font-size: 1.5em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jdck *,
+  .jdck *::before,
+  .jdck *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

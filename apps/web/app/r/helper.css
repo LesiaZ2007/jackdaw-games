@@ -1,0 +1,181 @@
+/* The first-time helper: its switch, the tour over a game, and the line above it. */
+.helper-switch {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  cursor: pointer;
+  user-select: none;
+}
+.helper-switch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.helper-switch__box {
+  width: 46px;
+  height: 26px;
+  padding: 3px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+.helper-switch__box::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: var(--ink);
+  transition: transform 160ms ease;
+}
+.helper-switch input:checked + .helper-switch__box {
+  background: var(--vert);
+}
+.helper-switch input:checked + .helper-switch__box::before {
+  background: var(--paper);
+  transform: translateX(20px);
+}
+.helper-switch input:focus-visible + .helper-switch__box {
+  outline: 3px solid var(--azure);
+  outline-offset: 2px;
+}
+.helper-switch b,
+.helper-switch small {
+  display: block;
+}
+.helper-switch small {
+  font-size: var(--step--1);
+}
+
+.helper-line {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  background: var(--paper);
+  color: var(--ink);
+  border-bottom: 2px solid var(--ink);
+  user-select: none;
+}
+.helper-line p {
+  margin: 0;
+  padding: 2px var(--space-3);
+  font: 700 0.875rem / 1.2 var(--font-body);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.helper-line button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 var(--space-3);
+  background: none;
+  color: inherit;
+  border: 0;
+  border-left: 2px solid var(--rule);
+  border-radius: 0;
+  font: 700 0.875rem var(--font-body);
+  cursor: pointer;
+}
+.helper-line__off svg {
+  width: 16px;
+  height: 16px;
+}
+
+.helper-tour {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: rgb(0 0 0 / 0.6);
+  border: 0;
+  user-select: none;
+}
+.helper-tour::backdrop,
+.helper-tour.has-ring {
+  background: none;
+}
+/* The shade is the ring's own outline, so what it goes round stays clear. */
+.helper-tour__ring {
+  position: fixed;
+  border: 3px solid var(--paper);
+  outline: 200vmax solid rgb(0 0 0 / 0.6);
+}
+.helper-tour__card {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  width: min(420px, calc(100% - 2 * var(--space-3)));
+  padding: var(--space-4);
+  transform: translateX(-50%);
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow:
+    inset 0 0 0 4px var(--paper),
+    inset 0 0 0 5px var(--rule);
+}
+.helper-tour__card.is-high {
+  top: calc(var(--space-4) + env(safe-area-inset-top, 0px));
+  bottom: auto;
+}
+.helper-tour__count {
+  margin: 0 0 var(--space-2);
+  font: 700 var(--step--1) var(--font-body);
+}
+.helper-tour__text {
+  margin: 0 0 var(--space-4);
+  font: 600 var(--step-0) / 1.4 var(--font-body);
+}
+.helper-tour__go {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.helper-tour__go button {
+  min-height: 44px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  font: 700 var(--step-0) var(--font-body);
+  cursor: pointer;
+}
+.helper-tour__go .is-next {
+  background: var(--ink);
+  color: var(--paper);
+}
+.helper-tour__go button:focus-visible,
+.helper-line button:focus-visible {
+  outline: 3px solid var(--azure);
+  outline-offset: -5px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .helper-switch__box::before {
+    transition: none;
+  }
+}
+
+/* In a game with a gutter, the line still runs edge to edge, with a little room under it. */
+.lobby-main:has(> .helper-line + .game-shell:not(.game-shell--edge, .game-shell--bleed)) {
+  --side: var(--gutter);
+  padding-top: 0;
+}
+.lobby-main:has(> .helper-line + .game-shell:not(.game-shell--edge, .game-shell--bleed))
+  > .helper-line {
+  width: calc(100% + 2 * var(--side));
+  margin: 0 calc(-1 * var(--side)) var(--space-3);
+}
+@media (min-width: 1024px) {
+  .lobby-main:has(> .helper-line + .game-shell:not(.game-shell--edge, .game-shell--bleed)) {
+    --side: var(--space-6);
+  }
+}

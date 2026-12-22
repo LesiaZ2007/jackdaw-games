@@ -1,6 +1,7 @@
 'use client';
 
 import type { GameUi } from '@jackdaw/ui';
+import { helper } from './helper';
 import { PlayerScreen, Reveal, TvReveal, TvScreen, WatchScreen } from './screens';
 
 /** Cornerstones: medieval opus sectile / Cosmati inlaid marble floor. */
@@ -19,6 +20,7 @@ export const blocks4Ui: GameUi = {
     ],
     credit: 'Styled after medieval Cosmati and opus sectile inlaid marble floors.',
   },
+  helper,
   fit: true,
   edge: true,
   PlayerScreen,

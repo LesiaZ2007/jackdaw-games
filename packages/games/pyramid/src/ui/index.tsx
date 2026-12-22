@@ -1,6 +1,7 @@
 'use client';
 
 import type { GameUi } from '@jackdaw/ui';
+import { helper } from './helper';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
 import { TvScreen, WatchScreen } from './tv';
@@ -29,6 +30,7 @@ export const pyramidUi: GameUi = {
       '3': 'Three passes through the stock. Most forgiving.',
     },
   },
+  helper,
   fit: true,
   edge: true,
   PlayerScreen,

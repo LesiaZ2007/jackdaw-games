@@ -1,6 +1,7 @@
 'use client';
 
 import type { GameUi } from '@jackdaw/ui';
+import { helper } from './helper';
 import { PlayerScreen, Reveal, TvReveal, TvScreen, WatchScreen } from './screens';
 
 /** Landlord: Song dynasty blue-green landscape (qinglu shanshui) silk palette. */
@@ -23,6 +24,7 @@ export const landlordUi: GameUi = {
   optionHelp: {
     hands: 'Scores carry across every hand; highest total wins.',
   },
+  helper,
   fit: true,
   edge: true,
   PlayerScreen,

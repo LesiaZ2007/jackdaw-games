@@ -1,6 +1,7 @@
 'use client';
 
 import type { GameUi } from '@jackdaw/ui';
+import { helper } from './helper';
 import { PlayerScreen, Reveal, TvReveal, TvScreen, WatchScreen } from './screens';
 
 /** Go Fish: Japanese gyotaku fish prints on muted washi paper. */
@@ -19,6 +20,7 @@ export const gofishUi: GameUi = {
     ],
     credit: 'Traditional card game. Inspired by traditional Japanese gyotaku fish prints.',
   },
+  helper,
   fit: true,
   edge: true,
   PlayerScreen,

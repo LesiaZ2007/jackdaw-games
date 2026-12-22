@@ -251,8 +251,12 @@ export const peaks: GameModule<
     const deal = s.deals[n]!;
     const had = s.moves[id]![n]!;
     if (action.from > had.length) throw new GameError('GAP', 'Some moves went missing.');
-    const fresh = action.moves.slice(had.length - action.from);
-    if (!fresh.length) throw new GameError('STALE', 'Those moves were already counted.');
+    const known = had.length - action.from;
+    if (action.moves.slice(0, known).some((m, i) => m !== had[action.from + i]))
+      throw new GameError('STALE', 'This day went on somewhere else.');
+    const fresh = action.moves.slice(known);
+    // Sent twice, because the phone never heard that it arrived.
+    if (!fresh.length) return s;
     let day = replay(deal, had, hours);
     for (const m of fresh) {
       const to = step(deal, day, m, hours);

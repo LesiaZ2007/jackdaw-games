@@ -133,7 +133,8 @@ export function makeDeal(hours: number, shuffle: (pack: number[]) => number[]): 
   for (;;) {
     const s = shuffle(pack);
     const deal = { cards: s.slice(0, CARDS), pack: s.slice(CARDS, CARDS + hours) };
-    if (solve(deal, hours)) return deal;
+    // One that takes long to work out is dropped: another shuffle is quicker.
+    if (solve(deal, hours, 15_000)) return deal;
   }
 }
 

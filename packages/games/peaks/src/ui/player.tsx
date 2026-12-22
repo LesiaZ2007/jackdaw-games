@@ -43,7 +43,7 @@ function useDay(
     busy.current = true;
     // Lets a move just made reach `latest` first.
     await new Promise((r) => setTimeout(r, 0));
-    for (let tries = 0; tries < 3;) {
+    for (let tries = 0; ;) {
       const { v: at, day: d, moves: all, live: on } = latest.current;
       const known = taken.current.board === at.board ? taken.current.count : 0;
       const from = Math.max(d.moves.length, known);
@@ -52,8 +52,12 @@ function useDay(
       if (ok) taken.current = { board: at.board, count: all.length };
       else {
         taken.current = { board: -1, count: 0 };
-        tries++;
-        await new Promise((r) => setTimeout(r, 1500));
+        // After a minute or so of no luck, it goes back to what the server has.
+        if (++tries > 12) {
+          setHeld({ board: -1, moves: [] });
+          break;
+        }
+        await new Promise((r) => setTimeout(r, Math.min(6000, 1500 * tries)));
       }
     }
     busy.current = false;
@@ -96,6 +100,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const live = !past && !over;
   const fits = live ? playable(deal, day) : [];
   const hoursLeft = shown.hours - 1 - day.hour;
+  /** The phone only knows the next few hours; on a slow connection it can run out. */
+  const waits = hoursLeft > 0 && shown.pack[day.hour + 1] === undefined;
 
   const [no, setNo] = useState<{ card: number; n: number } | null>(null);
   const play = (move: number) => {
@@ -123,13 +129,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         dark={over && !won}
         className={`tpk-main${day.hour < shown.hours / 2 ? ' is-morning' : ''}`}
         card={
-          <b
-            key={`${board}:${moves.length}`}
-            aria-live="polite"
-            aria-label={`${say(day.up)} is up`}
-          >
-            {NAMES[day.up]}
-          </b>
+          <span role="status" aria-label={`${say(day.up)} is up`}>
+            <b key={`${board}:${moves.length}`}>{NAMES[day.up]}</b>
+          </span>
         }
       >
         <header className="tpk-head">
@@ -190,7 +192,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         <button
           type="button"
           className={`tpk-turn${live && !fits.length ? ' is-due' : ''}`}
-          disabled={!live || hoursLeft === 0}
+          disabled={!live || hoursLeft === 0 || waits}
           onClick={() => play(TURN)}
         >
           {hoursLeft ? 'Next hour' : 'Last light'}

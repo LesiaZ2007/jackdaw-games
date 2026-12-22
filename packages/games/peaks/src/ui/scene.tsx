@@ -19,7 +19,7 @@ const LIGHT: readonly [at: number, sky: Rgb, sun: Rgb, lit: Rgb, edge: Rgb][] = 
     [0.7, '#c4d8c0', '#ffc63f', '#fff6dc', '#f1bf7f'],
     [0.88, '#f6a15f', '#ff6a3c', '#ffe9c9', '#ef8f5c'],
     [1, '#d9607a', '#ff5a44', '#ffdcc2', '#e2745f'],
-    [1.2, '#232a55', '#f4ecd8', '#8d97c4', '#5a659b'],
+    [1.2, '#232a55', '#f4ecd8', '#8d97c4', '#6a76ae'],
   ] as const
 ).map(([at, ...c]) => [at, ...c.map(hex)] as unknown as [number, Rgb, Rgb, Rgb, Rgb]);
 

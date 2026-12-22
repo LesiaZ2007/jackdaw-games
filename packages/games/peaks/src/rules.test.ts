@@ -113,7 +113,7 @@ describe('a game', () => {
 
   it('counts a resend once and refuses a gap or a card that does not fit', () => {
     const s = send(make(), 'a', [TURN]);
-    expect(() => send(s, 'a', [TURN], 0)).toThrow('already counted');
+    expect(send(s, 'a', [TURN], 0)).toBe(s);
     expect(send(s, 'a', [TURN, TURN], 0).moves.a![0]).toEqual([TURN, TURN]);
     expect(() => send(s, 'a', [TURN], 5)).toThrow('missing');
     expect(() => send(s, 'a', [0])).toThrow("doesn't fit");

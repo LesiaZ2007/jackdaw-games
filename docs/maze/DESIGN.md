@@ -147,9 +147,16 @@ screen, thin walls, chompers and ghosts about 1.5 corridor tiles wide. Chompers 
 mouth and an eye and **stay upright** (facing left mirrors rather than flipping upside down);
 chasers are little ghosts (rounded top, scalloped hem, eyes), drawn fresh.
 
-- **Printed:** ink on cream paper like a puzzle-book page: soft wall fill with an
-  inked rule, ink pellets, a gold ghost door, players in heraldic colors (gules, azure, vert, or)
-  with ink outlines, ghosts in tenné, purpure, sable and teal. No glow.
+- **Printed:** a French formal garden plan following the site's light and dark mode. Light pairs
+  sage surround (`#D5DECF`), deep green ink (`#24352C`), pale lawn paths (`#E1E6D8`), sculpted
+  boxwood hedges (`#254737`), and terracotta accent (`#873B2C`). Dark pairs deep evergreen surround
+  (`#182A24`), pale ink (`#E0EBDE`), dark lawn (`#2B4239`), limestone gravel counters (`#D3E1BA`),
+  and warm terracotta accent (`#F1A085`). Hedge walls carry a lit top bevel, darker side shade,
+  sparse clipped-leaf stipple, and simple topiary or diamond scroll motifs inside large blocks
+  (cached with the wall layer). Power pickups are diamond-cut, runners keep their silhouettes, and
+  a quiet stone curb with corner motifs frames wide and TV boards while narrow phones use almost
+  the full width. Solo TV shows the player's name and score once. Scores use narrow engraved
+  capitals with your score set beside your best on the end screen. No glow.
 - **Neon:** glowing magenta outline walls on deep purple, faint scanlines, glowing outlined
   chompers and ghosts.
 - **Classic:** fine pixel art: solid blue block walls with a bright rim, pixel sprites.

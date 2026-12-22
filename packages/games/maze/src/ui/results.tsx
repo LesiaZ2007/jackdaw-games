@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Lid, Plaque, type GameResultsProps } from '@jackdaw/ui';
+import { Lid, Plaque, useTheme, type GameResultsProps } from '@jackdaw/ui';
 import { LOOKS } from './render/core';
 import { colorOf } from './render/look';
 import { readBest, useConfetti, useCountUp, writeBest } from './use-maze';
@@ -44,19 +44,30 @@ export function Results({ result, players, me, isHost, playAgain, backToLobby }:
       ? 'You win!'
       : `${name(winner)} wins`;
 
+  const theme = useTheme();
   return (
-    <div className="mz mz-results">
+    <div className="mz mz-results" data-maze-look="Printed" data-theme-mode={theme}>
       <Lid className="mz-lid">
         <div className="mz-kicker">{result.summary.replace(/[{}]/g, '')}</div>
         <h2 className="mz-lid__title">{title}</h2>
         {me !== null ? (
-          <div className="mz-big" aria-label="Your score">
-            {total}
+          <div className="mz-scorepair">
+            <div className="mz-scorepair__item">
+              <span className="mz-scorepair__lbl">Score</span>
+              <div className="mz-big" aria-label="Your score">
+                {total}
+              </div>
+            </div>
+            {best > 0 || newBest ? (
+              <div className="mz-scorepair__item">
+                <span className="mz-scorepair__lbl">{newBest ? 'New best' : 'Best'}</span>
+                <div className={`mz-big mz-big--best${newBest ? ' mz-best' : ''}`}>
+                  {Math.max(best, mine)}
+                </div>
+              </div>
+            ) : null}
           </div>
         ) : null}
-        <p className="mz-lid__p">
-          {newBest ? <b className="mz-best">New best!</b> : best > 0 ? `Best ${best}` : ''}
-        </p>
         {!solo ? (
           <ol className="mz-rank">
             {reveal.order.map((id, i) => (

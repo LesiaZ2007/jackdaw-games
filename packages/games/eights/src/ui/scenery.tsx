@@ -17,7 +17,8 @@ const peaks = [
   [x!, y!, w!],
   [x! + 1000, y!, w!],
 ]);
-/** One peak: a sunlit face, a shaded face and a jagged snow cap that follows both. */
+
+/** One distant peak: lit face, shaded face, and snow cap. */
 function Peak({ x, y, w }: { x: number; y: number; w: number }) {
   const at = (side: number, f: number) => [x + side * w * f, y + (300 - y) * f] as const;
   const [l1, l2, r1, r2] = [at(-1, 0.27), at(-1, 0.17), at(1, 0.3), at(1, 0.2)];
@@ -42,6 +43,7 @@ function Peak({ x, y, w }: { x: number; y: number; w: number }) {
     </g>
   );
 }
+
 const ridge = (base: number, height: number, k: number) => {
   const points = Array.from({ length: 21 }, (_, i) => {
     const n = i % 20;
@@ -50,6 +52,7 @@ const ridge = (base: number, height: number, k: number) => {
   const second = points.slice(1).map((p) => `${Number(p.split(' ')[0]) + 1000} ${p.split(' ')[1]}`);
   return `M${[...points, ...second].join('L')}V320H0Z`;
 };
+
 const pines = Array.from({ length: 46 }, (_, i) => {
   const x = i * 21.7 + wobble(i, 3) * 26;
   const h = 34 + wobble(i, 5) * 44;
@@ -66,8 +69,8 @@ export function Country() {
   return (
     <>
       <svg className="o8-sky" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice">
-        <circle className="o8-sun" r="58" />
-        <circle className="o8-bite" r="50" />
+        <circle className="o8-sun" r="54" />
+        <circle className="o8-bite" r="46" />
         {[
           [120, 60, 150],
           [610, 44, 210],
@@ -102,7 +105,7 @@ export function Country() {
   );
 }
 
-/** The table as a train: a car each, a lit window per card, and an engine at the end play runs to. */
+/** The table as a train: one car per player, one window per card, engine at the leading end. */
 export function Train({
   ids,
   players,
@@ -131,8 +134,8 @@ export function Train({
           data-active={turn === id}
         >
           <div className="o8-windows" aria-hidden="true">
-            {Array.from({ length: Math.min(10, Math.max(5, counts[id]!)) }, (_, i) => (
-              <i key={i} data-lit={i < counts[id]!} />
+            {Array.from({ length: Math.max(0, counts[id] ?? 0) }, (_, i) => (
+              <i key={i} data-lit="true" />
             ))}
           </div>
           <b>

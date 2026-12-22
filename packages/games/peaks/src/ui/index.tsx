@@ -5,7 +5,7 @@ import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
 import { TvScreen, WatchScreen } from './tv';
 
-/** Three Peaks: rock slabs in the light of one day. It uses Jackdaw's lobby. */
+/** TriPeaks: ink-wash mountains over blank silk. It uses Jackdaw's lobby. */
 export const peaksUi: GameUi = {
   art: { band: 'azure', field: 'semee', glyph: 'summit' },
   about: {
@@ -14,11 +14,11 @@ export const peaksUi: GameUi = {
     pictures: [
       {
         src: '/games/peaks/phone.webp',
-        alt: 'Three Peaks on a phone: three mountains made of cards under a sun with the card to match on it.',
+        alt: 'TriPeaks on a phone: three mountains made of cards under a sun with the card to match on it.',
       },
       {
         src: '/games/peaks/desktop.webp',
-        alt: 'Three Peaks on a laptop: three mountains made of cards under a sun with the card to match on it.',
+        alt: 'TriPeaks on a laptop: three mountains made of cards under a sun with the card to match on it.',
         desktop: true,
       },
     ],

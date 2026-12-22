@@ -304,7 +304,7 @@ export const soundings: GameModule<
     announceRun(
       prev?.run ?? null,
       next.run,
-      `${plural(next.run.count, 'chart')} to fill in. The third mine sinks you.`,
+      `${plural(next.run.count, 'board')} to fill in. The third mine sinks you.`,
     ),
   getResult: (s) => (s.run.over ? result(s, false) : null),
   partialResult: (s) => result(s, !s.run.over),

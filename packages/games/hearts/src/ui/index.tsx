@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { GameUi, ScreenPlayer } from '@jackdaw/ui';
 import type { View, Table as Board, Action } from '../rules';
 import './hearts.css';
-import { leaders, short, type Code } from '@jackdaw/cards';
+import { leaders, short, type Code, type Scores } from '@jackdaw/cards';
 import { Card, Hand, Table, Trick, Scoresheet, playerName } from '@jackdaw/cards/ui';
 
 function Moon() {
@@ -21,13 +21,31 @@ function Moon() {
     </g>
   );
 }
+function SunMark() {
+  return (
+    <g fill="none" stroke="currentColor" strokeWidth="1.4">
+      <circle r="36" />
+      <circle r="32" strokeDasharray="2 3" />
+      <circle r="24" />
+      <path d="M-24 0H24M-21 -11Q0 -7 21 -11M-21 11Q0 7 21 11" strokeWidth="1" />
+      <path d="M0 -42V-30M0 30V42M-42 0H-30M30 0H42" strokeWidth="1.6" />
+      <circle cx="-7" cy="-5" r="1.6" fill="currentColor" stroke="none" />
+      <circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none" />
+    </g>
+  );
+}
 const back = (
-  <g color="var(--jdck-stars)" transform="translate(50 70)">
-    <Moon />
-    <path d="M0 -59V-38M-8 -50H8M0 38V59M-8 50H8" stroke="currentColor" strokeWidth="2" />
+  <g transform="translate(50 70)">
+    <g className="hmoon-back-sun" color="var(--hmoon-back-ink)">
+      <SunMark />
+    </g>
+    <g className="hmoon-back-moon" color="var(--jdck-stars)">
+      <Moon />
+      <path d="M0 -59V-38M-8 -50H8M0 38V59M-8 50H8" stroke="currentColor" strokeWidth="2" />
+    </g>
   </g>
 );
-/** Engraved stars and orbits behind the moon. */
+/** Solar orbits in daylight; engraved stars and moon map at night. */
 function Heavens() {
   return (
     <>
@@ -49,18 +67,102 @@ function Heavens() {
     </>
   );
 }
-/** A player's points this hand as a phase of the moon: none is new, all 26 is full. */
+/** A player's points this hand as a phase disc: none is clear, all 26 is full. */
 function Phase({ points }: { points: number }) {
   const lit = Math.min(1, points / 26);
   const bulge = Math.abs(1 - 2 * lit);
+  const angle = lit * Math.PI * 2;
+  const x = Math.sin(angle).toFixed(4);
+  const y = (-Math.cos(angle)).toFixed(4);
+  const large = lit > 0.5 ? 1 : 0;
   return (
     <i className="hmoon-phase" data-full={points >= 26}>
       <svg viewBox="-1 -1 2 2">
-        {lit < 1 && <path d={`M0-1A1 1 0 0 0 0 1A${bulge} 1 0 0 ${lit < 0.5 ? 0 : 1} 0-1`} />}
+        <g className="hmoon-phase-light">
+          {lit >= 1 ? (
+            <circle r="1" />
+          ) : (
+            lit > 0 && <path d={`M0 0V-1A1 1 0 ${large} 1 ${x} ${y}Z`} />
+          )}
+        </g>
+        <g className="hmoon-phase-dark">
+          {lit < 1 && <path d={`M0-1A1 1 0 0 0 0 1A${bulge} 1 0 0 ${lit < 0.5 ? 0 : 1} 0-1`} />}
+        </g>
       </svg>
     </i>
   );
 }
+
+/** Find the shooter id when a hand ended in a moon shot. */
+function moonShooter(hand: Scores): string | null {
+  const ids = Object.keys(hand);
+  const sub = ids.find((id) => hand[id] === -26);
+  if (sub) return sub;
+  const zeros = ids.filter((id) => hand[id] === 0);
+  if (zeros.length === 1 && ids.every((id) => id === zeros[0] || hand[id] === 26)) {
+    return zeros[0]!;
+  }
+  return null;
+}
+
+function Ledger({
+  scores,
+  history,
+  players,
+  me,
+  tv,
+}: {
+  scores: Scores;
+  history: Scores[];
+  players: ScreenPlayer[];
+  me?: string | null;
+  tv?: boolean;
+}) {
+  const ids = Object.keys(scores).sort((a, b) => scores[a]! - scores[b]!);
+  const low = scores[ids[0]!]!;
+  const shots = history.map(moonShooter);
+  return (
+    <div className={`hmoon hmoon-reveal${tv ? ' hmoon-reveal--tv' : ''}`}>
+      <table className="hmoon-ledger" aria-label="Penalty ledger">
+        <thead>
+          <tr>
+            <th>Player</th>
+            {history.map((_, i) => (
+              <th key={i}>H{i + 1}</th>
+            ))}
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ids.map((id) => {
+            const name = playerName(players, id, me ?? undefined);
+            const isLow = scores[id] === low;
+            const shotCount = shots.filter((s) => s === id).length;
+            return (
+              <tr key={id} className={isLow ? 'is-low' : undefined}>
+                <td>
+                  {name}
+                  {shotCount > 0 && (
+                    <span className="hmoon-moon-mark" aria-label="Shot the moon">
+                      ● {shotCount > 1 ? `Moon ×${shotCount}` : 'Moon'}
+                    </span>
+                  )}
+                </td>
+                {history.map((h, i) => (
+                  <td key={i}>
+                    {shots[i] === id ? `${h[id]!} ●` : h[id]! > 0 ? `+${h[id]}` : h[id]}
+                  </td>
+                ))}
+                <td className="hmoon-ledger-total">{scores[id]}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function Screen({
   t,
   players,
@@ -87,6 +189,7 @@ function Screen({
   const play = (c: Code) => (pass ? toggle(c) : send?.({ type: 'play', card: c }));
   const name = (id: string) => playerName(players, id, me);
   const winners = t.last ? leaders(t.last, true) : [];
+  const shooter = t.last ? moonShooter(t.last) : null;
   const mine = !!v?.legal.length;
   const distance =
     t.direction === 'left' ? 1 : t.direction === 'right' ? -1 : Math.floor(t.ids.length / 2);
@@ -125,9 +228,9 @@ function Screen({
       moment={{
         count: t.completed,
         winners,
-        title: 'Hand ' + t.completed,
+        title: shooter ? name(shooter) + ' shot the moon' : 'Hand ' + t.completed,
         detail: me
-          ? 'Your score changed by ' + t.last?.[me]
+          ? 'Your score changed by ' + (t.last?.[me] ?? 0)
           : winners.map(name).join(', ') + ' led the hand',
       }}
       actions={
@@ -183,6 +286,7 @@ function Screen({
     </Table>
   );
 }
+
 export const heartsUi: GameUi = {
   art: { field: 'semee', glyph: 'hearts', band: 'azure' },
   fit: true,
@@ -191,6 +295,14 @@ export const heartsUi: GameUi = {
     <Screen t={tableView} me={me} players={players} v={view} send={sendAction} />
   ),
   TvScreen: ({ tableView, players }) => <Screen t={tableView} players={players} />,
+  Reveal: ({ result, players, me }) => {
+    const rv = result.reveal as { scores: Scores; history: Scores[] };
+    return <Ledger scores={rv.scores} history={rv.history} players={players} me={me} />;
+  },
+  TvReveal: ({ result, players }) => {
+    const rv = result.reveal as { scores: Scores; history: Scores[] };
+    return <Ledger scores={rv.scores} history={rv.history} players={players} tv />;
+  },
   about: {
     description:
       'Keep your score low. Each heart costs one point and the queen of spades costs 13.',

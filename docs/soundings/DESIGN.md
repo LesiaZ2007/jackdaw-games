@@ -1,15 +1,15 @@
-# Soundings
+# Minesweeper
 
-Open every square of water without touching a mine, alone or as a race over the same charts. After Minesweeper.
+Open every safe square without hitting a mine, alone or racing over the same boards. The package id remains `soundings`.
 
-**Look.** The board is a printed sea chart and the chart is drawn from the game. Covered squares are land, so opening one moves the coast: the shore draws back from the tap outward, with a dark and a light blue shoal line following it, and what is left at the end is an archipelago with a mine on every island. The numbers are the soundings. A mark is the chart symbol for danger, a cross in a dotted ring, in the magenta that real charts keep for things added later. Each side of a square has a small wobble of its own, always the same, so a coast keeps its shape while the water moves past it. The black and white bars around the edge are one square long. In the dark it is the same chart under the bridge lamp. On a wide screen the chart turns on its side when that makes it bigger.
+**Look.** An antique sea chart in light and dark modes, with compass rose, ship, and sea serpent plates placed in the margins outside the grid. Covered squares are raised, stippled sand tiles; opened squares are flat pale water. Blank opened squares stay empty. Numbers 1 through 8 use distinct high-contrast inks. Flags show a clear mast and triangular pennant; mines show a classic pronged naval mine. No gradients or glows.
 
-**TV.** Everyone has the same mines, so the TV never shows which squares are open. Each player has a channel: the land draws back as they work and their ship follows, with its hulls and points on the shore.
+**Controls.** Two 44px+ buttons switch between Open and Flag, with the active tool filled solidly. A flag counter shows mines left, and three hull icons are labeled Lives. A one-line hint ("A number says how many mines touch that square.") shows at the start of a game and clears after a few squares are opened.
 
-**Rules.** One to five charts in three sizes: 7 by 9 with 9 mines, 8 by 12 with 16, 9 by 14 with 25. Some water is open to begin with, the same for everyone, and every chart can be finished by logic alone; the generator solves each one before using it. Three hulls: a chart with none lost is worth five points, less two for each mine, and the third mine sinks you for nothing. Time breaks ties. Once someone finishes, the rest have two minutes.
+**Win and loss.** On a win, the ship sails across the margin once and all remaining mines show as flagged. On a loss, the hit mine is highlighted, other mines are shown, and wrong flags are crossed out.
 
-**Requests.** Opening is the only thing sent. Taps made while one is on its way go together in the next, and marks stay on the phone.
+**TV.** Because every player shares the same mines, the TV shows progress lanes rather than open squares: each player's ship advances along a chart channel with hulls and score beside it.
 
-**Bots.** They use the same deductions as the generator and slip now and then, the easy ones more often.
+**Rules.** One to five boards in three sizes: 7 by 9 with 9 mines, 8 by 12 with 16, 9 by 14 with 25. Every board starts open from a safe square and can be solved by logic without guessing. Three lives: a clean board scores 5 points, minus 2 per mine hit, and the third mine ends the board for 0 points. Time breaks ties.
 
 **Type.** Jost, by indestructible type*, SIL Open Font License.

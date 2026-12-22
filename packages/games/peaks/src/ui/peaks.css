@@ -1,23 +1,66 @@
 /*
- * Three Peaks: a mountain poster cut from flat color. The light comes from scene.tsx and changes by
- * the hour (--sky, --sun, --lit, --edge); rock in the shade is always the same two blues. It has
- * its own day and night, so it looks the same whichever theme the site is in.
+ * TriPeaks: ink-wash mountains over blank silk. Cards stand as clean tiles; free cards have a
+ * raised lip, and cards that match the current rank get the accent edge.
  */
 .tpk {
-  --tpk-ink: #161c3a;
-  --tpk-shade: #6f86b3;
-  --tpk-shade-2: #53699a;
-  --tpk-ground: #1b2246;
-  --tpk-paper: #fff4e1;
-  --ink: var(--tpk-ink);
-  --ink-2: #3c4469;
-  --rule: #161c3a33;
-  color: var(--tpk-ink);
+  --tpk-surround: #d7d8cd;
+  --tpk-text: #1d3437;
+  --tpk-surface: #ecede4;
+  --tpk-piece: #21393d;
+  --tpk-blocked: #abbdb6;
+  --tpk-blocked-fg: #1d3437;
+  --tpk-accent: #8f392c;
+  --tpk-accent-fg: #ecede4;
+  --tpk-rule: color-mix(in srgb, #1d3437 28%, transparent);
+  --tpk-ink-filter: brightness(1.12) saturate(0.45);
+  --tpk-ink-opacity: 0.56;
+  --tpk-ink-blend: multiply;
+  --tpk-font-rank: var(--ff-jost), var(--font-plaque), sans-serif;
+
+  /* Compatibility aliases for shared components */
+  --ink: var(--tpk-text);
+  --ink-2: color-mix(in srgb, var(--tpk-text) 78%, var(--tpk-surround));
+  --rule: var(--tpk-rule);
+
+  color: var(--tpk-text);
   font-family: var(--font-body);
   user-select: none;
   -webkit-user-select: none;
   cursor: default;
 }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .tpk {
+    --tpk-surround: #162529;
+    --tpk-text: #e4ebe4;
+    --tpk-surface: #334c50;
+    --tpk-piece: #f1f4ea;
+    --tpk-blocked: #527071;
+    --tpk-blocked-fg: #f1f4ea;
+    --tpk-accent: #edac90;
+    --tpk-accent-fg: #162529;
+    --tpk-rule: color-mix(in srgb, #e4ebe4 26%, transparent);
+    --tpk-ink-filter: invert(0.9) hue-rotate(140deg) saturate(0.32) brightness(0.62);
+    --tpk-ink-opacity: 0.44;
+    --tpk-ink-blend: screen;
+  }
+}
+
+:root[data-theme='dark'] .tpk {
+  --tpk-surround: #162529;
+  --tpk-text: #e4ebe4;
+  --tpk-surface: #334c50;
+  --tpk-piece: #f1f4ea;
+  --tpk-blocked: #527071;
+  --tpk-blocked-fg: #f1f4ea;
+  --tpk-accent: #edac90;
+  --tpk-accent-fg: #162529;
+  --tpk-rule: color-mix(in srgb, #e4ebe4 26%, transparent);
+  --tpk-ink-filter: invert(0.9) hue-rotate(140deg) saturate(0.32) brightness(0.62);
+  --tpk-ink-opacity: 0.44;
+  --tpk-ink-blend: screen;
+}
+
 .tpk--phone,
 .tpk-watch {
   flex: 1;
@@ -27,115 +70,91 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--tpk-ground);
+  background: var(--tpk-surround);
 }
 
-/* ── The sky ───────────────────────────────────────────────────────────── */
+/* ── Ink-wash silk sky ─────────────────────────────────────────────────── */
 .tpk-sky {
   container-type: size;
   position: relative;
   overflow: hidden;
-  background: var(--sky);
-  transition: background-color 900ms linear;
+  background: var(--tpk-surface);
+  isolation: isolate;
 }
-.tpk-sun {
-  --d: var(--sun-d, min(34cqw, 38cqh));
+.tpk-sky::before {
+  content: '';
   position: absolute;
-  left: 0;
-  top: 0;
-  width: var(--d);
-  height: var(--d);
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--sun);
-  transform: translate(
-    calc(var(--sun-x, calc(24cqw + var(--t) * 52cqw)) - 50%),
-    calc(var(--sun-y, calc(34cqh - sin(var(--t) * 180deg) * 10cqh)) - 50%)
-  );
-  transition:
-    transform 900ms var(--ease-out),
-    background-color 900ms linear;
+  inset: 0 0 auto;
+  height: 100%;
+  z-index: -1;
+  background: url('/games/peaks/ink.webp') center top / cover no-repeat;
+  filter: var(--tpk-ink-filter);
+  opacity: var(--tpk-ink-opacity);
+  mix-blend-mode: var(--tpk-ink-blend);
+  pointer-events: none;
 }
-.tpk-range {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 46%;
-  fill: color-mix(in srgb, var(--sky) 56%, var(--tpk-shade));
-  transition: fill 900ms linear;
+.tpk-sky.is-dark {
+  background: color-mix(in srgb, var(--tpk-surround) 82%, var(--tpk-surface));
 }
-.tpk-range .is-far {
-  fill: color-mix(in srgb, var(--sky) 78%, var(--tpk-shade));
-  transition: fill 900ms linear;
+.tpk-sky.is-dark::before {
+  opacity: calc(var(--tpk-ink-opacity) * 0.72);
 }
 
-/* ── The mountains ─────────────────────────────────────────────────────── */
+/* ── Main board ────────────────────────────────────────────────────────── */
 .tpk-main {
   flex: 1;
   min-height: 0;
-  /* A card's width; everything on the mountains is measured in it. */
-  --step: 2.05;
-  --tall: 2.85;
-  --band: 150px;
-  --w: min(
-    calc((100cqw - 8px) / 10),
-    calc((100cqh - var(--band)) / (3 * var(--step) + var(--tall)))
-  );
+  --w: min(calc((100cqw - 16px) / 10), calc((100cqh - 72px) / 4.2), 84px);
+  --card-h: calc(var(--w) * 1.38);
+  --step: calc(var(--w) * 0.86);
+  --gap: 3px;
 }
 .tpk-main > * {
-  --w: min(
-    calc((100cqw - 8px) / 10),
-    calc((100cqh - var(--band)) / (3 * var(--step) + var(--tall)))
-  );
-  --sun-d: clamp(88px, calc(2.6 * var(--w)), 148px);
-  --free: calc(100cqh - (3 * var(--step) + var(--tall)) * var(--w));
-  --sun-x: calc(
-    max(var(--sun-d) * 0.62, 50cqw - 5.4 * var(--w)) + var(--t) *
-      (100cqw - 2 * max(var(--sun-d) * 0.62, 50cqw - 5.4 * var(--w)))
-  );
-  --sun-y: calc((var(--free) + 40px) / 2 + 4px - sin(var(--t) * 180deg) * 10px);
+  --w: min(calc((100cqw - 16px) / 10), calc((100cqh - 72px) / 4.2), 84px);
+  --card-h: calc(var(--w) * 1.38);
+  --step: calc(var(--w) * 0.86);
+  --gap: 3px;
 }
-@container (min-aspect-ratio: 4 / 5) {
+@container (max-height: 360px) {
   .tpk-main > * {
-    --num: 0.98;
-    --from: 0.5;
-    --snow: 0.28;
-    --step: 1.4;
-    --tall: 1.95;
-    --band: min(168px, 38cqh);
-    --sun-d: clamp(66px, calc(2 * var(--w)), 120px);
+    --w: min(calc((100cqw - 12px) / 10), calc((100cqh - 46px) / 3.9), 72px);
+    --card-h: calc(var(--w) * 1.32);
+    --step: calc(var(--w) * 0.78);
+    --gap: 2px;
   }
 }
-.tpk-sun b {
-  color: var(--tpk-ink);
-  font: 900 calc(var(--d) * 0.68) / 1 var(--font-plaque);
-  letter-spacing: -0.03em;
-  animation: tpk-up 320ms var(--ease-out) backwards;
-}
-@keyframes tpk-up {
-  from {
-    transform: scale(0.4);
-    opacity: 0;
+@container (max-aspect-ratio: 4 / 5) {
+  .tpk-main > * {
+    --w: min(calc((100cqw - 10px) / 10), 46px);
+    --gap: 2px;
+    --step: min(calc(var(--w) * 1.9), calc((100cqh - 72px) / 4.25));
+    --card-h: calc(var(--step) * 1.25);
+  }
+  .tpk-rock {
+    padding-top: calc(var(--w) * 0.24);
+  }
+  .tpk-rock b {
+    font-size: clamp(20px, calc(var(--w) * 0.62), 34px);
+  }
+  .tpk-rock .is-ten {
+    font-size: clamp(20px, calc(var(--w) * 0.5), 30px);
+    letter-spacing: -0.07em;
   }
 }
-.is-dark .tpk-sun {
-  transition-duration: 1600ms;
-}
+
 .tpk-head {
-  position: absolute;
+  position: relative;
   z-index: 9;
-  inset: 0 0 auto;
   display: flex;
   align-items: baseline;
   gap: 12px;
   padding: 8px 14px;
-  font: 700 17px/1.2 var(--font-body);
+  font: 700 15px/1.2 var(--font-body);
+  color: var(--tpk-text);
   white-space: nowrap;
 }
 .tpk-head strong {
-  font: 900 34px/1 var(--font-plaque);
+  font: 800 28px/1 var(--tpk-font-rank);
   font-variant-numeric: tabular-nums;
 }
 .tpk-head time {
@@ -145,9 +164,6 @@
 .tpk .jr-call {
   color: inherit;
 }
-.tpk-sky.is-dark .tpk-head {
-  color: var(--tpk-paper);
-}
 
 .tpk-peaks {
   position: absolute;
@@ -155,112 +171,122 @@
 }
 .tpk-slab {
   --cx: calc(50cqw + (var(--x) - 4.5) * var(--w));
-  /* Every one reaches the ground, so taking those in front uncovers more mountain */
-  --high: calc(((3 - var(--row)) * var(--step) + var(--tall)) * var(--w));
-  /* Where its number is */
-  --cy: calc(100cqh - var(--high) + 1.25 * var(--w));
+  --top: calc(100cqh - 14px - (3 * var(--step) + var(--card-h)) + var(--row) * var(--step));
   position: absolute;
-  left: calc(var(--cx) - var(--w) / 2);
-  bottom: 0;
-  width: calc(var(--w) + 0.5px);
-  height: var(--high);
+  left: calc(var(--cx) - (var(--w) - var(--gap)) / 2);
+  top: var(--top);
+  width: calc(var(--w) - var(--gap));
+  height: max(44px, var(--card-h));
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
+  color: var(--tpk-blocked-fg);
   cursor: default;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  clip-path: polygon(50% 0, 100% var(--roof), 100% 100%, 0 100%, 0 var(--roof));
-  --roof: calc(0.5 * var(--w));
-  transform-origin: 50% calc(1.25 * var(--w));
   transition:
-    transform 420ms cubic-bezier(0.5, 0, 0.3, 1),
-    opacity 220ms linear 120ms,
-    visibility 0s linear 420ms;
-  animation: tpk-rise 620ms var(--ease-out) backwards;
-  animation-delay: calc((3 - var(--row)) * 90ms + var(--x) * 22ms);
+    transform 220ms var(--ease-out),
+    opacity 200ms ease,
+    visibility 0s linear 220ms;
+  animation: tpk-rise 380ms var(--ease-out) backwards;
+  animation-delay: calc((3 - var(--row)) * 45ms + var(--x) * 14ms);
 }
 @keyframes tpk-rise {
   from {
-    transform: translateY(100cqh);
+    transform: translateY(20px);
+    opacity: 0;
   }
 }
+
 .tpk-rock {
   position: absolute;
   inset: 0;
   display: flex;
+  align-items: flex-start;
   justify-content: center;
-  /* Two faces meeting at the ridge */
-  background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%);
-  --a: var(--tpk-shade);
-  --b: var(--tpk-shade-2);
-  transition: color 200ms;
-  color: #fff;
-}
-.tpk-slab.is-free .tpk-rock {
-  --a: var(--edge);
-  --b: var(--lit);
-  color: var(--tpk-ink);
-}
-.is-morning .tpk-slab.is-free .tpk-rock {
-  --a: var(--lit);
-  --b: var(--edge);
-}
-.tpk-slab.is-free {
-  cursor: pointer;
+  padding-top: calc(var(--w) * 0.16);
+  background: var(--tpk-blocked);
+  border: 1px solid var(--tpk-rule);
+  border-radius: 4px;
+  color: var(--tpk-blocked-fg);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms var(--ease-out);
 }
 .tpk-rock b {
-  position: relative;
-  margin-top: calc(var(--from, 0.66) * var(--w));
-  font: 900 calc(var(--num, 1.2) * var(--w)) / 1 var(--font-plaque);
-  letter-spacing: -0.05em;
-  text-indent: -0.05em;
+  font: 800 clamp(20px, calc(var(--w) * 0.56), 44px) / 1 var(--tpk-font-rank);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
-/* Two digits get no more room than one */
 .tpk-rock .is-ten {
-  font-size: calc(0.88 * var(--num, 1.2) * var(--w));
-  line-height: calc(var(--num, 1.2) * var(--w));
+  font-size: clamp(20px, calc(var(--w) * 0.44), 35px);
+  letter-spacing: -0.06em;
 }
-/* Snow, on the three summits */
+
+/* Summit seal dot (pure CSS, keeps button text strictly as the rank) */
 .is-top .tpk-rock::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto;
-  height: calc(0.86 * var(--w));
-  background: #fff;
-  clip-path: polygon(0 0, 100% 0, 100% 84%, 80% 70%, 62% 100%, 46% 72%, 28% 96%, 14% 74%, 0 88%);
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--tpk-accent);
+  opacity: 0.7;
 }
-.is-top .tpk-rock b {
-  margin-top: calc((var(--from, 0.66) + var(--snow, 0.26)) * var(--w));
+
+/* Free cards: pale silk surface and a raised lip */
+.tpk-slab.is-free {
+  cursor: pointer;
 }
+.tpk-slab.is-free .tpk-rock {
+  background: var(--tpk-surface);
+  color: var(--tpk-piece);
+  border: 1.5px solid var(--tpk-piece);
+  box-shadow: 0 4px 0 var(--tpk-piece);
+  transform: translateY(-2px);
+}
+
+/* Playable cards: accent border and raised accent lip */
+.tpk-slab.is-free.is-fit .tpk-rock {
+  border: 2px solid var(--tpk-accent);
+  box-shadow: 0 4px 0 var(--tpk-accent);
+  transform: translateY(-5px);
+}
+.tpk-slab.is-free.is-fit .tpk-rock::after {
+  content: '';
+  position: absolute;
+  inset: auto 4px 4px;
+  height: 3px;
+  background: var(--tpk-accent);
+}
+
 .tpk-slab.is-gone {
   opacity: 0;
   visibility: hidden;
-  transform: translate(calc(var(--sun-x) - var(--cx)), calc(var(--sun-y) - var(--cy))) scale(0.35);
-}
-.tpk-slab.is-gone .tpk-rock {
-  --a: var(--lit);
-  --b: var(--edge);
-  color: var(--tpk-ink);
+  transform: translateY(-26px) scale(0.86);
+  pointer-events: none;
 }
 .tpk-slab:focus-visible {
   outline: none;
 }
 .tpk-slab:focus-visible .tpk-rock {
-  --a: var(--sun);
-  --b: var(--sun);
+  outline: 3px solid var(--tpk-accent);
+  outline-offset: 2px;
 }
 @media (hover: hover) {
-  .tpk-slab.is-free:not(:disabled):hover .tpk-rock b {
-    transform: translateY(-3px);
+  .tpk-slab.is-free:not(:disabled):hover .tpk-rock {
+    transform: translateY(-7px);
   }
 }
 .tpk-slab.is-no-0 .tpk-rock b {
-  animation: tpk-no 300ms;
+  animation: tpk-no 280ms;
 }
 .tpk-slab.is-no-1 .tpk-rock b {
-  animation: tpk-no-2 300ms;
+  animation: tpk-no-2 280ms;
 }
 @keyframes tpk-no {
   25% {
@@ -279,149 +305,275 @@
   }
 }
 
-/* ── The ground ────────────────────────────────────────────────────────── */
+/* ── Win seals & nightfall count overlay ───────────────────────────────── */
+.tpk-banner {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  z-index: 8;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  background: var(--tpk-surround);
+  color: var(--tpk-text);
+  border: 2px solid var(--tpk-text);
+  text-align: center;
+}
+.tpk-banner strong {
+  font: 800 22px/1.1 var(--tpk-font-rank);
+  letter-spacing: 0.02em;
+}
+.tpk-banner span {
+  font: 600 15px/1.2 var(--font-body);
+}
+.tpk-seals {
+  display: flex;
+  gap: 10px;
+}
+.tpk-seal {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--tpk-accent);
+  color: var(--tpk-accent);
+  font: 800 15px/1 var(--tpk-font-rank);
+}
+
+.tpk-night-note {
+  position: absolute;
+  left: 50%;
+  top: 44px;
+  transform: translateX(-50%);
+  z-index: 8;
+  padding: 5px 12px;
+  background: var(--tpk-surround);
+  color: var(--tpk-text);
+  border: 1.5px solid var(--tpk-text);
+  font: 700 14px/1.2 var(--font-body);
+  white-space: nowrap;
+}
+
+/* ── Control bar / ground ──────────────────────────────────────────────── */
 .tpk-ground {
   position: relative;
   flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 18px 12px 10px 14px;
-  background: var(--tpk-ground);
-  color: var(--tpk-paper);
+  gap: 10px;
+  padding: 14px 12px 10px;
+  background: var(--tpk-surround);
+  color: var(--tpk-text);
+  border-top: 1px solid var(--tpk-rule);
 }
 .is-solo .tpk-ground {
-  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
 }
 .tpk-hours {
   position: absolute;
   inset: 0 0 auto;
   display: flex;
   gap: 2px;
-  height: 7px;
+  height: 6px;
 }
 .tpk-hours i {
   flex: 1;
-  background: #ffd45c;
-  transition: background-color 400ms;
+  background: var(--tpk-blocked);
+  transition: background-color 300ms;
 }
 .tpk-hours .is-past {
-  background: #3b4576;
+  background: transparent;
+  box-shadow: inset 0 -1px 0 var(--tpk-rule);
 }
 .tpk-hours .is-now {
-  background: #ff7a4d;
+  background: var(--tpk-accent);
 }
-.tpk-ground p {
-  margin: 0;
+
+/* Current card and its two legal neighbors (wrapping K <-> A) */
+.tpk-match {
   display: flex;
-  align-items: baseline;
-  gap: 7px;
-  font: 600 16px/1.1 var(--font-body);
+  align-items: center;
+  gap: 6px;
 }
-.tpk-ground p b {
-  font: 900 34px/1 var(--font-plaque);
+.tpk-nbr {
+  min-width: 28px;
+  height: 34px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed var(--tpk-rule);
+  border-radius: 4px;
+  color: var(--tpk-text);
+  font: 800 16px/1 var(--tpk-font-rank);
   font-variant-numeric: tabular-nums;
 }
+.tpk-sun {
+  min-width: 48px;
+  height: 52px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--tpk-piece);
+  border-radius: 4px;
+  background: var(--tpk-surface);
+  color: var(--tpk-piece);
+  box-shadow: 0 3px 0 var(--tpk-piece);
+}
+.tpk-sun b {
+  font: 800 28px/1 var(--tpk-font-rank);
+  font-variant-numeric: tabular-nums;
+  animation: tpk-up 240ms var(--ease-out) backwards;
+}
+@keyframes tpk-up {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+
+.tpk-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font: 600 13px/1.15 var(--font-body);
+}
+.tpk-meta b {
+  font: 800 20px/1 var(--tpk-font-rank);
+  font-variant-numeric: tabular-nums;
+}
+
 .tpk-turn {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  min-width: min(56%, 300px);
-  height: 54px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 0;
-  background: #3b4576;
-  color: var(--tpk-paper);
-  font: 900 25px/1 var(--font-plaque);
+  gap: 10px;
+  min-width: 126px;
+  height: 48px;
+  padding: 0 14px;
+  border: 2px solid var(--tpk-text);
+  border-radius: 3px;
+  background: var(--tpk-surface);
+  color: var(--tpk-piece);
+  font: 800 19px/1 var(--tpk-font-rank);
   cursor: pointer;
   touch-action: manipulation;
+  white-space: nowrap;
   transition:
-    background-color 200ms,
-    color 200ms;
+    background-color 180ms,
+    color 180ms,
+    border-color 180ms;
 }
 .tpk-turn b {
-  font-size: 30px;
+  font-size: 22px;
   font-variant-numeric: tabular-nums;
 }
 .tpk-turn.is-due {
-  background: #ffd45c;
-  color: var(--tpk-ink);
+  background: var(--tpk-accent);
+  color: var(--tpk-accent-fg);
+  border-color: var(--tpk-accent);
 }
 .tpk-turn:active:not(:disabled) {
   transform: translateY(2px);
 }
 .tpk-turn:disabled {
   cursor: default;
-  opacity: 0.7;
+  opacity: 0.65;
 }
 .tpk-turn:focus-visible {
-  outline: 3px solid var(--tpk-paper);
+  outline: 3px solid var(--tpk-accent);
   outline-offset: 2px;
 }
+
 .tpk-side {
   flex: none;
-  max-height: 24%;
+  max-height: 22%;
   overflow: hidden auto;
   padding: 0 6px env(safe-area-inset-bottom);
-  background: var(--tpk-paper);
+  background: var(--tpk-surface);
+  border-top: 1px solid var(--tpk-rule);
 }
 .tpk-left {
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Drawn small ───────────────────────────────────────────────────────── */
+@media (max-width: 400px) {
+  .tpk-ground {
+    gap: 6px;
+    padding: 12px 8px 8px;
+  }
+  .tpk-meta {
+    display: none;
+  }
+  .tpk-turn {
+    min-width: 112px;
+    padding: 0 10px;
+    font-size: 17px;
+  }
+  .tpk-nbr {
+    min-width: 24px;
+    height: 30px;
+    font-size: 14px;
+  }
+  .tpk-sun {
+    min-width: 44px;
+    height: 46px;
+  }
+  .tpk-sun b {
+    font-size: 24px;
+  }
+}
+
+/* ── Drawn small (TV & reveal) ─────────────────────────────────────────── */
 .tpk-mini {
   position: absolute;
-  left: 4%;
-  bottom: 0;
-  width: 92%;
-  height: 62%;
+  left: 5%;
+  bottom: 4%;
+  width: 90%;
+  height: 60%;
 }
 .tpk-mini g {
   transition:
-    transform 500ms cubic-bezier(0.5, 0, 0.3, 1),
-    opacity 400ms;
+    transform 320ms var(--ease-out),
+    opacity 260ms;
 }
 .tpk-mini .is-gone {
   opacity: 0;
-  transform: translateY(-1.4px);
+  transform: translateY(-0.8px);
 }
-.tpk-mini path {
-  stroke-width: 0;
-  transition: fill 500ms;
+.tpk-mini rect {
+  stroke: var(--tpk-rule);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  shape-rendering: crispEdges;
+  fill: var(--tpk-blocked);
 }
-.tpk-mini .is-lit {
-  fill: var(--tpk-shade);
+.tpk-mini .is-free rect {
+  fill: var(--tpk-surface);
+  stroke: var(--tpk-piece);
+  stroke-width: 1.5px;
 }
-.tpk-mini .is-edge {
-  fill: var(--tpk-shade-2);
-}
-.tpk-mini .is-free .is-lit {
-  fill: var(--lit);
-}
-.tpk-mini .is-free .is-edge {
-  fill: var(--edge);
-}
-.tpk-mini .is-snow {
-  fill: #fff;
+.tpk-mini .is-top-seal {
+  fill: var(--tpk-accent);
+  stroke: none;
 }
 
-/* ── The TV ────────────────────────────────────────────────────────────── */
+/* ── TV & watch ────────────────────────────────────────────────────────── */
 .tpk-tv {
   --u: calc(min(var(--vh, 1vh) * 100, var(--vw, 1vw) * 56.25) / 100);
   position: absolute;
   inset: 0;
   display: flex;
-  background: var(--tpk-ground);
+  background: var(--tpk-surround);
 }
 .tpk-views {
   flex: 1;
   min-height: 0;
   display: grid;
-  gap: 4px;
+  gap: 6px;
+  padding: 6px;
   grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr));
 }
 .tpk-view {
@@ -429,6 +581,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+  border: 1px solid var(--tpk-rule);
 }
 .tpk-view .tpk-sky {
   flex: 1;
@@ -440,8 +593,9 @@
   align-items: center;
   gap: 12px;
   padding: 8px 14px;
-  background: var(--tpk-ground);
-  color: var(--tpk-paper);
+  background: var(--tpk-surround);
+  color: var(--tpk-text);
+  border-top: 1px solid var(--tpk-rule);
 }
 .tpk-view__who {
   position: relative;
@@ -459,31 +613,40 @@
   white-space: nowrap;
 }
 .tpk-view__name b {
-  font-size: 1.15em;
+  font-size: 1.1em;
 }
 .tpk-view__name small {
   font-size: 0.85em;
-  color: #c8cdea;
+  opacity: 0.86;
+}
+.tpk-view__hours {
+  flex: none;
+  padding: 2px 7px;
+  border: 1px solid var(--tpk-rule);
+  font: 700 0.8em/1.1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .tpk-view strong {
-  font: 900 2.4em/1 var(--font-plaque);
+  font: 800 2.2em/1 var(--tpk-font-rank);
   font-variant-numeric: tabular-nums;
 }
 .tpk-tv .tpk-view footer {
-  font-size: calc(2.7 * var(--u));
+  font-size: calc(2.6 * var(--u));
 }
 .tpk-tv__call {
   position: absolute;
   top: calc(2 * var(--u));
   left: 50%;
   transform: translateX(-50%);
-  font-size: calc(3 * var(--u));
+  font-size: calc(2.8 * var(--u));
 }
 .tpk-tv__call .jr-call {
   margin: 0;
   padding: 0.3em 0.8em;
-  background: var(--tpk-ground);
-  color: var(--tpk-paper);
+  background: var(--tpk-surround);
+  color: var(--tpk-text);
+  border: 1px solid var(--tpk-text);
 }
 .tpk-watch .tpk-views {
   grid-template: none;
@@ -492,11 +655,11 @@
   overflow: hidden auto;
 }
 .tpk-watch .jr-call {
-  color: var(--tpk-paper);
+  color: var(--tpk-text);
   text-align: center;
 }
 
-/* ── The end ───────────────────────────────────────────────────────────── */
+/* ── End-of-game reveal ────────────────────────────────────────────────── */
 .tpk-reveal {
   list-style: none;
   margin: 0;
@@ -507,36 +670,57 @@
 .tpk-reveal h3 {
   margin: 0 0 6px;
   color: var(--text, inherit);
-  font: 900 24px/1 var(--font-plaque);
+  font: 800 22px/1 var(--tpk-font-rank);
 }
 .tpk-reveal li > div {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 6px;
 }
 .tpk-reveal figure {
   margin: 0;
+  border: 1px solid var(--tpk-rule);
 }
 .tpk-reveal .tpk-sky {
   aspect-ratio: 1;
+}
+.tpk-reveal-seals {
+  position: absolute;
+  inset: auto 0 10px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.tpk-reveal-count {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  padding: 2px 6px;
+  background: var(--tpk-surround);
+  color: var(--tpk-text);
+  border: 1px solid var(--tpk-rule);
+  font: 700 12px/1.1 var(--font-body);
 }
 .tpk-reveal figcaption {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 5px 9px;
-  background: var(--tpk-ground);
-  color: var(--tpk-paper);
+  padding: 5px 8px;
+  background: var(--tpk-surround);
+  color: var(--tpk-text);
+  border-top: 1px solid var(--tpk-rule);
 }
 .tpk-reveal figcaption b {
-  font: 900 26px/1 var(--font-plaque);
+  font: 800 24px/1 var(--tpk-font-rank);
 }
 .tpk-reveal--tv li > div {
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
 }
+
 @media (prefers-reduced-motion: reduce) {
   .tpk *,
-  .tpk *::before {
+  .tpk *::before,
+  .tpk *::after {
     animation: none !important;
     transition: none !important;
   }

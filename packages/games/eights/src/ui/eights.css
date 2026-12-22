@@ -1,77 +1,163 @@
-/* A 1930s railway poster. The called suit sets the hour and the country: clubs are a green morning,
-   diamonds a desert noon, hearts a red dusk and spades a moonlit night. */
+/* Crazy Eights: muted railway print. Day and night are separate palettes; each suit shifts only
+   the distant ridge. */
 .octo8 {
+  --o8-surround: #ccd8da;
+  --o8-text: #193342;
+  --o8-surface: #698589;
+  --o8-paper: #fcfbf3;
+  --o8-ink: #182d38;
+  --o8-accent: #9b382f;
+  --o8-accent-fg: #fcfbf3;
+  --o8-hill: #4b6a70;
+  --o8-wood: #2e4a52;
+  --o8-bank: #233a47;
+  --o8-sun: #efe8d2;
+  --o8-bite-opacity: 0;
+  --o8-cloud-opacity: 0.48;
+  --o8-lamp: #efe8d2;
+  --o8-lit: #698589;
+  --o8-shade: #486468;
+  --o8-plate-bg: #182d38;
+  --o8-plate-fg: #fcfbf3;
+  --o8-event-bg: #182d38;
+  --o8-event-fg: #fcfbf3;
+  --o8-btn-bg: #9b382f;
+  --o8-btn-fg: #fcfbf3;
+  --o8-wheel-ink: #182d38;
+
   --jdck-title: var(--ff-station), var(--font-plaque);
-  --jdck-ink: #15293a;
-  --jdck-paper: #fff3d6;
-  --jdck-red: #c8321f;
-  --jdck-trim: #50a6ad;
-  --jdck-back: #15434f;
-  --jdck-ground: #15293a;
-  --jdck-type: #15293a;
-  --jdck-accent: #c8321f;
+  --jdck-ink: var(--o8-ink);
+  --jdck-paper: var(--o8-paper);
+  --jdck-red: #9b382f;
+  --jdck-trim: var(--o8-surface);
+  --jdck-back: var(--o8-ink);
+  --jdck-ground: var(--o8-surround);
+  --jdck-type: var(--o8-text);
+  --jdck-accent: var(--o8-accent);
   --o8-below: calc(clamp(154px, 35cqh, 260px) + 50px);
-  --o8-sky: #a9d7cf;
-  --o8-sun: #fff0bd;
-  --o8-lit: #7fb6a8;
-  --o8-shade: #3f8583;
-  --o8-hill: #2f7a5b;
-  --o8-wood: #174c3f;
-  --o8-bank: #0f3a33;
-  --sun-x: 760px;
-  --sun-y: 78px;
+  --sun-x: 740px;
+  --sun-y: 74px;
 }
-.octo8-d {
-  --o8-sky: #ffd57f;
-  --o8-sun: #fff6d8;
-  --o8-lit: #f08a4b;
-  --o8-shade: #b8472e;
-  --o8-hill: #d06a35;
-  --o8-wood: #8a3426;
-  --o8-bank: #5f221d;
-  --sun-x: 520px;
-  --sun-y: 62px;
+
+/* Only the distant ridge changes with the called suit (light mode) */
+.octo8.octo8-c {
+  --o8-lit: #698589;
+  --o8-shade: #486468;
 }
-.octo8-h {
-  --o8-sky: #f58a73;
-  --o8-sun: #ffdf8e;
-  --o8-lit: #b9476b;
-  --o8-shade: #6d2a5c;
-  --o8-hill: #7a2450;
-  --o8-wood: #4b1a42;
-  --o8-bank: #351235;
-  --sun-x: 330px;
-  --sun-y: 150px;
+.octo8.octo8-d {
+  --o8-lit: #9a8f73;
+  --o8-shade: #6e6550;
 }
-.octo8-s {
-  --jdck-type: #fff3d6;
-  --o8-sky: #21406b;
-  --o8-sun: #fff0c4;
-  --o8-lit: #5b82ab;
-  --o8-shade: #2c4d79;
-  --o8-hill: #1c3560;
-  --o8-wood: #122546;
-  --o8-bank: #0c1a34;
-  --sun-x: 700px;
-  --sun-y: 72px;
+.octo8.octo8-h {
+  --o8-lit: #997173;
+  --o8-shade: #6e4c50;
 }
+.octo8.octo8-s {
+  --o8-lit: #647589;
+  --o8-shade: #435366;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .octo8 {
+    --o8-surround: #142331;
+    --o8-text: #e6ebe9;
+    --o8-surface: #314a54;
+    --o8-paper: #dfe4df;
+    --o8-ink: #142838;
+    --o8-accent: #df9179;
+    --o8-accent-fg: #142331;
+    --o8-hill: #233944;
+    --o8-wood: #172a36;
+    --o8-bank: #0e1a24;
+    --o8-sun: #e6ebe9;
+    --o8-bite-opacity: 1;
+    --o8-cloud-opacity: 0.14;
+    --o8-lamp: #df9179;
+    --o8-plate-bg: #dfe4df;
+    --o8-plate-fg: #142838;
+    --o8-event-bg: #0e1a24;
+    --o8-event-fg: #e6ebe9;
+    --o8-btn-bg: #df9179;
+    --o8-btn-fg: #142331;
+    --o8-wheel-ink: #233944;
+  }
+  :root:not([data-theme='light']) .octo8.octo8-c {
+    --o8-lit: #3b5b5e;
+    --o8-shade: #253d42;
+  }
+  :root:not([data-theme='light']) .octo8.octo8-d {
+    --o8-lit: #5c5646;
+    --o8-shade: #3d382c;
+  }
+  :root:not([data-theme='light']) .octo8.octo8-h {
+    --o8-lit: #614449;
+    --o8-shade: #412c30;
+  }
+  :root:not([data-theme='light']) .octo8.octo8-s {
+    --o8-lit: #314a54;
+    --o8-shade: #1f323e;
+  }
+}
+
+:root[data-theme='dark'] .octo8 {
+  --o8-surround: #142331;
+  --o8-text: #e6ebe9;
+  --o8-surface: #314a54;
+  --o8-paper: #dfe4df;
+  --o8-ink: #142838;
+  --o8-accent: #df9179;
+  --o8-accent-fg: #142331;
+  --o8-hill: #233944;
+  --o8-wood: #172a36;
+  --o8-bank: #0e1a24;
+  --o8-sun: #e6ebe9;
+  --o8-bite-opacity: 1;
+  --o8-cloud-opacity: 0.14;
+  --o8-lamp: #df9179;
+  --o8-plate-bg: #dfe4df;
+  --o8-plate-fg: #142838;
+  --o8-event-bg: #0e1a24;
+  --o8-event-fg: #e6ebe9;
+  --o8-btn-bg: #df9179;
+  --o8-btn-fg: #142331;
+  --o8-wheel-ink: #233944;
+}
+:root[data-theme='dark'] .octo8.octo8-c {
+  --o8-lit: #3b5b5e;
+  --o8-shade: #253d42;
+}
+:root[data-theme='dark'] .octo8.octo8-d {
+  --o8-lit: #5c5646;
+  --o8-shade: #3d382c;
+}
+:root[data-theme='dark'] .octo8.octo8-h {
+  --o8-lit: #614449;
+  --o8-shade: #412c30;
+}
+:root[data-theme='dark'] .octo8.octo8-s {
+  --o8-lit: #314a54;
+  --o8-shade: #1f323e;
+}
+
 .octo8 .jdck-scene {
-  background: var(--o8-sky);
+  background: var(--o8-surround);
 }
 .octo8 .jdck-scene,
 .octo8 .jdck-scene path,
 .octo8 .jdck-scene circle,
 .o8-train::after {
   transition:
-    fill 0.9s ease,
-    background-color 0.9s ease,
-    opacity 0.9s ease,
-    transform 1.2s cubic-bezier(0.45, 0, 0.2, 1);
+    fill 0.7s ease,
+    background-color 0.7s ease,
+    opacity 0.7s ease,
+    transform 1s cubic-bezier(0.45, 0, 0.2, 1);
 }
 .octo8 {
   grid-template-rows: auto auto minmax(0, 1fr) auto auto clamp(154px, 35cqh, 260px);
   grid-template-areas: 'head' 'event' 'field' 'seats' 'action' 'hand';
 }
+
+/* ── Distant mountains and sky ─────────────────────────────────────────── */
 .o8-sky {
   position: absolute;
   inset: 0;
@@ -86,19 +172,13 @@
   fill: var(--o8-sun);
 }
 .o8-bite {
-  fill: var(--o8-sky);
-  opacity: 0;
-}
-.octo8-s .o8-bite {
-  opacity: 1;
-  transform: translate(calc(var(--sun-x) + 24px), calc(var(--sun-y) - 14px));
+  fill: var(--o8-surround);
+  opacity: var(--o8-bite-opacity);
+  transform: translate(calc(var(--sun-x) + 22px), calc(var(--sun-y) - 12px));
 }
 .o8-cloud {
-  fill: var(--jdck-paper);
-  opacity: 0.62;
-}
-.octo8-s .o8-cloud {
-  opacity: 0.14;
+  fill: var(--o8-paper);
+  opacity: var(--o8-cloud-opacity);
 }
 .o8-layer {
   position: absolute;
@@ -106,7 +186,7 @@
   bottom: var(--o8-below);
   width: 200%;
   aspect-ratio: 2000/300;
-  min-height: 42cqh;
+  min-height: 40cqh;
   animation: o8-pass 240s linear infinite;
 }
 .o8-layer svg {
@@ -121,7 +201,7 @@
 }
 .o8-near {
   animation-duration: 90s;
-  min-height: 30cqh;
+  min-height: 28cqh;
 }
 @keyframes o8-pass {
   to {
@@ -135,10 +215,10 @@
   fill: var(--o8-shade);
 }
 .o8-snow {
-  fill: var(--jdck-paper);
+  fill: var(--o8-paper);
 }
 .o8-ice {
-  fill: color-mix(in srgb, var(--jdck-paper) 62%, var(--o8-shade));
+  fill: color-mix(in srgb, var(--o8-paper) 58%, var(--o8-shade));
 }
 .o8-hill {
   fill: var(--o8-hill);
@@ -146,31 +226,35 @@
 .o8-wood {
   fill: var(--o8-wood);
 }
+
+/* ── Header & event strip ──────────────────────────────────────────────── */
 .octo8 > header {
   text-transform: uppercase;
+  color: var(--o8-text);
 }
 .octo8 > header strong {
   letter-spacing: 0.03em;
 }
 .octo8 > header span {
-  font: 400 1.2em/1 var(--jdck-title);
+  font: 400 1.15em/1 var(--jdck-title);
 }
 .octo8 .jdck-event {
   justify-self: center;
   max-width: 96%;
   padding: 0.28em 0.9em;
-  background: var(--jdck-ink);
-  color: var(--jdck-paper);
-  font: 400 1.25em/1.1 var(--jdck-title);
+  background: var(--o8-event-bg);
+  color: var(--o8-event-fg);
+  font: 400 1.2em/1.1 var(--jdck-title);
   letter-spacing: 0.05em;
 }
-/* the train */
+
+/* ── The train ─────────────────────────────────────────────────────────── */
 .octo8 .o8-train {
   position: relative;
   z-index: 1;
   gap: 3px;
   padding: 0 3px 0.95em;
-  color: var(--jdck-ink);
+  color: var(--o8-ink);
 }
 .o8-train::after {
   content: '';
@@ -181,17 +265,18 @@
   top: calc(100% - 0.55em);
   height: 100cqh;
   background: var(--o8-bank);
-  border-top: 3px solid var(--jdck-paper);
+  border-top: 3px solid var(--o8-paper);
 }
 .octo8 .o8-car {
   position: relative;
   align-content: space-evenly;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.15em;
-  padding: 0.4em 0.25em 0.5em;
-  background: var(--jdck-paper);
-  border-radius: 0.35em 0.35em 0 0;
-  box-shadow: inset 0 -0.42em 0 var(--jdck-red);
+  gap: 0.14em;
+  padding: 0.36em 0.25em 0.5em;
+  background: var(--o8-paper);
+  color: var(--o8-ink);
+  border-radius: 0.32em 0.32em 0 0;
+  box-shadow: inset 0 -0.4em 0 var(--jdck-red);
   transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .o8-car::after {
@@ -203,9 +288,9 @@
   height: 0.78em;
   --wheel: radial-gradient(
     circle,
-    var(--jdck-paper) 0.1em,
-    #26394c 0.12em 0.29em,
-    var(--jdck-paper) 0.31em 0.37em,
+    var(--o8-paper) 0.1em,
+    var(--o8-wheel-ink) 0.12em 0.29em,
+    var(--o8-paper) 0.31em 0.37em,
     transparent 0.39em
   );
   background:
@@ -216,39 +301,33 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.16em;
+  gap: 0.14em;
   width: 100%;
-  min-height: 0.8em;
+  min-height: 0.65em;
 }
 .o8-windows i {
-  flex: 0 1 0.62em;
-  height: 0.8em;
-  border-radius: 1.5px;
-  background: color-mix(in srgb, var(--jdck-ink) 22%, var(--jdck-paper));
-  transition: background-color 0.4s;
-}
-.o8-windows i[data-lit='true'] {
-  background: var(--jdck-ink);
+  flex: 0 0 0.5em;
+  height: 0.65em;
+  border-radius: 1px;
+  background: var(--o8-ink);
 }
 .octo8 .o8-car[data-active='true'] {
-  background: var(--jdck-ink);
-  color: var(--jdck-paper);
+  background: var(--o8-ink);
+  color: var(--o8-paper);
+  box-shadow: inset 0 -0.4em 0 var(--o8-accent);
 }
 .o8-car[data-active='true'] .o8-windows i {
-  background: #40556a;
-}
-.o8-car[data-active='true'] .o8-windows i[data-lit='true'] {
-  background: #ffc94f;
+  background: var(--o8-paper);
 }
 .octo8 .o8-car b {
-  font: 400 1.7em/1.05 var(--jdck-title);
+  font: 400 1.65em/1.05 var(--jdck-title);
 }
 .octo8 .o8-car span {
-  padding-bottom: 0.3em;
+  padding-bottom: 0.26em;
 }
 .octo8 .o8-car small {
-  font-size: 0.8em;
-  padding-bottom: 0.4em;
+  font-size: 0.78em;
+  padding-bottom: 0.38em;
 }
 .o8-engine {
   flex: 0 0 clamp(26px, 8%, 110px);
@@ -257,7 +336,6 @@
   min-height: 0;
   animation: o8-couple 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
-/* The engine couples up at its end of the train, from just outside the picture. */
 @keyframes o8-couple {
   from {
     translate: var(--o8-from, 60%) 0;
@@ -270,18 +348,26 @@
   transform: scaleX(-1);
 }
 .o8-body {
-  fill: var(--jdck-paper);
+  fill: var(--o8-paper);
 }
 .o8-glass {
-  fill: var(--jdck-ink);
+  fill: var(--o8-ink);
 }
 .o8-stripe {
   fill: var(--jdck-red);
 }
 .o8-lamp {
-  fill: #ffc94f;
+  fill: var(--o8-lamp);
 }
-/* cards on the platform */
+
+/* ── Platform cards & station nameplate ────────────────────────────────── */
+.octo8-platform-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
 .octo8-platform {
   position: relative;
   display: flex;
@@ -292,7 +378,7 @@
 }
 .octo8-platform > div,
 .octo8-platform button {
-  width: min(30cqw, 52cqh);
+  width: min(30cqw, 50cqh);
   display: grid;
   justify-items: center;
   grid-template-columns: minmax(0, 1fr);
@@ -301,40 +387,169 @@
   position: relative;
   white-space: nowrap;
   text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 0.35em;
+  padding: 0.16em 0.62em;
+  background: var(--o8-plate-bg);
+  color: var(--o8-plate-fg);
+  font: 400 1.25em/1.12 var(--jdck-title);
+}
+.octo8-platform button:enabled b {
+  background: var(--o8-btn-bg);
+  color: var(--o8-btn-fg);
+}
+.octo8-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32em;
+  border: 2px solid var(--o8-paper);
+}
+.octo8-plate[data-red='true'] {
+  background: #9b382f;
+  color: #fcfbf3;
+}
+.octo8-pip {
+  font-size: 1.35em;
+  line-height: 1;
+}
+.octo8-totals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+  max-width: 96%;
+  padding: 3px 10px;
+  background: var(--o8-event-bg);
+  color: var(--o8-event-fg);
+  font: 400 0.92em/1.15 var(--jdck-title);
   letter-spacing: 0.04em;
-  margin-top: 0.4em;
-  padding: 0.15em 0.6em;
-  background: var(--jdck-ink);
-  color: var(--jdck-paper);
-  font: 400 1.35em/1.15 var(--jdck-title);
 }
-.octo8-platform button:enabled b,
-.octo8-platform b[data-red='true'] {
-  background: var(--jdck-red);
+.octo8-totals span {
+  white-space: nowrap;
 }
+
+/* ── Actions & suit call buttons ───────────────────────────────────────── */
 .octo8 .jdck-actions {
-  color: var(--jdck-paper);
+  color: var(--o8-event-fg);
+}
+.octo8 .jdck-actions > span {
+  padding: 0.25em 0.8em;
+  background: var(--o8-event-bg);
+  color: var(--o8-event-fg);
 }
 .octo8 .jdck-actions button,
 .octo8 .jdck-hand > button {
-  background: var(--jdck-red);
-  color: var(--jdck-paper);
-  font: 400 1.4em/1 var(--jdck-title);
+  min-width: 44px;
+  min-height: 44px;
+  background: var(--o8-btn-bg);
+  color: var(--o8-btn-fg);
+  font: 400 1.35em/1 var(--jdck-title);
   letter-spacing: 0.04em;
-  box-shadow: inset 0 0 0 2px var(--jdck-paper);
+  box-shadow: inset 0 0 0 2px var(--o8-btn-fg);
 }
 .octo8 .jdck-actions .octo8-call {
-  font-size: 1.7em;
+  font-size: 1.65em;
   padding: 0;
-  background: var(--jdck-paper);
-  color: var(--jdck-ink);
+  background: var(--o8-paper);
+  color: var(--o8-ink);
+  box-shadow: inset 0 0 0 2px var(--o8-ink);
 }
 .octo8 .jdck-actions .octo8-call[data-red='true'] {
-  color: var(--jdck-red);
+  color: #9b382f;
+}
+.octo8 .jdck-actions button:focus-visible,
+.octo8 .jdck-choice:focus-visible {
+  outline: 3px solid var(--o8-accent);
+  outline-offset: 2px;
 }
 .octo8 .jdck-choice:disabled {
   background: var(--o8-bank);
 }
+
+/* ── Match-end punched ticket reveal ───────────────────────────────────── */
+.octo8-reveal {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  background: var(--o8-surround);
+  color: var(--o8-text);
+  border: 1px solid color-mix(in srgb, var(--o8-text) 32%, transparent);
+}
+.octo8-ticket-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.octo8-ticket {
+  position: relative;
+  padding: 10px 16px;
+  background: var(--o8-paper);
+  color: var(--o8-ink);
+  border: 1.5px solid var(--o8-ink);
+}
+.octo8-ticket.is-winner {
+  border-color: var(--jdck-red);
+  box-shadow: inset 0 -4px 0 var(--jdck-red);
+}
+/* Punched notches on the winning ticket */
+.octo8-ticket.is-winner::before,
+.octo8-ticket.is-winner::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--o8-surround);
+  border: 1.5px solid var(--jdck-red);
+  transform: translateY(-50%);
+}
+.octo8-ticket.is-winner::before {
+  left: -8px;
+}
+.octo8-ticket.is-winner::after {
+  right: -8px;
+}
+.octo8-ticket-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font: 400 1.25em/1.1 var(--jdck-title);
+  letter-spacing: 0.04em;
+}
+.octo8-ticket-items {
+  margin: 6px 0 0;
+  padding: 6px 0 0;
+  border-top: 1px dashed color-mix(in srgb, var(--o8-ink) 40%, transparent);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font: 600 0.9em/1.2 var(--font-body);
+}
+.octo8-platform-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 8px 12px;
+  background: var(--o8-bank);
+  color: var(--o8-event-fg);
+  border-top: 3px solid var(--o8-paper);
+  font: 400 1.1em/1.1 var(--jdck-title);
+  letter-spacing: 0.04em;
+}
+.octo8-reveal--tv .octo8-ticket-head {
+  font-size: clamp(20px, 2.2vh, 28px);
+}
+.octo8-reveal--tv .octo8-ticket-items {
+  font-size: clamp(16px, 1.7vh, 22px);
+}
+.octo8-reveal--tv .octo8-platform-totals {
+  font-size: clamp(18px, 2vh, 26px);
+}
+
 @container game (min-width: 720px) {
   .octo8:not(.jdck-tv) {
     --o8-below: calc(min(33cqh, 260px) + 50px);
@@ -357,31 +572,38 @@
 .octo8 .o8-train[data-long='true'] .o8-car > span {
   white-space: normal;
 }
-/* A long train on a phone: names run up the side of each car, so none is cut short. */
 @container game (max-width: 480px) {
   .octo8 .o8-train[data-long='true'] .o8-car > span {
     justify-self: center;
-    height: 4.6em;
+    height: 4.4em;
     white-space: nowrap;
     writing-mode: vertical-rl;
     rotate: 180deg;
     text-align: right;
-    padding: 0.5em 0 0;
+    padding: 0.45em 0 0;
   }
   .octo8 .o8-train[data-long='true'] .o8-windows i {
-    height: 0.55em;
+    flex-basis: 0.42em;
+    height: 0.5em;
   }
   .octo8 .o8-train[data-long='true'] b {
-    font-size: 1.4em;
+    font-size: 1.35em;
   }
-}
-@container game (max-width: 480px) {
   .octo8-platform b {
     margin-top: 0.25em;
-    font-size: 1.1em;
+    font-size: 1.05em;
   }
   .octo8-long .octo8-platform > div,
   .octo8-long .octo8-platform button {
     width: min(26cqw, 47cqh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .octo8 *,
+  .octo8 *::before,
+  .octo8 *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

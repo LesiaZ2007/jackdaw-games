@@ -6,7 +6,7 @@ import { finished, plural, ranking, tookOf } from '@jackdaw/race';
 import { Lanes, LastCall, LaterVerdict, place, useTick } from '@jackdaw/race/ui';
 import { cleared, isFree, isOver, playable, replay, SPOTS, step, TURN } from '../day';
 import { left, type DayView, type PeaksAction, type PeaksPlayerView } from '../rules';
-import { NAMES, say, Sky } from './scene';
+import { NAMES, neighbors, say, Sky, SummitSeals } from './scene';
 import './peaks.css';
 
 /** Moves that aren't followed by an hour go in after this long, so the others see them. */
@@ -41,7 +41,6 @@ function useDay(
     clearTimeout(idle.current);
     if (busy.current) return;
     busy.current = true;
-    // Lets a move just made reach `latest` first.
     await new Promise((r) => setTimeout(r, 0));
     for (let tries = 0; ;) {
       const { v: at, day: d, moves: all, live: on } = latest.current;
@@ -52,7 +51,6 @@ function useDay(
       if (ok) taken.current = { board: at.board, count: all.length };
       else {
         taken.current = { board: -1, count: 0 };
-        // After a minute or so of no luck, it goes back to what the server has.
         if (++tries > 12) {
           setHeld({ board: -1, moves: [] });
           break;
@@ -85,7 +83,6 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const doneAll = finished(v.run, v.me);
   useTick();
 
-  // The finished day stays up under the verdict, then the next one dawns.
   const [fresh, dismiss] = useMoment(v.board);
   const closing = fresh !== null && fresh > 0;
   const past = (closing || doneAll) && v.last !== null;
@@ -99,9 +96,10 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const won = cleared(day);
   const live = !past && !over;
   const fits = live ? playable(deal, day) : [];
+  const fitSet = useMemo(() => new Set(fits), [fits]);
   const hoursLeft = shown.hours - 1 - day.hour;
-  /** The phone only knows the next few hours; on a slow connection it can run out. */
   const waits = hoursLeft > 0 && shown.pack[day.hour + 1] === undefined;
+  const [prevRank, nextRank] = neighbors(day.up);
 
   const [no, setNo] = useState<{ card: number; n: number } | null>(null);
   const play = (move: number) => {
@@ -123,17 +121,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   return (
     <div className={`tpk tpk--phone${solo ? ' is-solo' : ''}`}>
-      <Sky
-        hour={day.hour}
-        hours={shown.hours}
-        dark={over && !won}
-        className={`tpk-main${day.hour < shown.hours / 2 ? ' is-morning' : ''}`}
-        card={
-          <span role="status" aria-label={`${say(day.up)} is up`}>
-            <b key={`${board}:${moves.length}`}>{NAMES[day.up]}</b>
-          </span>
-        }
-      >
+      <Sky hour={day.hour} hours={shown.hours} dark={over && !won} className="tpk-main">
         <header className="tpk-head">
           <strong aria-label={`${plural(earlier + day.points, 'point')}`}>
             {earlier + day.points}
@@ -149,22 +137,36 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           <time>{clockMs(doneAll ? tookOf(v.run, v.me) : past ? took() : now() - v.since)}</time>
         </header>
 
+        {won && (
+          <div className="tpk-banner" role="status">
+            <SummitSeals />
+            <strong>All three peaks cleared</strong>
+            <span>{hoursLeft ? `${plural(hoursLeft, 'hour')} to spare` : 'Last light'}</span>
+          </div>
+        )}
+        {over && !won && (
+          <div className="tpk-night-note" role="status">
+            Nightfall · {plural(left(day), 'card')} left
+          </div>
+        )}
+
         <div className="tpk-peaks" key={board} role="group" aria-label="The mountains">
           {SPOTS.map(({ row, x }, i) => {
             const card = shown.cards[i]!;
             const gone = Boolean(day.gone & (1 << i));
             const free = isFree(day.gone, i);
+            const canTake = fitSet.has(i);
             return (
               <button
                 key={i}
                 type="button"
-                className={`tpk-slab${free ? ' is-free' : ''}${gone ? ' is-gone' : ''}${row === 0 ? ' is-top' : ''}${no?.card === i ? ` is-no-${no.n % 2}` : ''}`}
+                className={`tpk-slab${free ? ' is-free' : ''}${canTake ? ' is-fit' : ''}${gone ? ' is-gone' : ''}${row === 0 ? ' is-top' : ''}${no?.card === i ? ` is-no-${no.n % 2}` : ''}`}
                 style={{ '--row': row, '--x': x, zIndex: row + 1 } as CSSProperties}
                 disabled={gone || !live}
                 tabIndex={free && live ? 0 : -1}
                 aria-disabled={!free}
                 aria-hidden={gone}
-                aria-label={`${say(card)}${free ? '' : ', behind others'}`}
+                aria-label={`${say(card)}${!free ? ', behind others' : canTake ? ', take' : ''}`}
                 onClick={() => play(i)}
               >
                 <span className="tpk-rock">
@@ -186,9 +188,26 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             <i key={i} className={i < day.hour ? 'is-past' : i === day.hour ? 'is-now' : ''} />
           ))}
         </span>
-        <p>
-          <b>+{day.run + 1}</b> next card
+
+        <div className="tpk-match" aria-label={`Match ${say(prevRank)} or ${say(nextRank)}`}>
+          <span className="tpk-nbr" aria-hidden="true">
+            {NAMES[prevRank]}
+          </span>
+          <span className="tpk-sun">
+            <span role="status" aria-label={`${say(day.up)} is up`}>
+              <b key={`${board}:${moves.length}`}>{NAMES[day.up]}</b>
+            </span>
+          </span>
+          <span className="tpk-nbr" aria-hidden="true">
+            {NAMES[nextRank]}
+          </span>
+        </div>
+
+        <p className="tpk-meta">
+          <b>+{day.run + 1}</b>
+          <span>next card</span>
         </p>
+
         <button
           type="button"
           className={`tpk-turn${live && !fits.length ? ' is-due' : ''}`}

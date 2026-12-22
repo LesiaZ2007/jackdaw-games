@@ -49,6 +49,7 @@ export const kingsUi: GameUi = {
     },
   },
   fit: true,
+  edge: true,
   PlayerScreen,
   TvScreen,
   WatchScreen,

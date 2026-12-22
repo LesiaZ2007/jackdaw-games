@@ -184,7 +184,7 @@ button.rps-band:focus-visible {
 /* Paper covers rock */
 .rps-sheet {
   position: absolute;
-  inset: 44% -8cqw -70cqh;
+  inset: 63% -8cqw -70cqh;
   background: var(--rps-paper);
   clip-path: polygon(0 2.6cqh, 88% 0, 100% 3.2cqh, 100% 100%, 0 100%);
 }

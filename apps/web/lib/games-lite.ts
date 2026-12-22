@@ -33,6 +33,7 @@ import { meta as fours } from '@jackdaw/game-fours/meta';
 import { meta as scarecrow } from '@jackdaw/game-scarecrow/meta';
 import { meta as soundings } from '@jackdaw/game-soundings/meta';
 import { meta as whereabouts } from '@jackdaw/game-whereabouts/meta';
+import { meta as keystone } from '@jackdaw/game-keystone/meta';
 import { meta as peaks } from '@jackdaw/game-peaks/meta';
 import type { Field, GameArt, Heraldic } from '@jackdaw/ui';
 
@@ -157,6 +158,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   soundings: ['Plays like', 'Minesweeper'],
   uno: ['', 'Match it and shout'],
   whereabouts: ['', 'Pin it on the map'],
+  keystone: ['Plays like', 'Spelling Bee'],
   wavelength: ['', 'One clue, one dial'],
   wordhoard: ['Plays like', 'Scrabble'],
   zap: ['Plays like', 'LinkedIn’s Zip'],
@@ -221,6 +223,7 @@ const BOXES: [GameMeta, Field, string][] = [
   [soundings, 'semee', 'sounding'],
   [whereabouts, 'semee', 'route'],
   [peaks, 'semee', 'summit'],
+  [keystone, 'semee', 'arch'],
 ];
 
 /** Every playable game's box, by kind and then by name: the order of the full catalog. */
@@ -304,6 +307,7 @@ export const SHELVES: Shelf[] = [
     title: 'Quick ones',
     games: [
       'soundings',
+      'keystone',
       'peaks',
       'whereabouts',
       'inkling',

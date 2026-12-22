@@ -1,0 +1,33 @@
+{
+  "name": "@jackdaw/game-keystone",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Keystone: find words in seven letters, all of them through the middle one",
+  "exports": {
+    ".": "./src/index.ts",
+    "./meta": "./src/meta.ts",
+    "./ui": "./src/ui/index.tsx"
+  },
+  "imports": {
+    "#bank": {
+      "browser": "./src/bank.none.ts",
+      "default": "./src/bank.data.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@jackdaw/engine": "workspace:*",
+    "@jackdaw/ui": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "react": "19.3.0"
+  }
+}

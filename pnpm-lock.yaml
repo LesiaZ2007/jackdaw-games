@@ -92,6 +92,9 @@ importers:
       '@jackdaw/game-inkling':
         specifier: workspace:*
         version: link:../../packages/games/inkling
+      '@jackdaw/game-keystone':
+        specifier: workspace:*
+        version: link:../../packages/games/keystone
       '@jackdaw/game-kings':
         specifier: workspace:*
         version: link:../../packages/games/kings
@@ -576,6 +579,25 @@ importers:
       '@jackdaw/race':
         specifier: workspace:*
         version: link:../../race
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
+  packages/games/keystone:
+    dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
       '@jackdaw/ui':
         specifier: workspace:*
         version: link:../../ui

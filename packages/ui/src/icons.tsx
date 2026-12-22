@@ -244,6 +244,13 @@ export const GLYPHS: Record<string, ReactNode> = {
       <circle cx="50" cy="14" r="5" />
     </g>
   ),
+  /** A stone arch with its keystone (Keystone). */
+  arch: (
+    <g {...stroke(3.4)}>
+      <path d="M6 56V34a26 26 0 0 1 52 0v22H44V34a12 12 0 0 0-24 0v22zM6 36h14M44 36h14M13 16l10 10M51 16L41 26" />
+      <path d="M26 4h12l-3 20h-6z" fill="currentColor" />
+    </g>
+  ),
   /** Two routes flown to one place (Whereabouts). */
   route: (
     <g {...stroke(3.4)}>

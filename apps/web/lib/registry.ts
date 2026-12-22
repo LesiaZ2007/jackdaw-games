@@ -33,6 +33,7 @@ import { fours } from '@jackdaw/game-fours';
 import { scarecrow } from '@jackdaw/game-scarecrow';
 import { soundings } from '@jackdaw/game-soundings';
 import { whereabouts } from '@jackdaw/game-whereabouts';
+import { keystone } from '@jackdaw/game-keystone';
 import { peaks } from '@jackdaw/game-peaks';
 
 /**
@@ -75,5 +76,6 @@ export const games: GameRegistry = {
   [scarecrow.meta.id]: scarecrow,
   [soundings.meta.id]: soundings,
   [whereabouts.meta.id]: whereabouts,
+  [keystone.meta.id]: keystone,
   [peaks.meta.id]: peaks,
 };

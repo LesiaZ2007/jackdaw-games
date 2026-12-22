@@ -30,6 +30,7 @@
     "@jackdaw/game-crossword": "workspace:*",
     "@jackdaw/game-fandango": "workspace:*",
     "@jackdaw/game-fictionary": "workspace:*",
+    "@jackdaw/game-keystone": "workspace:*",
     "@jackdaw/game-kings": "workspace:*",
     "@jackdaw/game-mafia": "workspace:*",
     "@jackdaw/game-maze": "workspace:*",

@@ -9,6 +9,7 @@ import { starsUi } from '@jackdaw/game-stars/ui';
 import { sudokuUi } from '@jackdaw/game-sudoku/ui';
 import { dominoesUi } from '@jackdaw/game-dominoes/ui';
 import { yachtUi } from '@jackdaw/game-yacht/ui';
+import { blackjackUi } from '@jackdaw/game-blackjack/ui';
 import { ultimateUi } from '@jackdaw/game-ultimate/ui';
 import { reversiUi } from '@jackdaw/game-reversi/ui';
 import { fourrowUi } from '@jackdaw/game-fourrow/ui';
@@ -76,6 +77,7 @@ export const gameUis: Record<string, GameUi> = {
   stars: starsUi,
   ultimate: ultimateUi,
   yacht: yachtUi,
+  blackjack: blackjackUi,
   dominoes: dominoesUi,
   sudoku: sudokuUi,
   fourrow: fourrowUi,

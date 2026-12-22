@@ -19,6 +19,7 @@
     "@jackdaw/engine": "workspace:*",
     "@jackdaw/game-avalon": "workspace:*",
     "@jackdaw/game-backgammon": "workspace:*",
+    "@jackdaw/game-blackjack": "workspace:*",
     "@jackdaw/game-battleship": "workspace:*",
     "@jackdaw/game-cambio": "workspace:*",
     "@jackdaw/game-catan": "workspace:*",

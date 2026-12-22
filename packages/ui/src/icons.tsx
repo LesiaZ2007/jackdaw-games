@@ -179,6 +179,17 @@ export const GLYPHS: Record<string, ReactNode> = {
       </g>
     </g>
   ),
+  twentyone: (
+    <g {...stroke(3)}>
+      <path d="M8 12H34V50H8Z" transform="rotate(-9 21 31)" />
+      <path d="M30 14H56V54H30Z" fill="var(--glyph-ground, none)" />
+      <path
+        d="M43 23Q52 31 52 36Q52 41 47 41Q45 41 44 39L46 46H40L42 39Q41 41 39 41Q34 41 34 36Q34 31 43 23Z"
+        fill="currentColor"
+        stroke="none"
+      />
+    </g>
+  ),
   cutter: (
     <g {...stroke(3)}>
       <path d="M30 4V47M28 9L9 42H28ZM33 12Q48 24 56 42H33" />

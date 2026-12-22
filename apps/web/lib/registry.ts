@@ -9,6 +9,7 @@ import { stars } from '@jackdaw/game-stars';
 import { sudoku } from '@jackdaw/game-sudoku';
 import { dominoes } from '@jackdaw/game-dominoes';
 import { yacht } from '@jackdaw/game-yacht';
+import { blackjack } from '@jackdaw/game-blackjack';
 import { ultimate } from '@jackdaw/game-ultimate';
 import { reversi } from '@jackdaw/game-reversi';
 import { fourrow } from '@jackdaw/game-fourrow';
@@ -59,6 +60,7 @@ export const games: GameRegistry = {
   [stars.meta.id]: stars,
   [ultimate.meta.id]: ultimate,
   [yacht.meta.id]: yacht,
+  [blackjack.meta.id]: blackjack,
   [dominoes.meta.id]: dominoes,
   [sudoku.meta.id]: sudoku,
   [fourrow.meta.id]: fourrow,

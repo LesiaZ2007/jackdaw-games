@@ -74,7 +74,8 @@ export interface SudokuPlayerView extends SudokuTableView {
 }
 export interface SudokuReveal {
   boards: { puzzle: Puzzle; times: Record<string, number> }[];
-  left: Record<string, number>;
+  /** Which puzzle each player was on at the end, and the empty squares left in it. */
+  left: Record<string, { board: number; squares: number }>;
 }
 
 /** Turns a puzzle from the bank around and relabels it: same logic, new look. */
@@ -135,15 +136,24 @@ function result(s: SudokuState, early: boolean) {
   );
   const facts: { label: string; text: string; playerIds?: string[]; tone?: 'good' | 'bad' }[] = [];
   const left = Object.fromEntries(
-    s.run.players.map((id) => [id, finished(s.run, id) ? 0 : countEmpty(s.grids[id]!)]),
+    s.run.players.map((id) => [
+      id,
+      {
+        board: boardOf(s.run, id),
+        squares: finished(s.run, id) ? 0 : countEmpty(s.grids[id]!),
+      },
+    ]),
   );
   const close = s.run.players
-    .filter((id) => left[id]! > 0 && left[id]! <= 6)
-    .sort((a, b) => left[a]! - left[b]!)[0];
+    .filter(
+      (id) =>
+        left[id]!.board === s.run.count - 1 && left[id]!.squares > 0 && left[id]!.squares <= 6,
+    )
+    .sort((a, b) => left[a]!.squares - left[b]!.squares)[0];
   if (close)
     facts.push({
       label: 'So close',
-      text: `{${close}} was ${plural(left[close]!, 'square')} short.`,
+      text: `{${close}} was ${plural(left[close]!.squares, 'square')} short.`,
       playerIds: [close],
       tone: 'bad',
     });
@@ -225,6 +235,7 @@ export const sudoku: GameModule<
       const open = [...answer].flatMap((d, i) => (grid[i] === d ? [] : [i]));
       // A wrong digit is put right before an empty square is filled.
       const wrong = open.filter((i) => grid[i] !== EMPTY);
+      if (!open.length) throw new GameError('SOLVED', 'Every square is right.');
       const cell = rng.pick(wrong.length ? wrong : open);
       grid = put(grid, cell, answer[cell]!);
       hints = {

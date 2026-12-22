@@ -223,7 +223,11 @@ function Desk({
               Undo
             </button>
             {v.run.players.length === 1 && (
-              <button type="button" disabled={asking} onClick={() => void hint()}>
+              <button
+                type="button"
+                disabled={asking || (!countEmpty(grid) && !bad.size)}
+                onClick={() => void hint()}
+              >
                 Hint
               </button>
             )}
@@ -249,8 +253,10 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const solo = v.run.players.length === 1;
   const doneAll = finished(v.run, v.me);
   useTick();
-  const [mine, setMine] = useState<{ board: number; left: number } | null>(null);
-  const left = mine?.board === v.board ? mine.left : countEmpty(v.grid);
+  const [mine, setMine] = useState<{ board: number; hints: number; left: number } | null>(null);
+  // A hint changes the grid from the server's side, so its count is the one to believe.
+  const left =
+    mine?.board === v.board && mine.hints === v.hinted.length ? mine.left : countEmpty(v.grid);
   const [fresh, dismiss] = useMoment(v.board);
   const splits = v.run.done[v.me]!;
   const lastTook = splits.length ? splits.at(-1)!.at - (splits.at(-2)?.at ?? v.run.startedAt) : 0;
@@ -284,7 +290,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         v={v}
         live={!doneAll}
         send={(a) => sendAction(a)}
-        onLeft={(n) => setMine({ board: v.board, left: n })}
+        onLeft={(n) => setMine({ board: v.board, hints: v.hinted.length, left: n })}
       />
       {!solo && (
         <aside className="sdkbr-side">

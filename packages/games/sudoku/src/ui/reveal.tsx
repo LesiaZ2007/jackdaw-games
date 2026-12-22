@@ -19,7 +19,7 @@ function Solved({ rv, players, tv }: { rv: SudokuReveal; players: ScreenPlayer[]
         const size = sizeOf(puzzle.clues);
         const ids = players
           .map((p) => p.id)
-          .filter((id) => id in times || (id in rv.left && n === rv.boards.length - 1))
+          .filter((id) => id in times || n === rv.left[id]?.board)
           .sort((a, b) => (times[a] ?? Infinity) - (times[b] ?? Infinity));
         return (
           <li key={n}>
@@ -41,7 +41,7 @@ function Solved({ rv, players, tv }: { rv: SudokuReveal; players: ScreenPlayer[]
                   <li key={id}>
                     <Token avatar={p.avatar} size={tv ? 40 : 26} />
                     <span>{p.name}</span>
-                    <b>{id in times ? clockMs(times[id]!) : `${rv.left[id]} to go`}</b>
+                    <b>{id in times ? clockMs(times[id]!) : `${rv.left[id]!.squares} to go`}</b>
                   </li>
                 );
               })}

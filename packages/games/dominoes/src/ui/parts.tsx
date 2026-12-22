@@ -3,7 +3,7 @@
 import { useCallback, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Reaction } from '@jackdaw/engine';
 import { PlayerReaction, Token, type ScreenPlayer } from '@jackdaw/ui';
-import { sideOf, teamOf, type DominoTable, type HandEnd } from '../rules';
+import { sideOf, teamOf, unlogged, type DominoTable, type HandEnd } from '../rules';
 import { endCount, lay, pipsOf, type End, type Tile } from '../tiles';
 import { snake, type Tip } from './snake';
 
@@ -253,6 +253,15 @@ export function Slate({
             })}
           </tr>
         ))}
+        {unlogged(v) && (
+          <tr>
+            <th scope="row">{v.log.length + 1}</th>
+            {v.scores.map((n, side) => {
+              const won = n - (v.log.at(-1)?.scores[side] ?? 0);
+              return <td key={side}>{won ? `+${won}` : '·'}</td>;
+            })}
+          </tr>
+        )}
       </tbody>
       <tfoot>
         <tr>

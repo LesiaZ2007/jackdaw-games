@@ -231,7 +231,10 @@ export function Log({
   const last = v.log.at(-1);
   const top = Math.max(...Object.values(v.totals));
   return (
-    <table className={`ychsl-log${final ? ' is-final' : ''}`}>
+    <table
+      className={`ychsl-log${final ? ' is-final' : ''}`}
+      style={{ '--boats': v.ids.length } as CSSProperties}
+    >
       <thead>
         <tr>
           <th scope="col">

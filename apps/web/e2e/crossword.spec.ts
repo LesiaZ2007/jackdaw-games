@@ -157,7 +157,6 @@ test('crossword: two phones share a grid, recover on reload, and finish together
     await expect
       .poll(async () => (await tv.locator('.cw-board').boundingBox())!.width)
       .toBeGreaterThan(width! * 0.2);
-    const grid = await tv.locator('.cw-board').boundingBox();
     // TvStage responds through ResizeObserver; wait for the new scale before measuring.
     await expect
       .poll(async () => {

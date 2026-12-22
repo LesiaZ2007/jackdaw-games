@@ -163,3 +163,19 @@
     transition: none;
   }
 }
+
+/* In a game with a gutter, the line still runs edge to edge, with a little room under it. */
+.lobby-main:has(> .helper-line + .game-shell:not(.game-shell--edge, .game-shell--bleed)) {
+  --side: var(--gutter);
+  padding-top: 0;
+}
+.lobby-main:has(> .helper-line + .game-shell:not(.game-shell--edge, .game-shell--bleed))
+  > .helper-line {
+  width: calc(100% + 2 * var(--side));
+  margin: 0 calc(-1 * var(--side)) var(--space-3);
+}
+@media (min-width: 1024px) {
+  .lobby-main:has(> .helper-line + .game-shell:not(.game-shell--edge, .game-shell--bleed)) {
+    --side: var(--space-6);
+  }
+}

@@ -7,7 +7,9 @@ export const helper: GameHelper = {
   goal: 'Finish with the fewest points. Every heart is 1 point, and the queen of spades is 13.',
   steps: [
     { text: 'These are your cards. Most deals start with everyone passing three of theirs on.' },
-    { text: 'Each turn, everyone plays one card. If you have the suit that was led, you must play it.' },
+    {
+      text: 'Each turn, everyone plays one card. If you have the suit that was led, you must play it.',
+    },
     { text: 'The highest card in that suit takes all the cards, and any points in them.' },
     { text: 'No card in that suit? Play anything. It’s a good time to get rid of hearts.' },
   ],

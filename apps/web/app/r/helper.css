@@ -84,6 +84,21 @@
   width: 16px;
   height: 16px;
 }
+/* Room for three short rows, always the same height so a new hint never moves the game. */
+@media (max-width: 480px) {
+  .helper-line {
+    height: 54px;
+  }
+  .helper-line p {
+    padding: 0 8px;
+    font-size: 0.8125rem;
+    -webkit-line-clamp: 3;
+  }
+  .helper-line button {
+    height: 100%;
+    padding: 0 8px;
+  }
+}
 
 .helper-tour {
   position: fixed;

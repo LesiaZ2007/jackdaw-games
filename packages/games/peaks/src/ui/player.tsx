@@ -96,7 +96,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const won = cleared(day);
   const live = !past && !over;
   const fits = live ? playable(deal, day) : [];
-  const fitSet = useMemo(() => new Set(fits), [fits]);
+  const fitSet = new Set(fits);
   const hoursLeft = shown.hours - 1 - day.hour;
   const waits = hoursLeft > 0 && shown.pack[day.hour + 1] === undefined;
   const [prevRank, nextRank] = neighbors(day.up);

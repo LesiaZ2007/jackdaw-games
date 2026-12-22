@@ -53,7 +53,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
   const lead = order[0]!;
   const leadSolved = t.times[lead]?.length ?? 0;
   const cols = columnsFor(t.players.length);
-  const crowded = t.players.length > 8;
+  const crowded = t.players.length > 2;
 
   return (
     <div className={`zp zp-tv${solo ? ' is-solo' : ''}`}>

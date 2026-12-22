@@ -313,6 +313,16 @@ export function Waiting({
               {count} of {spaces} seats
               {s.displays > 0 && `, ${s.displays} TV`}
             </span>
+            {mine && showPicker && isHost && (
+              <button
+                type="button"
+                className="lob-tool lob-mine"
+                aria-label="Change your animal and color"
+                onClick={() => onOpen('me')}
+              >
+                Your token
+              </button>
+            )}
           </div>
           {GameSeats && seatsEntry ? (
             <GameSeats
@@ -336,7 +346,8 @@ export function Waiting({
               onAddBot={addBot}
             />
           )}
-          {mine && (
+          {/* the shelves need the room on the host's screen; guests keep their look and reactions */}
+          {mine && !(showPicker && isHost) && (
             <div className="lob-you">
               <AvatarButton avatar={mine.avatar} size={56} onClick={() => onOpen('me')} />
               <span className="lob-you__who">

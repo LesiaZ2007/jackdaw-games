@@ -70,6 +70,10 @@
   gap: var(--space-3);
   margin: var(--space-4) 0 var(--space-3);
 }
+.lob-head > .lob-mine {
+  align-self: center;
+  margin-left: auto;
+}
 .lob-head > span {
   color: var(--ink-2);
   font-size: 17px;
@@ -417,9 +421,11 @@
   stroke: var(--ink);
   stroke-width: 3;
 }
-.lob--picking .lob-you,
 .lob--picking .lob-tools {
   display: none;
+}
+.lob--picking .lob-you {
+  grid-column: 1 / -1;
 }
 
 @media (min-width: 768px) {
@@ -498,7 +504,18 @@
   .lob-head {
     margin-top: 0;
   }
-  .lob .cab-bar > .cab-surprise:last-child,
+  .lob .cab-bar {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .lob .cab-bar h2 {
+    margin-right: auto;
+  }
+  .lob .cab-bar > .cab-surprise {
+    flex: 1;
+    justify-content: center;
+    margin: 0;
+  }
   .lob-pick__who {
     grid-column: 1 / -1;
     margin: 0;

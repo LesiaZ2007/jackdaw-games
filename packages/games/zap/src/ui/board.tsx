@@ -82,13 +82,13 @@ export function outOfOrder(p: Puzzle, path: readonly number[]): Set<number> {
 
 /** Line and trail inks; red is left out so it can't be mistaken for a number out of order. */
 const INKS: [line: string, trail: string][] = [
-  ['#e0612a', '#f5d8c4'],
-  ['#2f6fd6', '#d7e3f7'],
-  ['#2e9a5b', '#d4ecdd'],
-  ['#8a4fd1', '#e7dbf5'],
-  ['#1b95a3', '#cfeaee'],
-  ['#d6457f', '#f6d7e4'],
-  ['#c98a12', '#f4e5c3'],
+  ['#ffc63a', '#2d5046'],
+  ['#ff8a5c', '#3a4a48'],
+  ['#7fdcc4', '#1c5a58'],
+  ['#ff9fb8', '#3a4c58'],
+  ['#8cc8ff', '#1f5268'],
+  ['#c9de5c', '#2c5648'],
+  ['#c7adff', '#314d6a'],
 ];
 
 /** Each puzzle's ink, the same for everyone who sees it. */
@@ -266,6 +266,7 @@ export function Board({
         {(path.length > 1 || tip.x !== ex || tip.y !== ey) && (
           <polyline className="zp-line" points={`${points} ${tip.x},${tip.y}`} />
         )}
+        {solved && <polyline className="zp-surge" points={points} pathLength={1} />}
         {end !== undefined && <circle className="zp-pen" cx={tip.x} cy={tip.y} r={0.22} />}
         {puzzle.walls.map(([a, b]) => (
           <line key={`${a}-${b}`} className="zp-wall" {...wallLine(size, a, b)} />
@@ -274,7 +275,10 @@ export function Board({
           const x = (cell % size) + 0.5;
           const y = Math.floor(cell / size) + 0.5;
           return (
-            <g key={cell} className={`zp-dot${bad.has(cell) ? ' is-bad' : ''}`}>
+            <g
+              key={cell}
+              className={`zp-dot${bad.has(cell) ? ' is-bad' : on.has(cell) ? ' is-lit' : ''}`}
+            >
               <circle cx={x} cy={y} r={0.33} />
               <text x={x} y={y} dy="0.035em">
                 {k + 1}

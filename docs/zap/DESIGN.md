@@ -63,8 +63,7 @@ Hint says to take it back to the square before.
 
 ## Look
 
-Kings' printed puzzle book with an orange line: ink numbers in circles, heavy walls, a double-ruled
-frame. Press on 1 and drag; dragging back over the line takes it back, and a tap next to the end of
+The cover's cable: a bright wire on dark teal, in one of seven colors by puzzle, the same day and night. The numbers are lamps, dark until the wire reaches them, and walls are pale bars. When a board is solved, the current runs the length of the wire. Press on 1 and drag; dragging back over the line takes it back, and a tap next to the end of
 the line extends it (a tap on the line cuts it there). Dragging into older line only stops the
 finger; nothing is lost unless you press on the line on purpose (2026-10-26: "it should only set
 back progress if I set my finger at that point on purpose"). The line stops at the last number

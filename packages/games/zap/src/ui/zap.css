@@ -1,16 +1,26 @@
 /*
- * Zap: a page from a printed puzzle book, the line drawn on it in orange ink. The board is
- * printed, so it stays the same by day and in the dark; the frame round it follows the shell.
- * All of the game's colors are in this token block. No gradients, no glows.
+ * Zap: the cover's cable. A bright wire on dark teal, and numbers that are lamps: dark until the
+ * current reaches them. The same day and night. All of the game's colors are here.
  */
 
 .zp {
-  --zp-ink: #1d1d1c;
-  --zp-rule: rgba(29, 29, 28, 0.22);
-  --zp-paper: #f7f3ea;
-  --zp-line: #e0612a;
-  --zp-trail: #f5d8c4;
-  --zp-bad: #b3261e;
+  --zp-ink: #0d2a33;
+  --zp-ground: #0f3541;
+  --zp-board: #134350;
+  --zp-rule: #0d2a3399;
+  --zp-paper: #fff3d6;
+  --zp-line: #ffc63a;
+  --zp-trail: #2d5046;
+  --zp-bad: #f0442e;
+  --ink: var(--zp-paper);
+  --ink-2: #a9c6c4;
+  --rule: #fff3d62e;
+  --paper: #184b58;
+  --danger: #ff9a85;
+  --win-ink: #ffc63a;
+  --font-display: var(--font-plaque);
+  --font-code: var(--font-plaque);
+  background: var(--zp-ground);
   color: var(--ink);
 }
 
@@ -22,11 +32,7 @@
   grid-template-rows: repeat(var(--n), minmax(0, 1fr));
   aspect-ratio: 1;
   width: 100%;
-  border: 3px solid var(--zp-ink);
-  outline: 1px solid var(--ink);
-  outline-offset: 3px;
-  background: var(--zp-paper);
-  box-shadow: 0 20px 50px -24px var(--shadow);
+  background: var(--zp-board);
   user-select: none;
   -webkit-user-select: none;
 }
@@ -43,7 +49,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  box-shadow: inset 0 0 0 0.5px var(--zp-rule);
+  box-shadow: inset 0 0 0 0.75px var(--zp-rule);
   cursor: default;
   font: inherit;
   -webkit-tap-highlight-color: transparent;
@@ -61,7 +67,7 @@
   cursor: pointer;
 }
 .zp-cell:focus-visible {
-  outline: 3px solid var(--zp-ink);
+  outline: 3px solid var(--zp-paper);
   outline-offset: -5px;
   z-index: 1;
 }
@@ -86,36 +92,47 @@
   stroke-width: 0.07;
 }
 .zp-wall {
-  stroke: var(--zp-ink);
-  stroke-width: 0.16;
+  stroke: var(--zp-paper);
+  stroke-width: 0.13;
   stroke-linecap: round;
 }
+/* A lamp: only its rim and number until the wire gets there. */
 .zp-dot circle {
   fill: var(--zp-ink);
+  stroke: var(--zp-paper);
+  stroke-width: 0.05;
 }
 .zp-dot text {
   fill: var(--zp-paper);
   font-family: var(--font-plaque);
-  font-weight: 800;
-  font-size: 0.38px;
+  font-weight: 900;
+  font-size: 0.42px;
   text-anchor: middle;
   dominant-baseline: central;
+}
+.zp-dot.is-lit circle {
+  fill: var(--zp-paper);
+}
+.zp-dot.is-lit text {
+  fill: var(--zp-ink);
 }
 .zp-dot.is-bad circle {
   fill: var(--zp-bad);
 }
-.zp-board.is-solved .zp-line {
-  animation: zp-zapped 900ms var(--ease-out) both;
+/* Solved: the current runs the whole length of the wire. */
+.zp-surge {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.12 2;
+  stroke-dashoffset: 0.12;
+  animation: zp-surge 1000ms cubic-bezier(0.5, 0, 0.6, 1) 1 forwards;
 }
-@keyframes zp-zapped {
-  0% {
-    stroke-width: 0.36;
-  }
-  40% {
-    stroke-width: 0.6;
-  }
-  100% {
-    stroke-width: 0.36;
+@keyframes zp-surge {
+  to {
+    stroke-dashoffset: -1;
   }
 }
 .zp-bolt {
@@ -123,7 +140,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .zp-board.is-live .zp-cell:hover {
-    box-shadow: inset 0 0 0 2px var(--zp-ink);
+    box-shadow: inset 0 0 0 2px var(--zp-paper);
   }
 }
 
@@ -136,6 +153,7 @@
   flex-direction: column;
   gap: var(--space-2);
   overflow: hidden;
+  padding: 12px;
 }
 .zp-head {
   display: flex;
@@ -146,12 +164,12 @@
 .zp-head__title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--step-2);
+  font-weight: 900;
+  font-size: 28px;
   line-height: 1;
 }
 .zp-clock {
-  font: 800 26px var(--font-code);
+  font: 900 32px var(--font-code);
   font-variant-numeric: tabular-nums;
 }
 .zp-closing {
@@ -178,7 +196,7 @@
   place-items: center;
 }
 .zp-stage > .zp-board {
-  width: calc(min(100cqw, 100cqh) - 10px);
+  width: min(100cqw, 100cqh);
 }
 .zp-side {
   flex: none;
@@ -226,6 +244,24 @@
   font-size: var(--step-3);
   line-height: 1.05;
 }
+/* Plain painted buttons, not Jackdaw's double-ruled plates. */
+.zp .zp-tool.jd-plaque {
+  min-height: 50px;
+  border: 0;
+  outline: 0;
+  background: var(--zp-line);
+  color: var(--zp-ink);
+  font-size: 19px;
+  text-transform: none;
+}
+.zp .zp-tool.jd-plaque:disabled {
+  background: var(--paper);
+  color: #fff3d699;
+}
+.zp .zp-tool.jd-plaque:focus-visible {
+  outline: 3px solid var(--zp-paper);
+  outline-offset: 2px;
+}
 /* ── The race ──────────────────────────────────────────────────────────── */
 .zp-race {
   list-style: none;
@@ -244,11 +280,10 @@
   align-items: center;
   column-gap: var(--space-2);
   padding: 4px var(--space-2);
-  background: var(--paper);
-  border: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
 }
 .zp-lane.is-me {
-  border: 2px solid var(--ink);
+  background: var(--paper);
 }
 .zp-lane__tok {
   grid-area: tok;
@@ -329,7 +364,6 @@
   gap: 8px;
   padding: 8px;
   background: var(--paper);
-  border: 2px solid var(--ink);
 }
 .zp-card.is-done {
   background: color-mix(in srgb, var(--vert) 12%, var(--paper));
@@ -353,7 +387,7 @@
   font-variant-numeric: tabular-nums;
 }
 .zp-card.is-lead .zp-card__place {
-  background: var(--or);
+  background: var(--zp-line);
   color: var(--zp-ink);
 }
 .zp-card__tok {
@@ -402,10 +436,7 @@
   height: auto;
 }
 .zp-board--mini {
-  width: calc(min(100cqw, 100cqh) - 2px);
-  border-width: 2px;
-  outline: none;
-  box-shadow: none;
+  width: min(100cqw, 100cqh);
 }
 .zp-card__done {
   width: 100%;
@@ -698,9 +729,6 @@
 .zp-card--tv .zp-card__time {
   font-size: 32px;
 }
-.zp-card--tv .zp-board--mini {
-  border-width: 3px;
-}
 .zp-card--tv .zp-card__done .zp-bolt {
   width: 90px;
   height: 90px;
@@ -833,7 +861,7 @@
 .zp-reveal {
   display: grid;
   gap: var(--space-5);
-  padding-bottom: var(--space-4);
+  padding: 12px;
 }
 .zp-reveal__part {
   display: grid;
@@ -888,7 +916,7 @@
   text-transform: uppercase;
 }
 .zp-podium__row:first-child .zp-podium__place {
-  background: var(--or);
+  background: var(--zp-line);
   color: var(--zp-ink);
 }
 .zp-podium__gone {
@@ -1087,8 +1115,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zp-board.is-solved .zp-line {
-    animation: none;
+  .zp-surge {
+    display: none;
   }
   .zp-stamp {
     animation-name: zp-stamp-still;
@@ -1127,12 +1155,12 @@
 }
 .zp-cell.is-area::before {
   inset: 0;
-  background: color-mix(in srgb, var(--zp-ink) 13%, transparent);
+  background: color-mix(in srgb, var(--zp-paper) 16%, transparent);
 }
 .zp-cell.is-hint::after {
   inset: 3px;
   z-index: 3;
-  border: 3px solid var(--zp-ink);
+  border: 3px solid var(--zp-paper);
   animation: zp-hint 1400ms var(--ease-out) infinite;
 }
 .zp-board.is-mistake .zp-cell.is-hint::after {

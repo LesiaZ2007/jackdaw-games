@@ -1,0 +1,57 @@
+.orbitdisc {
+  --face: #245367;
+  --rail: #18344a;
+  --rim: #dcebe3;
+  --edge: #8eafba;
+  --mark: #ff824e;
+  --accent: #1d415b;
+  --sun: #ffdd99;
+  --night: #121d31;
+  --star: #c4e6eb;
+}
+.orbitdisc[data-look='dark'] {
+  --face: #193c54;
+  --rail: #142739;
+  --edge: #64869d;
+  --sun: #edc18c;
+  --accent: #34556b;
+  --star: #9eb9ce;
+}
+.orbitdisc .jdduel-cell {
+  border: 0.5px solid var(--edge);
+  perspective: 25cqw;
+}
+.orbitdisc .jdduel-cell[data-focus='true'] .jdduel-piece {
+  opacity: 0.6;
+}
+.orbitdisc .jdduel-cell[data-trace]::after {
+  border-radius: 50%;
+}
+.orbitdisc .jdduel-piece i {
+  width: 27%;
+  aspect-ratio: 1;
+  border: max(2px, 0.3cqw) dashed var(--star);
+  border-radius: 50%;
+}
+.orbitdisc-coin {
+  position: absolute;
+  inset: 3%;
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease-in-out var(--delay);
+}
+.orbitdisc-coin[data-side='-1'] {
+  transform: rotateY(180deg);
+}
+.orbitdisc-coin svg {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  width: 100%;
+  stroke: var(--sun);
+  fill: var(--night);
+}
+.orbitdisc-coin svg + svg {
+  transform: rotateY(180deg);
+  fill: var(--sun);
+  stroke: var(--night);
+}

@@ -1,0 +1,74 @@
+.sugi {
+  --face: #e7b879;
+  --grain: #ab6639;
+  --edge: #40291c;
+  --rail: #884829;
+  --rim: #fae4bf;
+  --mark: #bb3221;
+  --seal: #b84330;
+  --slate: #171f26;
+  --shell: #fff4df;
+  --accent: #244957;
+}
+.sugi[data-look='dark'] {
+  --face: #c29465;
+  --rail: #573729;
+  --grain: #83492e;
+  --shell: #efe4ce;
+  --seal: #d86b4c;
+  --mark: #e75237;
+  --accent: #315868;
+}
+.sugi .jdduel-grid {
+  width: 93%;
+  height: 93%;
+}
+.sugi .jdduel-rank {
+  right: 110%;
+}
+.sugi .jdduel-file {
+  top: 110%;
+}
+.sugi .jdduel-cell[data-trace]::after {
+  inset: 35%;
+  border-radius: 50%;
+  background: var(--mark);
+  border: 1px solid var(--shell);
+}
+.sugi-stone {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 0 var(--shadow));
+}
+.sugi-ghost {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+}
+.sugi .jdduel-piece b {
+  position: absolute;
+  color: var(--seal);
+  font-size: 1.4em;
+}
+.sugi .jdduel-lens {
+  background: var(--paper);
+  padding: 4px;
+  border: 2px solid var(--edge);
+  box-shadow: 0 4px 0 var(--shadow);
+}
+.sugi .jdduel-lens div {
+  display: grid;
+  grid-template-columns: repeat(3, 32px);
+  background: var(--face);
+}
+.sugi .jdduel-lens span {
+  border: 1px solid var(--grain);
+  height: 32px;
+}
+.sugi .jdduel-lens span:nth-child(5) {
+  outline: 2px solid var(--mark);
+  outline-offset: -2px;
+}
+.sugi .jdduel-lens span:nth-child(5) svg {
+  opacity: 0.72;
+}

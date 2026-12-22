@@ -1,6 +1,10 @@
 import type { GameCategory, GameMeta } from '@jackdaw/engine';
 import { meta as avalon } from '@jackdaw/game-avalon/meta';
 import { meta as backgammon } from '@jackdaw/game-backgammon/meta';
+import { meta as chess } from '@jackdaw/game-chess/meta';
+import { meta as go } from '@jackdaw/game-go/meta';
+import { meta as reversi } from '@jackdaw/game-reversi/meta';
+import { meta as fourrow } from '@jackdaw/game-fourrow/meta';
 import { meta as battleship } from '@jackdaw/game-battleship/meta';
 import { meta as cambio } from '@jackdaw/game-cambio/meta';
 import { meta as catan } from '@jackdaw/game-catan/meta';
@@ -131,6 +135,10 @@ export interface BoxEntry {
 const BOXES: [GameMeta, Field, string][] = [
   [avalon, 'wavy', 'avalon'],
   [backgammon, 'paly', 'tables'],
+  [chess, 'checky', 'aviary'],
+  [go, 'fretty', 'stones'],
+  [reversi, 'semee', 'eclipse'],
+  [fourrow, 'paly', 'rack'],
   [battleship, 'fretty', 'ship'],
   [cambio, 'wavy', 'peek'],
   [catan, 'semee', 'hexes'],

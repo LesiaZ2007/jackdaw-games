@@ -1,0 +1,109 @@
+.rookery {
+  --bone: #fff1d3;
+  --ebony: #1b2422;
+  --face: #e7d8b8;
+  --rail: #4a302a;
+  --edge: #2a211b;
+  --rim: #f0deb6;
+  --tile: #739684;
+  --mark: #b03222;
+  --accent: #6b302e;
+}
+.rookery[data-look='dark'] {
+  --face: #c6b79c;
+  --tile: #527268;
+  --rail: #342725;
+  --bone: #eadbbc;
+  --mark: #f48253;
+  --accent: #644138;
+}
+.rookery .jdduel-frame {
+  outline: 1px solid var(--rim);
+  outline-offset: -3px;
+}
+.rookery
+  .jdduel-cell:is(
+    :nth-child(16n + 2),
+    :nth-child(16n + 4),
+    :nth-child(16n + 6),
+    :nth-child(16n + 8),
+    :nth-child(16n + 9),
+    :nth-child(16n + 11),
+    :nth-child(16n + 13),
+    :nth-child(16n + 15)
+  ) {
+  background: var(--tile);
+}
+.rookery :is(.jdduel-piece, .jdduel-hand) svg {
+  width: 95%;
+  height: 95%;
+  filter: drop-shadow(0 0.24cqw 0 var(--shadow));
+}
+.rookery .jdduel-tools svg {
+  height: 38px;
+  display: block;
+  margin: auto;
+}
+.rookery-dot {
+  position: absolute;
+  background: var(--mark);
+  border: 1px solid var(--bone);
+  width: 24%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.rookery-check {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: var(--bone);
+  background: var(--mark);
+  padding: 0 0.16em;
+}
+.rookery-book {
+  height: 1.5em;
+  overflow: auto;
+  background: var(--paper);
+  font: 600 1em/1.4 var(--font-body);
+  scrollbar-width: thin;
+}
+.rookery-book div {
+  display: grid;
+  grid-template-columns: 1fr 2fr 2fr;
+  border-bottom: 1px solid var(--rule);
+}
+.rookery-tray {
+  font: min(1.08em, 4.2cqw)/1 serif;
+  letter-spacing: -0.14em;
+  white-space: nowrap;
+}
+.rookery .jdduel-latest {
+  display: none;
+}
+@container game (max-width:719px) {
+  .rookery .jdduel-seats > div:has(b) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.1em 0.5em;
+  }
+  .rookery .jdduel-seats b {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    font-size: 1.25em;
+  }
+}
+@container game (min-width:720px) {
+  .rookery-book {
+    height: 22cqh;
+  }
+}
+.rookery.jdduel-tv .rookery-book {
+  height: 4.4em;
+}
+.rookery.jdduel-tv .jdduel-latest {
+  display: block;
+}
+.rookery.jdduel-tv .rookery-tray {
+  font-size: 26px;
+}

@@ -137,6 +137,41 @@ export const Icon = {
 
 /** Game emblems, drawn on 64×64. A game's box lid shows one of these. */
 export const GLYPHS: Record<string, ReactNode> = {
+  aviary: (
+    <g {...stroke(3)}>
+      <path d="M8 54h48v5H8zM13 54Q35 47 33 28L19 34L6 38Q8 22 20 19L23 7L30 14L42 5L40 14Q57 22 51 54M29 46Q42 40 45 28M11 29L19 26" />
+      <circle cx="26" cy="21" r="1.7" fill="currentColor" />
+    </g>
+  ),
+  stones: (
+    <g {...stroke(2.6)}>
+      <path d="M6 6H58V58H6ZM6 19H23M41 19H58M6 32H10M28 32H58M6 45H36M54 45H58M19 6V23M19 41V58M32 6V10M32 28V58M45 6V36M45 54V58" />
+      <circle cx="32" cy="19" r="8" />
+      <circle cx="19" cy="32" r="8" fill="currentColor" />
+      <circle cx="45" cy="45" r="8" fill="currentColor" />
+    </g>
+  ),
+  eclipse: (
+    <g {...stroke(3)}>
+      <circle cx="32" cy="32" r="21" />
+      <path d="M32 11A21 21 0 0 0 32 53Q9 33 32 11Z" fill="currentColor" />
+      <path d="M32 3V7M32 57V61M3 32H7M57 32H61M12 12L15 15M49 49L52 52M12 52L15 49M52 12L49 15M40 21L42 28L49 30L42 32L40 39L38 32L31 30L38 28Z" />
+    </g>
+  ),
+  rack: (
+    <g {...stroke(2.7)}>
+      <path d="M5 5H59V59H5ZM3 59H61" />
+      {Array.from({ length: 16 }, (_, i) => (
+        <circle
+          key={i}
+          cx={12.5 + (i % 4) * 13}
+          cy={12.5 + Math.floor(i / 4) * 13}
+          r="4.2"
+          fill={i % 5 === 0 ? 'currentColor' : 'none'}
+        />
+      ))}
+    </g>
+  ),
   avalon: (
     <g {...stroke(3.4)}>
       <path d="M32 5l3.2 5V38h-6.4V10z" />

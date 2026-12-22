@@ -1,0 +1,319 @@
+.jdduel {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  position: relative;
+  isolation: isolate;
+  color: var(--ink);
+  font: 700 17px/1.12 var(--font-body);
+  user-select: none;
+  -webkit-user-select: none;
+  caret-color: transparent;
+}
+.jdduel * {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.jdduel-stage {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  min-width: 0;
+  flex: 1;
+}
+.jdduel-frame {
+  width: min(99cqw, calc(98cqh * (var(--cols) + 0.8) / (var(--rows) + 0.8)));
+  aspect-ratio: calc(var(--cols) + 0.8) / calc(var(--rows) + 0.8);
+  display: grid;
+  place-items: center;
+  container-type: size;
+  position: relative;
+  background: var(--rail);
+  box-shadow:
+    0 0.22em var(--shadow),
+    0 1em 1.8em -0.95em var(--shadow);
+}
+.jdduel-grid {
+  width: calc(100% * var(--cols) / (var(--cols) + 0.8));
+  height: calc(100% * var(--rows) / (var(--rows) + 0.8));
+  position: relative;
+  touch-action: none;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: repeat(var(--rows), 1fr);
+  background: var(--face);
+  outline: 1px solid var(--edge);
+}
+.jdduel-grid > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.jdduel-cell {
+  border: 0;
+  color: inherit;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+  padding: 0;
+  appearance: none;
+  outline-offset: -3px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.jdduel-cell:focus-visible {
+  outline: 3px solid var(--mark);
+  z-index: 5;
+}
+.jdduel-piece,
+.jdduel-hand {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: transform 0.16s ease;
+}
+.jdduel-cell:active .jdduel-piece {
+  transform: scale(0.94);
+}
+.jdduel-hand {
+  z-index: 9;
+  width: calc(100% / var(--cols));
+  height: calc(100% / var(--rows));
+  transition: none;
+  filter: drop-shadow(0 0.2em 0.1em var(--shadow));
+}
+.jdduel-cell[data-lift='true'] .jdduel-piece {
+  opacity: 0.25;
+}
+.jdduel-cell[data-trace]::after,
+.jdduel-cell[data-focus='true']::after {
+  z-index: 3;
+  content: '';
+  position: absolute;
+  inset: 3%;
+  border: max(2px, 0.36cqw) solid var(--mark);
+  pointer-events: none;
+}
+.jdduel-cell[data-trace='from']::after {
+  border-style: dashed;
+}
+.jdduel-cell[data-focus='true']::after {
+  inset: 0;
+  border-style: double;
+  border-width: max(4px, 0.6cqw);
+}
+.jdduel-travel {
+  animation: jdduel-move 0.3s cubic-bezier(0.18, 0.7, 0.2, 1);
+  z-index: 2;
+}
+@keyframes jdduel-move {
+  from {
+    transform: translate(var(--dx), var(--dy)) scale(1.05);
+  }
+}
+.jdduel-rank,
+.jdduel-file {
+  position: absolute;
+  color: var(--rim);
+  font: 800 clamp(10px, 2.8cqw, 20px)/1 var(--font-plaque);
+  pointer-events: none;
+}
+.jdduel-rank {
+  right: 106%;
+}
+.jdduel-file {
+  top: 104%;
+}
+.jdduel-lens {
+  position: absolute;
+  top: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+.jdduel-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  text-align: center;
+  padding: 0.35em 0 0;
+}
+.jdduel-print {
+  display: none;
+}
+.jdduel-print svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.jdduel-seats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  font: 800 1em/1.3 var(--font-plaque);
+  letter-spacing: 0.035em;
+  border-block: 1px solid var(--rule);
+}
+.jdduel-seats > div {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 0.25em;
+}
+.jdduel-seats [data-turn='true'] {
+  background: var(--accent);
+  color: var(--on-fill);
+}
+.jdduel-seats span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.jdduel-seats strong,
+.jdduel-seats b {
+  flex: none;
+  white-space: nowrap;
+}
+.jdduel-note {
+  font: 800 1.3em/1 var(--font-code);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jdduel-latest {
+  font: 700 1em/1.15 var(--font-body);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.jdduel-tools {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+.jdduel-tools button {
+  flex: 1;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.25em;
+  font: 800 16px/1.05 var(--font-plaque);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid currentColor;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.jdduel-tools button:first-child:not(:only-child):enabled {
+  background: var(--accent);
+  color: var(--on-fill);
+}
+.jdduel-tools button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.jdduel-tools button:active {
+  transform: translateY(2px);
+}
+@container game (max-width:719px) and (min-height:520px) {
+  .jdduel-print {
+    display: block;
+    height: clamp(0px, calc(100cqh - 100cqw - 195px), 65px);
+  }
+  .pierdrop .jdduel-print {
+    height: clamp(0px, calc(100cqh - 88cqw - 150px), 86px);
+  }
+}
+@container game (min-height:640px) and (max-width:719px) {
+  .jdduel-print {
+    display: block;
+    height: min(10cqh, 80px);
+  }
+  .jdduel-rail {
+    gap: 8px;
+  }
+}
+@container game (min-width:720px) {
+  .jdduel {
+    flex-direction: row;
+    gap: 3cqw;
+    font-size: clamp(17px, 2cqw, 23px);
+  }
+  .jdduel-rail {
+    width: 32%;
+    gap: 1.6cqh;
+  }
+  .jdduel-print {
+    display: block;
+    height: min(18cqh, 13cqw);
+  }
+  .jdduel-seats {
+    grid-template-columns: 1fr;
+  }
+  .jdduel-seats > div {
+    justify-content: space-between;
+    padding: 0.38em;
+  }
+  .jdduel-note {
+    font-size: 1.5em;
+  }
+  .jdduel-latest {
+    white-space: normal;
+    font-size: 1.22em;
+  }
+}
+.jdduel-tv {
+  flex-direction: row;
+  gap: calc(4 * var(--vh, 1vh));
+  padding: calc(2 * var(--vh, 1vh));
+  font-size: calc(3.6 * var(--vh, 1vh));
+}
+.jdduel-tv .jdduel-rail {
+  width: 36%;
+  gap: 0.5em;
+}
+.jdduel-tv .jdduel-print {
+  display: block;
+  height: calc(19 * var(--vh, 1vh));
+}
+.jdduel-tv .jdduel-note,
+.jdduel-tv .jdduel-latest {
+  font-size: 1.5em;
+  white-space: normal;
+}
+.jdduel-tv .jdduel-seats {
+  grid-template-columns: 1fr;
+}
+.jdduel-tv .jdduel-seats > div {
+  justify-content: space-between;
+  padding: 0.35em;
+}
+.jdduel-tv :is(.jdduel-rank, .jdduel-file) {
+  font-size: 24px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jdduel *,
+  .jdduel *::before,
+  .jdduel *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

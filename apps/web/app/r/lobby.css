@@ -709,6 +709,9 @@
   padding-bottom: 0;
   container: game / size;
 }
+.lobby-page--fit .lobby-main:has(> .game-shell--edge) {
+  padding: 0;
+}
 /* A latecomer watching: the note, then the TV screen scaled whole into what's left (TvWindow). */
 .game-watch {
   gap: var(--space-3);

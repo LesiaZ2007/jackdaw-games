@@ -1,0 +1,224 @@
+/* Durak is played in front of Jan Davidsz. de Heem's Vase of Flowers (c. 1660, National Gallery of
+   Art, CC0). Its black ground is the table and its wooden ledge holds your hand. */
+.dpet {
+  --jdck-title: var(--ff-ruslan), var(--font-code);
+  --jdck-ground: #15110e;
+  --jdck-type: #f6e6cb;
+  --jdck-accent: #ff8a5c;
+  --jdck-ink: #1d1a17;
+  --jdck-paper: #fdf0d9;
+  --jdck-back: #14100d;
+  --jdck-red: #c4261d;
+  --jdck-trim: #d99a3c;
+  --dpet-wood: #57352a;
+}
+.dpet[data-look='dark'] {
+  --jdck-ground: #0c0a08;
+  --dpet-wood: #3c251d;
+}
+.dpet .jdck-scene {
+  background: var(--jdck-ground);
+}
+.dpet-flowers {
+  position: absolute;
+  right: 0;
+  bottom: 24cqh;
+  width: min(98cqw, 68cqh);
+  aspect-ratio: 1160/1109;
+  background: url('/games/durak/flowers.webp') right bottom / 100% 100%;
+  mix-blend-mode: screen;
+}
+/* the room's dark, so the names above the bouquet stay readable */
+.dpet .jdck-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 42cqh;
+  background: linear-gradient(var(--jdck-ground) 45%, transparent);
+}
+.dpet-ledge {
+  position: absolute;
+  inset: auto 0 0;
+  height: 25cqh;
+  background: var(--dpet-wood);
+  border-top: 3px solid #8f6148;
+  box-shadow: inset 0 0.7cqh 0 #6d4435;
+}
+.dpet .jdck-seats {
+  padding-inline: 2%;
+  gap: 2%;
+}
+.dpet .jdck-seats > div {
+  flex: 0 1 9.5em;
+  align-content: start;
+  padding: 0.35em 0.3em;
+  border-top: 2px solid var(--jdck-trim);
+}
+.dpet .jdck-seats > [data-active='true'] {
+  border-color: var(--jdck-accent);
+}
+.dpet .jdck-seats small {
+  font: 700 0.78em var(--font-body);
+  letter-spacing: 0;
+}
+.dpet .jdck-seats b {
+  font: 400 1.7em/1 var(--jdck-title);
+}
+.dpet .jdck-seats b small {
+  display: block;
+  font-size: 0.55em;
+  color: var(--jdck-trim);
+}
+.dpet .jdck-field {
+  gap: 3%;
+  padding: 0 3%;
+}
+.dpet-stock {
+  width: 22%;
+  display: grid;
+  justify-items: center;
+  gap: 0.6em;
+}
+.dpet-stock > div {
+  position: relative;
+  width: min(15cqw, 41cqh);
+  margin-right: 32%;
+}
+.dpet-suit {
+  font: 400 min(17cqw, 24cqh) / 0.9 var(--font-body);
+  color: var(--jdck-type);
+}
+.dpet-suit[data-red='true'] {
+  color: #e2483a;
+}
+.dpet-suit + b {
+  max-width: 12em;
+  text-align: center;
+}
+.dpet-trump {
+  position: absolute;
+  inset: 0;
+  transform: translate(49%, 8%) rotate(90deg);
+}
+.dpet-stock b {
+  padding: 0.1em 0.5em;
+  background: var(--jdck-ground);
+}
+.dpet-pairs {
+  width: 72%;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 5cqh 6cqw;
+  justify-content: center;
+}
+/* Between bouts the names stand in the dark, clear of the flowers. */
+.dpet-pairs[data-empty='true'] {
+  width: 50%;
+  margin-right: auto;
+}
+.dpet .dpet-pairs button {
+  position: relative;
+  width: min(17cqw, 40cqh);
+  margin-bottom: 8cqh;
+}
+.dpet .dpet-pairs[data-many='true'] button {
+  width: min(16cqw, 24cqh);
+  margin-bottom: 10cqh;
+}
+.dpet-pairs button[aria-pressed='true'] {
+  outline: 3px solid var(--jdck-accent);
+  outline-offset: 3px;
+}
+.dpet-pairs .jdck-card + .jdck-card {
+  position: absolute;
+  left: 26%;
+  top: 33%;
+  rotate: 5deg;
+}
+.dpet-center {
+  display: grid;
+  justify-items: center;
+  max-width: 100%;
+  font: 400 2.2em/1.05 var(--jdck-title);
+  /* the painting's own darkness, gathered behind the letters */
+  text-shadow:
+    0 0 0.12em var(--jdck-ground),
+    0 0 0.3em var(--jdck-ground),
+    0 0 0.6em var(--jdck-ground),
+    0 0 0.9em var(--jdck-ground);
+}
+.dpet-center i {
+  font: 700 0.6em/1.5 var(--font-body);
+  color: var(--jdck-trim);
+}
+.dpet-center b {
+  max-width: 100%;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dpet .jdck-event {
+  justify-self: center;
+  max-width: 96%;
+  padding: 0.3em 0.9em;
+  background: var(--jdck-ground);
+}
+.dpet .jdck-actions button,
+.dpet .jdck-hand > button {
+  background: var(--jdck-red);
+  color: var(--jdck-paper);
+  font: 400 1.3em/1 var(--jdck-title);
+  box-shadow: 0 0 0 2px var(--jdck-trim);
+}
+.dpet .jdck-actions button:last-child:not(:first-child) {
+  background: var(--jdck-ground);
+}
+.dpet .jdck-actions > span {
+  padding: 0.3em 0.7em;
+  background: var(--jdck-ground);
+}
+.dpet.jdck-tv .dpet-ledge {
+  height: 17cqh;
+}
+.dpet.jdck-tv .dpet-flowers {
+  bottom: 16cqh;
+  width: 70cqh;
+}
+@container game (max-width: 560px) {
+  .dpet .jdck-field {
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 0;
+  }
+  .dpet-stock {
+    width: 100%;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    gap: 4em;
+  }
+  .dpet-stock > div {
+    width: min(15cqw, 19cqh);
+    margin: 0;
+  }
+  .dpet-suit {
+    font-size: 15cqh;
+  }
+  .dpet-suit + b {
+    margin-left: -3em;
+  }
+  .dpet .dpet-pairs {
+    width: 100%;
+    gap: 3cqh 7cqw;
+  }
+  .dpet .dpet-pairs button {
+    width: min(23cqw, 34cqh);
+    margin-bottom: 8cqh;
+  }
+  .dpet .dpet-pairs[data-many='true'] button {
+    width: min(19cqw, 21cqh);
+    margin-bottom: 7cqh;
+  }
+}

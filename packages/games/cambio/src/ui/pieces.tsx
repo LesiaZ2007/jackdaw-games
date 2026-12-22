@@ -1,11 +1,21 @@
 'use client';
 
-import { createContext, useContext, type CSSProperties } from 'react';
-import { BirdMark } from '@jackdaw/ui';
-import { DEFAULT_HOUSE, cardOf, houseValue, isJoker, isRed, type House, type Suit } from '../cards';
-import { num } from './logic';
+import { createContext, type CSSProperties } from 'react';
+import { DEFAULT_HOUSE, cardOf, isJoker, isRed, type House, type Suit } from '../cards';
 
-/** The house rules in force, so a card can tag its real value. Screens provide it. */
+/** The house rules in force, for scoring the revealed hands. Screens provide it. */
+export function numbered(text: string) {
+  return text.split(/(\d+)/).map((part, index) =>
+    index % 2 ? (
+      <span className="cmb-number" key={index}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 export const HouseContext = createContext<House>(DEFAULT_HOUSE);
 
 const RANK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'] as const;
@@ -26,12 +36,6 @@ export function SuitMark({ suit, className }: { suit: Suit; className?: string }
     </svg>
   );
 }
-
-/** The lozengy rule on the back of every card: crossing diagonals in cream. */
-const LATTICE = Array.from({ length: 13 }, (_, i) => {
-  const x = i * 8 - 24;
-  return `M${x} 0L${x + 44} 64M${x + 44} 0L${x} 64`;
-}).join('');
 
 /** The watching eye of a peek or a spy, in a small rubber-stamp ring. */
 export function EyeMark({ className }: { className?: string }) {
@@ -88,11 +92,7 @@ export interface CardProps {
   eye?: string;
   /** A caller's card: locked. */
   lock?: boolean;
-  /** Scoring: what it counts for, small in the corner opposite the rank. */
-  value?: boolean;
-  /** Scoring: flips up on its own after this many milliseconds. */
-  flipAfter?: number;
-  /** A legal target: pulses. */
+  /** A legal target. */
   can?: boolean;
   /** The one you've picked. */
   picked?: boolean;
@@ -104,12 +104,7 @@ export interface CardProps {
   label?: string;
 }
 
-/**
- * A plain card: cream stock, charcoal ink, gules for hearts and diamonds. The rank is in the
- * corner and one large suit in the middle (no pip layouts, no court pictures). Red Kings carry a
- * tiny 0 and black Kings a tiny 13, since the difference matters. The back is purpure with a cream
- * lozengy rule and the jackdaw. Turning it up is a flip.
- */
+/** All backs share the same cut of velvet, regardless of the card underneath. */
 export function GameCard({
   id,
   up = false,
@@ -117,8 +112,6 @@ export function GameCard({
   note,
   eye,
   lock,
-  value,
-  flipAfter,
   can,
   picked,
   slotKey,
@@ -128,7 +121,6 @@ export function GameCard({
   disabled,
   label,
 }: CardProps) {
-  const house = useContext(HouseContext);
   const known = id !== undefined && id !== null;
   const c = known ? cardOf(id) : null;
   const classes = [
@@ -137,29 +129,18 @@ export function GameCard({
     known && isRed(id) && 'cmb-card--red',
     can && 'cmb-card--can',
     picked && 'cmb-card--picked',
-    flipAfter !== undefined && 'cmb-card--flip',
     className,
   ]
     .filter(Boolean)
     .join(' ');
   const vars = {
     ...(w ? { '--w': w } : {}),
-    ...(flipAfter !== undefined ? { '--d': `${flipAfter}ms` } : {}),
     ...style,
   } as CSSProperties;
   const inner = (
     <>
       <span className="cmb-card__in" aria-hidden="true">
         <span className="cmb-card__back">
-          <svg viewBox="0 0 50 70" preserveAspectRatio="none" focusable="false">
-            <rect x="3" y="3" width="44" height="64" className="cmb-card__rule" />
-            <svg x="5" y="5" width="40" height="60" viewBox="0 0 40 60" overflow="hidden">
-              <path d={LATTICE} className="cmb-card__lozenge" />
-            </svg>
-          </svg>
-          <span className="cmb-card__mark">
-            <BirdMark weight={3.4} />
-          </span>
           {note !== undefined && note !== null && (
             <span className={`cmb-note${isRed(note) ? ' cmb-note--red' : ''}`}>
               {rankOf(note)}
@@ -171,17 +152,12 @@ export function GameCard({
           <span className="cmb-card__face">
             <span className="cmb-card__corner">
               <b>{rankOf(id)}</b>
-              {!isJoker(id) && <SuitMark suit={c.suit} />}
             </span>
             {isJoker(id) ? (
               <StarMark className="cmb-card__big" />
             ) : (
               <SuitMark suit={c.suit} className="cmb-card__big" />
             )}
-            {c.rank === 13 && (
-              <span className="cmb-card__tag">{isRed(id) ? num(house.redKing) : '13'}</span>
-            )}
-            {value && <span className="cmb-card__value">{num(houseValue(id, house))}</span>}
           </span>
         )}
       </span>

@@ -159,6 +159,7 @@ export function Scores({
 }) {
   const byId = new Map(players.map((p) => [p.id, p]));
   const ranked = [...t.players].sort((a, b) => (t.scores[a] ?? 0) - (t.scores[b] ?? 0));
+  const low = t.scores[ranked[0]!] ?? 0;
   const gained = t.phase === 'scoring' ? t.last?.scored : undefined;
   return (
     <section
@@ -167,21 +168,27 @@ export function Scores({
     >
       <h3 className="jd-label">Scores · lowest wins</h3>
       <ol>
-        {ranked.map((id, i) => {
+        {ranked.map((id) => {
           const p = byId.get(id);
           return (
             <li key={id} className={id === me ? 'is-me' : undefined}>
-              <span className="cmb-scores__rank">{i + 1}</span>
+              <span className="cmb-scores__rank">
+                {ranked.findIndex((p) => t.scores[p] === t.scores[id]) + 1}
+              </span>
               {p && <Token avatar={p.avatar} away={!p.online} />}
               <span className="cmb-scores__name" title={p?.name}>
                 {id === me ? 'You' : (p?.name ?? 'Someone')}
               </span>
               {gained && (
-                <span className="cmb-scores__gain">
+                <span
+                  className={
+                    t.last?.caller === id ? 'cmb-scores__gain is-call' : 'cmb-scores__gain'
+                  }
+                >
                   {t.last?.dropped?.includes(id) ? 'to 50' : delta(gained[id] ?? 0)}
                 </span>
               )}
-              <span className="cmb-scores__n">
+              <span className={t.scores[id] === low ? 'cmb-scores__n is-low' : 'cmb-scores__n'}>
                 <Tally value={t.scores[id] ?? 0} />
               </span>
             </li>
@@ -194,8 +201,7 @@ export function Scores({
 }
 
 /**
- * Every hand, face up, with its total on a card-shaped chit. Scoring turns the cards over in a
- * quick stagger (`flip`); the results screens show them already up.
+ * Every hand, face up, with its total on a card-shaped chit. The cards turn up on the table before this summary.
  */
 export function HandsList({
   order,
@@ -203,7 +209,6 @@ export function HandsList({
   players,
   me,
   caller,
-  flip,
   size,
 }: {
   order: string[];
@@ -211,15 +216,17 @@ export function HandsList({
   players: ScreenPlayer[];
   me?: string | null;
   caller?: string | null;
-  flip?: boolean;
   size: 'phone' | 'tv' | 'reveal';
 }) {
   const byId = new Map(players.map((p) => [p.id, p]));
   const house = useContext(HouseContext);
-  const total = order.length * 4;
   return (
-    <ol className={`cmb-hands cmb-hands--${size}`} data-count={order.length}>
-      {order.map((id, row) => {
+    <ol
+      className={`cmb-hands cmb-hands--${size}`}
+      data-count={order.length}
+      style={{ '--rows': order.length } as CSSProperties}
+    >
+      {order.map((id) => {
         const p = byId.get(id);
         const hand = hands[id] ?? [];
         const sum = hand.reduce((a, c) => a + houseValue(c, house), 0);
@@ -242,8 +249,6 @@ export function HandsList({
                   key={slot}
                   id={c}
                   up
-                  value
-                  flipAfter={flip ? Math.round(((row * 4 + slot) / total) * 520) : undefined}
                   label={`${nm}, ${SLOT_NAME[slot]}: ${cardName(c)}, worth ${num(houseValue(c, house))}`}
                 />
               ))}
@@ -273,7 +278,7 @@ interface TableProps {
 }
 
 /**
- * The back room: a purpure felt card table with a sable rail and a gold double rule. The other
+ * The back room: a wool table edged with a double rule. The other
  * players sit round it with their four cards in front of them, the stock and the discard pile
  * (and any card held) in the middle, and a rubber stamp across it while a power is used.
  */
@@ -332,14 +337,14 @@ export function CambioTable({
                     id={s.id}
                     up={s.up}
                     note={s.note}
-                    lock={called}
+                    lock={called && !t.hands}
                     eye={eye ? `${name(eye)} looked at this card` : undefined}
                     picked={ctl?.picked(id, slot)}
                     slotKey={`${id}:${slot}`}
                   />
                 );
               })}
-              {called && <span className="cmb-ribbon">Cambio</span>}
+              {called && !t.hands && <span className="cmb-ribbon">Cambio</span>}
             </span>
           );
           return (

@@ -2,6 +2,7 @@
 
 import { Token, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import type { InklingReveal } from '../rules';
+import { Word } from './letter';
 import './inkling.css';
 
 /** The words, printed large, with who found each and how fast. */
@@ -10,11 +11,7 @@ function Words({ rv, players, tv }: { rv: InklingReveal; players: ScreenPlayer[]
     <ol className={`ikl ikl-reveal${tv ? ' ikl-reveal--tv' : ''}`} aria-label="The words">
       {rv.words.map((w) => (
         <li key={w.answer}>
-          <span className="ikl-reveal__word" aria-label={w.answer}>
-            {[...w.answer].map((c, i) => (
-              <b key={i}>{c}</b>
-            ))}
-          </span>
+          <Word word={w.answer} />
           <span className="ikl-reveal__who">
             {players
               .filter((p) => p.id in w.tries)

@@ -1,106 +1,138 @@
 /*
- * Inkling: a letterpress proof sheet. Metal type is set in a line, a roller inks it, and the sheet
- * takes the print: a solid Prussian block for a right letter, a half-inked vermilion one for a
- * near letter, a ghost of dry type for a miss. By day the sheet is newsprint on a zinc bench; in
- * the dark it is a black proof with paper-colored type. All the game's colors are in this block.
+ * Inkling: wood type in two inks. The paper runs to the edges of the screen and the guesses are
+ * printed on it as large as they fit. Blue is a letter in the word; red landing on blue makes black,
+ * a letter in the right place. In the dark the paper is black stock and the two inks add up to cream.
  */
 .ikl {
-  --ikl-sheet: #efe9da;
-  --ikl-edge: #cfc6b0;
-  --ikl-ink: #22262b;
-  --ikl-ghost: #b9b09b;
-  --ikl-right: #1d4a78;
-  --ikl-near: #cf4b26;
-  --ikl-near-ink: #7d2710;
-  --ikl-knock: #f6f1e4;
-  --ikl-metal: #a9b0b5;
-  --ikl-metal-hi: #dde2e5;
-  --ikl-metal-lo: #6c757b;
-  --ikl-metal-ink: #20262b;
-  --ikl-case: #6b4a32;
-  --ikl-case-lo: #4b3322;
-  --ikl-case-bin: #8a6345;
-  --ikl-case-ink: #fbf0dc;
-  color: var(--ink);
+  --ikl-paper: #ece0c4;
+  --ikl-ink: #191a17;
+  --ikl-blue: #1b7391;
+  --ikl-red: #de3520;
+  --ikl-dry: #cdbf9f;
+  --ikl-cross: #a99a79;
+  --ikl-set: #191a17;
+  --ikl-mix: multiply;
+  --ikl-off: 0.045;
+  position: relative;
+  isolation: isolate;
+  color: var(--ikl-ink);
   user-select: none;
   -webkit-user-select: none;
   cursor: default;
 }
+.ikl--phone,
+.ikl-tv {
+  background: var(--ikl-paper);
+  --ink: var(--ikl-ink);
+  --ink-2: color-mix(in srgb, var(--ikl-ink) 72%, var(--ikl-paper));
+  --rule: color-mix(in srgb, var(--ikl-ink) 24%, transparent);
+}
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .ikl {
-    --ikl-sheet: #20242a;
-    --ikl-edge: #3a4149;
-    --ikl-ink: #ece4d2;
-    --ikl-ghost: #59616a;
-    --ikl-right: #6fa8d8;
-    --ikl-near: #ea7a52;
-    --ikl-near-ink: #ffc2a8;
-    --ikl-knock: #14181d;
-    --ikl-metal: #7f888f;
-    --ikl-metal-hi: #aab3b9;
-    --ikl-metal-lo: #444c52;
-    --ikl-metal-ink: #0f1316;
-    --ikl-case: #3f2e22;
-    --ikl-case-lo: #241a13;
-    --ikl-case-bin: #59422f;
+    --ikl-paper: #17191a;
+    --ikl-ink: #f4e6d2;
+    --ikl-blue: #33b7c6;
+    --ikl-red: #ff7f2e;
+    --ikl-dry: #3b3f40;
+    --ikl-cross: #5a5f60;
+    --ikl-set: #f4e6d2;
+    --ikl-mix: screen;
   }
 }
 :root[data-theme='dark'] .ikl {
-  --ikl-sheet: #20242a;
-  --ikl-edge: #3a4149;
-  --ikl-ink: #ece4d2;
-  --ikl-ghost: #59616a;
-  --ikl-right: #6fa8d8;
-  --ikl-near: #ea7a52;
-  --ikl-near-ink: #ffc2a8;
-  --ikl-knock: #14181d;
-  --ikl-metal: #7f888f;
-  --ikl-metal-hi: #aab3b9;
-  --ikl-metal-lo: #444c52;
-  --ikl-metal-ink: #0f1316;
-  --ikl-case: #3f2e22;
-  --ikl-case-lo: #241a13;
-  --ikl-case-bin: #59422f;
+  --ikl-paper: #17191a;
+  --ikl-ink: #f4e6d2;
+  --ikl-blue: #33b7c6;
+  --ikl-red: #ff7f2e;
+  --ikl-dry: #3b3f40;
+  --ikl-cross: #5a5f60;
+  --ikl-set: #f4e6d2;
+  --ikl-mix: screen;
 }
 
-/* ── Layout ────────────────────────────────────────────────────────────── */
+/* ── A letter ──────────────────────────────────────────────────────────── */
+/* `--h` is the letter's height and `--w` the column it has to fit in. */
+.ikl-letter {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  flex: none;
+  height: var(--h);
+  width: min(var(--w, 100vw), calc(var(--h) * var(--a) * 1.18));
+}
+.ikl-letter svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ikl-dry {
+  fill: var(--ikl-ink);
+}
+.is-miss > .ikl-dry {
+  fill: var(--ikl-dry);
+}
+/* Set in the line, not inked yet: only the edges of the wood show */
+.is-set > .ikl-dry path {
+  fill: none;
+  stroke: var(--ikl-set);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.ikl-blue {
+  fill: var(--ikl-blue);
+}
+.ikl-red {
+  fill: var(--ikl-red);
+  mix-blend-mode: var(--ikl-mix);
+}
+.is-right > .ikl-blue {
+  transform: translate(calc(var(--h) * var(--ikl-off) * -1), calc(var(--h) * var(--ikl-off) * 0.8));
+}
+.is-right > .ikl-red {
+  transform: translate(calc(var(--h) * var(--ikl-off)), calc(var(--h) * var(--ikl-off) * -0.8));
+}
+.ikl-word {
+  display: inline-flex;
+  gap: calc(var(--h) * 0.1);
+}
+
+/* ── The page ──────────────────────────────────────────────────────────── */
 .ikl--phone {
+  container: ikl / size;
   flex: 1;
   min-height: 0;
   width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
   overflow: hidden;
-}
-.ikl-head {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-}
-.ikl-head__title {
-  margin: 0;
-  flex: 1;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--step-2);
-  line-height: 1;
-}
-.ikl-clock {
-  font: 800 24px var(--font-code);
-  font-variant-numeric: tabular-nums;
 }
 .ikl-main {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
-  gap: var(--space-2);
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 0 max(8px, env(safe-area-inset-bottom));
 }
-.ikl-ruler.ed-ruler {
-  --ed-accent-v: var(--ink);
-  --ed-rule-v: var(--ink);
-  border-top-width: 3px;
+.ikl-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  gap: 12px;
+  padding: 0 16px;
+  font: 700 19px/1.2 var(--font-body);
+}
+.ikl-head time {
+  grid-column: 3;
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+.ikl-head .jr-call {
+  grid-column: 2;
+  grid-row: 1;
 }
 .ikl-stage {
   container-type: size;
@@ -109,175 +141,123 @@
   min-height: 0;
 }
 .ikl-side {
+  padding: 0 8px;
   max-height: 122px;
   overflow: hidden auto;
 }
 
 /* ── The sheet ─────────────────────────────────────────────────────────── */
 .ikl-proof {
-  --cell: min(calc((100cqw - 56px) / var(--n)), calc((100cqh - 34px) / var(--rows)), 86px);
-  position: relative;
+  --row: min(calc(100cqh / var(--rows)), calc((100cqw - 20px) / var(--n) * 1.18), 150px);
+  --col: min(calc((100cqw - 20px) / var(--n)), calc(var(--row) * 1.12));
   display: grid;
-  padding: 16px 26px;
-  background: var(--ikl-sheet);
-  border: 1px solid var(--ikl-edge);
-  box-shadow:
-    3px 4px 0 -1px var(--ikl-edge),
-    0 14px 30px -18px var(--shadow);
-  animation: ikl-lay 420ms var(--ease-out);
-}
-@keyframes ikl-lay {
-  from {
-    transform: translateY(18px) rotate(-1.2deg);
-    opacity: 0;
-  }
-}
-.ikl-reg {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: var(--ikl-ghost);
-  stroke-width: 1.2;
-}
-.ikl-reg--tl {
-  top: 5px;
-  left: 5px;
-}
-.ikl-reg--tr {
-  top: 5px;
-  right: 5px;
-}
-.ikl-reg--bl {
-  bottom: 5px;
-  left: 5px;
-}
-.ikl-reg--br {
-  bottom: 5px;
-  right: 5px;
 }
 .ikl-line {
-  position: relative;
   display: grid;
-  grid-template-columns: repeat(var(--n), var(--cell));
+  grid-template-columns: repeat(var(--n), var(--col));
 }
-.ikl-cell {
+.ikl-slot {
+  --h: calc(var(--row) * 0.86);
+  --w: calc(var(--col) * 0.93);
   position: relative;
-  height: var(--cell);
+  height: var(--row);
   display: grid;
   place-items: center;
 }
-.ikl-cell::before {
+/* Register crosses hold the empty places */
+.ikl-slot::before,
+.ikl-slot::after {
   content: '';
   position: absolute;
-  inset: 6%;
-  border-bottom: 2px solid var(--ikl-edge);
+  background: var(--ikl-cross);
+  width: 13px;
+  height: 1.5px;
 }
-.ikl-line.is-live .ikl-cell::before {
-  border-bottom-color: var(--ikl-ink);
+.ikl-slot::after {
+  width: 1.5px;
+  height: 13px;
 }
-.ikl-cell b {
-  position: relative;
-  font-family: var(--font-plaque);
-  font-weight: 800;
-  font-size: calc(var(--cell) * 0.68);
-  line-height: 1;
-  text-transform: uppercase;
-  color: var(--ikl-ink);
+.ikl-slot:has(.ikl-letter)::before,
+.ikl-slot:has(.ikl-letter)::after {
+  opacity: 0;
 }
-/* Loose metal type, waiting for ink */
-.ikl-cell.is-type::before {
-  inset: 5%;
-  background: var(--ikl-metal);
-  border: 0;
-  box-shadow:
-    inset 0 2px 0 var(--ikl-metal-hi),
-    inset 2px 0 0 var(--ikl-metal-hi),
-    inset 0 -4px 0 var(--ikl-metal-lo),
-    inset -2px 0 0 var(--ikl-metal-lo);
+/* The next place to fill has a red cross */
+.ikl-slot.is-next::before,
+.ikl-slot.is-next::after {
+  background: var(--ikl-red);
 }
-.ikl-cell.is-type b {
-  color: var(--ikl-metal-ink);
-  transform: translateY(-2px);
+.ikl-slot.is-next::before {
+  width: 26px;
+  height: 3px;
 }
-.ikl-cell.is-type {
-  animation: ikl-set 150ms var(--ease-out);
+.ikl-slot.is-next::after {
+  width: 3px;
+  height: 26px;
+}
+.ikl-letter.is-set {
+  animation: ikl-set 170ms var(--ease-out);
 }
 @keyframes ikl-set {
   from {
-    transform: translateY(-22%);
-    opacity: 0.2;
+    transform: translateY(18%);
+    opacity: 0;
   }
 }
-/* Printed */
-.ikl-cell.is-right::before {
-  inset: 4%;
-  border: 0;
-  background: var(--ikl-right);
+
+/* Printing a line: the pale letters settle, blue goes across, then red */
+.is-fresh .ikl-blue {
+  animation: ikl-blue 300ms var(--ease-out) both;
+  animation-delay: calc(var(--c) * 65ms);
 }
-.ikl-cell.is-right b {
-  color: var(--ikl-knock);
+.is-fresh .is-miss > .ikl-dry {
+  animation: ikl-fade 420ms var(--ease-out) both;
+  animation-delay: calc(var(--c) * 65ms);
 }
-.ikl-cell.is-near::before {
-  inset: 4%;
-  border: 3px solid var(--ikl-near);
-  background: repeating-linear-gradient(
-    -45deg,
-    color-mix(in srgb, var(--ikl-near) 34%, transparent) 0 2px,
-    transparent 2px 6px
-  );
+.is-fresh .ikl-red {
+  animation: ikl-red 380ms var(--ease-out) both;
+  animation-delay: calc(620ms + var(--c) * 90ms);
 }
-.ikl-cell.is-near b {
-  color: var(--ikl-near-ink);
-}
-.ikl-cell.is-miss::before {
-  border-bottom-color: transparent;
-}
-.ikl-cell.is-miss b {
-  color: var(--ikl-ghost);
-}
-/* The roller: a line of type is inked left to right, once */
-.ikl-line.is-fresh .ikl-cell::before,
-.ikl-line.is-fresh .ikl-cell b {
-  animation: ikl-ink 260ms var(--ease-out) both;
-  animation-delay: calc(90ms + var(--c) * 85ms);
-}
-@keyframes ikl-ink {
+@keyframes ikl-blue {
   from {
     opacity: 0;
-    transform: scale(0.94);
-  }
-  60% {
-    opacity: 1;
-    transform: scale(1.04);
+    transform: translate(-22%, 0);
   }
 }
-.ikl-roller {
-  position: absolute;
-  top: -5%;
-  left: 0;
-  width: calc(var(--cell) * 0.34);
-  height: 110%;
-  border-radius: 4px;
-  background: var(--ikl-ink);
-  box-shadow:
-    inset 4px 0 0 -1px var(--ikl-metal-lo),
-    inset -3px 0 0 -1px var(--ikl-metal-lo);
-  animation: ikl-roll 620ms cubic-bezier(0.45, 0, 0.4, 1) both;
-  pointer-events: none;
+@keyframes ikl-red {
+  from {
+    opacity: 0;
+    transform: translate(26%, -12%);
+  }
 }
-@keyframes ikl-roll {
-  0% {
-    transform: translateX(-60%);
-    opacity: 0;
+@keyframes ikl-fade {
+  from {
+    fill: var(--ikl-ink);
+    opacity: 0.35;
   }
-  10%,
-  88% {
-    opacity: 1;
+}
+/* Found: the inks pull into perfect register, letter by letter */
+.is-found .ikl-letter {
+  animation: ikl-press 460ms var(--ease-out) both;
+  animation-delay: calc(1450ms + var(--c) * 80ms);
+}
+.is-found .ikl-blue {
+  animation:
+    ikl-blue 300ms var(--ease-out) calc(var(--c) * 65ms) backwards,
+    ikl-true 460ms var(--ease-out) calc(1450ms + var(--c) * 80ms) forwards;
+}
+.is-found .ikl-red {
+  animation:
+    ikl-red 380ms var(--ease-out) calc(620ms + var(--c) * 90ms) backwards,
+    ikl-true 460ms var(--ease-out) calc(1450ms + var(--c) * 80ms) forwards;
+}
+@keyframes ikl-true {
+  to {
+    transform: none;
   }
-  100% {
-    transform: translateX(calc(var(--cell) * var(--n)));
-    opacity: 0;
+}
+@keyframes ikl-press {
+  40% {
+    transform: scale(1.1);
   }
 }
 .ikl-line.is-refused {
@@ -297,102 +277,109 @@
 /* ── The type case ─────────────────────────────────────────────────────── */
 .ikl-case {
   display: grid;
-  gap: 4px;
-  padding: 5px;
-  background: var(--ikl-case-lo);
-  border: 2px solid var(--ikl-case);
+  padding: 0 4px;
   touch-action: manipulation;
 }
 .ikl-case__row {
   display: flex;
   justify-content: center;
-  gap: 3px;
 }
 .ikl-key {
+  --h: 27px;
+  --w: 31px;
   appearance: none;
   flex: 1 1 0;
   min-width: 0;
-  max-width: 58px;
+  max-width: 62px;
   height: 48px;
   padding: 0;
   border: 0;
-  border-radius: 0;
-  background: var(--ikl-case-bin);
-  box-shadow: inset 0 3px 0 var(--ikl-case-lo);
-  color: var(--ikl-case-ink);
-  font: 800 21px var(--font-plaque);
-  text-transform: uppercase;
+  background: none;
+  color: inherit;
+  display: grid;
+  place-items: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    transform 90ms var(--ease-out),
-    background-color 260ms 500ms;
 }
-.ikl-key:active {
-  transform: translateY(2px) scale(0.96);
+.ikl-key > * {
+  transition: transform 110ms var(--ease-out);
+}
+.ikl-key:active > * {
+  transform: scale(1.28);
 }
 .ikl-key:focus-visible {
-  outline: 3px solid var(--ikl-case-ink);
+  outline: 3px solid var(--ikl-red);
   outline-offset: -4px;
 }
-.ikl-key.is-right {
-  background: var(--ikl-right);
-  color: var(--ikl-knock);
+.ikl-key .is-near,
+.ikl-key .is-right,
+.ikl-key .is-miss {
+  /* The keys wait until the line has printed, so they never give it away */
+  animation: ikl-key 200ms 1000ms backwards;
 }
-.ikl-key.is-near {
-  background: var(--ikl-sheet);
-  color: var(--ikl-near-ink);
-  box-shadow: inset 0 0 0 3px var(--ikl-near);
-}
-.ikl-key.is-miss {
-  background: transparent;
-  color: color-mix(in srgb, var(--ikl-case-ink) 42%, transparent);
-  box-shadow: inset 0 0 0 1px var(--ikl-case);
+@keyframes ikl-key {
+  from {
+    opacity: 0.35;
+  }
 }
 .ikl-key--print {
-  flex: 1.7 1 0;
-  max-width: 100px;
-  font-size: 17px;
+  flex: 1.9 1 0;
+  max-width: 116px;
+  margin: 3px 3px 3px 4px;
+  height: 42px;
+  background: var(--ikl-dry);
+  color: var(--ikl-paper);
+  font: 800 18px var(--font-plaque);
   letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ikl-ink);
+  transition: background-color 160ms;
 }
 .ikl-key--print.is-ready {
-  background: var(--ikl-sheet);
-  color: var(--ikl-ink);
-  box-shadow: inset 0 -3px 0 var(--ikl-edge);
+  background: var(--ikl-ink);
+  color: var(--ikl-paper);
+  box-shadow:
+    -3px 2px 0 var(--ikl-blue),
+    3px -2px 0 var(--ikl-red);
 }
 .ikl-key--back {
   flex: 1.4 1 0;
   max-width: 80px;
-  display: grid;
-  place-items: center;
 }
 .ikl-key--back svg {
-  width: 26px;
+  width: 30px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: 2;
 }
 @media (hover: hover) and (pointer: fine) {
-  .ikl-key:hover {
-    transform: translateY(-1px);
+  .ikl-key:hover > * {
+    transform: scale(1.14);
   }
 }
 .ikl-words {
+  --h: 34px;
   margin: 0;
-  padding: var(--space-2) 0;
+  padding: 8px 16px;
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px var(--space-4);
+  gap: 14px 28px;
 }
-.ikl-words b {
-  font: 800 22px var(--font-plaque);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+/* The answer waits for the last line to finish printing */
+.ikl-words {
+  animation: ikl-key-in 260ms 1700ms backwards;
 }
-.ikl-words span {
-  margin-left: 6px;
-  color: var(--ink-2);
+@keyframes ikl-key-in {
+  from {
+    opacity: 0;
+  }
+}
+.ikl-words li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-weight: 700;
 }
 
 /* ── Other people's sheets ─────────────────────────────────────────────── */
@@ -400,71 +387,56 @@
   --px: 5px;
   display: inline-grid;
   grid-template-columns: repeat(var(--n, 1), var(--px));
-  grid-auto-rows: var(--px);
-  gap: calc(var(--px) * 0.18);
+  grid-auto-rows: var(--py, var(--px));
+  gap: calc(var(--px) * 0.24);
 }
 .ikl-pattern i {
-  box-shadow: inset 0 calc(var(--px) * -0.12) 0 var(--ikl-edge);
-}
-.ikl-pattern i.is-right {
-  background: var(--ikl-right);
-  box-shadow: none;
+  background: radial-gradient(var(--ikl-cross) 0 14%, transparent 16%);
 }
 .ikl-pattern i.is-near {
-  box-shadow: inset 0 0 0 calc(var(--px) * 0.17) var(--ikl-near);
-  background: color-mix(in srgb, var(--ikl-near) 25%, transparent);
+  background: var(--ikl-blue);
+}
+.ikl-pattern i.is-right {
+  background: var(--ikl-ink);
+  box-shadow:
+    calc(var(--px) * -0.09) calc(var(--px) * 0.07) 0 var(--ikl-blue),
+    calc(var(--px) * 0.09) calc(var(--px) * -0.07) 0 var(--ikl-red);
 }
 .ikl-pattern i.is-miss {
-  background: color-mix(in srgb, var(--ikl-ghost) 55%, transparent);
-  box-shadow: none;
+  background: var(--ikl-dry);
 }
 .jr-lanes .ikl-pattern {
   --px: 4px;
 }
-
 .ikl-sheets {
   flex: 1;
+  min-width: 0;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   grid-template-rows: repeat(var(--lines), minmax(0, 1fr));
-  gap: calc(3 * var(--u)) calc(2 * var(--u));
-  justify-items: center;
+  gap: calc(3.4 * var(--u)) calc(3.4 * var(--u));
 }
 .ikl-sheet {
   container-type: size;
-  position: relative;
-  width: 100%;
-  max-width: calc(44 * var(--u));
-  background: var(--ikl-sheet);
-  border: 1px solid var(--ikl-edge);
-  box-shadow: 0.4em 0.5em 0 -0.2em var(--ikl-edge);
+  min-width: 0;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
   justify-items: center;
   align-items: center;
-  padding: calc(2.2 * var(--u)) calc(1.6 * var(--u)) calc(1 * var(--u));
-  color: var(--ikl-ink);
+  row-gap: calc(0.8 * var(--u));
 }
 .ikl-sheet .ikl-pattern {
-  --px: min(calc(88cqw / (var(--n) * 1.18)), calc(62cqh / (var(--rows) * 1.18)));
-}
-.ikl-sheet__peg {
-  position: absolute;
-  top: calc(-1.8 * var(--u));
-  left: 50%;
-  width: calc(1.3 * var(--u));
-  height: calc(4 * var(--u));
-  margin-left: calc(-0.65 * var(--u));
-  background: var(--ikl-case-bin);
-  border-left: calc(0.45 * var(--u)) solid var(--ikl-case);
+  /* tall blocks, like the type itself, so the sheet fills whatever room it has */
+  --px: min(calc(98cqw / (var(--n) * 1.24)), calc((100cqh - 11.5 * var(--u)) / var(--rows) * 0.95));
+  --py: min(calc((100cqh - 11.5 * var(--u)) / var(--rows) - var(--px) * 0.24), calc(var(--px) * 1.75));
 }
 .ikl-sheet footer {
   width: 100%;
   display: flex;
   align-items: center;
   gap: calc(1 * var(--u));
-  font: 800 calc(3.2 * var(--u)) var(--font-plaque);
+  font: 800 calc(3.4 * var(--u)) / 1.1 var(--font-body);
 }
 .ikl-sheet footer b {
   flex: 1;
@@ -480,50 +452,20 @@
 .ikl-sheet p {
   margin: 0;
   justify-self: start;
-  font-size: calc(2.4 * var(--u));
+  font-size: calc(2.5 * var(--u));
   font-variant-numeric: tabular-nums;
-}
-/* Two rows or more: the pattern takes the left of the sheet, the name and score the right */
-.ikl-sheets.is-wide .ikl-sheet {
-  max-width: none;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
-  column-gap: calc(2.4 * var(--u));
-  padding-bottom: calc(2 * var(--u));
-}
-.ikl-sheets.is-wide .ikl-pattern {
-  --px: min(calc(56cqw / (var(--n) * 1.18)), calc(84cqh / (var(--rows) * 1.18)));
-  grid-row: 1 / 3;
-}
-.ikl-sheets.is-wide .ikl-sheet footer {
-  align-self: end;
-  display: grid;
-  gap: calc(0.6 * var(--u));
-}
-.ikl-sheets.is-wide .ikl-sheet footer > span:last-child {
-  order: -1;
-  font-size: calc(6 * var(--u));
-  line-height: 1;
-}
-/* The drying line the sheets are pegged to */
-.ikl-sheet::before {
-  content: '';
-  position: absolute;
-  top: calc(-0.7 * var(--u));
-  left: calc(-1 * var(--u) - 2px);
-  right: calc(-1 * var(--u) - 2px);
-  height: 2px;
-  background: var(--ink-2);
 }
 .ikl-watch {
   --u: 5px;
+  padding: 8px 0;
+  gap: 12px;
 }
 .ikl-watch .ikl-sheets {
   --cols: 2 !important;
   grid-template-rows: none;
-  grid-auto-rows: minmax(150px, 1fr);
+  grid-auto-rows: minmax(190px, 1fr);
   overflow: hidden auto;
-  padding-top: 12px;
+  padding: 0 16px;
 }
 
 /* ── TV ────────────────────────────────────────────────────────────────── */
@@ -531,49 +473,72 @@
   --u: var(--vh, 1vh);
   height: 100%;
   display: flex;
-  flex-direction: column;
-  gap: calc(4 * var(--u));
-  padding: calc(3 * var(--u)) calc(5 * var(--u));
+  gap: calc(6 * var(--u));
+  padding: calc(4 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u)) 0;
+  overflow: hidden;
 }
 .ikl-tv__head {
+  width: calc(50 * var(--u));
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: space-between;
+  padding-left: calc(5 * var(--u));
+  font-size: calc(3 * var(--u));
+}
+.ikl-poster {
+  --h: calc(15.4 * var(--u));
+  grid-column: 1 / -1;
+  display: grid;
+  gap: calc(1.6 * var(--u));
+  margin-left: calc(-2 * var(--u));
+}
+.ikl-poster > span {
   display: flex;
-  align-items: baseline;
-  gap: calc(3 * var(--u));
-  border-bottom: calc(0.4 * var(--u)) solid var(--ink);
-  font-size: calc(3.2 * var(--u));
+  gap: calc(1.4 * var(--u));
+}
+.ikl-poster > span:nth-child(2) {
+  margin-left: calc(6 * var(--u));
 }
 .ikl-tv__head h1 {
+  align-self: end;
   margin: 0;
-  font: 800 calc(7 * var(--u)) / 1.1 var(--font-display);
+  font: 800 calc(3.6 * var(--u)) / 1.1 var(--font-body);
 }
-.ikl-tv__head p {
+.ikl-tv__clock {
   margin: 0;
-}
-.ikl-tv__head > b {
-  margin-left: auto;
-  font: 800 calc(7 * var(--u)) / 1 var(--font-code);
+  font: 800 calc(6.4 * var(--u)) / 1 var(--font-plaque);
   font-variant-numeric: tabular-nums;
 }
-.ikl-legend {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: calc(1.2 * var(--u));
-  font-size: calc(2.6 * var(--u));
+.ikl-tv__head .jr-call {
+  grid-column: 1 / -1;
 }
-.ikl-legend .ikl-pattern {
-  --px: calc(3 * var(--u));
-  margin-left: calc(3 * var(--u));
+.ikl-legend {
+  --h: calc(4 * var(--u));
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  font: 700 calc(2.5 * var(--u)) / 1 var(--font-body);
+}
+.ikl-legend li {
+  display: flex;
+  align-items: center;
+  gap: calc(1.1 * var(--u));
 }
 
 /* ── Results ───────────────────────────────────────────────────────────── */
 .ikl-reveal {
   --s: 1px;
+  --h: calc(38 * var(--s));
   margin: 0;
-  padding: 0;
+  padding: calc(16 * var(--s));
   list-style: none;
   display: grid;
-  gap: calc(14 * var(--s));
+  gap: calc(20 * var(--s));
+  background: var(--ikl-paper);
 }
 .ikl-reveal--tv {
   --s: calc(0.17 * var(--vh, 1vh));
@@ -582,27 +547,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: calc(8 * var(--s)) calc(16 * var(--s));
-}
-.ikl-reveal__word {
-  display: inline-flex;
-  gap: calc(2 * var(--s));
-}
-.ikl-reveal__word b {
-  width: calc(36 * var(--s));
-  height: calc(40 * var(--s));
-  display: grid;
-  place-items: center;
-  background: var(--ikl-right);
-  color: var(--ikl-knock);
-  font: 800 calc(27 * var(--s)) / 1 var(--font-plaque);
-  text-transform: uppercase;
+  gap: calc(10 * var(--s)) calc(22 * var(--s));
 }
 .ikl-reveal__who {
   display: flex;
   flex-wrap: wrap;
   gap: calc(10 * var(--s));
-  font: 800 calc(18 * var(--s)) var(--font-plaque);
+  font: 800 calc(18 * var(--s)) var(--font-body);
 }
 .ikl-reveal__who span {
   display: inline-flex;
@@ -613,34 +564,43 @@
   opacity: 0.55;
 }
 
-@container game (min-width: 760px) {
+@container ikl (min-width: 760px) {
   .ikl-main {
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: var(--space-3) var(--space-6);
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(260px, 340px);
+    gap: 14px 40px;
+    padding: 16px 28px 18px;
   }
   .ikl-main.is-solo {
     grid-template-columns: minmax(0, 1fr);
   }
+  .ikl-head {
+    padding: 0;
+    font-size: 22px;
+  }
   .ikl-bench {
-    grid-row: 3;
-    width: min(100%, 640px);
+    width: min(100%, 660px);
     justify-self: center;
+  }
+  .ikl-key {
+    --h: 32px;
+    --w: 44px;
+    height: 50px;
   }
   .ikl-side {
     grid-column: 2;
     grid-row: 1 / 4;
     align-self: center;
     max-height: 100%;
+    padding: 0;
   }
   .ikl-side .jr-lanes {
-    --lane: 56px;
+    --lane: 58px;
   }
   .ikl-side .ikl-pattern {
     --px: 6px;
   }
 }
-@container game (max-height: 600px) {
+@container ikl (max-height: 600px) {
   .ikl-key {
     height: 44px;
   }
@@ -650,11 +610,12 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ikl *,
-  .ikl *::before {
+  .ikl *::before,
+  .ikl *::after {
     animation: none !important;
     transition: none !important;
   }
-  .ikl-roller {
-    display: none;
+  .is-found .ikl-letter svg {
+    transform: none;
   }
 }

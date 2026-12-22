@@ -5,30 +5,31 @@ import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
 import { TvScreen, WatchScreen } from './tv';
 
-/** Four of a Kind: an apothecary cabinet of sixteen drawers. It uses Jackdaw's lobby. */
+/** Four of a Kind: sixteen wooden picture blocks. It uses Jackdaw's lobby. */
 export const foursUi: GameUi = {
   art: { band: 'tenne', field: 'checky', glyph: 'drawers' },
   about: {
     description:
-      'Sixteen words, each on its own drawer, and four hidden groups of four. Some words look like they belong in two places. Sort the whole cabinet before you run out of keys, alone or against the table.',
+      'Sixteen wooden blocks, a word on each, and four hidden groups of four. Some words look like they belong in two places. Find all four before you run out of tries, alone or against the table.',
     steps: [
-      'Tap four drawers you think go together, then press Sort.',
-      'A right four moves to the top and shows what they had in common.',
-      'A wrong four costs a key. You have four keys for each cabinet.',
-      'Every group is worth a point, and so is every key left once all four are sorted.',
+      'Tap four words you think go together, then press Match.',
+      'A right four turns over: the backs join into a picture and show what the words had in common.',
+      'A wrong four costs a try. You have four for each puzzle.',
+      'Every group is worth a point, and so is every try left once you’ve found all four.',
       'Most points wins, and speed breaks a tie. Once someone finishes, the rest have three minutes.',
     ],
     credit:
-      'After Connections by The New York Times and the connecting wall on Only Connect. Every puzzle here was written for Jackdaw.',
+      'After Connections by The New York Times and the connecting wall on Only Connect. Every puzzle here was written for Jackdaw. The birds are from John Gould’s Birds of Europe (1837).',
   },
   optionHelp: {
-    boards: 'Everyone gets the same cabinets, in the same order.',
+    boards: 'Everyone gets the same puzzles, in the same order.',
     hints: {
       true: 'A wrong four with three that belong together says “One away”.',
       false: 'A wrong four is just wrong.',
     },
   },
   fit: true,
+  fullBleed: true,
   PlayerScreen,
   TvScreen,
   WatchScreen,

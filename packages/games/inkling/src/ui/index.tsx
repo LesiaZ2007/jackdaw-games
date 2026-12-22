@@ -5,7 +5,7 @@ import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
 import { TvScreen, WatchScreen } from './tv';
 
-/** Inkling: a printer's proof sheet. It uses Jackdaw's lobby. */
+/** Inkling: wood type in two inks. It uses Jackdaw's lobby. */
 export const inklingUi: GameUi = {
   art: { band: 'azure', field: 'semee', glyph: 'letter' },
   about: {
@@ -14,12 +14,12 @@ export const inklingUi: GameUi = {
     steps: [
       'The host picks 4, 5 or 6 letters and how many words to play.',
       'Type a word and press Print.',
-      'A solid blue block is the right letter in the right place. A half-inked block is in the word, somewhere else. A faint letter isn’t in it.',
+      'Two inks tell you how you did. Blue means the letter is in the word, but somewhere else. When red lands on top it turns black: right letter, right place. A letter that stays pale isn’t in the word.',
       'The fewer guesses you need, the more points: 6 for the first try down to 1 for the sixth.',
       'Most points wins, and speed breaks a tie. Once someone finishes, the rest have two and a half minutes.',
     ],
     credit:
-      'After Wordle by Josh Wardle and the older pencil game Jotto. The words here are Jackdaw’s own pick.',
+      'After Wordle by Josh Wardle and the older pencil game Jotto. The words here are Jackdaw’s own pick. Lettering drawn from Alfa Slab One by JM Solé.',
   },
   optionHelp: {
     letters: {
@@ -34,6 +34,7 @@ export const inklingUi: GameUi = {
     },
   },
   fit: true,
+  fullBleed: true,
   PlayerScreen,
   TvScreen,
   WatchScreen,

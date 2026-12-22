@@ -3,6 +3,7 @@
 import type { CSSProperties } from 'react';
 import type { Mark } from '../marks';
 import type { Guess } from '../rules';
+import { Letter } from './letter';
 
 const SAY: Record<Mark, string> = {
   right: 'right place',
@@ -11,9 +12,9 @@ const SAY: Record<Mark, string> = {
 };
 
 /**
- * The proof sheet. Each guess is a printed line: a right letter is a solid blue block with the
- * letter cut out of it, a near one a block only half inked, a miss just the ghost of the type.
- * The line being typed is loose metal type. The newest line is inked by a roller, letter by letter.
+ * The sheet: guesses printed edge to edge in wood type, with register crosses marking the room that
+ * is left. The line being typed is set but not inked. The newest line takes the blue pass, then the
+ * red one, so a letter in the right place turns black last.
  */
 export function Proof({
   letters,
@@ -30,14 +31,14 @@ export function Proof({
   /** What's been typed on the next line; undefined when the sheet is closed. */
   typed?: string;
   shake?: boolean;
-  /** The line to ink with the roller, once. */
+  /** The line to print, once. */
   fresh?: number | null;
   /** The word was found on the last line. */
   over?: boolean;
 }) {
   return (
     <div
-      className={`ikl-proof${over ? ' is-found' : ''}`}
+      className="ikl-proof"
       style={{ '--n': letters, '--rows': tries } as CSSProperties}
       role="img"
       aria-label={
@@ -50,46 +51,33 @@ export function Proof({
           : 'No guesses yet'
       }
     >
-      <Register />
       {Array.from({ length: tries }, (_, r) => {
         const g = guesses[r];
         const live = typed !== undefined && r === guesses.length;
+        const found = over && r === guesses.length - 1;
         return (
           <div
             key={r}
-            className={`ikl-line${g ? ' is-printed' : ''}${live ? ' is-live' : ''}${live && shake ? ' is-refused' : ''}${fresh === r ? ' is-fresh' : ''}`}
+            className={`ikl-line${live ? ' is-live' : ''}${live && shake ? ' is-refused' : ''}${fresh === r ? ' is-fresh' : ''}${found ? ' is-found' : ''}`}
           >
             {Array.from({ length: letters }, (_, c) => {
               const letter = g ? g.word[c] : live ? typed[c] : undefined;
               return (
                 <span
                   key={c}
-                  className={`ikl-cell${g ? ` is-${g.marks[c]}` : letter ? ' is-type' : ''}`}
+                  className={`ikl-slot${live && c === typed.length ? ' is-next' : ''}`}
                   style={{ '--c': c } as CSSProperties}
                 >
-                  {letter && <b key={letter}>{letter}</b>}
+                  {letter && (
+                    <Letter key={g ? 'print' : letter} c={letter} mark={g ? g.marks[c] : 'set'} />
+                  )}
                 </span>
               );
             })}
-            {fresh === r && <span className="ikl-roller" aria-hidden="true" />}
           </div>
         );
       })}
     </div>
-  );
-}
-
-/** Printers' register marks in the corners of the sheet. */
-function Register() {
-  return (
-    <>
-      {['tl', 'tr', 'bl', 'br'].map((k) => (
-        <svg key={k} className={`ikl-reg ikl-reg--${k}`} viewBox="0 0 20 20" aria-hidden="true">
-          <circle cx="10" cy="10" r="5" />
-          <path d="M10 0v20M0 10h20" />
-        </svg>
-      ))}
-    </>
   );
 }
 

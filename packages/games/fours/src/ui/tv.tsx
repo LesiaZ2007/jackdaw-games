@@ -14,10 +14,10 @@ import {
 import { boardOf, finished, pointsOf, ranking, tookOf } from '@jackdaw/race';
 import { columnsFor, LastCall, place, useTick } from '@jackdaw/race/ui';
 import { MISTAKES, type FoursTableView } from '../rules';
-import { Keys, Mark } from './cabinet';
+import { Spares, Tray } from './blocks';
 import './fours.css';
 
-/** Everyone's cabinet from across the room: which kinds they've found, never the words. */
+/** Everyone's blocks from across the room: the birds they've joined up, never the words. */
 function Row({
   t,
   players,
@@ -48,23 +48,16 @@ function Row({
               <b>{p?.name ?? 'Someone'}</b>
               <strong>{pointsOf(t.run, id)}</strong>
             </header>
-            <ol>
-              {[0, 1, 2, 3].map((n) => (
-                <li key={n} className={found[n] !== undefined ? `is-in fok-k${found[n]}` : ''}>
-                  {found[n] !== undefined && <Mark kind={found[n]} />}
-                  <i className="fok-drawer__pull" />
-                </li>
-              ))}
-            </ol>
+            <Tray found={found} />
             <footer>
               <span>
                 {done
                   ? `${place(i)}, ${clockMs(tookOf(t.run, id))}`
                   : t.run.count > 1
-                    ? `Cabinet ${boardOf(t.run, id) + 1} of ${t.run.count}`
-                    : `${found.length} of 4`}
+                    ? `Puzzle ${boardOf(t.run, id) + 1} of ${t.run.count}`
+                    : `${found.length} of 4 found`}
               </span>
-              <Keys left={MISTAKES - mistakes} of={MISTAKES} />
+              <Spares left={MISTAKES - mistakes} of={MISTAKES} />
             </footer>
           </article>
         );
@@ -86,8 +79,8 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
   return (
     <div className="fok fok-tv">
       <header className="fok-tv__head">
-        <h1>{t.run.count === 1 ? 'One cabinet' : `${t.run.count} cabinets`}</h1>
-        <p>Sixteen words, four hidden groups</p>
+        <h1>Four of a Kind</h1>
+        <p>{t.run.count === 1 ? 'Sixteen words, four groups' : `${t.run.count} puzzles`}</p>
         <LastCall run={t.run} now={now} />
         <b>{clockMs(now() - t.run.startedAt)}</b>
       </header>

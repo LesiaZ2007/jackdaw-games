@@ -7,6 +7,7 @@ import {
   Grenze,
   IM_Fell_Double_Pica,
   Montserrat,
+  Rozha_One,
   Ruslan_Display,
   Staatliches,
 } from 'next/font/google';
@@ -44,6 +45,12 @@ const ruslan = Ruslan_Display({
   subsets: ['latin'],
   weight: '400',
   variable: '--ff-ruslan',
+  preload: false,
+});
+const rozha = Rozha_One({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--ff-rozha',
   preload: false,
 });
 const station = Staatliches({
@@ -114,7 +121,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${display.variable} ${code.variable} ${plaque.variable} ${body.variable} ${shoHeader.variable} ${shoText.variable} ${fell.variable} ${ruslan.variable} ${station.variable}`}
+      className={`${display.variable} ${code.variable} ${plaque.variable} ${body.variable} ${shoHeader.variable} ${shoText.variable} ${fell.variable} ${ruslan.variable} ${rozha.variable} ${station.variable}`}
       suppressHydrationWarning
     >
       <head>

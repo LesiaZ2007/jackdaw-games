@@ -1,307 +1,354 @@
 /*
- * Four of a Kind: an apothecary's cabinet. Oak drawers with paper labels in brass holders, a
- * ruled card of contents along the top, and four painted enamel colors for the groups, each with
- * its own specimen. All the game's colors are in this block.
+ * Four of a Kind: wooden picture blocks in a dark tray. One side of each block has its word, over a
+ * faint piece of a magpie; the other has a quarter of a painted bird. All its colors are here.
  */
 .fok {
-  --fok-oak: #a87443;
-  --fok-oak-hi: #c08d58;
-  --fok-oak-lo: #6d4526;
-  --fok-gap: #3b2413;
-  --fok-label: #f5edd9;
-  --fok-label-ink: #2a211a;
-  --fok-brass: #d9b566;
-  --fok-brass-lo: #7e5f22;
-  --fok-k0: #46724c;
-  --fok-k1: #2f6787;
-  --fok-k2: #a5442f;
-  --fok-k3: #6c4274;
-  --fok-on: #fbf3df;
-  --fok-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='44' fill='none' stroke='%23291405' stroke-opacity='.2' stroke-width='1'%3E%3Cpath d='M0 5c40-3 60 4 96 1s58-3 84-1M0 13c30 2 42-3 74-2 14 1 20 6 34 6s22-6 36-6 24 2 36 2M0 21c34 1 54-3 78 0 12 2 18 4 30 4s20-3 32-4 26 0 40 0M0 30c26-2 50 3 90 2s64-4 90-2M0 39c44 3 70-2 100-1s56 2 80 1'/%3E%3C/svg%3E");
-  --ed-ink: var(--ink);
-  --ed-accent: #77401c;
-  --ed-on-accent: #fbf3df;
-  color: var(--ink);
+  --fok-tray: #241a14;
+  --fok-text: #f3e8d0;
+  --fok-face: #efe3c6;
+  --fok-side: #a98f63;
+  --fok-word: #241a14;
+  --fok-pick: #e0923f;
+  --fok-pick-side: #93541a;
+  --fok-bird: 0.2;
+  --gap: 5px;
+  --font: var(--ff-rozha), var(--font-display);
+  --ink: var(--fok-text);
+  --ink-2: #cdbd9f;
+  --rule: #f3e8d033;
+  color: var(--fok-text);
   user-select: none;
   -webkit-user-select: none;
   cursor: default;
 }
-:root[data-theme='dark'] .fok {
-  --fok-oak: #6b4526;
-  --fok-oak-hi: #865a34;
-  --fok-oak-lo: #3c2413;
-  --fok-gap: #1c1009;
-  --fok-label: #e9dcbf;
-  --fok-brass: #c19b4c;
-  --fok-brass-lo: #5f4617;
-  --fok-k0: #5c9163;
-  --fok-k1: #4684a8;
-  --fok-k2: #c35c44;
-  --fok-k3: #8d5d96;
-  --ed-accent: #b97942;
-}
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .fok {
-    --fok-oak: #6b4526;
-    --fok-oak-hi: #865a34;
-    --fok-oak-lo: #3c2413;
-    --fok-gap: #1c1009;
-    --fok-label: #e9dcbf;
-    --fok-brass: #c19b4c;
-    --fok-brass-lo: #5f4617;
-    --fok-k0: #5c9163;
-    --fok-k1: #4684a8;
-    --fok-k2: #c35c44;
-    --fok-k3: #8d5d96;
-    --ed-accent: #b97942;
+    --fok-tray: #16110e;
+    --fok-face: #3d3129;
+    --fok-side: #0a0706;
+    --fok-word: #f3e8d0;
+    --fok-bird: 0.26;
   }
 }
+:root[data-theme='dark'] .fok {
+  --fok-tray: #16110e;
+  --fok-face: #3d3129;
+  --fok-side: #0a0706;
+  --fok-word: #f3e8d0;
+  --fok-bird: 0.26;
+}
 .fok-k0 {
-  --kind: var(--fok-k0);
+  --k: #d98a3d;
+  --k-side: #8d5118;
+  --k-ink: #241a14;
+  --bird: url('/games/fours/hoopoe.webp');
+  --bird-size: auto 235%;
+  --bird-at: right calc(var(--tw) * -0.75) top 12%;
 }
 .fok-k1 {
-  --kind: var(--fok-k1);
+  --k: #2f5d50;
+  --k-side: #15352c;
+  --k-ink: #f6ecd6;
+  --bird: url('/games/fours/owl.webp');
+  --bird-size: auto 250%;
+  --bird-at: right calc(var(--tw) * 0.12) top 3%;
 }
 .fok-k2 {
-  --kind: var(--fok-k2);
+  --k: #b6433a;
+  --k-side: #6e1f19;
+  --k-ink: #fff4e2;
+  --bird: url('/games/fours/swan.webp');
+  --bird-size: auto 138%;
+  --bird-at: right calc(var(--tw) * 0.05) top 8%;
 }
 .fok-k3 {
-  --kind: var(--fok-k3);
+  --k: #ddcfa8;
+  --k-side: #98865a;
+  --k-ink: #241a14;
+  --bird: url('/games/fours/peregrine.webp');
+  --bird-size: auto 265%;
+  --bird-at: right calc(var(--tw) * -0.35) top 3%;
 }
 
-/* ── Layout ────────────────────────────────────────────────────────────── */
+/* ── A picture, cut in four ────────────────────────────────────────────── */
+/* Whatever holds a cut sets --tw and --th (a block's size) and --i (which quarter). */
+.fok-cut {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--k);
+  color: var(--k-ink);
+  box-shadow: inset 0 0 0 1.5px #ffffff30;
+}
+.fok-plate {
+  position: absolute;
+  top: 0;
+  left: calc(var(--i) * -1 * (var(--tw) + var(--gap)));
+  width: calc(4 * var(--tw) + 3 * var(--gap));
+  height: 100%;
+}
+.fok-plate > i {
+  position: absolute;
+  inset: 0;
+  background: var(--bird) var(--bird-at) / var(--bird-size) no-repeat;
+}
+.fok-plate > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 54%;
+  padding: 0 calc(var(--th) * 0.12);
+  display: grid;
+  align-content: center;
+  gap: calc(var(--th) * 0.05);
+  text-align: left;
+}
+.fok-plate b {
+  font: 400 clamp(17px, calc(var(--th) * 0.24), 44px) / 1.02 var(--font);
+  text-wrap: balance;
+}
+.fok-plate small {
+  font: 700 clamp(14px, calc(var(--th) * 0.145), 24px) / 1.12 var(--font-body);
+}
+.fok-strip {
+  display: grid;
+  grid-template-columns: repeat(4, var(--tw));
+  gap: var(--gap);
+  height: var(--th);
+}
+.fok-strip > span {
+  position: relative;
+}
+
+/* ── The page ──────────────────────────────────────────────────────────── */
 .fok--phone {
+  container: fok / size;
   flex: 1;
   min-height: 0;
   width: 100%;
+  height: 100%;
+  background: var(--fok-tray);
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
 }
 .fok-main {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto auto;
-  gap: var(--space-3);
+  grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 6px max(8px, env(safe-area-inset-bottom));
 }
-/* The carcass: a molded top, two stiles and a plinth */
-.fok-cabinet {
-  position: relative;
+.fok-board {
   min-height: 0;
-  max-height: 620px;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  background: var(--fok-oak) var(--fok-grain);
-  border: solid var(--fok-oak-lo);
-  border-width: 3px 3px 10px;
-  box-shadow:
-    inset 0 4px 0 var(--fok-oak-hi),
-    0 6px 0 -1px var(--fok-gap),
-    0 18px 24px -18px var(--shadow);
-  margin-bottom: 6px;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 8px;
 }
-.fok-ruler.ed-ruler {
-  --ed-accent-v: var(--fok-label-ink);
-  --ed-rule-v: var(--fok-brass-lo);
-  margin: 11px 11px 9px;
-  padding: 7px 10px;
-  background: var(--fok-label);
-  border: 2px solid var(--fok-brass-lo);
+.fok-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  justify-items: center;
+  align-items: baseline;
+  gap: 12px;
+  padding: 0 8px;
+  font: 700 18px/1.2 var(--font-body);
 }
-.fok-ruler .jr-call {
-  letter-spacing: 0.03em;
+.fok-head > * {
+  white-space: nowrap;
 }
-.fok-front {
+.fok-head time {
+  grid-column: 3;
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+.fok-head .jr-call {
+  grid-column: 2;
+  grid-row: 1;
+  color: #ff9d86;
+}
+.fok-tray {
+  container-type: size;
   position: relative;
   min-height: 0;
-  margin: 0 11px;
-  background: var(--fok-gap);
-  container-type: size;
 }
+
+/* ── A block ───────────────────────────────────────────────────────────── */
+.fok-block {
+  --tw: calc((100cqw - 3 * var(--gap)) / 4);
+  --th: calc((100cqh - 3 * var(--gap) - 6px) / 4);
+  appearance: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--tw);
+  height: var(--th);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fok-word);
+  cursor: pointer;
+  transform: translate(
+    calc(var(--x) * (var(--tw) + var(--gap))),
+    calc(var(--y) * (var(--th) + var(--gap)))
+  );
+  transition: transform 520ms cubic-bezier(0.3, 0.9, 0.3, 1);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.fok-block:disabled {
+  cursor: default;
+}
+.fok-block:focus-visible {
+  outline: 3px solid var(--fok-text);
+  outline-offset: 2px;
+  z-index: 2;
+}
+.fok-turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 190ms var(--ease-out);
+}
+.fok-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--fok-face);
+  box-shadow: 0 4px 0 var(--fok-side);
+  backface-visibility: hidden;
+  transition:
+    background-color 160ms,
+    box-shadow 160ms;
+}
+/* This block's piece of the magpie, which runs across all sixteen */
+.fok-face::before,
+.fok-blank::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--py) * -1 * (var(--th) + var(--gap)));
+  left: calc(var(--px) * -1 * (var(--tw) + var(--gap)));
+  width: calc(4 * var(--tw) + 3 * var(--gap));
+  height: calc(4 * var(--th) + 3 * var(--gap));
+  background: url('/games/fours/magpie.webp') center / contain no-repeat;
+  filter: grayscale(1);
+  opacity: var(--fok-bird);
+}
+.fok-face > span {
+  position: relative;
+  max-width: 100%;
+  padding: 0 4px;
+  text-align: center;
+  font: 400
+    clamp(14px, min(calc((var(--tw) - 10px) / var(--len) / 0.63), calc(var(--th) * 0.3)), 40px) / 1
+    var(--font);
+}
+.fok-block.is-out {
+  color: #241a14;
+}
+.is-out .fok-turn {
+  transform: translateY(-5px);
+}
+.is-out .fok-face {
+  background: var(--fok-pick);
+  box-shadow: 0 9px 0 var(--fok-pick-side);
+}
+.fok-block:not(:disabled):active .fok-turn {
+  transform: translateY(3px);
+}
+.is-stuck .fok-turn {
+  animation: fok-no 440ms;
+}
+@keyframes fok-no {
+  15%,
+  55% {
+    transform: translate(-6px, -5px) rotate(-1.4deg);
+  }
+  35%,
+  75% {
+    transform: translate(6px, -5px) rotate(1.4deg);
+  }
+}
+/* Found: into the row, then over they go */
+.fok-block .fok-cut {
+  transform: rotateX(180deg);
+  backface-visibility: hidden;
+}
+.is-found .fok-turn {
+  transform: perspective(700px) rotateX(-180deg);
+  transition: transform 620ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition-delay: calc(480ms + var(--i) * 130ms);
+}
+
+/* ── Under the blocks ──────────────────────────────────────────────────── */
 .fok-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 46px;
-  padding: 0 14px;
-  color: var(--fok-on);
+  gap: 12px;
+  padding: 2px 8px 0;
+  font: 700 18px/1.2 var(--font-body);
 }
-.fok-foot__note {
-  font: 800 19px var(--font-plaque);
-  letter-spacing: 0.03em;
-}
-
-/* ── Drawers ───────────────────────────────────────────────────────────── */
-.fok-drawer {
-  appearance: none;
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 25%;
-  height: 25%;
-  padding: 0;
-  border: 2px solid var(--fok-gap);
-  border-radius: 0;
-  background: var(--fok-oak) var(--fok-grain);
-  box-shadow:
-    inset 0 2px 0 var(--fok-oak-hi),
-    inset 0 -3px 0 var(--fok-oak-lo);
-  color: var(--fok-label-ink);
-  cursor: pointer;
-  transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%));
-  transition: transform 480ms var(--ease-out);
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  justify-items: center;
-  align-items: center;
-  -webkit-tap-highlight-color: transparent;
-}
-.fok-drawer:disabled {
-  cursor: default;
-}
-.fok-drawer__label {
-  --fs: min(calc(21cqw / (var(--len) * 0.56)), 6.6cqh, 24px);
-  width: calc(100% - 10px);
-  min-height: 52%;
-  display: grid;
-  place-items: center;
-  margin-top: 5px;
-  padding: 2px 1px;
-  background: var(--fok-label);
-  border: 2px solid var(--fok-brass);
-  outline: 1px solid var(--fok-brass-lo);
-  font: 800 var(--fs) / 1 var(--font-plaque);
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  text-align: center;
-  transition: background-color 160ms;
-}
-.fok-drawer__pull {
-  width: 22%;
-  min-width: 14px;
-  height: 9px;
-  margin: 2px 0 7px;
-  border-radius: 0 0 9px 9px;
-  background: var(--fok-brass);
-  border: 1px solid var(--fok-brass-lo);
-}
-/* Pulled out: it comes toward you and shows its side */
-.fok-drawer.is-out {
-  z-index: 2;
-  background-color: var(--fok-oak-hi);
-  transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100% + 5px)) scale(1.05);
-  transition-duration: 200ms;
-  box-shadow:
-    inset 0 0 0 2px var(--fok-label),
-    0 9px 0 -2px var(--fok-gap),
-    0 -5px 0 -1px var(--fok-oak-lo);
-}
-.fok-drawer.is-out .fok-drawer__label {
-  background: var(--fok-label-ink);
-  color: var(--fok-label);
-}
-.fok-drawer:not(:disabled):active {
-  transition-duration: 70ms;
-  transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100% + 2px)) scale(0.97);
-}
-.fok-drawer:focus-visible {
-  z-index: 3;
-  outline: 3px solid var(--fok-label);
-  outline-offset: -5px;
-}
-.fok-drawer.is-stuck .fok-drawer__label {
-  animation: fok-stuck 420ms;
-}
-@keyframes fok-stuck {
-  20%,
-  60% {
-    transform: translateX(-6px);
-  }
-  40%,
-  80% {
-    transform: translateX(6px);
-  }
-}
-.fok-drawer.is-sorted {
-  z-index: 1;
-  transition-duration: 560ms;
-  transition-delay: calc(var(--i) * 40ms);
-}
-/* The printed card that covers a sorted four */
-.fok-card {
-  position: absolute;
-  z-index: 4;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 25%;
-  transform: translateY(calc(var(--y) * 100%));
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  padding: 0 12px;
-  background: var(--kind);
-  color: var(--fok-on);
-  border: 2px solid var(--fok-gap);
-  outline: 1px solid color-mix(in srgb, var(--fok-on) 60%, transparent);
-  outline-offset: -7px;
-}
-.fok-card b,
-.fok-answers b {
-  display: block;
-  font: 800 clamp(17px, 7.4cqh, 27px) / 1.05 var(--font-display);
-}
-.fok-card small {
-  display: block;
-  margin-top: 3px;
-  font: 700 clamp(13px, 4.4cqh, 17px) / 1.15 var(--font-body);
-}
-.fok-card.is-fresh {
-  animation: fok-drop 420ms 620ms var(--ease-out) both;
-}
-.fok-card.is-shown {
-  background: color-mix(in srgb, var(--kind) 78%, var(--fok-gap));
-}
-@keyframes fok-drop {
-  from {
-    opacity: 0;
-    transform: translateY(calc(var(--y) * 100%)) scaleY(0.4);
-  }
-}
-.fok-mark {
-  width: 38px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-.fok-keys {
+.fok-spares {
   display: inline-flex;
-  gap: 5px;
+  gap: 0.35em;
 }
-.fok-keys svg {
-  width: 13px;
-  fill: none;
-  stroke: var(--fok-brass);
-  stroke-width: 2.6;
+.fok-spares i {
+  width: 1.05em;
+  height: 1.05em;
+  background: #efe3c6;
+  box-shadow: 0 0.16em 0 #a98f63;
   transition:
     transform 420ms var(--ease-out),
     opacity 420ms;
 }
-.fok-keys svg.is-gone {
-  opacity: 0.28;
-  transform: translateY(9px) rotate(64deg);
+.fok-spares i.is-gone {
+  transform: rotate(38deg) scale(0.45);
+  opacity: 0.4;
 }
 .fok-tools {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.3fr;
-  gap: var(--space-2);
+  grid-template-columns: 1fr 1fr 1.5fr;
+  gap: 8px;
+  padding: 0 2px 4px;
 }
-.fok-tools .ed-btn {
-  padding: 0 4px;
+.fok-btn {
+  appearance: none;
+  height: 50px;
+  border: 2px solid #f3e8d088;
+  background: none;
+  color: var(--fok-text);
+  font: 400 21px/1 var(--font);
+  cursor: pointer;
+  transition:
+    transform 120ms var(--ease-out),
+    background-color 160ms,
+    opacity 160ms;
+}
+.fok-btn.is-main {
+  border-color: transparent;
+  background: var(--fok-pick);
+  box-shadow: 0 4px 0 var(--fok-pick-side);
+  color: #241a14;
+}
+.fok-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.fok-btn.is-main:disabled {
+  background: #6b5a45;
+  box-shadow: 0 4px 0 #3b2f24;
+  color: var(--fok-text);
+  opacity: 0.8;
+}
+.fok-btn:not(:disabled):active {
+  transform: translateY(3px);
+}
+.fok-btn:focus-visible {
+  outline: 3px solid var(--fok-text);
+  outline-offset: 2px;
 }
 .fok-side {
   max-height: 122px;
@@ -309,80 +356,69 @@
 }
 .fok-tally {
   display: inline-flex;
-  gap: 2px;
+  gap: 3px;
 }
-.fok-tally .fok-mark {
-  width: 19px;
-  background: var(--kind);
-  color: var(--fok-on);
-  padding: 1px;
+.fok-tally i {
+  width: 14px;
+  height: 14px;
+  background: var(--k);
 }
 
 /* ── TV ────────────────────────────────────────────────────────────────── */
 .fok-tv {
   --u: var(--vh, 1vh);
+  --gap: calc(0.5 * var(--u));
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: calc(4 * var(--u));
-  padding: calc(3 * var(--u)) calc(5 * var(--u)) calc(5 * var(--u));
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  gap: calc(3 * var(--u));
+  padding: calc(3 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u));
+  background: var(--fok-tray);
+  overflow: hidden;
 }
 .fok-tv__head {
   display: flex;
   align-items: baseline;
   gap: calc(3 * var(--u));
-  border-bottom: calc(0.7 * var(--u)) double var(--ink);
-  font-size: calc(3.2 * var(--u));
+  font-size: calc(3.4 * var(--u));
 }
 .fok-tv__head h1 {
   margin: 0;
-  font: 800 calc(7 * var(--u)) / 1.1 var(--font-display);
+  font: 400 calc(9 * var(--u)) / 1 var(--font);
 }
 .fok-tv__head p {
   margin: 0;
 }
+.fok-tv__head .jr-call {
+  color: #ff9d86;
+}
 .fok-tv__head > b {
   margin-left: auto;
-  font: 800 calc(7 * var(--u)) / 1 var(--font-code);
+  font: 400 calc(8 * var(--u)) / 1 var(--font);
   font-variant-numeric: tabular-nums;
 }
 .fok-row {
-  flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  grid-template-rows: repeat(var(--lines), minmax(0, 1fr));
-  gap: calc(3.4 * var(--u)) calc(2.4 * var(--u));
-  justify-items: center;
-  align-items: center;
+  grid-template: repeat(var(--lines), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr));
+  gap: calc(3 * var(--u)) calc(4 * var(--u));
 }
 .fok-chest {
-  width: 100%;
-  height: 100%;
-  max-width: calc(64 * var(--u));
-  max-height: calc(58 * var(--u));
+  min-width: 0;
+  min-height: 0;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   gap: calc(1.2 * var(--u));
-  padding: calc(1.6 * var(--u));
-  background: var(--fok-oak) var(--fok-grain);
-  border: calc(0.4 * var(--u)) solid var(--fok-oak-lo);
-  border-bottom-width: calc(1.5 * var(--u));
-  box-shadow: inset 0 calc(0.6 * var(--u)) 0 var(--fok-oak-hi);
 }
-.fok-chest header {
+.fok-chest header,
+.fok-chest footer {
   display: flex;
   align-items: center;
   gap: calc(1.2 * var(--u));
-  padding: calc(0.7 * var(--u)) calc(1.4 * var(--u));
-  background: var(--fok-label);
-  color: var(--fok-label-ink);
-  border: calc(0.35 * var(--u)) solid var(--fok-brass);
-  font: 800 calc(3.6 * var(--u)) / 1 var(--font-plaque);
+  font: 700 calc(2.7 * var(--u)) / 1.1 var(--font-body);
 }
-.fok-chest__who {
-  position: relative;
-  display: grid;
+.fok-chest header {
+  font-size: calc(3.4 * var(--u));
 }
 .fok-chest header b {
   flex: 1;
@@ -392,140 +428,90 @@
   white-space: nowrap;
 }
 .fok-chest header strong {
-  font: 800 calc(5.4 * var(--u)) / 1 var(--font-plaque);
-}
-.fok-chest ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  gap: calc(0.5 * var(--u));
-  background: var(--fok-gap);
-  border: calc(0.5 * var(--u)) solid var(--fok-gap);
-}
-.fok-chest li {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 0;
-  background: var(--fok-oak);
-  box-shadow:
-    inset 0 calc(0.3 * var(--u)) 0 var(--fok-oak-hi),
-    inset 0 calc(-0.4 * var(--u)) 0 var(--fok-oak-lo);
-  color: var(--fok-on);
-}
-.fok-chest li .fok-drawer__pull {
-  width: calc(4 * var(--u));
-  height: calc(1.6 * var(--u));
-  margin: 0;
-  border-radius: 0 0 calc(2 * var(--u)) calc(2 * var(--u));
-}
-.fok-chest li.is-in {
-  background: var(--kind);
-  box-shadow: inset 0 0 0 calc(0.3 * var(--u)) color-mix(in srgb, var(--fok-on) 55%, transparent);
-  animation: fok-in 420ms var(--ease-out);
-}
-.fok-chest li.is-in .fok-drawer__pull {
-  display: none;
-}
-.fok-chest li .fok-mark {
-  width: calc(7.4 * var(--u));
-  max-height: 100%;
-}
-@keyframes fok-in {
-  from {
-    transform: scale(1.12);
-  }
+  font: 400 calc(5.4 * var(--u)) / 1 var(--font);
 }
 .fok-chest footer {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  color: var(--fok-on);
-  font: 700 calc(3 * var(--u)) var(--font-plaque);
 }
-.fok-chest .fok-keys svg {
-  width: calc(1.9 * var(--u));
+.fok-chest__who {
+  position: relative;
+  display: grid;
+}
+.fok-mini {
+  container-type: size;
+  display: grid;
+  gap: var(--gap);
+}
+.fok-mini .fok-strip {
+  --tw: calc((100cqw - 3 * var(--gap)) / 4);
+  --th: calc((100cqh - 3 * var(--gap)) / 4);
+}
+.fok-blank {
+  overflow: hidden;
+  background: var(--fok-face);
 }
 .fok-watch {
   --u: 5px;
   gap: 10px;
+  padding: 10px;
 }
 .fok-watch .fok-row {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: none;
-  grid-auto-rows: minmax(190px, 1fr);
+  flex: 1;
+  grid-template: none / repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(210px, 1fr);
   overflow: hidden auto;
 }
 
 /* ── Results ───────────────────────────────────────────────────────────── */
 .fok-answers {
   --s: 1px;
+  container-type: inline-size;
   display: grid;
-  gap: calc(16 * var(--s));
+  gap: calc(18 * var(--s));
+  padding: calc(8 * var(--s));
+  background: var(--fok-tray);
 }
 .fok-answers--tv {
   --s: calc(0.13 * var(--vh, 1vh));
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
 }
 .fok-answers ol {
   margin: 0;
-  padding: calc(5 * var(--s));
+  padding: 0;
   list-style: none;
-  background: var(--fok-gap);
   display: grid;
-  gap: calc(4 * var(--s));
+  gap: var(--gap);
 }
-.fok-answers li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: calc(12 * var(--s));
-  align-items: center;
-  padding: calc(9 * var(--s)) calc(12 * var(--s));
-  background: var(--kind);
-  color: var(--fok-on);
-}
-.fok-answers b {
-  font-size: calc(21 * var(--s));
-}
-.fok-answers small {
-  display: block;
-  font: 700 calc(16 * var(--s)) / 1.25 var(--font-body);
+.fok-answers .fok-strip {
+  --tw: calc((100cqw - 3 * var(--gap)) / 4);
+  --th: calc(92 * var(--s));
 }
 .fok-answers em {
   display: block;
-  margin-top: 2px;
+  padding: 3px 6px 6px;
   font-style: normal;
-  font-size: 14px;
-  opacity: 0.85;
-}
-.fok-answers .fok-mark {
-  width: calc(36 * var(--s));
+  font-size: 15px;
+  color: var(--ink-2);
 }
 
-@container game (min-width: 760px) {
+@container fok (min-width: 760px) {
   .fok-main {
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
-    grid-template-rows: minmax(0, 1fr) auto;
-    gap: var(--space-4) var(--space-6);
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(260px, 340px);
+    gap: 14px 36px;
+    padding: 16px 28px 20px;
   }
   .fok-main.is-solo {
-    grid-template-columns: minmax(0, 860px);
+    grid-template-columns: minmax(0, 1000px);
     justify-content: center;
   }
-  .fok-cabinet {
-    max-height: none;
-  }
-  .fok-drawer__label {
-    --fs: min(calc(20cqw / (var(--len) * 0.56)), 7cqh, 32px);
+  .fok-head,
+  .fok-foot {
+    font-size: 21px;
+    padding: 0 2px;
   }
   .fok-tools {
-    grid-row: 2;
-    grid-template-columns: repeat(3, minmax(0, 190px));
-    justify-content: center;
+    grid-column: 1;
+    width: min(100%, 620px);
+    justify-self: center;
   }
   .fok-side {
     grid-column: 2;
@@ -534,22 +520,17 @@
     max-height: 100%;
   }
   .fok-side .jr-lanes {
-    --lane: 56px;
-  }
-  .fok-tally .fok-mark {
-    width: 26px;
+    --lane: 58px;
   }
 }
-@container game (max-height: 600px) {
+@container fok (max-height: 600px) {
   .fok-side {
     max-height: 41px;
   }
-  .fok-main {
-    gap: var(--space-2);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fok * {
+  .fok *,
+  .fok *::before {
     animation: none !important;
     transition: none !important;
   }

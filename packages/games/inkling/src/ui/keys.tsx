@@ -1,10 +1,16 @@
 'use client';
 
 import type { Mark } from '../marks';
+import { Letter } from './letter';
 
+const SAY: Record<Mark, string> = {
+  right: 'right place',
+  near: 'in the word',
+  miss: 'not in the word',
+};
 const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 
-/** The type case: one compartment a letter, stained by what's been printed with it. */
+/** The type case: every letter in small wood type, in the inks it has printed with so far. */
 export function TypeCase({
   marks,
   onLetter,
@@ -40,9 +46,9 @@ export function TypeCase({
               type="button"
               className={`ikl-key${marks[c] ? ` is-${marks[c]}` : ''}`}
               onClick={() => onLetter(c)}
-              aria-label={marks[c] ? `${c}, ${marks[c]}` : c}
+              aria-label={marks[c] ? `${c}, ${SAY[marks[c]]}` : c}
             >
-              {c}
+              <Letter c={c} mark={marks[c]} />
             </button>
           ))}
           {i === 2 && (

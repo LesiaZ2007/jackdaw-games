@@ -1,17 +1,18 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { clockMs, Ruler, useMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
+import { clockMs, useMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import { finished, pointsOf, ranking, tookOf } from '@jackdaw/race';
 import { LastCall, Lanes, LaterVerdict, place, useTick } from '@jackdaw/race/ui';
 import { letterMarks } from '../marks';
 import type { InklingAction, InklingPlayerView } from '../rules';
 import { Pattern, Proof } from './proof';
 import { TypeCase } from './keys';
+import { Word } from './letter';
 import './inkling.css';
 
 /**
- * Inkling on a phone: the proof sheet fills the screen over the type case. Letters are typed on
+ * Inkling on a phone: the paper runs to every edge, with the type case set along the bottom. Letters are typed on
  * the phone and only a finished guess goes to the server, which marks it.
  */
 export const PlayerScreen: GameUi['PlayerScreen'] = ({
@@ -107,21 +108,19 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   return (
     <div className="ikl ikl--phone">
       <div className={`ikl-main${solo ? ' is-solo' : ''}`}>
-        <Ruler
-          className="ikl-ruler"
-          left={
-            doneAll
+        <header className="ikl-head">
+          <b>
+            {doneAll
               ? solo
                 ? 'All printed'
                 : `${place(mine)} place`
               : v.run.count > 1
                 ? `Word ${v.board + 1} of ${v.run.count}`
-                : `Proof ${Math.min(v.guesses.length + 1, v.tries)} of ${v.tries}`
-          }
-          right={clockMs(doneAll ? tookOf(v.run, v.me) : now() - v.since)}
-        >
-          {v.run.closesAt !== null ? <LastCall run={v.run} me={v.me} now={now} /> : undefined}
-        </Ruler>
+                : `Guess ${Math.min(v.guesses.length + 1, v.tries)} of ${v.tries}`}
+          </b>
+          <LastCall run={v.run} me={v.me} now={now} />
+          <time>{clockMs(doneAll ? tookOf(v.run, v.me) : now() - v.since)}</time>
+        </header>
         <div className="ikl-stage">
           <Proof
             key={showLast ? v.board - 1 : v.board}
@@ -139,7 +138,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             <ol className="ikl-words" aria-label="Your words">
               {v.finished.map((f, i) => (
                 <li key={i}>
-                  <b>{f.answer}</b>
+                  <Word word={f.answer} />
                   <span>
                     {v.run.done[v.me]![i]!.won ? `${f.guesses.length}/${v.tries}` : 'Missed'}
                   </span>
@@ -187,7 +186,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               ? `${last.guesses.length === 1 ? 'First try' : `Found in ${last.guesses.length}`}. ${pointsOf(v.run, v.me)} points so far.`
               : 'That was the word.'
           }
-          after={won ? 900 : 1300}
+          after={won ? 2300 : 1900}
           ms={2600}
           onDone={dismiss}
         />

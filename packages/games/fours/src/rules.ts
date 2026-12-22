@@ -29,7 +29,7 @@ export const MISTAKES = 4;
 export const MAX_BOARDS = 6;
 
 export const optionsSchema = z.object({
-  boards: z.number().int().min(1).max(MAX_BOARDS).describe('Cabinets'),
+  boards: z.number().int().min(1).max(MAX_BOARDS).describe('Puzzles'),
   hints: z.boolean().describe('Say when one away'),
 });
 export type FoursOptions = z.infer<typeof optionsSchema>;
@@ -44,7 +44,7 @@ export const actionSchema = z.object({
   drawers: z
     .array(z.number().int().min(0).max(15))
     .length(4)
-    .refine((d) => new Set(d).size === 4, 'Pick four different drawers.'),
+    .refine((d) => new Set(d).size === 4, 'Pick four different words.'),
 });
 export type FoursAction = z.infer<typeof actionSchema>;
 
@@ -175,7 +175,7 @@ function result(s: FoursState, early: boolean) {
   if (flawless[0])
     facts.push({
       label: 'Not one mistake',
-      text: `{${flawless[0].id}} sorted cabinet ${flawless[0].n + 1} without a slip.`,
+      text: `{${flawless[0].id}} solved puzzle ${flawless[0].n + 1} without a slip.`,
       playerIds: [flawless[0].id],
       tone: 'good',
     });
@@ -196,7 +196,7 @@ function result(s: FoursState, early: boolean) {
       tone: 'bad',
     });
   return runResult(s.run, {
-    unit: 'cabinet',
+    unit: 'puzzle',
     early,
     facts,
     reveal: {
@@ -307,9 +307,9 @@ export const fours: GameModule<
         },
         now,
         {
-          unit: 'cabinet',
+          unit: 'puzzle',
           text: won
-            ? `{${id}} sorted cabinet ${n} with ${t.mistakes ? plural(t.mistakes, 'mistake') : 'no mistakes'} (${time})`
+            ? `{${id}} solved puzzle ${n} with ${t.mistakes ? plural(t.mistakes, 'mistake') : 'no mistakes'} (${time})`
             : `{${id}} ran out of mistakes on cabinet ${n} with ${plural(t.found.length, 'group')} found`,
           tag: won ? (t.mistakes ? 'Sorted' : 'Perfect') : 'Jumbled',
           tone: won ? (t.mistakes ? undefined : 'good') : 'bad',

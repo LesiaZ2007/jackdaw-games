@@ -11,6 +11,17 @@ export const scarecrowUi: GameUi = {
   about: {
     description:
       'A phrase is hidden behind blanks. Call letters one at a time: a right one fills every place it goes, and a wrong one brings a crow. Finish the phrase before the seventh crow lands, alone or against the table.',
+    pictures: [
+      {
+        src: '/games/scarecrow/phone.webp',
+        alt: 'Scarecrow on a phone: a phrase in heavy black type on a mustard field, with the letters below.',
+      },
+      {
+        src: '/games/scarecrow/desktop.webp',
+        alt: 'Scarecrow on a laptop: a phrase in heavy black type on a mustard field, with the letters below.',
+        desktop: true,
+      },
+    ],
     steps: [
       'The host picks how many phrases to play and what they’re about.',
       'Tap a letter. If it’s in the phrase, it goes in everywhere it belongs.',

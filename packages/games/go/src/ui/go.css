@@ -54,6 +54,12 @@
 .sugi-terms {
   font-size: 0.9em;
 }
+/* Nineteen lines leave no margin for coordinates; the magnified corner names the point. */
+@container duel (max-width: 500px) {
+  .sugi-fine :is(.jdduel-rank, .jdduel-file) {
+    display: none;
+  }
+}
 /* A short one has no room for the terms, which the lobby also shows. */
 @container duel (max-aspect-ratio: 1.1) and (max-height: 639px) {
   .sugi-terms {
@@ -66,7 +72,7 @@
     grid-template:
       'print' minmax(0, 1fr)
       'far' auto
-      'board' min(100cqw, calc(100cqh - 230px))
+      'board' minmax(0, 100cqw)
       'near' auto
       'mid' auto / minmax(0, 1fr);
   }

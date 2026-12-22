@@ -116,7 +116,9 @@ export function legal(p: Position, tactical = false) {
         if (from >> 3 === (s === 1 ? 6 : 1) && !b[t - 8 * s]) add(t - 8 * s);
       }
       for (const j of [t - 1, t + 1])
-        if (Math.abs((j % 8) - (from % 8)) === 1 && (b[j]! * s < 0 || j === p.ep)) add(j);
+        // From a7 or h2 the diagonal can fall off the board, where -1 would match "no en passant".
+        if (b[j] !== undefined && Math.abs((j % 8) - (from % 8)) === 1)
+          if (b[j]! * s < 0 || j === p.ep) add(j);
       continue;
     }
     const lines = rays[from]!;

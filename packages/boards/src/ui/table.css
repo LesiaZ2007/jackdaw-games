@@ -33,7 +33,7 @@
   display: grid;
   grid-template:
     'far' auto
-    'board' min(calc(100cqw / var(--shape)), calc(100cqh - 214px))
+    'board' minmax(0, calc(100cqw / var(--shape)))
     'near' auto
     'mid' auto / minmax(0, 1fr);
   align-content: space-evenly;
@@ -279,8 +279,8 @@
   outline-offset: 2px;
 }
 @container duel (max-height: 560px) and (max-aspect-ratio: 1.1) {
-  .jdduel-table {
-    grid-template-rows: auto min(calc(100cqw / var(--shape)), calc(100cqh - 172px)) auto auto;
+  .jdduel-seat {
+    padding-block: 3px;
   }
   .jdduel-latest {
     display: none;

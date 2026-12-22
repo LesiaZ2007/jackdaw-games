@@ -45,8 +45,8 @@ export const reversi = duel<Reversi, z.infer<typeof schema>>({
         ' · ' +
         m.flips.length +
         ' flipped' +
-        (passed ? ' · ' + (p.turn === 1 ? 'Sun' : 'Moon') + ' must pass' : ''),
-      end: over ? { winner: Math.sign(b - w), reason: 'Moon ' + b + ' · Sun ' + w } : undefined,
+        (passed ? ' · ' + (p.turn === 1 ? 'White' : 'Black') + ' must pass' : ''),
+      end: over ? { winner: Math.sign(b - w), reason: 'Black ' + b + ', White ' + w } : undefined,
     };
   },
 });

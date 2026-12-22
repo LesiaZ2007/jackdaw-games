@@ -228,6 +228,17 @@ export const durakUi: GameUi = {
   about: {
     description:
       'Attack your neighbor and defend your own hand. The last person holding cards is the durak, the fool.',
+    pictures: [
+      {
+        src: '/games/durak/phone.webp',
+        alt: 'Durak on a phone: attacking and beating cards in front of a dark still life of flowers, the trump beside them, and your hand below.',
+      },
+      {
+        src: '/games/durak/desktop.webp',
+        alt: 'Durak on a laptop: attacking and beating cards in front of a dark still life of flowers, the trump beside them, and your hand below.',
+        desktop: true,
+      },
+    ],
     steps: [
       'Deal six each. The face-up bottom card sets trump. Lowest trump attacks first.',
       'Beat each card with a higher one of the same suit or trump a plain suit. Tap an attack to target it. Before covering, transfer with a matching rank if enabled.',

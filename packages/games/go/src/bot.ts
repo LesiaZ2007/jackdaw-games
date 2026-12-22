@@ -21,6 +21,24 @@ export function choose(p: Go, level: BotLevel, rng: Rng): Action {
     for (const j of chain.stones) seen.add(j);
     if (chain.liberties.length === 1) save.set(chain.liberties[0]!, chain.stones.size);
   });
+  // Small settled regions. Another stone in your own only fills it, and one in theirs is lost.
+  const settled = new Set<number>(),
+    walked = new Set<number>();
+  b.forEach((v, i) => {
+    if (v || walked.has(i)) return;
+    const region = [i],
+      borders = new Set<number>();
+    walked.add(i);
+    for (const j of region)
+      for (const k of g[j]!) {
+        if (b[k]) borders.add(b[k]!);
+        else if (!walked.has(k)) {
+          walked.add(k);
+          region.push(k);
+        }
+      }
+    if (borders.size === 1 && region.length < (n * n) / 5) for (const j of region) settled.add(j);
+  });
   const options = b.flatMap((v, i) => {
     if (v || p.banned.includes(i)) return [];
     const near = g[i]!;
@@ -41,7 +59,8 @@ export function choose(p: Go, level: BotLevel, rng: Rng): Action {
       (atari ? 11 : 0) +
       pressure * 3 +
       Math.min(5, air) * 2 -
-      (air === 1 ? 22 : 0) +
+      (air === 1 ? 22 : 0) -
+      (settled.has(i) ? 45 : 0) +
       Math.min(edge, 2) * 3 +
       rng.next() * (level === 'normal' ? 10 : 4);
     return [{ i, q, value }];
@@ -49,7 +68,10 @@ export function choose(p: Go, level: BotLevel, rng: Rng): Action {
   if (!options.length) return { type: 'pass' };
   options.sort((a, b) => b.value - a.value);
   if (p.passes && options[0]!.value < 28 && p.moves > n * n * 0.45) return { type: 'pass' };
-  if (level === 'easy') return { type: 'move', to: rng.pick(options).i };
+  if (level === 'easy') {
+    const worth = options.filter((o) => o.value > 0);
+    return worth.length ? { type: 'move', to: rng.pick(worth).i } : { type: 'pass' };
+  }
   if (level === 'hard' && n === 9) {
     const until = performance.now() + 14;
     for (const opt of options.slice(0, 6)) {

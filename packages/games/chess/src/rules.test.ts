@@ -60,3 +60,11 @@ it('moves both pieces when castling and removes an en passant victim', () => {
   expect(s.p.cells[27]).toBe(0);
   expect(s.p.taken).toBe('♟');
 });
+it('undo never gives time back', () => {
+  let s = act(start({ clock: '15+10' }), { type: 'move', from: 52, to: 36 }, 'Wren', 60000);
+  s = act(s, { type: 'undo' }, 'Wren', 61000);
+  s = act(s, { type: 'accept' }, 'Rook', 90000);
+  // White loses the increment, Black the thirty seconds spent deciding.
+  expect(s.time).toEqual([850000, 870000]);
+  expect(s.p.turn).toBe(1);
+});

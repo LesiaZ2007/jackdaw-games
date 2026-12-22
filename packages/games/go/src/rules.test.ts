@@ -58,6 +58,22 @@ it('counts mixed boundaries as neutral and komi only once', () => {
   expect(score({ ...p, territory: true, captures: [2, 3] })).toEqual([3, 11.5]);
 });
 
+it('bots finish a game among themselves without filling their own ground', () => {
+  const rng = createRng(5);
+  for (const level of ['easy', 'normal', 'hard'] as const) {
+    let s = start(),
+      n = 0;
+    while (!s.rounds.length && n++ < 400) {
+      const id = go.waitingOn(s)[0]!;
+      const a = go.bot!({ playerId: id, view: go.getPlayerView(s, id), rng, level } as never)!;
+      s = act(s, a as never, id);
+    }
+    expect(s.rounds, level).toHaveLength(1);
+    expect(s.p.moves, level).toBeLessThan(140);
+    expect(s.p.cells.filter((v) => !v).length, level).toBeGreaterThan(4);
+  }
+});
+
 it('a bot disputes marking a healthy group dead', () => {
   const p = start().p;
   p.cells[40] = 1;

@@ -247,10 +247,14 @@ export function duel<P extends Board, O>(
         requireMove(side !== s.offer.side);
         if (s.offer.type === 'draw') return finish(s, { winner: 0, reason: 'Draw agreed' }, now);
         requireMove(s.undo);
+        // Time spent stays spent, and an increment goes back with the move that earned it.
+        const left = s.time.map((ms, i) =>
+          Math.min(s.undo!.time[i]!, i === seat(s.p.turn) ? deadline(s) - now : ms),
+        );
         return {
           ...s,
           p: s.undo.p,
-          time: s.undo.time,
+          time: left,
           since: now,
           events: s.events.slice(0, -1),
           keys: s.keys.slice(0, s.undo.keyCount),

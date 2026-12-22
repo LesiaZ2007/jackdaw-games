@@ -19,7 +19,12 @@ function Game(screen: Screen<Reversi>) {
   const { tableView: t, sendAction } = screen,
     p = t.p,
     mine = active(screen);
-  const [pick, set] = useState<number>();
+  const [pick, set] = useState<number>(),
+    [seen, setSeen] = useState(t.ply);
+  if (seen !== t.ply) {
+    setSeen(t.ply);
+    set(undefined);
+  }
   const options = moves(p.cells, p.turn),
     [b, w] = count(p);
   const tap = (i: number, from?: number) => {
@@ -77,6 +82,17 @@ export const reversiUi: GameUi = {
   about: {
     description:
       'Black against white. One well-placed disc can turn a whole row, and the screen turns with it.',
+    pictures: [
+      {
+        src: '/games/reversi/phone.webp',
+        alt: 'Reversi on a phone: black and white discs on an orange board, and the rest of the screen split between black and white by the score.',
+      },
+      {
+        src: '/games/reversi/desktop.webp',
+        alt: 'Reversi on a laptop: black and white discs on an orange board, and the rest of the screen split between black and white by the score.',
+        desktop: true,
+      },
+    ],
     steps: [
       'Black opens. Drag a disc or tap a point and confirm.',
       'Trap an opposing line between your discs to flip it. Every direction counts.',

@@ -11,6 +11,17 @@ export const foursUi: GameUi = {
   about: {
     description:
       'Sixteen wooden blocks, a word on each, and four hidden groups of four. Some words look like they belong in two places. Find all four before you run out of tries, alone or against the table.',
+    pictures: [
+      {
+        src: '/games/fours/phone.webp',
+        alt: 'Four of a Kind on a phone: sixteen words on blocks that together carry a bird engraving, with the players and the choices.',
+      },
+      {
+        src: '/games/fours/desktop.webp',
+        alt: 'Four of a Kind on a laptop: sixteen words on blocks that together carry a bird engraving, with the players and the choices.',
+        desktop: true,
+      },
+    ],
     steps: [
       'Tap four words you think go together, then press Match.',
       'A right four turns over: the backs join into a picture and show what the words had in common.',

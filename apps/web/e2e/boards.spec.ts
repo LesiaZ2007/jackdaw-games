@@ -10,7 +10,8 @@ async function open(page: Page, game: string) {
     .getByRole('button', { name: new RegExp('^' + game + '\\b') })
     .first()
     .click();
-  await page.getByRole('button', { name: /Add (a )?bot/ }).click();
+  await page.getByRole('listitem', { name: 'Seat 3, open' }).waitFor({ state: 'detached' });
+  await page.getByRole('button', { name: 'Add a computer player' }).click();
   await page.getByRole('button', { name: 'Start ' + game }).click();
 }
 

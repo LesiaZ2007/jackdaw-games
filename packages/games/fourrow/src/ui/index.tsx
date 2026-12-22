@@ -29,7 +29,12 @@ function Game(screen: Screen<Rack>) {
   const { tableView: t, sendAction } = screen,
     p = t.p,
     mine = active(screen);
-  const [col, pick] = useState<number>();
+  const [col, pick] = useState<number>(),
+    [seen, setSeen] = useState(t.ply);
+  if (seen !== t.ply) {
+    setSeen(t.ply);
+    pick(undefined);
+  }
   function tap(i: number, from?: number) {
     const x = i % p.w;
     if (landing(p, x) < 0) return;
@@ -92,6 +97,17 @@ export const fourrowUi: GameUi = {
   art: { band: 'vert', field: 'paly', glyph: 'rack' },
   about: {
     description: 'Drop a disc, block a line, and join four of your own.',
+    pictures: [
+      {
+        src: '/games/fourrow/phone.webp',
+        alt: 'Four in a Row on a phone: a blue sheet with round holes, and red and yellow discs showing through them.',
+      },
+      {
+        src: '/games/fourrow/desktop.webp',
+        alt: 'Four in a Row on a laptop: a blue sheet with round holes, and red and yellow discs showing through them.',
+        desktop: true,
+      },
+    ],
     steps: [
       'Drag across the board and release, or tap a column and press Drop.',
       'Make four in any straight line. The nine-column board needs five.',

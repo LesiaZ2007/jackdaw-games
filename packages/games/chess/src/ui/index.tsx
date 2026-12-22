@@ -123,6 +123,17 @@ export const chessUi: GameUi = {
   about: {
     description:
       'Two flocks face off across a checkered floor. Trap the other king before your time runs out.',
+    pictures: [
+      {
+        src: '/games/chess/phone.webp',
+        alt: 'Chess on a phone: bird-shaped pieces on a brick red and cream board, on a tiled floor that runs to the edges of the screen.',
+      },
+      {
+        src: '/games/chess/desktop.webp',
+        alt: 'Chess on a laptop: bird-shaped pieces on a brick red and cream board, on a tiled floor that runs to the edges of the screen.',
+        desktop: true,
+      },
+    ],
     steps: [
       'White opens. Tap a piece and a marked square or drag it there.',
       'Castle by moving the king two squares. Take en passant on the very next turn. Pick a piece when a pawn reaches the end.',

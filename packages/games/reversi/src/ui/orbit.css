@@ -95,9 +95,12 @@
 }
 @container duel (max-aspect-ratio: 1.1) {
   .orbitdisc .jdduel-table {
+    /* A narrow screen keeps room for the smaller side's count. */
+    --cut: calc(34% + var(--black) * 32%);
+    background: linear-gradient(to right, var(--night) var(--cut), var(--day) 0);
     grid-template:
       'far near' auto
-      'board board' min(100cqw, calc(100cqh - 230px))
+      'board board' minmax(0, 100cqw)
       'mid mid' auto / var(--cut) minmax(0, 1fr);
     align-content: space-between;
     padding-top: 6px;

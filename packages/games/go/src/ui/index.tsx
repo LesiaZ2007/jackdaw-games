@@ -132,7 +132,7 @@ function Game(screen: Screen<Go>) {
   return (
     <Table
       screen={screen}
-      world="sugi"
+      world={n === 19 ? 'sugi sugi-fine' : 'sugi'}
       shape={1}
       sides={[
         { name: 'Black', mark: <Stone v={1} />, score: totals[0] },
@@ -207,6 +207,17 @@ export const goUi: GameUi = {
   about: {
     description:
       'Fence off more of the board than the other side, and take the stones they leave without air.',
+    pictures: [
+      {
+        src: '/games/go/phone.webp',
+        alt: 'Go on a phone: black and white stones on a wooden board, beside a print of a samurai fighting with a Go board.',
+      },
+      {
+        src: '/games/go/desktop.webp',
+        alt: 'Go on a laptop: black and white stones on a wooden board, beside a print of a samurai fighting with a Go board.',
+        desktop: true,
+      },
+    ],
     steps: [
       'Black opens unless Black has handicap stones. Tap a point twice or confirm to place.',
       'Take away a group’s last adjacent empty point to capture it. Suicide and repeated board positions are illegal.',

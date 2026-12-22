@@ -3,7 +3,7 @@
 import { useTheme, type GameUi } from '@jackdaw/ui';
 import type { ShipId } from '../fleet';
 import type { BattleshipReveal, LaidShip, Mark, Wreck } from '../rules';
-import { Chart, type HullDraw } from './chart';
+import { Chart, lastSinking, type HullDraw } from './chart';
 import './battleship.css';
 
 /** After the battle the fleets are public. Both charts sit under the verdict. */
@@ -13,6 +13,7 @@ export const Reveal: NonNullable<GameUi['Reveal']> = ({ result, players }) => {
   const name = (id: string) => players.find((p) => p.id === id)?.name ?? 'Someone';
   return (
     <div className="bs bs-reveal" data-look={look}>
+      <Finish rv={rv} name={name} />
       <div className="bs-reveal__charts">
         {rv.players.map((id) => (
           <EndedChart key={id} id={id} rv={rv} label={name(id)} size="phone" />
@@ -33,12 +34,31 @@ export const TvReveal: NonNullable<GameUi['TvReveal']> = ({ result, players }) =
   const name = (id: string) => players.find((p) => p.id === id)?.name ?? 'Someone';
   return (
     <div className="bs bs-tv-end" data-look={look}>
+      <Finish rv={rv} name={name} />
       {rv.players.map((id) => (
         <EndedChart key={id} id={id} rv={rv} label={`${name(id)}'s sea`} size="tv" />
       ))}
     </div>
   );
 };
+
+function Finish({ rv, name }: { rv: BattleshipReveal; name: (id: string) => string }) {
+  return (
+    <header className="bs-finish">
+      {rv.winner ? (
+        <strong>
+          {name(rv.winner)} wins ·{' '}
+          <span className="bs-number">
+            {(rv.fleets[rv.winner]?.length ?? 0) - (rv.wrecks[rv.winner]?.length ?? 0)}
+          </span>{' '}
+          still afloat
+        </strong>
+      ) : (
+        <strong>Final positions</strong>
+      )}
+    </header>
+  );
+}
 
 function EndedChart({
   id,
@@ -57,6 +77,13 @@ function EndedChart({
     <Chart
       label={label}
       size={size}
+      target={!!rv.winner && rv.winner !== id}
+      reverseSea={id === rv.players[1]}
+      decisive={
+        rv.winner && rv.winner !== id && wrecks.length === fleet.length
+          ? lastSinking(rv.shots[id] ?? [])
+          : undefined
+      }
       cells={marks(rv.shots[id] ?? [], wrecks)}
       hulls={hulls(fleet, wrecks)}
       fresh={null}

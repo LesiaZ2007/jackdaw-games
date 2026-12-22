@@ -1,6 +1,6 @@
 'use client';
 
-import type { GameUi } from '@jackdaw/ui';
+import { SeatTrack, type GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
 import { TvScreen } from './tv';
@@ -43,6 +43,20 @@ export const battleshipUi: GameUi = {
       'Out of time, a shot is fired for you. While the fleets are still being placed, yours is laid out for you.',
   },
   fit: true,
+  edge: true,
+  LobbySeats: ({ seats, max, onSeat, onAddBot, reactions }) => (
+    <div className="bs-port">
+      <SeatTrack
+        seats={seats}
+        spaces={max}
+        cols={Math.min(max, 5)}
+        onSeat={onSeat}
+        onAddBot={onAddBot}
+        reactions={reactions}
+        transitions
+      />
+    </div>
+  ),
   PlayerScreen,
   TvScreen,
   WatchScreen,

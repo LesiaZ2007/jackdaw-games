@@ -1,23 +1,71 @@
-/*
- * Battleship: a printed chart on pale water. The sea, its ink, and the engraved waves live in
- * this token block and follow the shell's day and dark through data-look. Heraldic fills stay
- * the shared tokens. No gradients, no glows. Jackdaw's bar is not restyled here.
- */
-
 .bs {
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
   --bs-ease: var(--ease-out);
-  --bs-sea: #d7e4e8;
-  --bs-ink: #243b46;
-  --bs-wave: #8aa3ae;
-  --bs-shade: #000;
+  --bs-ground: #d4e0e2;
+  --bs-sea: #e4eced;
+  --bs-ink: #204456;
+  --bs-wave: #91aeb7;
+  --bs-shade: #271812;
+  --bs-oak: #956444;
+  --bs-walnut: #795242;
+  --bs-elm: #996d50;
+  --ink: #203844;
+  --paper: var(--bs-sea);
+  --ink-2: var(--ink);
+  --danger: #933f2e;
+  --gules: var(--danger);
+  --azure: var(--bs-ink);
+  --or: var(--danger);
+  --rule: color-mix(in srgb, var(--bs-ink) 50%, transparent);
+  background: var(--bs-ground);
   color: var(--ink);
+  overflow-wrap: anywhere;
 }
 .bs[data-look='dark'] {
-  --bs-sea: #163038;
-  --bs-ink: #d5e3e8;
-  --bs-wave: #3e6270;
+  --bs-ground: #142833;
+  --bs-sea: #213e4c;
+  --bs-ink: #d3e5e7;
+  --bs-wave: #497080;
+  --ink: #dce9eb;
+  --danger: #f09d80;
 }
-
+.bs-port::before {
+  content: '';
+  display: block;
+  margin: 0 auto 8px;
+  width: min(100%, 330px);
+  aspect-ratio: 3;
+  background: url(/games/battleship/roadstead.webp) center/contain no-repeat;
+  border-bottom: 3px double currentColor;
+}
+.bs-bar--place::after {
+  content: '';
+  flex: none;
+  width: clamp(60px, 10cqh, 116px);
+  aspect-ratio: 872/724;
+  background: url(/games/battleship/roadstead-detail.webp) center/cover;
+  border: 1px solid var(--rule);
+}
+.bs-actions .jd-plaque {
+  min-height: 44px;
+  padding: 6px 10px;
+  color: var(--bs-sea);
+  background: var(--bs-ink);
+  border: 1px solid var(--ink);
+  outline-color: currentColor;
+  font: 400 20px/1 var(--ff-fell);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.bs button:focus-visible {
+  outline: 3px solid var(--danger);
+  outline-offset: 1px;
+}
+.bs .bs-cell:focus-visible {
+  outline-offset: -3px;
+  z-index: 5;
+}
 /* ── Phone: fits under the bar ─────────────────────────────────────────── */
 .bs--phone {
   flex: 1;
@@ -25,8 +73,8 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  overflow: hidden;
+  gap: clamp(4px, 1cqh, 10px);
+  padding: 8px max(10px, (100cqw - 1440px)/2) max(10px, env(safe-area-inset-bottom));
 }
 
 .bs-bar {
@@ -39,9 +87,7 @@
 .bs-bar__status {
   margin: 0;
   min-width: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--step-1);
+  font: 400 25px var(--ff-fell);
   line-height: 1.05;
 }
 .bs-clock {
@@ -55,7 +101,7 @@
 }
 
 .bs-names {
-  display: flex;
+  display: none;
   gap: var(--space-2);
 }
 .bs-name {
@@ -82,41 +128,36 @@
   height: 36px;
 }
 .bs-name__text {
+  display: grid;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  font: 700 14px/1.1 var(--font-plaque);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  text-align: left;
+  line-height: 1.05;
 }
 .bs-name__text b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 800;
+  font: 700 14px/1 var(--font-body);
 }
-.bs-name__text span {
-  color: var(--ink-2);
-  font-weight: 700;
+.bs-switch .is-turn b {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
-
 .bs-switch {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 .bs-switch button {
-  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
   min-width: 0;
   padding: 4px 8px;
   line-height: 1.1;
   overflow-wrap: anywhere;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   background: var(--paper);
   color: var(--ink);
-  font: 800 16px var(--font-plaque);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 400 18px/1.1 var(--ff-fell);
   cursor: pointer;
 }
 .bs-switch button[aria-selected='true'] {
@@ -165,18 +206,22 @@
 .bs-ships,
 .bs-strip {
   display: grid;
-  grid-template-columns: 5fr 4fr 3fr 3fr 2fr;
+  grid-template-columns: 5fr 4fr 3fr 3fr minmax(44px, 2fr);
   gap: 6px;
 }
+.bs-ships {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
 .bs-shipbtn {
-  min-height: 52px;
+  position: relative;
+  min-height: 44px;
   min-width: 0;
-  padding: 6px 4px 4px;
-  border: 2px solid var(--ink);
+  padding: 3px 1px;
+  border: 1px solid var(--ink);
   background: var(--bs-sea);
   color: var(--bs-ink);
-  font: 800 13px/1 var(--font-plaque);
-  letter-spacing: 0.04em;
+  font: 700 clamp(12px, 3.55cqw, 17px)/1 var(--font-body);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -199,9 +244,19 @@
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
-.bs-shipbtn__code {
-  white-space: nowrap;
+.bs-shipbtn__name {
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
+.bs-placed {
+  position: absolute;
+  right: 0;
+  top: 0;
+  padding: 1px 3px;
+  background: var(--bs-ink);
+  color: var(--bs-sea);
+}
+
 .bs-actions {
   display: flex;
   gap: 8px;
@@ -213,12 +268,10 @@
 .bs-dir {
   flex: 1;
   min-height: 44px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   background: var(--paper);
   color: var(--ink);
-  font: 800 16px var(--font-plaque);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 400 18px/1.1 var(--ff-fell);
   cursor: pointer;
 }
 /* Watching: the last volley in a line under the chart. */
@@ -227,17 +280,13 @@
   min-height: 44px;
   display: flex;
   align-items: center;
-  font: 800 16px var(--font-plaque);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 400 18px/1.1 var(--ff-fell);
 }
 .bs-salvo {
   margin: 0;
   flex: 1;
   align-self: center;
-  font: 800 16px var(--font-plaque);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 400 18px/1.1 var(--ff-fell);
 }
 
 /* Your fleet's damage: each ship to scale over a square for each of its squares. */
@@ -254,7 +303,7 @@
   align-items: center;
   gap: 5px;
   background: var(--bs-sea);
-  border: 2px solid var(--bs-ink);
+  border: 1px solid var(--bs-ink);
 }
 .bs-strip li.is-sunk .bs-shipart {
   opacity: 0.35;
@@ -282,8 +331,63 @@
   display: none;
 }
 
+.bs :is(.bs-chart__tally, .bs-clock, .bs-stamp__where, .bs-salvo, .bs-watch__last, .bs-number) {
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+}
+@container game (max-width:739px) {
+  .bs--phone {
+    padding: 6px 6px max(6px, env(safe-area-inset-bottom));
+    gap: 5px;
+  }
+  .bs--phone .bs-chart__head {
+    display: none;
+  }
+  .bs--phone .bs-chart {
+    padding: 4px 4px 5px;
+    gap: 2px;
+    outline: none;
+    max-height: calc(100cqw + 24px);
+  }
+  .bs--phone .bs-chart__board {
+    --lab: 16px;
+  }
+  .bs--phone .bs-chart__tally {
+    line-height: 1;
+  }
+  .bs--phone .bs-bar {
+    line-height: 1.1;
+    font-size: 16px;
+  }
+  .bs-bar--place::after {
+    width: 54px;
+  }
+  .bs-dock {
+    gap: 6px;
+  }
+  .bs-shipbtn.is-on {
+    outline: 2px solid var(--danger);
+    outline-offset: 0;
+  }
+  .bs-shipbtn {
+    gap: 2px;
+  }
+}
+@container game (min-width:740px) {
+  .bs--phone .bs-boards > div {
+    align-items: flex-start;
+  }
+  .bs--phone .bs-chart {
+    max-height: none;
+  }
+}
 /* Laptop: both charts, the switch steps aside. */
 @container game (min-width: 740px) {
+  .bs-names {
+    display: flex;
+  }
   .bs-switch {
     display: none;
   }
@@ -318,9 +422,21 @@
   box-sizing: border-box;
   background: var(--bs-sea);
   color: var(--bs-ink);
-  border: 2px solid var(--bs-ink);
+  border: 1px solid var(--bs-ink);
   outline: 1px solid var(--bs-ink);
   outline-offset: -6px;
+}
+.bs-chart__head::after {
+  content: '';
+  border-bottom: 2px solid currentColor;
+  flex: 1;
+}
+.bs-chart--target .bs-chart__head::after {
+  border-bottom-style: dashed;
+  color: var(--danger);
+}
+.bs--phone:not(.bs--watch) .bs-switch button:last-child {
+  border-bottom: 2px dashed;
 }
 .bs-chart__head {
   display: flex;
@@ -329,15 +445,10 @@
   min-width: 0;
 }
 .bs-chart__title {
-  flex: 1;
   margin: 0;
   min-width: 0;
-  font: 800 16px/1 var(--font-plaque);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font: 400 19px/1 var(--ff-fell);
+  overflow-wrap: anywhere;
 }
 .bs-chart__tally {
   margin: 0;
@@ -374,7 +485,8 @@
 .bs-chart__lab {
   display: grid;
   place-items: center;
-  font: 700 12px/1 var(--font-plaque);
+  font: 700 14px/1 var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: 0.02em;
 }
 .bs-chart__grid {
@@ -397,14 +509,27 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  color: var(--bs-wave);
+  color: var(--bs-ink);
+  opacity: 0.29;
   z-index: 0;
-}
-.bs-sea path {
-  fill: none;
   stroke: currentColor;
-  stroke-width: 0.45;
-  vector-effect: non-scaling-stroke;
+  stroke-width: 0.18;
+  fill: none;
+}
+.bs-swell {
+  opacity: 0.53;
+  stroke-width: 0.14;
+}
+.bs-sea .bs-shoal {
+  fill: var(--bs-wave);
+  stroke-width: 0.36;
+}
+.bs-sea text {
+  font: 600 2.4px var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  fill: currentColor;
+  stroke: none;
+  opacity: 0.9;
 }
 .bs-cell {
   position: relative;
@@ -435,6 +560,8 @@ button.bs-cell:focus-visible {
   z-index: 1;
 }
 .bs-cell.is-picked {
+  outline: 2px solid var(--danger);
+  outline-offset: -3px;
   background: color-mix(in srgb, var(--azure) 28%, transparent);
 }
 
@@ -450,12 +577,24 @@ button.bs-cell:focus-visible {
   animation: bs-drop 840ms var(--bs-ease) both;
   animation-delay: var(--lag, 0ms);
 }
-/* A red peg sitting on a drawn hull. The ring is the cream already used on filled pieces. */
+.bs-decisive {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  left: calc(var(--col) * 10%);
+  top: calc(var(--row) * 10%);
+  width: 10%;
+  height: 10%;
+  border-radius: 50%;
+  border: max(2px, 0.55cqmin) solid var(--danger);
+  box-shadow:
+    0 0 0 1px var(--bs-sea),
+    inset 0 0 0 1px var(--bs-sea);
+}
 .bs-pegover .bs-peg--hit {
-  width: 32%;
-  height: 32%;
-  outline: 1.5px solid var(--on-fill);
-  outline-offset: 0;
+  background: var(--bs-sea);
+  box-shadow: 0 0 0 2px var(--bs-sea);
+  border-radius: 50%;
 }
 .bs-plane {
   position: absolute;
@@ -510,33 +649,31 @@ button.bs-cell:focus-visible {
   animation: bs-press 760ms var(--bs-ease) both;
   animation-delay: var(--lag, 0ms);
 }
-.bs-peg--hit {
-  border-radius: 50%;
-  background: var(--gules);
-  border: 1px solid var(--bs-ink);
-  box-sizing: border-box;
-}
 .bs-peg--miss {
+  border-radius: 50%;
+  border: clamp(1.5px, 0.52cqmin, 4px) solid var(--bs-ink);
+  width: 34%;
+  height: 34%;
+}
+.bs-peg--hit {
   position: relative;
 }
-.bs-peg--miss::before,
-.bs-peg--miss::after {
+.bs-peg--hit::before,
+.bs-peg--hit::after {
   content: '';
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 100%;
-  height: 2px;
-  background: var(--bs-ink);
-}
-.bs-peg--miss::before {
+  width: 124%;
+  height: clamp(2px, 0.85cqmin, 6px);
+  background: var(--danger);
   transform: translate(-50%, -50%) rotate(45deg);
 }
-.bs-peg--miss::after {
+.bs-peg--hit::after {
   transform: translate(-50%, -50%) rotate(-45deg);
 }
-
 .bs-hull {
+  container-type: size;
   --hull-gap: 2px;
   z-index: 2;
   position: absolute;
@@ -571,7 +708,7 @@ button.bs-cell:focus-visible {
   fill: var(--hull);
   stroke-width: 1.75;
 }
-/* Deck work is a darker print of the ship's own fill, so the cream letter reads on it. */
+/* Deck work is a darker print of the ship's own fill, so the cream lettering reads on it. */
 .bs-hull__shape .bs-hull__deck {
   fill: color-mix(in srgb, var(--hull) 58%, var(--bs-shade));
   stroke-width: 1;
@@ -588,17 +725,26 @@ button.bs-cell:focus-visible {
   stroke-linecap: butt;
   opacity: 0.85;
 }
+.bs-hull.is-sunk .bs-hull__name {
+  visibility: hidden;
+}
 .bs-hull__name {
   position: relative;
   z-index: 4;
-  font: 800 11px var(--font-plaque);
-  letter-spacing: 0.06em;
+  font: 800 min(14px, 21cqmax, 50cqmin)/1 var(--font-plaque);
+  padding: 0 0.12em;
+  background: var(--bs-shade);
+  color: #f8f3e7;
+  white-space: nowrap;
+}
+.bs-hull--v .bs-hull__name {
+  writing-mode: vertical-rl;
 }
 .bs-hull.is-settling {
   animation: bs-settle 640ms var(--bs-ease) both;
 }
 .bs-hull.is-sunk {
-  transform: translateY(3px) rotate(-4deg);
+  transform: none;
   opacity: 0.7;
 }
 .bs-hull.is-sinking {
@@ -713,7 +859,7 @@ button.bs-cell:focus-visible {
     opacity: 1;
   }
   100% {
-    transform: translateY(3px) rotate(-4deg);
+    transform: none;
     opacity: 0.7;
   }
 }
@@ -735,26 +881,86 @@ button.bs-cell:focus-visible {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: 16px;
-  padding: 12px 40px 28px;
+  padding: 0 0 18px;
   box-sizing: border-box;
   overflow: hidden;
 }
-.bs-tv__head {
+.bs-reveal .bs-finish::after {
+  content: '';
+  flex: none;
+  height: calc(10 * var(--vh, 1vh));
+  aspect-ratio: 3;
+  background: url(/games/battleship/roadstead.webp) right center/contain no-repeat;
+}
+.bs-tv__head,
+.bs-finish {
+  border-block: 3px double var(--bs-ink);
+  background: var(--bs-sea);
+  color: var(--bs-ink);
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 28px;
+  justify-content: space-between;
+  gap: 12px;
+  padding-left: 16px;
 }
+.bs-finish {
+  grid-column: 1/-1;
+  font: 400 max(24px, calc(3 * var(--vh, 1vh)))/1.1 var(--ff-fell);
+}
+.bs-finish strong {
+  font-weight: 400;
+}
+.bs-reveal .bs-finish {
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  font-size: 22px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.bs-reveal .bs-finish::after {
+  grid-row: 1;
+  width: min(100%, 420px);
+  height: auto;
+  justify-self: center;
+}
+.bs-tv__head,
+.bs-tv-end .bs-finish {
+  --band-height: calc(14 * var(--vh, 1vh));
+  position: relative;
+  isolation: isolate;
+  min-height: var(--band-height);
+  justify-content: center;
+  gap: 24px;
+  padding: 0 calc(var(--band-height) * 1.25) 1em 5%;
+  color: #203844;
+}
+/* The right slice preserves the rigging while the open sky spans the remaining width. */
+.bs-tv__head::before,
+.bs-tv-end .bs-finish::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-right: calc(var(--band-height) * 1.204) solid transparent;
+  border-image: url(/games/battleship/roadstead.webp) 0 578 0 0 fill stretch;
+}
+.bs-tv__head .bs-clock {
+  color: inherit;
+}
+.bs-tv__head .bs-clock.is-low {
+  color: #802d20;
+}
+
 .bs-tv__line {
   margin: 0;
-  font: 800 40px var(--font-plaque);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 400 max(32px, calc(4 * var(--vh, 1vh)))/1.1 var(--ff-fell);
 }
 .bs-tv .bs-clock {
   font-size: 36px;
 }
 .bs-tv__charts {
+  padding-inline: 36px;
   min-height: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -803,9 +1009,7 @@ button.bs-cell:focus-visible {
   font: 800 40px/1 var(--font-plaque);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .bs-tv__afloat {
   font: 700 28px var(--font-body);
@@ -834,16 +1038,12 @@ button.bs-cell:focus-visible {
 }
 .bs-tv .bs-chart__tally,
 .bs-tv-end .bs-chart__tally {
-  font-size: 24px;
+  font-size: max(24px, calc(2.4 * var(--vh, 1vh)));
 }
 .bs-tv .bs-compass,
 .bs-tv-end .bs-compass {
   width: 48px;
   height: 48px;
-}
-.bs-tv .bs-pegover .bs-peg--hit,
-.bs-tv-end .bs-pegover .bs-peg--hit {
-  outline-width: 3px;
 }
 .bs-tv .bs-pegover .bs-peg,
 .bs-tv-end .bs-pegover .bs-peg {
@@ -856,17 +1056,11 @@ button.bs-cell:focus-visible {
 }
 .bs-tv .bs-chart__lab,
 .bs-tv-end .bs-chart__lab {
-  font-size: 24px;
+  font-size: max(24px, calc(2.4 * var(--vh, 1vh)));
 }
 .bs-tv .bs-peg {
   width: 28px;
   height: 28px;
-}
-.bs-tv .bs-peg--miss::before,
-.bs-tv .bs-peg--miss::after,
-.bs-tv-end .bs-peg--miss::before,
-.bs-tv-end .bs-peg--miss::after {
-  height: 3px;
 }
 .bs-tv .bs-hull,
 .bs-tv-end .bs-hull {
@@ -893,18 +1087,16 @@ button.bs-cell:focus-visible {
 .bs-tv .bs-plane__line {
   stroke-width: 2;
 }
-.bs-tv .bs-sea path,
-.bs-tv-end .bs-sea path {
-  stroke-width: 0.7;
-}
+
 .bs-tv .bs-hull__name,
 .bs-tv-end .bs-hull__name {
-  font-size: 24px;
+  font-size: min(21cqmax, 50cqmin, max(24px, calc(2.4 * var(--vh, 1vh))));
 }
 
 /* The TV's results: both fleets, now public, beside the standings. */
 .bs-tv-end {
   height: 100%;
+  grid-template-rows: auto minmax(0, 1fr);
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -950,11 +1142,11 @@ button.bs-cell:focus-visible {
 }
 .bs-stamp--hit .bs-stamp__word {
   background: var(--gules);
-  color: var(--on-fill);
+  color: var(--bs-sea);
 }
 .bs-stamp--sunk .bs-stamp__word {
-  background: var(--vert);
-  color: var(--on-fill);
+  background: var(--bs-ink);
+  color: var(--bs-sea);
 }
 .bs-stamp__where {
   min-width: 0;
@@ -977,11 +1169,57 @@ button.bs-cell:focus-visible {
 /* ── Results: both fleets, now public ───────────────────────────────────── */
 .bs-reveal__charts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
 }
+.bs-reveal {
+  container: bs-end / inline-size;
+}
 .bs-reveal .bs-chart {
-  min-height: 280px;
+  aspect-ratio: 1/1.27;
+}
+@container bs-end (max-width:520px) {
+  .bs-reveal__charts {
+    gap: 5px;
+  }
+  .bs-reveal .bs-chart {
+    aspect-ratio: auto;
+    height: calc(50cqw + 48px);
+    padding: 6px;
+    gap: 2px;
+  }
+  .bs-reveal .bs-chart__board {
+    --lab: 12px;
+  }
+  .bs-reveal .bs-chart__lab {
+    font-size: 10px;
+  }
+  .bs-reveal .bs-chart__title {
+    font-size: 16px;
+  }
+  .bs-reveal .bs-compass {
+    height: 18px;
+    width: 18px;
+  }
+  .bs-reveal .bs-chart__tally {
+    font: 700 12px/1.1 var(--ff-body);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .bs-reveal .bs-hull {
+    --hull-gap: 1px;
+  }
+
+  .bs-reveal .bs-hull__shape * {
+    stroke-width: 0.8px;
+  }
+  .bs-reveal .bs-pegover .bs-peg--hit {
+    box-shadow: 0 0 0 1px var(--bs-sea);
+  }
+  .bs-reveal .bs-peg--hit::before,
+  .bs-reveal .bs-peg--hit::after {
+    height: 1.5px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

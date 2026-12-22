@@ -1,18 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  PlayerReaction,
-  Token,
-  useTheme,
-  VerdictMoment,
-  type GameUi,
-  type ScreenPlayer,
-} from '@jackdaw/ui';
+import { useTheme, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import { cellName, shipOf } from '../fleet';
 import type { BattleshipTableView, Volley } from '../rules';
-import { Chart, hullsFromWrecks } from './chart';
-import { Clock } from './player';
+import { Chart, lastSinking, hullsFromWrecks } from './chart';
+import { ChartTabs, Clock } from './player';
 import { tableMoment, useArrival, useDelayedFelt } from './motion';
 import { tvStatus } from './tv';
 import './battleship.css';
@@ -50,42 +43,19 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
 
   return (
     <div className="bs bs--phone bs--watch" data-look={look}>
-      <header className="bs-bar">
+      <header className={t.phase === 'place' ? 'bs-bar bs-bar--place' : 'bs-bar'}>
         <h2 className="bs-bar__status">{tvStatus(t, name)}</h2>
         <Clock at={t.phase === 'place' ? t.placeBy : t.actBy} now={now} />
       </header>
 
-      <div className="bs-names">
-        {t.players.map((id) => {
-          const p = byId.get(id);
-          const turn = t.toAct === id || (t.phase === 'place' && !t.boards[id]?.ready);
-          return (
-            <span key={id} className={`bs-name${turn ? ' is-turn' : ''}`}>
-              <span className="bs-name__tok">
-                {p && <Token avatar={p.avatar} size={36} />}
-                <PlayerReaction reactions={reactions} playerId={id} />
-              </span>
-              <span className="bs-name__text">
-                <b title={name(id)}>{name(id)}</b>
-              </span>
-            </span>
-          );
-        })}
-      </div>
-
-      <div className="bs-switch" role="tablist" aria-label="Which chart">
-        {t.players.map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={focus === id}
-            onClick={() => setShown(id)}
-          >
-            {name(id)}&rsquo;s sea
-          </button>
-        ))}
-      </div>
+      <ChartTabs
+        ids={t.players}
+        players={byId}
+        reactions={reactions}
+        current={focus}
+        onSelect={setShown}
+        active={(id) => t.toAct === id || (t.phase === 'place' && !t.boards[id]?.ready)}
+      />
 
       <div className="bs-stage">
         <div className="bs-boards">
@@ -97,6 +67,9 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
                 <Chart
                   label={`${name(id)}'s sea`}
                   size="phone"
+                  target={t.last?.at === id}
+                  reverseSea={id === t.players[1]}
+                  decisive={t.winner && t.last?.at === id ? lastSinking(t.last.shots) : undefined}
                   cells={board?.cells ?? []}
                   hulls={hullsFromWrecks(board?.wrecks ?? [])}
                   fresh={shotHere}

@@ -11,6 +11,17 @@ export const soundingsUi: GameUi = {
   about: {
     description:
       'The bay is mined and nobody has charted it. Open the water one square at a time: each number tells you how many mines are around it. Work out where they are, mark them, and keep your ship afloat. No chart ever needs a guess.',
+    pictures: [
+      {
+        src: '/games/soundings/phone.webp',
+        alt: 'Soundings on a phone: a sea chart being filled in, open water in blue with the numbers on it and sand still to sound.',
+      },
+      {
+        src: '/games/soundings/desktop.webp',
+        alt: 'Soundings on a laptop: a sea chart being filled in, open water in blue with the numbers on it and sand still to sound.',
+        desktop: true,
+      },
+    ],
     steps: [
       'Everyone gets the same charts, with some water already open.',
       'Tap a square to open it. A number counts the mines in the eight squares around it.',

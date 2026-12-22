@@ -1,0 +1,486 @@
+/*
+ * Keystone: masonry in four flat colors. Pale stone against an ocher sky, one red keystone, and a
+ * doorway dark enough to read a word in. At night the sky is dark and the light is on inside.
+ */
+.kst {
+  --kst-sky: #f3b13c;
+  --kst-stone: #fdf3df;
+  --kst-key: #c9302c;
+  --kst-on-key: #fff6e6;
+  --kst-door: #2a1a1f;
+  --kst-in: #fdf3df;
+  --kst-in-key: #ff7d6b;
+  --kst-line: #2a1a1f;
+  --kst-text: #2a1a1f;
+  --kst-ground: #2a1a1f;
+  --kst-on-ground: #fdf3df;
+  --ink: var(--kst-text);
+  --ink-2: #6a4a2c;
+  --rule: #2a1a1f33;
+  color: var(--kst-text);
+  font-family: var(--font-body);
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .kst {
+    --kst-sky: #2b2130;
+    --kst-stone: #cdbfae;
+    --kst-door: #f3b13c;
+    --kst-in: #2a1a1f;
+    --kst-in-key: #8f1512;
+    --kst-line: #1b141f;
+    --kst-ground: #1b141f;
+    --kst-on-sky: #f6e7cf;
+    --ink-2: #cdb9a0;
+  }
+}
+:root[data-theme='dark'] .kst {
+  --kst-sky: #2b2130;
+  --kst-stone: #cdbfae;
+  --kst-door: #f3b13c;
+  --kst-in: #2a1a1f;
+  --kst-in-key: #8f1512;
+  --kst-line: #1b141f;
+  --kst-ground: #1b141f;
+  --kst-on-sky: #f6e7cf;
+  --ink-2: #cdb9a0;
+}
+.kst--phone {
+  container: kst / size;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--kst-sky);
+}
+
+/* ── Score and clock ───────────────────────────────────────────────────── */
+.kst-head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 16px 0;
+  color: var(--kst-on-sky, var(--kst-text));
+}
+.kst-head p {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font: 700 17px/1 var(--font-body);
+}
+.kst-head b,
+.kst-head .kst-clock {
+  font: 900 40px/1 var(--font-plaque);
+  font-variant-numeric: tabular-nums;
+}
+.kst-field {
+  flex: none;
+  display: flex;
+  gap: 6px 14px;
+  margin: 8px 0 0;
+  padding: 0 16px 4px;
+  list-style: none;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  color: var(--kst-on-sky, var(--kst-text));
+}
+.kst-field li {
+  flex: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 800 19px/1 var(--font-plaque);
+}
+.kst-field .is-me b {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 3px;
+}
+
+/* ── The arch ──────────────────────────────────────────────────────────── */
+.kst-scene {
+  flex: 0 1 auto;
+  aspect-ratio: 400 / 336;
+  min-height: 0;
+  padding: 10px 10px 0;
+  display: flex;
+}
+.kst-arch {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.kst-door {
+  fill: var(--kst-door);
+}
+.kst-pier rect,
+.kst-stone path {
+  fill: var(--kst-stone);
+  stroke: var(--kst-line);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.kst-stone text {
+  font: 900 56px var(--font-plaque);
+  fill: var(--kst-text);
+  pointer-events: none;
+}
+.kst-stone.is-key path {
+  fill: var(--kst-key);
+}
+.kst-stone.is-key text {
+  fill: var(--kst-on-key);
+  font-size: 68px;
+}
+.kst-stone[role='button'] {
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.kst-stone:focus-visible path {
+  stroke-width: 9;
+}
+@keyframes kst-hit-0 {
+  30% {
+    transform: scale(0.94);
+  }
+}
+@keyframes kst-hit-1 {
+  30% {
+    transform: scale(0.94);
+  }
+}
+.kst-stone.is-hit-0 {
+  animation: kst-hit-0 170ms var(--ease-out);
+}
+.kst-stone.is-hit-1 {
+  animation: kst-hit-1 170ms var(--ease-out);
+}
+.kst-stone {
+  transform-origin: 200px 214px;
+}
+.kst-word,
+.kst-said {
+  font-family: var(--font-plaque);
+  font-weight: 900;
+  fill: var(--kst-in);
+}
+.kst-word .is-key {
+  fill: var(--kst-in-key);
+}
+.kst-said {
+  font-weight: 800;
+}
+@keyframes kst-no {
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}
+@keyframes kst-yes {
+  from {
+    transform: translateY(26px);
+    opacity: 0;
+  }
+}
+@keyframes kst-out {
+  to {
+    opacity: 0;
+  }
+}
+.kst-said.is-no {
+  animation:
+    kst-no 320ms linear,
+    kst-out 400ms linear 2200ms both;
+}
+.kst-said.is-good {
+  animation:
+    kst-yes 260ms var(--ease-out),
+    kst-out 300ms linear 1200ms forwards;
+}
+
+/* ── The wall it stands on ─────────────────────────────────────────────── */
+.kst-wall,
+.kst-reveal ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 0;
+  list-style: none;
+}
+.kst-wall {
+  flex: 1 0 74px;
+  align-content: flex-start;
+  padding: 3px 0 0;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  /* The wall as drawn, before it's built */
+  background: var(--kst-line)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='72'%3E%3Cpath d='M0 1.5h130M0 37.5h130M32 1v36M97 1v36M65 37v36' stroke='%23fff' stroke-opacity='.13' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+  outline: none;
+}
+.kst-wall li,
+.kst-reveal li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 33px;
+  padding: 0 11px;
+  background: var(--kst-stone);
+  color: var(--kst-text);
+  font: 800 20px/1 var(--font-plaque);
+  letter-spacing: 0.02em;
+}
+@keyframes kst-lay {
+  from {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+}
+.kst-wall li:first-child {
+  animation: kst-lay 280ms cubic-bezier(0.4, 0, 0.9, 0.6);
+}
+.kst-wall .is-seven,
+.kst-reveal .is-seven {
+  background: var(--kst-key);
+  color: var(--kst-on-key);
+}
+.kst-wall .is-bare {
+  flex: 1;
+  background: none;
+  color: var(--kst-on-ground);
+  font: 700 17px/1 var(--font-body);
+  letter-spacing: 0;
+  animation: none;
+}
+.kst-keys {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr;
+  gap: 3px;
+  padding: 3px 0 0;
+  background: var(--kst-line);
+}
+.kst-keys button {
+  min-height: 58px;
+  border: 0;
+  border-radius: 0;
+  background: var(--kst-sky);
+  color: var(--kst-on-sky, var(--kst-text));
+  font: 800 23px/1 var(--font-plaque);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.kst-keys .is-enter {
+  background: var(--kst-key);
+  color: var(--kst-on-key);
+}
+.kst-keys button:disabled {
+  cursor: default;
+  background: color-mix(in srgb, var(--kst-sky) 82%, var(--kst-line));
+  color: color-mix(in srgb, currentColor 55%, transparent);
+}
+@keyframes kst-hurry {
+  50% {
+    opacity: 0.45;
+  }
+}
+.kst-clock.is-short {
+  animation: kst-hurry 1s ease-in-out infinite;
+}
+.kst-keys button:active:not(:disabled) {
+  filter: brightness(0.92);
+}
+.kst-keys button:focus-visible {
+  outline: 3px solid var(--kst-on-ground);
+  outline-offset: -7px;
+}
+@container kst (min-aspect-ratio: 1 / 1) {
+  .kst-scene {
+    flex: 1 1 0;
+    aspect-ratio: auto;
+  }
+  .kst-wall {
+    flex: 0 0 108px;
+  }
+}
+
+/* ── The table: the gate and the walls ─────────────────────────────────── */
+.kst-table {
+  container: kst / size;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--kst-sky);
+  color: var(--kst-on-sky, var(--kst-text));
+}
+.kst-gate {
+  position: relative;
+  flex: 0 1 46%;
+  min-height: 0;
+  padding: 12px 12px 0;
+}
+.kst-gate .kst-clock {
+  position: absolute;
+  inset: auto 0 9%;
+  text-align: center;
+  color: var(--kst-in);
+  font: 900 min(9cqh, 13cqw) / 1 var(--font-plaque);
+  font-variant-numeric: tabular-nums;
+}
+.kst-walls {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  gap: clamp(4px, 1.2cqw, 22px);
+  margin: 0;
+  padding: 0 clamp(6px, 1.6cqw, 32px);
+  list-style: none;
+  border-top: 4px solid var(--kst-line);
+}
+.kst-walls > li {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+}
+.kst-stack {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  border-bottom: 4px solid var(--kst-line);
+}
+.kst-stack > div {
+  flex: 0 1 auto;
+  height: min(calc(96% / var(--courses)), 9cqh);
+  display: flex;
+}
+@keyframes kst-drop {
+  from {
+    transform: translateY(-120px);
+    opacity: 0;
+  }
+}
+.kst-stack i {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 1.5px solid var(--kst-line);
+  background: var(--kst-stone);
+  animation: kst-drop 420ms cubic-bezier(0.4, 0, 0.9, 0.6);
+}
+.kst-stack i.is-long {
+  background: var(--kst-key);
+}
+.kst-walls p {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 0 10px;
+}
+.kst-walls strong {
+  font: 900 clamp(18px, min(4.2cqw, 34cqw / var(--walls)), 76px) / 0.9 var(--font-plaque);
+}
+.kst-walls .is-top strong {
+  text-decoration: underline;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.1em;
+}
+.kst-who {
+  position: relative;
+}
+.kst-walls b {
+  max-width: 100%;
+  height: 2.3em;
+  overflow: hidden;
+  text-align: center;
+  font: 700 clamp(11px, min(1.5cqw, 13cqw / var(--walls)), 26px) / 1.15 var(--font-body);
+}
+.kst-tv {
+  flex-direction: row;
+}
+.kst-tv .kst-gate {
+  flex: 0 0 40%;
+  padding: 3cqh 0 0 2.5cqw;
+}
+.kst-tv .kst-gate .kst-clock {
+  inset: auto 0 9cqh 2.5cqw;
+  font-size: 9cqw;
+}
+.kst-tv .kst-walls {
+  border-top: 0;
+  justify-content: center;
+}
+.kst-tv .kst-stack {
+  padding-top: 4cqh;
+}
+
+/* ── Every word there was ──────────────────────────────────────────────── */
+.kst-reveal {
+  padding: 14px 0 0;
+  color: var(--kst-on-sky, var(--kst-text));
+}
+.kst-reveal > p {
+  margin: 0 0 10px;
+  font: 800 26px/1 var(--font-plaque);
+  letter-spacing: 0.04em;
+  color: inherit;
+}
+.kst-reveal > p b {
+  padding: 0 7px;
+  background: var(--kst-key);
+  color: var(--kst-on-key);
+}
+.kst-reveal ul {
+  padding: 3px;
+  background: var(--kst-line);
+}
+.kst-reveal li span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 15px;
+}
+.kst-reveal li.is-missed {
+  background: transparent;
+  color: var(--kst-on-ground);
+  box-shadow: inset 0 0 0 1.5px #ffffff3d;
+}
+.kst-reveal .kst-note {
+  margin: 10px 0 0;
+  font: 500 16px/1.3 var(--font-body);
+  letter-spacing: 0;
+}
+.kst-reveal--tv li {
+  min-height: 42px;
+  font-size: 26px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kst *,
+  .kst *::before {
+    animation-duration: 1ms !important;
+  }
+}

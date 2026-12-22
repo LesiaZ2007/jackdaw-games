@@ -1,0 +1,543 @@
+/*
+ * Three Peaks: a mountain poster cut from flat color. The light comes from scene.tsx and changes by
+ * the hour (--sky, --sun, --lit, --edge); rock in the shade is always the same two blues. It has
+ * its own day and night, so it looks the same whichever theme the site is in.
+ */
+.tpk {
+  --tpk-ink: #161c3a;
+  --tpk-shade: #6f86b3;
+  --tpk-shade-2: #53699a;
+  --tpk-ground: #1b2246;
+  --tpk-paper: #fff4e1;
+  --ink: var(--tpk-ink);
+  --ink-2: #3c4469;
+  --rule: #161c3a33;
+  color: var(--tpk-ink);
+  font-family: var(--font-body);
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+.tpk--phone,
+.tpk-watch {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--tpk-ground);
+}
+
+/* ── The sky ───────────────────────────────────────────────────────────── */
+.tpk-sky {
+  container-type: size;
+  position: relative;
+  overflow: hidden;
+  background: var(--sky);
+  transition: background-color 900ms linear;
+}
+.tpk-sun {
+  --d: var(--sun-d, min(34cqw, 38cqh));
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--d);
+  height: var(--d);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--sun);
+  transform: translate(
+    calc(var(--sun-x, calc(24cqw + var(--t) * 52cqw)) - 50%),
+    calc(var(--sun-y, calc(34cqh - sin(var(--t) * 180deg) * 10cqh)) - 50%)
+  );
+  transition:
+    transform 900ms var(--ease-out),
+    background-color 900ms linear;
+}
+.tpk-range {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 46%;
+  fill: color-mix(in srgb, var(--sky) 56%, var(--tpk-shade));
+  transition: fill 900ms linear;
+}
+.tpk-range .is-far {
+  fill: color-mix(in srgb, var(--sky) 78%, var(--tpk-shade));
+  transition: fill 900ms linear;
+}
+
+/* ── The mountains ─────────────────────────────────────────────────────── */
+.tpk-main {
+  flex: 1;
+  min-height: 0;
+  /* A card's width; everything on the mountains is measured in it. */
+  --step: 2.05;
+  --tall: 2.85;
+  --band: 150px;
+  --w: min(
+    calc((100cqw - 8px) / 10),
+    calc((100cqh - var(--band)) / (3 * var(--step) + var(--tall)))
+  );
+}
+.tpk-main > * {
+  --w: min(
+    calc((100cqw - 8px) / 10),
+    calc((100cqh - var(--band)) / (3 * var(--step) + var(--tall)))
+  );
+  --sun-d: clamp(88px, calc(2.6 * var(--w)), 148px);
+  --free: calc(100cqh - (3 * var(--step) + var(--tall)) * var(--w));
+  --sun-x: calc(
+    max(var(--sun-d) * 0.62, 50cqw - 5.4 * var(--w)) + var(--t) *
+      (100cqw - 2 * max(var(--sun-d) * 0.62, 50cqw - 5.4 * var(--w)))
+  );
+  --sun-y: calc((var(--free) + 40px) / 2 + 4px - sin(var(--t) * 180deg) * 10px);
+}
+@container (min-aspect-ratio: 4 / 5) {
+  .tpk-main > * {
+    --num: 0.98;
+    --from: 0.5;
+    --snow: 0.28;
+    --step: 1.4;
+    --tall: 1.95;
+    --band: min(168px, 38cqh);
+    --sun-d: clamp(66px, calc(2 * var(--w)), 120px);
+  }
+}
+.tpk-sun b {
+  color: var(--tpk-ink);
+  font: 900 calc(var(--d) * 0.68) / 1 var(--font-plaque);
+  letter-spacing: -0.03em;
+  animation: tpk-up 320ms var(--ease-out) backwards;
+}
+@keyframes tpk-up {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+.is-dark .tpk-sun {
+  transition-duration: 1600ms;
+}
+.tpk-head {
+  position: absolute;
+  z-index: 9;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 14px;
+  font: 700 17px/1.2 var(--font-body);
+  white-space: nowrap;
+}
+.tpk-head strong {
+  font: 900 34px/1 var(--font-plaque);
+  font-variant-numeric: tabular-nums;
+}
+.tpk-head time {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.tpk .jr-call {
+  color: inherit;
+}
+.tpk-sky.is-dark .tpk-head {
+  color: var(--tpk-paper);
+}
+
+.tpk-peaks {
+  position: absolute;
+  inset: 0;
+}
+.tpk-slab {
+  --cx: calc(50cqw + (var(--x) - 4.5) * var(--w));
+  /* Every one reaches the ground, so taking those in front uncovers more mountain */
+  --high: calc(((3 - var(--row)) * var(--step) + var(--tall)) * var(--w));
+  /* Where its number is */
+  --cy: calc(100cqh - var(--high) + 1.25 * var(--w));
+  position: absolute;
+  left: calc(var(--cx) - var(--w) / 2);
+  bottom: 0;
+  width: calc(var(--w) + 0.5px);
+  height: var(--high);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  clip-path: polygon(50% 0, 100% var(--roof), 100% 100%, 0 100%, 0 var(--roof));
+  --roof: calc(0.5 * var(--w));
+  transform-origin: 50% calc(1.25 * var(--w));
+  transition:
+    transform 420ms cubic-bezier(0.5, 0, 0.3, 1),
+    opacity 220ms linear 120ms,
+    visibility 0s linear 420ms;
+  animation: tpk-rise 620ms var(--ease-out) backwards;
+  animation-delay: calc((3 - var(--row)) * 90ms + var(--x) * 22ms);
+}
+@keyframes tpk-rise {
+  from {
+    transform: translateY(100cqh);
+  }
+}
+.tpk-rock {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  /* Two faces meeting at the ridge */
+  background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%);
+  --a: var(--tpk-shade);
+  --b: var(--tpk-shade-2);
+  transition: color 200ms;
+  color: #fff;
+}
+.tpk-slab.is-free .tpk-rock {
+  --a: var(--edge);
+  --b: var(--lit);
+  color: var(--tpk-ink);
+}
+.is-morning .tpk-slab.is-free .tpk-rock {
+  --a: var(--lit);
+  --b: var(--edge);
+}
+.tpk-slab.is-free {
+  cursor: pointer;
+}
+.tpk-rock b {
+  position: relative;
+  margin-top: calc(var(--from, 0.66) * var(--w));
+  font: 900 calc(var(--num, 1.2) * var(--w)) / 1 var(--font-plaque);
+  letter-spacing: -0.05em;
+  text-indent: -0.05em;
+}
+/* Two digits get no more room than one */
+.tpk-rock .is-ten {
+  font-size: calc(0.88 * var(--num, 1.2) * var(--w));
+  line-height: calc(var(--num, 1.2) * var(--w));
+}
+/* Snow, on the three summits */
+.is-top .tpk-rock::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(0.86 * var(--w));
+  background: #fff;
+  clip-path: polygon(0 0, 100% 0, 100% 84%, 80% 70%, 62% 100%, 46% 72%, 28% 96%, 14% 74%, 0 88%);
+}
+.is-top .tpk-rock b {
+  margin-top: calc((var(--from, 0.66) + var(--snow, 0.26)) * var(--w));
+}
+.tpk-slab.is-gone {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(calc(var(--sun-x) - var(--cx)), calc(var(--sun-y) - var(--cy))) scale(0.35);
+}
+.tpk-slab.is-gone .tpk-rock {
+  --a: var(--lit);
+  --b: var(--edge);
+  color: var(--tpk-ink);
+}
+.tpk-slab:focus-visible {
+  outline: none;
+}
+.tpk-slab:focus-visible .tpk-rock {
+  --a: var(--sun);
+  --b: var(--sun);
+}
+@media (hover: hover) {
+  .tpk-slab.is-free:not(:disabled):hover .tpk-rock b {
+    transform: translateY(-3px);
+  }
+}
+.tpk-slab.is-no-0 .tpk-rock b {
+  animation: tpk-no 300ms;
+}
+.tpk-slab.is-no-1 .tpk-rock b {
+  animation: tpk-no-2 300ms;
+}
+@keyframes tpk-no {
+  25% {
+    transform: translateX(-14%);
+  }
+  75% {
+    transform: translateX(14%);
+  }
+}
+@keyframes tpk-no-2 {
+  25% {
+    transform: translateX(-14%);
+  }
+  75% {
+    transform: translateX(14%);
+  }
+}
+
+/* ── The ground ────────────────────────────────────────────────────────── */
+.tpk-ground {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 12px 10px 14px;
+  background: var(--tpk-ground);
+  color: var(--tpk-paper);
+}
+.is-solo .tpk-ground {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+.tpk-hours {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  gap: 2px;
+  height: 7px;
+}
+.tpk-hours i {
+  flex: 1;
+  background: #ffd45c;
+  transition: background-color 400ms;
+}
+.tpk-hours .is-past {
+  background: #3b4576;
+}
+.tpk-hours .is-now {
+  background: #ff7a4d;
+}
+.tpk-ground p {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font: 600 16px/1.1 var(--font-body);
+}
+.tpk-ground p b {
+  font: 900 34px/1 var(--font-plaque);
+  font-variant-numeric: tabular-nums;
+}
+.tpk-turn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: min(56%, 300px);
+  height: 54px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 0;
+  background: #3b4576;
+  color: var(--tpk-paper);
+  font: 900 25px/1 var(--font-plaque);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 200ms,
+    color 200ms;
+}
+.tpk-turn b {
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+}
+.tpk-turn.is-due {
+  background: #ffd45c;
+  color: var(--tpk-ink);
+}
+.tpk-turn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+.tpk-turn:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.tpk-turn:focus-visible {
+  outline: 3px solid var(--tpk-paper);
+  outline-offset: 2px;
+}
+.tpk-side {
+  flex: none;
+  max-height: 24%;
+  overflow: hidden auto;
+  padding: 0 6px env(safe-area-inset-bottom);
+  background: var(--tpk-paper);
+}
+.tpk-left {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Drawn small ───────────────────────────────────────────────────────── */
+.tpk-mini {
+  position: absolute;
+  left: 4%;
+  bottom: 0;
+  width: 92%;
+  height: 62%;
+}
+.tpk-mini g {
+  transition:
+    transform 500ms cubic-bezier(0.5, 0, 0.3, 1),
+    opacity 400ms;
+}
+.tpk-mini .is-gone {
+  opacity: 0;
+  transform: translateY(-1.4px);
+}
+.tpk-mini path {
+  stroke-width: 0;
+  transition: fill 500ms;
+}
+.tpk-mini .is-lit {
+  fill: var(--tpk-shade);
+}
+.tpk-mini .is-edge {
+  fill: var(--tpk-shade-2);
+}
+.tpk-mini .is-free .is-lit {
+  fill: var(--lit);
+}
+.tpk-mini .is-free .is-edge {
+  fill: var(--edge);
+}
+.tpk-mini .is-snow {
+  fill: #fff;
+}
+
+/* ── The TV ────────────────────────────────────────────────────────────── */
+.tpk-tv {
+  --u: calc(min(var(--vh, 1vh) * 100, var(--vw, 1vw) * 56.25) / 100);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  background: var(--tpk-ground);
+}
+.tpk-views {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 4px;
+  grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr));
+}
+.tpk-view {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.tpk-view .tpk-sky {
+  flex: 1;
+  min-height: 0;
+}
+.tpk-view footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  background: var(--tpk-ground);
+  color: var(--tpk-paper);
+}
+.tpk-view__who {
+  position: relative;
+  flex: none;
+}
+.tpk-view__name {
+  min-width: 0;
+  flex: 1;
+}
+.tpk-view__name b,
+.tpk-view__name small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tpk-view__name b {
+  font-size: 1.15em;
+}
+.tpk-view__name small {
+  font-size: 0.85em;
+  color: #c8cdea;
+}
+.tpk-view strong {
+  font: 900 2.4em/1 var(--font-plaque);
+  font-variant-numeric: tabular-nums;
+}
+.tpk-tv .tpk-view footer {
+  font-size: calc(2.7 * var(--u));
+}
+.tpk-tv__call {
+  position: absolute;
+  top: calc(2 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: calc(3 * var(--u));
+}
+.tpk-tv__call .jr-call {
+  margin: 0;
+  padding: 0.3em 0.8em;
+  background: var(--tpk-ground);
+  color: var(--tpk-paper);
+}
+.tpk-watch .tpk-views {
+  grid-template: none;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-auto-rows: minmax(150px, 1fr);
+  overflow: hidden auto;
+}
+.tpk-watch .jr-call {
+  color: var(--tpk-paper);
+  text-align: center;
+}
+
+/* ── The end ───────────────────────────────────────────────────────────── */
+.tpk-reveal {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.tpk-reveal h3 {
+  margin: 0 0 6px;
+  color: var(--text, inherit);
+  font: 900 24px/1 var(--font-plaque);
+}
+.tpk-reveal li > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 4px;
+}
+.tpk-reveal figure {
+  margin: 0;
+}
+.tpk-reveal .tpk-sky {
+  aspect-ratio: 1;
+}
+.tpk-reveal figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 9px;
+  background: var(--tpk-ground);
+  color: var(--tpk-paper);
+}
+.tpk-reveal figcaption b {
+  font: 900 26px/1 var(--font-plaque);
+}
+.tpk-reveal--tv li > div {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+@media (prefers-reduced-motion: reduce) {
+  .tpk *,
+  .tpk *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

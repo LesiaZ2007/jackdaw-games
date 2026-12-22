@@ -28,7 +28,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .snd {
     --snd-paper: #0b141b;
-    --snd-land: #57491f;
+    --snd-land: #4a3f1c;
     --snd-land-2: #8b7638;
     --snd-shallow: #17465c;
     --snd-shoal: #112f40;
@@ -44,7 +44,7 @@
 }
 :root[data-theme='dark'] .snd {
   --snd-paper: #0b141b;
-  --snd-land: #57491f;
+  --snd-land: #4a3f1c;
   --snd-land-2: #8b7638;
   --snd-shallow: #17465c;
   --snd-shoal: #112f40;
@@ -191,18 +191,6 @@
 .snd-rose path {
   fill: var(--snd-mark);
 }
-.snd-wash {
-  fill: var(--snd-land);
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  animation: snd-ebb 420ms cubic-bezier(0.5, 0, 0.5, 1) both;
-}
-@keyframes snd-ebb {
-  to {
-    transform: scale(0);
-  }
-}
-
 /* ── Squares ───────────────────────────────────────────────────────────── */
 .snd-grid {
   position: absolute;
@@ -256,8 +244,10 @@ span.snd-cell {
 }
 .snd-num {
   font: 700 calc(var(--c) * 0.56) / 1 var(--type);
+  /* a thin edge of clear water, so a number reads over any band */
+  -webkit-text-stroke: calc(var(--c) * 0.1) var(--snd-deep);
+  paint-order: stroke;
   animation: snd-in 240ms var(--ease-out) backwards;
-  animation-delay: calc(var(--wait, 0ms) + 200ms);
 }
 .snd-num.is-1 {
   color: var(--snd-blue);
@@ -335,7 +325,8 @@ span.snd-cell {
   --c: 32px;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin: 10px 12px;
+  width: min(440px, calc(100% - 24px));
+  margin: 10px auto;
   border: 1.5px solid var(--snd-ink);
 }
 .snd-tools button {
@@ -524,7 +515,7 @@ span.snd-cell {
   gap: calc(22 * var(--s));
 }
 .snd-reveal--tv {
-  --s: calc(0.14 * var(--vh, 1vh));
+  --s: calc(0.11 * var(--vh, 1vh));
 }
 .snd-reveal li {
   display: grid;

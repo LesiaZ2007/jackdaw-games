@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useMemo, type CSSProperties, type ReactNode } from 'react';
 
 /**
  * The chart itself, drawn from which squares are still covered. Covered squares are land and the
@@ -116,7 +116,6 @@ export function Chart({
   covered,
   rose,
   turned,
-  wash,
   children,
   label,
 }: {
@@ -126,8 +125,6 @@ export function Chart({
   rose?: number;
   /** Lying on its side, for a wide screen: columns become rows. */
   turned?: boolean;
-  /** Squares the water has just reached, and how long after the tap it gets to each. */
-  wash?: { cell: number; delay: number }[];
   children?: ReactNode;
   label?: string;
 }) {
@@ -138,7 +135,11 @@ export function Chart({
     const y = Math.floor(i / cols);
     return turned ? [y, x] : [x, y];
   };
-  const land = coast((x, y) => covered[turned ? x * cols + y : y * cols + x]!, w, h);
+  // The clock redraws this twice a second; the shore only when it has moved.
+  const land = useMemo(
+    () => coast((x, y) => covered[turned ? x * cols + y : y * cols + x]!, w, h),
+    [covered, turned, cols, w, h],
+  );
   const [rx, ry] = at(rose ?? 0);
   return (
     <div
@@ -154,21 +155,6 @@ export function Chart({
         <path className="snd-line" d={land} strokeWidth=".53" />
         <path className="snd-shallow" d={land} strokeWidth=".48" />
         <path className="snd-land" d={land} />
-        {wash?.map(({ cell, delay }) => {
-          const [x, y] = at(cell);
-          return (
-            <rect
-              key={cell}
-              className="snd-wash"
-              x={x - 0.06}
-              y={y - 0.06}
-              width="1.12"
-              height="1.12"
-              rx=".3"
-              style={{ animationDelay: `${delay}ms` }}
-            />
-          );
-        })}
       </svg>
       {children}
     </div>

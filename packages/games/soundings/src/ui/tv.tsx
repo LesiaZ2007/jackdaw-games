@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import { memo, type CSSProperties } from 'react';
 import type { Reaction } from '@jackdaw/engine';
 import {
   clockMs,
@@ -19,7 +19,7 @@ import './soundings.css';
 
 const LONG = 40;
 /** A headland for one channel, its shore different for every seat. */
-function Headland({ seat }: { seat: number }) {
+const Headland = memo(function Headland({ seat }: { seat: number }) {
   const rows = 6;
   const edge = Array.from({ length: rows }, (_, y) =>
     Math.round(1.6 + 1.5 * Math.sin(seat * 2.3 + y * 1.7)),
@@ -39,7 +39,7 @@ function Headland({ seat }: { seat: number }) {
       <path className="snd-land" d={d} />
     </svg>
   );
-}
+});
 
 /** Everyone's channel: the land draws back as they chart, and their ship follows. */
 function Channels({
@@ -80,9 +80,13 @@ function Channels({
               <span>
                 {done
                   ? `${place(order.indexOf(id))}, ${clockMs(tookOf(t.run, id))}`
-                  : `${t.run.count > 1 ? `${boardOf(t.run, id) + 1} of ${t.run.count}` : `${Math.floor(at * 100)}%`}`}
+                  : `${t.run.count > 1 ? `${boardOf(t.run, id) + 1} of ${t.run.count}, ` : ''}${Math.floor((open / of) * 100)}%`}
               </span>
-              <span className="snd-hulls" role="img" aria-label={`${HULLS - hits} hulls left`}>
+              <span
+                className="snd-hulls"
+                role="img"
+                aria-label={`${plural(HULLS - hits, 'hull')} left`}
+              >
                 {Array.from({ length: HULLS }, (_, i) => (
                   <Ship key={i} sunk={i >= HULLS - hits} />
                 ))}

@@ -1,0 +1,474 @@
+/*
+ * Whereabouts: an airline's route map in two inks. The sea is vermilion, the land is bare paper, and
+ * everything else is black. In the dark it's the night flight. All the game's colors are here.
+ */
+.wha {
+  --wha-sea: #ee4b2b;
+  --wha-land: #ffe3d0;
+  --wha-ink: #1b1210;
+  --wha-paper: #fff6ee;
+  --ink: var(--wha-ink);
+  --ink-2: #5a4640;
+  --rule: #1b121033;
+  color: var(--wha-ink);
+  font-family: var(--font-body);
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .wha {
+    --wha-sea: #2a0f12;
+    --wha-land: #b03a24;
+    --wha-ink: #ffe9da;
+    --wha-paper: #170809;
+    --ink-2: #d9b5a5;
+    --rule: #ffe9da33;
+  }
+}
+:root[data-theme='dark'] .wha {
+  --wha-sea: #2a0f12;
+  --wha-land: #b03a24;
+  --wha-ink: #ffe9da;
+  --wha-paper: #170809;
+  --ink-2: #d9b5a5;
+  --rule: #ffe9da33;
+}
+.wha--phone,
+.wha-tv {
+  container: wha / size;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--wha-sea);
+}
+.wha--phone {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+
+/* ── The map ───────────────────────────────────────────────────────────── */
+.wha-map {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  outline: none;
+}
+.wha--phone .wha-map {
+  grid-row: 2;
+}
+.wha-map.is-open {
+  cursor: crosshair;
+}
+.wha-map:focus-visible {
+  box-shadow: inset 0 0 0 4px var(--wha-ink);
+}
+.wha-world,
+.wha-routes {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.wha-land {
+  fill: var(--wha-land);
+}
+.wha-lake {
+  fill: var(--wha-sea);
+}
+.wha-border {
+  fill: none;
+  stroke: var(--wha-sea);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.wha-zoom {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  cursor: default;
+}
+.wha-zoom button {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: var(--wha-ink);
+  color: var(--wha-paper);
+  font: 700 26px/1 var(--font-body);
+  cursor: pointer;
+}
+.wha-zoom button + button {
+  margin-top: 2px;
+}
+.wha-zoom button:focus-visible,
+.wha-go:focus-visible {
+  outline: 3px solid var(--wha-ink);
+  outline-offset: 3px;
+}
+
+/* The pin: its latitude and longitude, drawn right across the map */
+.wha-cross {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font: 800 15px/1 var(--font-plaque);
+  letter-spacing: 0.03em;
+}
+.wha-cross i {
+  position: absolute;
+  background: var(--wha-ink);
+}
+.wha-cross i:nth-child(1) {
+  left: 0;
+  right: 0;
+  top: calc(var(--y) - 1px);
+  height: 2px;
+}
+.wha-cross i:nth-child(2) {
+  top: 0;
+  bottom: 0;
+  left: calc(var(--x) - 1px);
+  width: 2px;
+}
+.wha-cross b {
+  position: absolute;
+  left: calc(var(--x) - 11px);
+  top: calc(var(--y) - 11px);
+  width: 22px;
+  height: 22px;
+  border: 6px solid var(--wha-ink);
+  border-radius: 50%;
+  background: var(--wha-paper);
+}
+.wha-cross span {
+  position: absolute;
+  padding: 3px 5px;
+  background: var(--wha-ink);
+  color: var(--wha-paper);
+}
+.wha-cross span:nth-of-type(1) {
+  left: 0;
+  top: calc(var(--y) - 10px);
+}
+.wha-cross span:nth-of-type(2) {
+  top: 0;
+  left: calc(var(--x) - 18px);
+}
+/* ── Routes ────────────────────────────────────────────────────────────── */
+.wha-routes path {
+  fill: none;
+  stroke: var(--wha-ink);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: wha-fly 1100ms cubic-bezier(0.5, 0, 0.2, 1) backwards;
+  animation-delay: calc(500ms + var(--i) * 500ms);
+}
+.wha-routes path.is-me {
+  stroke-width: 4;
+}
+@keyframes wha-fly {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.wha-who {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+}
+.wha-place {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.wha-place i {
+  --d: 26px;
+  position: absolute;
+  left: calc(var(--d) / -2);
+  top: calc(var(--d) / -2);
+  width: var(--d);
+  height: var(--d);
+  border: calc(var(--d) * 0.27) solid var(--wha-ink);
+  border-radius: 50%;
+  background: var(--wha-paper);
+  animation: wha-land 420ms cubic-bezier(0.2, 1.6, 0.4, 1) 300ms backwards;
+}
+.wha-tv .wha-place i {
+  --d: 40px;
+}
+@keyframes wha-land {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* ── The question ──────────────────────────────────────────────────────── */
+.wha-ask {
+  container-type: inline-size;
+  position: relative;
+  grid-row: 1;
+  display: grid;
+  gap: 2px;
+  padding: 8px 14px 10px;
+  background: var(--wha-paper);
+}
+.wha-ask p {
+  margin: 0;
+  display: flex;
+  gap: 14px;
+  font: 700 16px/1.2 var(--font-body);
+}
+.wha-name {
+  --h: min(calc(168cqw / var(--len)), 84px, calc(112px / var(--lines)));
+  display: block;
+  font: 900 var(--h) / 0.9 var(--font-plaque);
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+}
+.wha-name span {
+  display: block;
+  white-space: nowrap;
+}
+.wha-ask em {
+  min-height: 1.2em;
+  font: 700 18px/1.2 var(--font-body);
+}
+/* The time left hangs off the panel onto the map */
+.wha-clock {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  top: 100%;
+  min-width: 2.1em;
+  padding: 5px 8px 7px;
+  text-align: center;
+  background: var(--wha-ink);
+  color: var(--wha-paper);
+  font: 900 32px/0.9 var(--font-plaque);
+  font-variant-numeric: tabular-nums;
+}
+.wha-ask::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--wha-ink);
+}
+.wha-clock.is-short {
+  background: var(--wha-paper);
+  color: var(--wha-ink);
+  animation: wha-tick 1s infinite;
+  transform-origin: 100% 0;
+}
+@keyframes wha-tick {
+  15% {
+    transform: scale(1.25);
+  }
+}
+
+/* ── Below the map ─────────────────────────────────────────────────────── */
+.wha-foot {
+  grid-row: 3;
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+  background: var(--wha-paper);
+  border-top: 4px solid var(--wha-ink);
+}
+.wha-go {
+  appearance: none;
+  min-height: 54px;
+  border: 0;
+  background: var(--wha-ink);
+  color: var(--wha-paper);
+  font: 900 26px/1 var(--font-plaque);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.wha-go:disabled {
+  background: none;
+  color: var(--wha-ink);
+  box-shadow: inset 0 0 0 3px var(--wha-ink);
+  cursor: default;
+}
+.wha-off {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font: 700 17px/1.2 var(--font-body);
+}
+.wha-off b,
+.wha-off strong {
+  font: 900 40px/0.9 var(--font-plaque);
+  white-space: nowrap;
+}
+.wha-off span {
+  flex: 1;
+}
+.wha-best {
+  margin: 0;
+  font: 500 17px/1.2 var(--font-body);
+}
+
+/* ── Everyone ──────────────────────────────────────────────────────────── */
+.wha-table {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 700 17px/1.1 var(--font-body);
+}
+.wha-table li {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.22em 0.7em;
+  background: var(--wha-paper);
+}
+.wha-table li + li {
+  border-top: 2px solid var(--wha-ink);
+}
+.wha-table li.is-in {
+  background: var(--wha-ink);
+  color: var(--wha-paper);
+}
+.wha-table__who {
+  position: relative;
+  display: grid;
+}
+.wha-table b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wha-table strong {
+  min-width: 2.6em;
+  text-align: right;
+  font: 900 1.5em/1 var(--font-plaque);
+  font-variant-numeric: tabular-nums;
+}
+.wha-watch .wha-table {
+  grid-row: 3;
+  max-height: 34cqh;
+  overflow: hidden auto;
+}
+
+/* ── TV ────────────────────────────────────────────────────────────────── */
+.wha-tv {
+  --u: var(--vh, 1vh);
+}
+.wha-tv .wha-map {
+  position: absolute;
+  inset: 0;
+}
+.wha-tv .wha-ask {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  container-type: normal;
+  width: fit-content;
+  min-width: calc(48 * var(--u));
+  padding: calc(2 * var(--u)) calc(3 * var(--u)) calc(2.4 * var(--u));
+}
+.wha-tv .wha-ask::after {
+  inset: 0 0 auto;
+  height: calc(0.8 * var(--u));
+}
+.wha-tv .wha-ask p,
+.wha-tv .wha-ask em {
+  font-size: calc(3.4 * var(--u));
+}
+.wha-tv .wha-name {
+  --h: min(
+    calc(190 * var(--u) / var(--len)),
+    calc(17 * var(--u)),
+    calc(25 * var(--u) / var(--lines))
+  );
+}
+.wha-tv .wha-clock {
+  inset: auto 0 100% auto;
+  font-size: calc(9 * var(--u));
+}
+.wha-tv .wha-table {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: calc(54 * var(--u));
+  font-size: calc(3 * var(--u));
+}
+.wha-tv .wha-table:has(li:nth-child(11)) {
+  font-size: calc(2.3 * var(--u));
+}
+
+/* ── Results ───────────────────────────────────────────────────────────── */
+.wha-reveal {
+  --s: 1px;
+  margin: 0;
+  padding: calc(8 * var(--s)) calc(16 * var(--s));
+  list-style: none;
+  background: var(--wha-paper);
+}
+.wha-reveal--tv {
+  --s: calc(0.14 * var(--vh, 1vh));
+}
+.wha-reveal li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 calc(10 * var(--s));
+  padding: calc(8 * var(--s)) 0;
+  font: 500 calc(16 * var(--s)) / 1.2 var(--font-body);
+}
+.wha-reveal li + li {
+  border-top: calc(2 * var(--s)) solid var(--wha-ink);
+}
+.wha-reveal b {
+  font: 900 calc(26 * var(--s)) / 0.95 var(--font-plaque);
+  text-transform: uppercase;
+}
+.wha-reveal li > span:nth-child(2) {
+  grid-row: 2;
+}
+.wha-reveal__best {
+  grid-area: 1 / 2 / 3 / 3;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(7 * var(--s));
+  font: 800 calc(24 * var(--s)) / 1 var(--font-plaque);
+}
+
+/* A wide screen gives the whole of it to the map, with the words standing on it */
+@container wha (min-width: 760px) and (orientation: landscape) {
+  .wha--phone > .wha-map {
+    grid-row: 1 / 4;
+    grid-column: 1;
+  }
+  .wha--phone > .wha-ask,
+  .wha--phone > .wha-foot {
+    grid-column: 1;
+    width: min(420px, 46cqw);
+    z-index: 1;
+  }
+  .wha--phone > .wha-ask {
+    align-self: start;
+    grid-row: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wha *,
+  .wha *::before,
+  .wha *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+}

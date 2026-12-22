@@ -237,6 +237,14 @@ export const GLYPHS: Record<string, ReactNode> = {
       <path d="M20 36l8-20 8 20M23 29h10" />
     </g>
   ),
+  /** Two routes flown to one place (Whereabouts). */
+  route: (
+    <g {...stroke(3.4)}>
+      <path d="M10 46C16 22 30 14 43 20M53 52C56 40 54 31 49 25" />
+      <circle cx="46" cy="21" r="5" />
+      <path d="M10 46h.1M53 52h.1" strokeWidth="8" />
+    </g>
+  ),
   /** The chart's mark for danger, off a coast (Soundings). */
   sounding: (
     <g {...stroke(3.4)}>

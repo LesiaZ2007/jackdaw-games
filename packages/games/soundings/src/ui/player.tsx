@@ -10,7 +10,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { clockMs, useMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
-import { finished, pointsOf, ranking, tookOf } from '@jackdaw/race';
+import { finished, plural, pointsOf, ranking, tookOf } from '@jackdaw/race';
 import { LastCall, Lanes, LaterVerdict, place, useTick } from '@jackdaw/race/ui';
 import { around } from '../field';
 import { HULLS, MAX_OPEN, type SoundingsAction, type SoundingsPlayerView } from '../rules';
@@ -50,6 +50,9 @@ function useMarks(key: string): [ReadonlySet<number>, (cells: number[], on: bool
   return [held.marks, set];
 }
 
+/** Milliseconds, for telling a tap from the end of a hold. */
+const ticks = () => performance.now();
+
 /** True while the chart would be bigger lying on its side. */
 function useWide(cols: number, rows: number) {
   const ref = useRef<HTMLDivElement>(null);
@@ -64,6 +67,32 @@ function useWide(cols: number, rows: number) {
     return () => seen.disconnect();
   }, [cols, rows]);
   return [ref, wide] as const;
+}
+
+/**
+ * The land as drawn: when squares open, the shore draws back ring by ring from the last tap. Land
+ * never comes back within a chart, and a new chart starts as it is.
+ */
+function useTide(land: boolean[], key: number, from: number, cols: number): boolean[] {
+  const [shown, setShown] = useState({ key, land });
+  if (shown.key !== key) setShown({ key, land });
+  const now = useRef(shown);
+  useEffect(() => {
+    now.current = shown;
+  });
+  useEffect(() => {
+    const far = (i: number) =>
+      Math.hypot((i % cols) - (from % cols), Math.floor(i / cols) - Math.floor(from / cols));
+    let ring = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 99 : 0.6;
+    const t = setInterval(() => {
+      const next = land.map((on, i) => on || (now.current.land[i]! && far(i) > ring));
+      if (next.some((on, i) => on !== now.current.land[i])) setShown({ key, land: next });
+      if (!next.some((on, i) => on && !land[i])) clearInterval(t);
+      ring += 0.8;
+    }, 45);
+    return () => clearInterval(t);
+  }, [land, key, from, cols]);
+  return shown.key === key ? shown.land : land;
 }
 
 export const PlayerScreen: GameUi['PlayerScreen'] = ({
@@ -99,29 +128,49 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   // Quick taps go together: one request opens everything tapped while the last one was away.
   const queue = useRef<{ board: number; cells: number[] }>({ board: 0, cells: [] });
   const busy = useRef(false);
+  const latest = useRef(v);
+  useEffect(() => {
+    latest.current = v;
+  });
   const [waiting, setWaiting] = useState<number[]>([]);
   const [last, setLast] = useState(chart.start);
-  const flush = useCallback(async () => {
+  const flush = async () => {
     if (busy.current) return;
     busy.current = true;
-    while (queue.current.cells.length) {
-      const { board, cells } = queue.current;
-      queue.current = { board, cells: cells.slice(MAX_OPEN) };
-      await sendAction({
-        type: 'open',
-        board,
-        cells: cells.slice(0, MAX_OPEN),
-      } satisfies SoundingsAction);
+    const hits = v.chart?.hits.length ?? 0;
+    try {
+      for (;;) {
+        // Anything tapped before the news of a mine, or already open by now, is dropped.
+        const { chart: c, board: at } = latest.current;
+        const q = queue.current;
+        const cells =
+          c && q.board === at && c.hits.length === hits
+            ? q.cells.filter((i) => c.cells[i] === null)
+            : [];
+        queue.current = { board: q.board, cells: cells.slice(MAX_OPEN) };
+        if (!cells.length) break;
+        const sent = await sendAction({
+          type: 'open',
+          board: q.board,
+          cells: cells.slice(0, MAX_OPEN),
+        } satisfies SoundingsAction);
+        // The view arrives with the answer; let it render before looking at it.
+        await new Promise((r) => setTimeout(r, 0));
+        if (!sent) break;
+      }
+    } finally {
+      queue.current = { board: 0, cells: [] };
+      busy.current = false;
+      setWaiting([]);
     }
-    busy.current = false;
-    setWaiting([]);
-  }, [sendAction]);
+  };
   const open = (cells: number[]) => {
-    const fresh = cells.filter((c) => chart.cells[c] === null && !marks.has(c));
+    const fresh = cells.filter(
+      (c) => chart.cells[c] === null && !marks.has(c) && !waiting.includes(c),
+    );
     if (!live || !fresh.length) return;
     const q = queue.current;
-    const before = q.board === board ? q.cells : [];
-    queue.current = { board, cells: [...before, ...fresh.filter((c) => !before.includes(c))] };
+    queue.current = { board, cells: [...(q.board === board ? q.cells : []), ...fresh] };
     setWaiting((w) => [...w, ...fresh]);
     setLast(fresh[0]!);
     void flush();
@@ -144,35 +193,41 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     }
   };
 
-  // What the water has just reached, for the shore to draw back from the tap outward.
-  const shown = useMemo(() => chart.cells.map((c) => c !== null), [chart.cells]);
-  const [held, setHeld] = useState({ board, shown });
-  const [wash, setWash] = useState<{ cell: number; delay: number }[]>([]);
-  if (held.shown !== shown) {
-    setHeld({ board, shown });
-    if (held.board === board) {
-      const far = (i: number) =>
-        Math.hypot(
-          (i % chart.cols) - (last % chart.cols),
-          Math.floor(i / chart.cols) - Math.floor(last / chart.cols),
-        );
-      const fresh = shown.flatMap((on, i) =>
-        on && !held.shown[i] && chart.cells[i]! >= 0
-          ? [{ cell: i, delay: Math.round(far(i) * 45) }]
-          : [],
-      );
-      if (fresh.length) setWash(fresh);
-    } else setWash([]);
-  }
-  const delay = new Map(wash.map((w) => [w.cell, w.delay]));
+  const land = useTide(
+    useMemo(
+      () => chart.cells.map((n, i) => n === null || (n < 0 && !chart.hits.includes(i))),
+      [chart.cells, chart.hits],
+    ),
+    board,
+    last,
+    chart.cols,
+  );
 
   // A long press marks, whichever tool is in hand.
-  const press = useRef<{ timer: ReturnType<typeof setTimeout>; done: boolean } | null>(null);
-  const lift = () => press.current && clearTimeout(press.current.timer);
+  const press = useRef<{ x: number; y: number; timer: ReturnType<typeof setTimeout> } | null>(null);
+  /** When a hold or right click last marked something, so the click that follows does nothing. */
+  const held = useRef(0);
+  const lift = () => {
+    if (press.current) clearTimeout(press.current.timer);
+    press.current = null;
+  };
+  useEffect(() => lift, [board]);
+  const hold = (cell: number) => {
+    lift();
+    if (ticks() - held.current < 500) return;
+    held.current = ticks();
+    flip(cell);
+  };
 
   const [cursor, setCursor] = useState(chart.start);
+  const [cursorBoard, setCursorBoard] = useState(board);
+  if (cursorBoard !== board) {
+    setCursorBoard(board);
+    setCursor(chart.start);
+  }
   const grid = useRef<HTMLDivElement>(null);
   const keys = (e: KeyboardEvent) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[
       e.key
     ];
@@ -199,39 +254,39 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         type="button"
         data-cell={i}
         tabIndex={i === cursor ? 0 : -1}
-        className={`snd-cell${n === null ? ' is-land' : ''}${waiting.includes(i) && n === null ? ' is-waiting' : ''}${hit ? ' is-hit' : ''}`}
-        style={
-          {
-            gridArea: wide ? `${x + 1} / ${y + 1}` : `${y + 1} / ${x + 1}`,
-            '--wait': `${delay.get(i) ?? 0}ms`,
-          } as CSSProperties
-        }
-        aria-label={`Row ${y + 1}, column ${x + 1}: ${n === null ? (marked ? 'marked' : 'covered') : n < 0 ? 'mine' : n === 0 ? 'open water' : n}`}
-        onClick={() => {
+        className={`snd-cell${n === null || (land[i] && n >= 0) ? ' is-land' : ''}${waiting.includes(i) && n === null ? ' is-waiting' : ''}${hit ? ' is-hit' : ''}`}
+        style={{ gridArea: wide ? `${x + 1} / ${y + 1}` : `${y + 1} / ${x + 1}` }}
+        aria-label={`Row ${(wide ? x : y) + 1}, column ${(wide ? y : x) + 1}: ${n === null ? (marked ? 'marked' : 'covered') : n < 0 ? 'mine' : n === 0 ? 'open water' : n}`}
+        onClick={(e) => {
           setCursor(i);
-          if (press.current?.done) press.current = null;
-          else tap(i);
+          // A press from the keyboard has no pointer behind it (detail 0) and always counts.
+          if (e.detail === 0 || ticks() - held.current > 700) tap(i);
         }}
         onPointerDown={(e) => {
           lift();
-          press.current = null;
           if (e.button !== 0 || n !== null) return;
-          const p = { timer: setTimeout(() => ((p.done = true), flip(i)), 380), done: false };
-          press.current = p;
+          press.current = {
+            x: e.clientX,
+            y: e.clientY,
+            timer: setTimeout(() => hold(i), 380),
+          };
+        }}
+        onPointerMove={(e) => {
+          const p = press.current;
+          if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) lift();
         }}
         onPointerUp={lift}
-        onPointerLeave={lift}
         onPointerCancel={lift}
         onContextMenu={(e) => {
           e.preventDefault();
-          if (!press.current?.done) flip(i);
+          hold(i);
         }}
       >
         {marked ? (
           <Danger />
         ) : n === -1 ? (
           <Mine />
-        ) : n ? (
+        ) : n && !land[i] ? (
           <span className={`snd-num is-${Math.min(n, 4)}`}>{n}</span>
         ) : null}
       </button>
@@ -245,7 +300,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           <span
             className="snd-hulls"
             role="img"
-            aria-label={`${HULLS - chart.hits.length} hulls left`}
+            aria-label={`${plural(HULLS - chart.hits.length, 'hull')} left`}
           >
             {Array.from({ length: HULLS }, (_, i) => (
               <Ship key={i} sunk={i >= HULLS - chart.hits.length} />
@@ -281,8 +336,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               rows={chart.rows}
               turned={wide}
               rose={chart.start}
-              covered={chart.cells.map((n, i) => n === null || (n < 0 && !chart.hits.includes(i)))}
-              wash={wash}
+              covered={land}
               label="The chart"
             >
               <div className="snd-grid">{cells}</div>
@@ -314,11 +368,16 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               now={now}
               reactions={reactions}
               extra={(id) => {
-                const p = v.progress[id]!;
+                // Your own lane stays with the chart on show.
+                const p =
+                  closing && id === v.me && v.last
+                    ? { hits: v.last.hits.length, open: v.last.won ? 1 : 0, of: 1 }
+                    : v.progress[id]!;
+                if (!p.open) return <span className="snd-pct">Sunk</span>;
                 return (
                   <span className="snd-pct">
                     {p.hits > 0 && (
-                      <span aria-label={`${p.hits} mines hit`}>
+                      <span aria-label={`${plural(p.hits, 'mine')} hit`}>
                         <Mine />
                         {p.hits}
                       </span>

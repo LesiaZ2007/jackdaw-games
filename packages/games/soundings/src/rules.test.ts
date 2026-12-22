@@ -1,6 +1,16 @@
 import { createRng } from '@jackdaw/engine';
 import { describe, expect, it } from 'vitest';
-import { around, deduce, depths, makeField, SIZES, spread, stuck, type SizeName } from './field';
+import {
+  around,
+  deduce,
+  depths,
+  makeField,
+  MOST_GIVEN,
+  SIZES,
+  spread,
+  stuck,
+  type SizeName,
+} from './field';
 import { HULLS, pointsFor, soundings, type SoundingsReveal, type SoundingsState } from './rules';
 
 const rng = createRng(7);
@@ -36,6 +46,9 @@ describe('the field', () => {
         expect(new Set(f.mines).size).toBe(SIZES[name].mines);
         expect(depths(SIZES[name], f)[f.start]).toBe(0);
         expect(stuck(SIZES[name], f)).toBe(0);
+        const water = SIZES[name].cols * SIZES[name].rows - SIZES[name].mines;
+        const given = spread(SIZES[name], depths(SIZES[name], f), new Set(), f.start).length;
+        expect(given / water).toBeLessThanOrEqual(MOST_GIVEN);
       }
     }
   });

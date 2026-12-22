@@ -21,6 +21,9 @@ export interface Field {
   start: number;
 }
 
+/** The most of the water a chart may start with open. */
+export const MOST_GIVEN = 0.4;
+
 const near = new Map<string, number[][]>();
 /** The squares around each square. */
 export function around({ cols, rows }: Pick<Size, 'cols' | 'rows'>): number[][] {
@@ -143,7 +146,8 @@ export function makeField(size: Size, rand: () => number): Field {
   const total = size.cols * size.rows;
   let best: Field | null = null;
   let least = Infinity;
-  for (let tries = 0; tries < 900 && least > 0; tries++) {
+  // A few milliseconds in practice. The limit only guards against a size no field could satisfy.
+  for (let tries = 0; tries < 20_000 && least > 0; tries++) {
     const x = 1 + Math.floor(rand() * (size.cols - 2));
     const y = 1 + Math.floor(rand() * (size.rows - 2));
     const start = y * size.cols + x;
@@ -156,7 +160,7 @@ export function makeField(size: Size, rand: () => number): Field {
     const field = { start, mines: pool.slice(0, size.mines).sort((a, b) => a - b) };
     // An opening that gives away half the chart leaves nothing to work out.
     const given = spread(size, depths(size, field), new Set(), start).length;
-    if (best && given > (total - size.mines) * 0.36) continue;
+    if (given > (total - size.mines) * MOST_GIVEN) continue;
     const left = stuck(size, field);
     if (left < least) [best, least] = [field, left];
   }

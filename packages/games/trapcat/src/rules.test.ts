@@ -153,7 +153,7 @@ describe('rules and validation', () => {
     expect(moves(afterPlace)).toBe(1);
   });
 
-  it('uses singular wall wording in summary when trapped or escaped after 1 wall', () => {
+  it('uses singular stone wording in summary when trapped or escaped after 1 stone', () => {
     const s = start(1, { mode: 'together' });
     const partial = trapcat.partialResult!(s);
     expect(partial).toBeNull();
@@ -175,7 +175,7 @@ describe('rules and validation', () => {
     };
     const done = act(oneLeft, 'a', { type: 'place', at: ring[5]!, ply: 0 });
     expect(done.done).toBe(true);
-    expect(trapcat.getResult(done)?.summary).toBe('Trapped after 1 wall');
+    expect(trapcat.getResult(done)?.summary).toBe('Trapped after 1 stone');
   });
 });
 

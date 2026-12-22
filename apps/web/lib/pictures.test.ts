@@ -15,5 +15,12 @@ describe('game page pictures', () => {
       const missing = named.filter((src) => !existsSync(join(root, 'apps/web/public', src)));
       expect(missing).toEqual([]);
     });
+    it(`${id} shows the pictures it has`, () => {
+      const ui = readFileSync(file, 'utf8');
+      const unused = ['phone', 'desktop']
+        .map((k) => `/games/${id}/${k}.webp`)
+        .filter((src) => existsSync(join(root, 'apps/web/public', src)) && !ui.includes(src));
+      expect(unused).toEqual([]);
+    });
   }
 });

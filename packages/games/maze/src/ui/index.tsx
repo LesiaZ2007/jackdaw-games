@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import type { MazeTableView } from '../rules';
 import { POWER_INFO } from './info';
@@ -19,6 +20,7 @@ const power = (k: keyof typeof POWER_INFO) => ({
 
 /** Pac Man: chomp the maze, dodge the ghosts, jinx your friends. Its lobby is an arcade attract screen. */
 export const mazeUi: GameUi = {
+  helper,
   art: { band: 'tenne', field: 'checky', glyph: 'chomper' },
   about: {
     description:

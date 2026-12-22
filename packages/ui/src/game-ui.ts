@@ -53,9 +53,27 @@ export interface ScreenPlayer {
   bot?: boolean;
 }
 
+/**
+ * The optional helper for someone's first time: a short tour of the screen, then one plain line
+ * about what they can do right now. The platform draws it and remembers each device's choice; a
+ * game only supplies the words. Nothing here may use hidden information: `now` gets exactly what
+ * the player's own screen gets.
+ */
+export interface GameHelper {
+  /** The goal in one plain sentence. */
+  goal: string;
+  /** Three to five steps. `at` is a CSS selector on the player's screen for the part it's about. */
+  steps: { text: string; at?: string }[];
+  /** What this player can do now, in one short sentence, or null for nothing to say. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  now?: (view: any, me: string, tableView: any) => string | null;
+}
+
 export interface GameUi {
   art: GameArt;
   about: GameAbout;
+  /** Optional: help for someone playing this for the first time. */
+  helper?: GameHelper;
   /**
    * Optional: the game's own default look, used instead of Jackdaw's day and dark ('light' is
    * Avalon's Parchment). Each player can switch it on their device with `setGameLook`; the

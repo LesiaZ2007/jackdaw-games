@@ -45,6 +45,11 @@ import { meta as soundings } from '@jackdaw/game-soundings/meta';
 import { meta as whereabouts } from '@jackdaw/game-whereabouts/meta';
 import { meta as keystone } from '@jackdaw/game-keystone/meta';
 import { meta as peaks } from '@jackdaw/game-peaks/meta';
+import { meta as gofish } from '@jackdaw/game-gofish/meta';
+import { meta as pyramid } from '@jackdaw/game-pyramid/meta';
+import { meta as landlord } from '@jackdaw/game-landlord/meta';
+import { meta as blocks4 } from '@jackdaw/game-blocks4/meta';
+import { meta as mahjong } from '@jackdaw/game-mahjong/meta';
 import type { Field, GameArt, Heraldic } from '@jackdaw/ui';
 
 /**
@@ -148,6 +153,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   fandango: ['Plays like', 'LinkedIn’s Tango'],
   fictionary: ['', 'Bluff your friends'],
   fours: ['Plays like', 'Connections'],
+  gofish: ['', 'Ask or go fish'],
   hearts: ['', 'Shoot the moon'],
   chess: ['', 'Checkmate'],
   go: ['', 'Surround and capture'],
@@ -158,6 +164,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   ultimate: ['', 'Nine boards in one'],
   yacht: ['Plays like', 'Yahtzee'],
   blackjack: ['Also known as', '21'],
+  blocks4: ['Plays like', 'Blokus'],
   dominoes: ['', 'Match the ends'],
   trapcat: ['', 'Close every escape'],
   pairs: ['Plays like', 'Memory'],
@@ -165,11 +172,14 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   fourrow: ['Plays like', 'Connect Four'],
   inkling: ['Plays like', 'Wordle'],
   kings: ['Plays like', 'LinkedIn’s Queens'],
+  landlord: ['Plays like', 'Dou Dizhu'],
   mafia: ['Includes', 'Werewolf'],
+  mahjong: ['', 'Four sets and a pair'],
   maze: ['Plays like', 'Pac-Man'],
   monopoly: ['', 'Buy up the town'],
   peaks: ['', 'Clear all three peaks'],
   poker: ['', 'Texas Hold’em'],
+  pyramid: ['', 'Pair to thirteen'],
   risk: ['', 'Take over the world'],
   rps: ['', 'Everyone at once'],
   'secret-hitler': ['', 'Pass laws, trust no one'],
@@ -260,6 +270,11 @@ const BOXES: [GameMeta, Field, string][] = [
   [whereabouts, 'semee', 'route'],
   [peaks, 'semee', 'summit'],
   [keystone, 'semee', 'arch'],
+  [gofish, 'wavy', 'gyotaku'],
+  [pyramid, 'lozengy', 'pyramid'],
+  [landlord, 'wavy', 'handscroll'],
+  [blocks4, 'checky', 'cornerstones'],
+  [mahjong, 'fretty', 'mjtile'],
 ];
 
 /** Every playable game's box, by kind and then by name: the order of the full catalog. */
@@ -303,6 +318,8 @@ export const SHELVES: Shelf[] = [
       'eights',
       'fourrow',
       'go',
+      'gofish',
+      'blocks4',
     ],
   },
   {
@@ -329,10 +346,13 @@ export const SHELVES: Shelf[] = [
       'blackjack',
       'uno',
       'peaks',
+      'pyramid',
+      'gofish',
       'durak',
       'eights',
       'solitaire',
       'cambio',
+      'landlord',
     ],
   },
   {
@@ -353,6 +373,8 @@ export const SHELVES: Shelf[] = [
       'monopoly',
       'wordhoard',
       'battleship',
+      'blocks4',
+      'mahjong',
     ],
   },
   {
@@ -366,6 +388,7 @@ export const SHELVES: Shelf[] = [
       'pairs',
       'trapcat',
       'peaks',
+      'pyramid',
       'whereabouts',
       'inkling',
       'fours',

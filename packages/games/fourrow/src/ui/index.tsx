@@ -1,4 +1,5 @@
 'use client';
+import { helper } from './helper';
 import { useState } from 'react';
 import { Grid, Table, active, screens, type Screen } from '@jackdaw/boards/ui';
 import type { GameUi } from '@jackdaw/ui';
@@ -159,6 +160,7 @@ function Game(screen: Screen<Rack>) {
   );
 }
 export const fourrowUi: GameUi = {
+  helper,
   ...screens(Game),
   art: { band: 'vert', field: 'paly', glyph: 'rack' },
   about: {

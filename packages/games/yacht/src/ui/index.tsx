@@ -1,10 +1,12 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen, Reveal, TvReveal, TvScreen } from './screens';
 
 /** Yacht: an 1860s regatta print, a ship's log and five boxwood dice. */
 export const yachtUi: GameUi = {
+  helper,
   art: { band: 'azure', field: 'wavy', glyph: 'cutter' },
   about: {
     description:

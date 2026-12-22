@@ -6,6 +6,7 @@ import type { ClientMessage, LobbySnapshot } from '@jackdaw/engine';
 import { AvatarButton, Chits, Plaque, ReactionBar, Sheet, Token } from '@jackdaw/ui';
 import { forgetSeat } from '@/lib/identity';
 import { ThemeChoice } from '../../theme-toggle';
+import { HelperSwitch } from './helper';
 import { AlertSettings } from './alert-settings';
 
 /**
@@ -227,6 +228,13 @@ export function MenuSheet({
           <ThemeChoice />
         </div>
       </section>
+
+      {inGame && s.session && (
+        <section className="menu__block">
+          <h3 className="jd-label">Helper</h3>
+          <HelperSwitch gameId={s.session.gameId} />
+        </section>
+      )}
 
       {me && s.status !== 'waiting' && (
         <section className="menu__block">

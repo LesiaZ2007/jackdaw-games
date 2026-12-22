@@ -1,11 +1,13 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { Reveal, TvReveal } from './reveal';
 import { PlayerScreen, TvScreen } from './screens';
 
 /** Chinese Checkers: an inlaid 121-hole marquetry star with polished hardstone marbles. */
 export const starsUi: GameUi = {
+  helper,
   art: { band: 'vert', field: 'lozengy', glyph: 'star' },
   about: {
     description:

@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
@@ -8,6 +9,7 @@ import { WatchScreen } from './watch';
 
 /** Zap: one-line routes through round numbered stops. It uses Jackdaw's lobby. */
 export const zapUi: GameUi = {
+  helper,
   art: { band: 'tenne', field: 'bendy', glyph: 'bolt' },
   about: {
     description:

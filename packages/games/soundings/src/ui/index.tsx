@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
@@ -7,6 +8,7 @@ import { TvScreen, WatchScreen } from './tv';
 
 /** Minesweeper: an antique sea chart with raised sand squares and flat water. */
 export const soundingsUi: GameUi = {
+  helper,
   art: { band: 'azure', field: 'semee', glyph: 'sounding' },
   about: {
     description:

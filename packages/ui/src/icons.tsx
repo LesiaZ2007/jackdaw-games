@@ -321,6 +321,23 @@ export const GLYPHS: Record<string, ReactNode> = {
       <circle cx="50" cy="14" r="5" />
     </g>
   ),
+  /** A fish printed in profile with a small seal square (Go Fish). */
+  gyotaku: (
+    <g {...stroke(3.2)}>
+      <path d="M8 32c8-12 24-16 36-8l12-10v36L44 40c-12 8-28 4-36-8z" />
+      <path d="M22 24c4 5 4 11 0 16M30 22c3 6 3 14 0 20" />
+      <circle cx="17" cy="30" r="2" fill="currentColor" stroke="none" />
+      <rect x="46" y="46" width="10" height="10" fill="currentColor" stroke="none" />
+    </g>
+  ),
+  /** A stepped limestone pyramid with a lotus line below (Pyramid). */
+  pyramid: (
+    <g {...stroke(3.2)}>
+      <path d="M32 8L6 52h52L32 8z" />
+      <path d="M21 26h22M14 39h36M32 8v44" />
+      <path d="M8 58h48" />
+    </g>
+  ),
   /** A stone arch with its keystone (Keystone). */
   arch: (
     <g {...stroke(3.4)}>
@@ -515,6 +532,35 @@ export const GLYPHS: Record<string, ReactNode> = {
     <g {...stroke(3.4)}>
       <path d="M32 6l7.5 13H54l-7.5 13L54 45H39.5L32 58l-7.5-13H10l7.5-13L10 19h14.5z" />
       <circle cx="32" cy="32" r="4" fill="currentColor" />
+    </g>
+  ),
+  /** An unrolled handscroll with a small square seal (Landlord). */
+  handscroll: (
+    <g {...stroke(3)}>
+      <path d="M8 16h48v32H8z" />
+      <path d="M4 12h4v40H4zM56 12h4v40h-4z" fill="currentColor" />
+      <path d="M14 40l10-12 8 8 10-14 8 18" />
+      <rect x="44" y="21" width="7" height="7" fill="currentColor" stroke="none" />
+    </g>
+  ),
+  /** Inlaid corner-to-corner marble squares (Cornerstones). */
+  cornerstones: (
+    <g {...stroke(2.8)}>
+      <rect x="6" y="6" width="52" height="52" />
+      <rect x="12" y="12" width="14" height="14" fill="currentColor" />
+      <rect x="26" y="26" width="14" height="14" fill="currentColor" />
+      <rect x="40" y="12" width="12" height="12" />
+      <rect x="40" y="40" width="12" height="12" fill="currentColor" />
+      <rect x="12" y="40" width="12" height="12" />
+    </g>
+  ),
+  /** A carved Mahjong tile with bamboo back edge and bamboo emblem (Mahjong). */
+  mjtile: (
+    <g {...stroke(3)}>
+      <rect x="14" y="8" width="32" height="44" />
+      <path d="M46 12l6 4v40H20l-4-4" />
+      <path d="M30 18v24M24 24c3-2 9-2 12 0M24 36c3 2 9 2 12 0" />
+      <rect x="24" y="18" width="12" height="24" fill="currentColor" fillOpacity="0.18" />
     </g>
   ),
 };

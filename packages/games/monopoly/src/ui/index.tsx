@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { Reveal } from './reveal';
@@ -9,6 +10,7 @@ import { WatchScreen } from './watch';
 
 /** Monopoly: the classic board, printed. It uses Jackdaw's lobby. */
 export const monopolyUi: GameUi = {
+  helper,
   art: { band: 'vert', field: 'fretty', glyph: 'house' },
   about: {
     description:

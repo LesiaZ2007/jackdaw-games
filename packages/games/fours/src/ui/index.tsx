@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
@@ -7,6 +8,7 @@ import { TvScreen, WatchScreen } from './tv';
 
 /** Four of a Kind: sixteen wooden picture blocks. It uses Jackdaw's lobby. */
 export const foursUi: GameUi = {
+  helper,
   art: { band: 'tenne', field: 'checky', glyph: 'drawers' },
   about: {
     description:

@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { ShLobby } from './lobby';
 import { PlayerScreen } from './player';
@@ -12,6 +13,7 @@ import { ShTvLobby } from './tv-lobby';
  * Online): its lobby, game page, popups and victory screen, ported into Jackdaw.
  */
 export const secretHitlerUi: GameUi = {
+  helper,
   art: { band: 'gules', field: 'lozengy', glyph: 'ballot' },
   about: {
     description:

@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { LobbySeats } from './lobby';
 import { PlayerScreen } from './player';
@@ -9,6 +10,7 @@ import { WatchScreen } from './watch';
 
 /** Cambio: catalog art, detail page and screens. It sits round a wool table in the back room. */
 export const cambioUi: GameUi = {
+  helper,
   art: { band: 'azure', field: 'wavy', glyph: 'peek' },
   about: {
     description:

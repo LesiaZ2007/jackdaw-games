@@ -150,6 +150,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   mancala: ['', 'Sow, land, capture'],
   ultimate: ['', 'Nine boards in one'],
   yacht: ['Plays like', 'Yahtzee'],
+  dominoes: ['', 'Match the ends'],
   sudoku: ['', 'Race over the bridge'],
   fourrow: ['Plays like', 'Connect Four'],
   inkling: ['Plays like', 'Wordle'],

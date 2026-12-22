@@ -1,5 +1,6 @@
 'use client';
 
+import { fitName } from '@/lib/fit-name';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -8,7 +9,6 @@ import { COMPLEXITY_LABEL, type CatalogEntry } from '@/lib/catalog';
 import { boxes, type BoxEntry } from '@/lib/games-lite';
 import { Ruled } from '../parts';
 import { Caption, Framed } from '../shelves';
-import { isDemoGame } from '../demo/demo-engine';
 import { rememberedAvatar, rememberedName, rememberName } from '@/lib/identity';
 import { createLobby } from '@/lib/use-lobby';
 
@@ -33,7 +33,11 @@ export function GameDetail({
       <header className="cat-detail__head">
         <Framed box={{ meta, art }} eager />
         <div className="cat-detail__what">
-          <Heading id={`game-${meta.id}`} className="jd-display cat-detail__name">
+          <Heading
+            id={`game-${meta.id}`}
+            className="jd-display cat-detail__name"
+            style={fitName(meta.name)}
+          >
             {meta.name}
           </Heading>
           <p className="cat-detail__like">
@@ -238,11 +242,6 @@ export function StartLobby({
       <Plaque go onClick={start} disabled={busy}>
         {busy ? 'Opening a lobby…' : `Start a lobby with ${entry.meta.name}`}
       </Plaque>
-      {isDemoGame(entry.meta.id) && (
-        <Link href={`/demo?game=${entry.meta.id}`} className="jd-link">
-          Try solo demo vs bots
-        </Link>
-      )}
       {error && (
         <p role="alert" className="cat-error">
           {error}

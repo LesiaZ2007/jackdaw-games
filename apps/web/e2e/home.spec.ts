@@ -48,9 +48,12 @@ test('Browse the games scrolls down to the shelves, which turn, search and fit a
   const last = page.getByRole('region', { name: 'Card games' }).getByRole('link').last();
   await expect(last).not.toBeInViewport({ ratio: 0.9 });
   const more = page.getByRole('button', { name: 'More of Card games' });
-  await more.click();
+  await expect(async () => {
+    // One press a page, however many games there are.
+    if (await more.isEnabled()) await more.click();
+    await expect(more).toBeDisabled({ timeout: 1000 });
+  }).toPass();
   await expect(last).toBeInViewport({ ratio: 0.9 });
-  await expect(more).toBeDisabled();
 
   // A group size leaves out what won't fit.
   await page.getByLabel('Find games by group size').selectOption('12');

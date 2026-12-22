@@ -106,7 +106,8 @@ export function bans(p: Go, keys: string[]) {
   }
   return [...banned];
 }
-export function score(p: Go) {
+export function tally(p: Go) {
+  const owners = Array<number>(p.cells.length).fill(0);
   const b = p.cells.slice(),
     seen = new Set<number>(),
     total = [0, p.komi];
@@ -124,7 +125,14 @@ export function score(p: Go) {
     const g = group(b, i, p.n);
     for (const j of g.stones) seen.add(j);
     const borders = new Set([...g.edge].map((j) => b[j]!));
-    if (borders.size === 1) total[seat([...borders][0]!)]! += g.stones.size;
+    if (borders.size === 1) {
+      const owner = [...borders][0]!;
+      total[seat(owner)]! += g.stones.size;
+      for (const j of g.stones) owners[j] = owner;
+    }
   });
-  return total;
+  return { total, owners };
+}
+export function score(p: Go) {
+  return tally(p).total;
 }

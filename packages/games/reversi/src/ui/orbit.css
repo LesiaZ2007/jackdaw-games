@@ -1,36 +1,36 @@
-/*
- * Reversi: black and white fight over the screen. The two grounds meet at the share of discs each
- * side holds, and move as the discs turn. All the game's colors are in this block.
- */
-@property --black {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0.5;
-}
 .orbitdisc {
-  --lettering: var(--font-plaque);
-  --night: #131313;
-  --day: #f7f4ec;
-  --face: #ff5b2e;
-  --line: #131313;
-  --rim: #131313;
-  --mark: #131313;
-  --type: #131313;
-  --button: #131313;
-  --button-ink: #f7f4ec;
-  --cut: calc(22% + var(--black) * 56%);
-  --ground: linear-gradient(to right, var(--night) var(--cut), var(--day) 0);
-  transition: --black 0.7s cubic-bezier(0.3, 0, 0.2, 1) 0.15s;
+  --lettering: var(--ff-shippori, 'Shippori Mincho'), Georgia, serif;
+  --night: #18212b;
+  --day: #f6f2e7;
+  --face: #82a99d;
+  --ground: #d9e3db;
+  --type: #162c30;
+  --line: #244943;
+  --rim: #162c30;
+  --mark: #844135;
+  --button: var(--mark);
+  --button-ink: var(--ground);
 }
 .orbitdisc[data-look='dark'] {
-  --day: #d9d4c8;
-  --face: #b93c18;
-  --night: #0b0b0b;
+  --night: #0e141c;
+  --day: #e3dfd3;
+  --face: #567e78;
+  --ground: #101f2a;
+  --type: #dce8e6;
+  --mark: #d4af72;
+  --line: #193a3c;
+  --rim: #081a1d;
+}
+.orbitdisc .jdduel-stage,
+.orbitdisc .jdduel-example {
+  background: #102e37 url('/games/go/brocade.webp') center / 340px auto;
+  padding: min(3.4cqw, 3.4cqh);
 }
 .orbitdisc .jdduel-grid {
   background: var(--face);
-  border: 0 solid var(--line);
-  border-width: max(2px, 0.4cqw) 0;
+  box-shadow:
+    0 0 0 2px #bca373,
+    0 0 0 5px var(--night);
 }
 .orbitdisc .jdduel-cell {
   border: max(1px, 0.18cqw) solid var(--line);
@@ -76,87 +76,68 @@
   transform: rotateY(180deg);
   background: var(--day);
 }
-/* Each side stands on its own ground, whichever seat it is. */
+
 .orbitdisc .jdduel-mark {
-  display: none;
+  position: relative;
 }
-.orbitdisc .jdduel-seat[data-side='0'] {
-  color: var(--day);
+.orbitdisc-coin i {
+  box-shadow:
+    inset 0 1px 0 #899999,
+    inset 0 -2px 0 #070e14,
+    0 2px 0 #152b2a;
 }
-.orbitdisc .jdduel-seat[data-side='1'] {
-  color: var(--night);
+.orbitdisc-coin i + i {
+  box-shadow:
+    inset 0 1px 0 white,
+    inset 0 -2px 0 #b2b0a3,
+    0 2px 0 #284b45;
 }
-.orbitdisc .jdduel-score {
-  font-weight: 900;
+.orbitdisc-coin i::before {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: 1px solid #ffffff36;
 }
-.orbitdisc .jdduel-mid {
-  background: var(--face);
-  padding-top: 10px;
+.orbitdisc-coin i + i::before {
+  border-color: #66553c4d;
 }
-@container duel (max-aspect-ratio: 1.1) {
-  .orbitdisc .jdduel-table {
-    /* A narrow screen keeps room for the smaller side's count. */
-    --cut: calc(34% + var(--black) * 32%);
-    background: linear-gradient(to right, var(--night) var(--cut), var(--day) 0);
-    grid-template:
-      'far near' auto
-      'board board' minmax(0, 100cqw)
-      'mid mid' auto / var(--cut) minmax(0, 1fr);
-    align-content: space-between;
-    padding-top: 6px;
-  }
-  .orbitdisc .jdduel-seat {
-    grid-row: 1;
-    flex-direction: column-reverse;
-    align-items: start;
-  }
-  .orbitdisc .jdduel-who {
-    flex: none;
-    max-width: 100%;
-  }
-  .orbitdisc .jdduel-seat[data-side='0'] {
-    grid-column: 1;
-  }
-  .orbitdisc .jdduel-seat[data-side='1'] {
-    grid-column: 2;
-    align-items: end;
-    text-align: right;
-  }
-  .orbitdisc .jdduel-seat[data-side='1'] b {
-    justify-self: end;
-  }
+.orbitdisc-tally {
+  display: grid;
+  gap: 0.55em;
+}
+.orbitdisc-rail {
+  height: 8px;
+  position: relative;
+  background: var(--day);
+  border: 1px solid var(--line);
+  margin: 0.65em 0.8em;
+}
+.orbitdisc-rail i {
+  display: block;
+  width: calc(100% * var(--black));
+  height: 100%;
+  background: var(--night);
+  transition: width 0.6s ease 0.15s;
+}
+.orbitdisc-iris {
+  position: absolute;
+  top: 50%;
+  left: calc(100% * var(--black));
+  translate: -50% -50%;
+  width: 1.65em;
+  color: var(--mark);
+  background: var(--ground);
+  transition: left 0.6s ease 0.15s;
+}
+.orbitdisc-rail[data-lead='1'] .orbitdisc-iris {
+  left: 0;
+}
+.orbitdisc-rail[data-lead='-1'] .orbitdisc-iris {
+  left: 100%;
+}
+@container duel (min-aspect-ratio:1.1) {
   .orbitdisc .jdduel-score {
-    font-size: 4.6em;
-    line-height: 0.8;
-  }
-}
-@container duel (min-aspect-ratio: 1.1) {
-  .orbitdisc .jdduel-table {
-    grid-template:
-      'board one' minmax(min-content, calc(22% + var(--black) * 56% - 5.5em))
-      'board mid' auto
-      'board two' minmax(min-content, 1fr) / min(calc(100cqh * var(--shape)), 66cqw) minmax(0, 1fr);
-    background: linear-gradient(to bottom, var(--night) var(--cut), var(--day) 0);
-  }
-  .orbitdisc .jdduel-seat {
-    align-content: space-between;
-  }
-  .orbitdisc .jdduel-seat[data-side='0'] {
-    grid-area: one;
-  }
-  .orbitdisc .jdduel-seat[data-side='1'] {
-    grid-area: two;
-    align-content: end;
-    align-items: end;
-  }
-  .orbitdisc .jdduel-who {
-    flex: 1 0 40%;
-  }
-  .orbitdisc .jdduel-score {
-    font-size: min(7.5em, 20cqh);
-    line-height: 0.8;
-  }
-  .orbitdisc .jdduel-mid {
-    padding-block: 0.8em;
+    font-size: min(3.4em, 10cqh);
   }
 }

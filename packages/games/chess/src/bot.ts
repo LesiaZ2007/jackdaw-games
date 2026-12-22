@@ -32,7 +32,7 @@ function evaluate(p: Position) {
 function order(p: Position, m: Move) {
   return (
     (m.promotion ?? 0) * 2000 +
-    10 * value[Math.abs(p.cells[m.to]!)]! -
+    (m.castle ? 0 : 10 * value[Math.abs(p.cells[m.to]!)]!) -
     value[Math.abs(p.cells[m.from]!)]!
   );
 }

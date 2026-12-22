@@ -3,7 +3,7 @@ import { choose } from './bot';
 import { createRng } from '@jackdaw/engine';
 import { exercise } from '@jackdaw/boards/testing';
 import { go } from './rules';
-import { bans, key, place, score } from './board';
+import { bans, key, place, score, tally } from './board';
 const { act, start } = exercise(go, (p, rng) => {
   if (p.passes === 2) return { type: 'agree' };
   const to = rng
@@ -55,6 +55,8 @@ it('counts mixed boundaries as neutral and komi only once', () => {
   p.cells[1] = p.cells[9] = 1;
   p.cells[79] = p.cells[71] = -1;
   expect(score(p)).toEqual([3, 10.5]);
+  const { owners } = tally(p);
+  expect([owners[0], owners[40], owners[80]]).toEqual([1, 0, -1]);
   expect(score({ ...p, territory: true, captures: [2, 3] })).toEqual([3, 11.5]);
 });
 

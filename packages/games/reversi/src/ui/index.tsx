@@ -15,6 +15,19 @@ function Face({ v, delay = 0 }: { v: number; delay?: number }) {
     </span>
   );
 }
+function Iris() {
+  return (
+    <svg className="orbitdisc-iris" viewBox="0 0 52 52" fill="currentColor" aria-hidden="true">
+      <path d="M25 31Q17 20 9 26L1 25Q7 10 21 18Q15 7 26 1Q37 7 31 18Q45 10 51 25L43 26Q35 20 27 31L27 42Q37 30 46 30Q34 42 26 51Q13 36 6 32Q16 32 25 42Z" />
+      <path
+        d="M26 9V22M12 19L22 22M40 19L30 22"
+        fill="none"
+        stroke="var(--ground)"
+        strokeWidth="2"
+      />
+    </svg>
+  );
+}
 function Game(screen: Screen<Reversi>) {
   const { tableView: t, sendAction } = screen,
     p = t.p,
@@ -27,6 +40,7 @@ function Game(screen: Screen<Reversi>) {
   }
   const options = moves(p.cells, p.turn),
     [b, w] = count(p);
+  const counted = t.pauseUntil && t.rounds.at(-1)?.reason.startsWith('Black ');
   const tap = (i: number, from?: number) => {
     if (!options.some((m) => m.to === i)) return;
     if (pick === i || from !== undefined) {
@@ -44,6 +58,21 @@ function Game(screen: Screen<Reversi>) {
         { name: 'Black', mark: <Face v={1} />, score: b },
         { name: 'White', mark: <Face v={-1} />, score: w },
       ]}
+      extra={
+        <div className="orbitdisc-tally">
+          <div className="orbitdisc-rail" data-lead={counted ? Math.sign(b - w) : 0}>
+            <i />
+            <Iris />
+          </div>
+          {counted && (
+            <p>
+              {b === w
+                ? 'Even count'
+                : 'Margin ' + Math.abs(b - w) + ' ' + (Math.abs(b - w) === 1 ? 'disc' : 'discs')}
+            </p>
+          )}
+        </div>
+      }
       status={p.passed ? (p.turn === 1 ? 'White passes' : 'Black passes') : undefined}
       controls={
         mine && (
@@ -57,7 +86,7 @@ function Game(screen: Screen<Reversi>) {
         p={p}
         revision={t.ply}
         w={8}
-        selected={pick}
+        selected={mine ? pick : undefined}
         dragPiece={() => <Face v={p.turn} />}
         tap={mine ? tap : undefined}
         label={(i) => (p.cells[i] === 1 ? 'black' : p.cells[i] ? 'white' : 'empty')}
@@ -68,7 +97,7 @@ function Game(screen: Screen<Reversi>) {
             <Face v={v} delay={p.flips.includes(i) ? distance * 32 : 0} />
           ) : selected ? (
             <Face v={p.turn} />
-          ) : p.hints && options.some((m) => m.to === i) ? (
+          ) : !t.pauseUntil && p.hints && options.some((m) => m.to === i) ? (
             <b className="orbitdisc-hint" />
           ) : null;
         }}
@@ -81,15 +110,15 @@ export const reversiUi: GameUi = {
   art: { band: 'vert', field: 'semee', glyph: 'eclipse' },
   about: {
     description:
-      'Black against white. One well-placed disc can turn a whole row, and the screen turns with it.',
+      'Black against white. One well-placed disc can turn a whole row, changing the lead in one move.',
     pictures: [
       {
         src: '/games/reversi/phone.webp',
-        alt: 'Reversi on a phone: black and white discs on an orange board, and the rest of the screen split between black and white by the score.',
+        alt: 'Reversi on a phone: shell and lacquer discs on celadon with a narrow score rail.',
       },
       {
         src: '/games/reversi/desktop.webp',
-        alt: 'Reversi on a laptop: black and white discs on an orange board, and the rest of the screen split between black and white by the score.',
+        alt: 'Reversi on a laptop: shell and lacquer discs on celadon with a narrow score rail.',
         desktop: true,
       },
     ],

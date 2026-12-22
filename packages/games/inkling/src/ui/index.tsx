@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
@@ -7,6 +8,7 @@ import { TvScreen, WatchScreen } from './tv';
 
 /** Inkling: wood type in two inks. It uses Jackdaw's lobby. */
 export const inklingUi: GameUi = {
+  helper,
   art: { band: 'azure', field: 'semee', glyph: 'letter' },
   about: {
     description:

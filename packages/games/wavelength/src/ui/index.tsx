@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { LobbySeats } from './lobby';
 import { PlayerScreen } from './player';
@@ -9,6 +10,7 @@ import { WatchScreen } from './watch';
 
 /** Wavelength: catalog art, detail page and screens. It uses Jackdaw's lobby. */
 export const wavelengthUi: GameUi = {
+  helper,
   art: { band: 'purpure', field: 'bendy', glyph: 'dial' },
   about: {
     description:

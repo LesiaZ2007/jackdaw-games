@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
@@ -7,6 +8,7 @@ import { TvScreen, WatchScreen } from './tv';
 
 /** Whereabouts: an old sea chart, and every guess sailed home. It uses Jackdaw's lobby. */
 export const whereaboutsUi: GameUi = {
+  helper,
   art: { band: 'gules', field: 'semee', glyph: 'route' },
   about: {
     description:

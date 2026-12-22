@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { LobbySeats, MafiaTvLobby } from './lobby';
 import { PlayerScreen } from './player';
@@ -9,6 +10,7 @@ import { TvScreen } from './tv';
 
 /** Mafia (and Werewolf): catalog art, detail page and screens. It uses Jackdaw's lobby. */
 export const mafiaUi: GameUi = {
+  helper,
   art: { band: 'gules', field: 'fretty', glyph: 'fedora' },
   about: {
     description:

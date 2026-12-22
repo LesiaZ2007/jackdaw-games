@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { LobbySeats, RiskTvLobby } from './lobby';
 import { PlayerScreen } from './player';
@@ -15,6 +16,7 @@ const LATE = 'When time runs out, any armies left are placed for you and your tu
  * council's banners) and its own TV lobby.
  */
 export const riskUi: GameUi = {
+  helper,
   art: { band: 'tenne', field: 'checky', glyph: 'banners' },
   about: {
     description:

@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import { SeatTrack, type GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
@@ -8,6 +9,7 @@ import { WatchScreen } from './watch';
 
 /** Battleship: a printed naval chart. It uses Jackdaw's lobby. */
 export const battleshipUi: GameUi = {
+  helper,
   art: { band: 'azure', field: 'fretty', glyph: 'ship' },
   about: {
     description:

@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
@@ -7,6 +8,7 @@ import { TvScreen, WatchScreen } from './tv';
 
 /** Sudoku: an Edo print of a bridge, crossed as the grid fills. It uses Jackdaw's lobby. */
 export const sudokuUi: GameUi = {
+  helper,
   art: { band: 'azure', field: 'lozengy', glyph: 'digits' },
   about: {
     description:

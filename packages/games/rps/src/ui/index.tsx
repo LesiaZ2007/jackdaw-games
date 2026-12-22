@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { TvScreen } from './tv';
@@ -7,6 +8,7 @@ import { WatchScreen } from './watch';
 
 /** Rock Paper Scissors: catalog art, detail page and screens. */
 export const rpsUi: GameUi = {
+  helper,
   art: { band: 'purpure', field: 'paly', glyph: 'rps' },
   about: {
     description:

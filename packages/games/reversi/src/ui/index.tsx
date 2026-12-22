@@ -1,4 +1,5 @@
 'use client';
+import { helper } from './helper';
 import { useState } from 'react';
 import { Grid, Table, active, screens, style, type Screen } from '@jackdaw/boards/ui';
 import type { GameUi } from '@jackdaw/ui';
@@ -106,6 +107,7 @@ function Game(screen: Screen<Reversi>) {
   );
 }
 export const reversiUi: GameUi = {
+  helper,
   ...screens(Game),
   art: { band: 'vert', field: 'semee', glyph: 'eclipse' },
   about: {

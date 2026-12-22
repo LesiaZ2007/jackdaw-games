@@ -1,7 +1,9 @@
 'use client';
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen, TvScreen, Reveal, TvReveal } from './screens';
 export const pairsUi: GameUi = {
+  helper,
   art: { band: 'azure', field: 'fretty', glyph: 'twins' },
   about: {
     description:

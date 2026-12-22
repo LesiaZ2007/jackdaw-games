@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { CodenamesLobby } from './lobby';
 import { PlayerScreen } from './player';
@@ -11,6 +12,7 @@ import { WatchScreen } from './watch';
 
 /** Codenames: catalog art, detail page, its own lobby, and the screens. */
 export const codenamesUi: GameUi = {
+  helper,
   art: { band: 'gules', field: 'checky', glyph: 'grid' },
   about: {
     description:

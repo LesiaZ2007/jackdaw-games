@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { optionHelp } from './help';
 import { FictionaryLobby } from './lobby';
@@ -10,6 +11,7 @@ import { TvReveal } from './tv-reveal';
 
 /** Fictionary: catalog art, detail page, its own lobby (the book's title page) and screens. */
 export const fictionaryUi: GameUi = {
+  helper,
   art: { band: 'purpure', field: 'lozengy', glyph: 'quill' },
   about: {
     description:

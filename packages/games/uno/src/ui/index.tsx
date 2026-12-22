@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { LobbySeats } from './lobby';
 import { PlayerScreen } from './player';
@@ -8,6 +9,7 @@ import { WatchScreen } from './watch';
 
 /** UNO: catalog art, detail page and screens. It uses Jackdaw's lobby, seated around the mat. */
 export const unoUi: GameUi = {
+  helper,
   art: { band: 'gules', field: 'checky', glyph: 'uno' },
   about: {
     description:

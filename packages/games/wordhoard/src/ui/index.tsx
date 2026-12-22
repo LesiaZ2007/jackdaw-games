@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
@@ -8,6 +9,7 @@ import { WatchScreen } from './watch';
 
 /** Letterhoard: catalog art, detail page and screens. It uses Jackdaw's own lobby. */
 export const wordhoardUi: GameUi = {
+  helper,
   art: { band: 'azure', field: 'semee', glyph: 'tiles' },
   about: {
     description:

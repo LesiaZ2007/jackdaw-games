@@ -1,4 +1,5 @@
 'use client';
+import { helper } from './helper';
 import { useState } from 'react';
 import { Grid, Table, active, screens, style, type Screen } from '@jackdaw/boards/ui';
 import type { GameUi } from '@jackdaw/ui';
@@ -129,6 +130,7 @@ function Game(screen: Screen<Ultimate>) {
 }
 
 export const ultimateUi: GameUi = {
+  helper,
   ...screens(Game),
   art: { band: 'azure', field: 'fretty', glyph: 'nine' },
   optionHelp: {

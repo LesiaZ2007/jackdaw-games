@@ -1,7 +1,9 @@
 'use client';
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen, TvScreen, Reveal, TvReveal } from './screen';
 export const crosswordUi: GameUi = {
+  helper,
   art: { band: 'azure', field: 'checky', glyph: 'crossword' },
   about: {
     description:

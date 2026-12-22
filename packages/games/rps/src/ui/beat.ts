@@ -8,9 +8,8 @@ const reduced = () =>
 /**
  * The reveal beat for a round that resolves while this screen is open (never one from before a
  * refresh). `count` is the public number of rounds played so far. The step runs:
- * 0 idle, 1 to 3 the count (One, Two, Three, 300ms each), 4 the flip (420ms),
- * 5 the verdict may land, 6 the discs go back to the table.
- * With reduced motion there is no count and no flip: it jumps to 5.
+ * 0 idle, 1 to 3 the chant (rock, paper, scissors), 4 everyone's throws, 5 the verdict,
+ * 6 the next round. With reduced motion there is no chant: it jumps to 5.
  */
 export function useRevealBeat(count: number): number {
   const [seen, setSeen] = useState(count);
@@ -29,13 +28,13 @@ export function useRevealBeat(count: number): number {
   useEffect(() => {
     if (run === 0) return;
     const plan: Array<[number, number]> = reduced()
-      ? [[3600, 6]]
+      ? [[4500, 6]]
       : [
-          [300, 2],
-          [600, 3],
-          [900, 4],
-          [1350, 5],
-          [3700, 6],
+          [420, 2],
+          [840, 3],
+          [1300, 4],
+          [2100, 5],
+          [5000, 6],
         ];
     const timers = plan.map(([ms, s]) => window.setTimeout(() => setStep(s), ms));
     return () => timers.forEach((t) => window.clearTimeout(t));
@@ -43,7 +42,7 @@ export function useRevealBeat(count: number): number {
   return step;
 }
 
-/** The discs of the round just played are on the ring (face down while counting, then up). */
+/** The round just played is on the screen. */
 export const revealing = (step: number) => step >= 1 && step < 6;
-/** They are face up. */
+/** And its throws are out. */
 export const flipped = (step: number) => step >= 4 && step < 6;

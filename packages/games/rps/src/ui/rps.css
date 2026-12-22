@@ -1,0 +1,295 @@
+/*
+ * Rock Paper Scissors: a three-word poster printed in black, blue and red on cream. The cover is
+ * the game: the bands are the buttons, and the words do what the hands do. Same day and night.
+ */
+.rps {
+  --rps-ink: #191713;
+  --rps-paper: #ece4d1;
+  --rps-blue: #2a66ad;
+  --rps-red: #d3341f;
+  container: rps / size;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--rps-ink);
+  color: var(--rps-paper);
+  font-family: var(--font-body);
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+.rps-head {
+  flex: none;
+  padding: 12px 16px 13px;
+}
+.rps-head h2 {
+  margin: 0;
+  font: 900 31px/1 var(--font-plaque);
+  color: inherit;
+}
+.rps-head p {
+  margin: 5px 0 0;
+  font: 500 17px/1.25 var(--font-body);
+  min-height: 1.25em;
+}
+
+/* ── The bands ─────────────────────────────────────────────────────────── */
+.rps-bands {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.rps-band {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  padding: clamp(6px, 1.8cqh, 26px) clamp(12px, 2.6cqw, 48px);
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--band);
+  color: var(--type);
+  transition:
+    flex-grow 420ms cubic-bezier(0.3, 1.2, 0.4, 1),
+    padding 300ms var(--ease-out);
+}
+.rps-band--rock {
+  --band: var(--rps-ink);
+  --type: var(--rps-paper);
+  border-top: 2px solid #ece4d126;
+}
+.rps-band--paper {
+  --band: var(--rps-paper);
+  --type: var(--rps-blue);
+  border-top: 3px solid var(--rps-ink);
+}
+.rps-band--scissors {
+  --band: var(--rps-red);
+  --type: var(--rps-paper);
+}
+button.rps-band {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button.rps-band:active .rps-word {
+  transform: scale(0.97);
+}
+button.rps-band:focus-visible {
+  outline: 4px solid var(--type);
+  outline-offset: -8px;
+}
+.has-mine .rps-band.is-mine {
+  flex-grow: 5;
+}
+.rps-word {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: block;
+  transition: transform 120ms var(--ease-out);
+}
+.rps-word svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: currentColor;
+}
+
+/* ── The chant ─────────────────────────────────────────────────────────── */
+.is-blank .rps-word {
+  visibility: hidden;
+}
+@keyframes rps-say {
+  from {
+    transform: scale(1.14);
+  }
+}
+.is-said .rps-word {
+  animation: rps-say 200ms var(--ease-out);
+}
+
+/* ── Everyone's throws ─────────────────────────────────────────────────── */
+.rps-band:has(.rps-who) {
+  flex-grow: calc(1.6 + var(--n) * 0.5);
+}
+.rps-band.is-gone {
+  flex-grow: 0;
+  padding-block: 0;
+}
+.rps-who {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  position: relative;
+  padding-top: 14px;
+}
+.rps-who > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--type);
+  font: 700 17px/1.1 var(--font-body);
+}
+.rps-who strong {
+  font: 900 24px/1 var(--font-plaque);
+}
+
+/* Scissors cut paper */
+.rps-word__top {
+  clip-path: polygon(-5% -20%, 105% -20%, 105% 34%, -5% 66%);
+}
+.rps-word__low {
+  clip-path: polygon(-5% 66%, 105% 34%, 105% 120%, -5% 120%);
+}
+.rps-cut {
+  position: absolute;
+  inset: 0 -8cqw;
+  background: var(--rps-red);
+  clip-path: polygon(0 64%, 100% 33%, 100% 39%, 0 70%);
+}
+@keyframes rps-top {
+  from {
+    transform: none;
+  }
+}
+@keyframes rps-slice {
+  from {
+    transform: translateX(100%);
+  }
+}
+.rps-word__top {
+  transform: translate(2.4%, -4%);
+  animation: rps-top 260ms var(--ease-out) 420ms backwards;
+}
+.rps-word__low {
+  transform: translate(-2.4%, 6%);
+  animation: rps-top 260ms var(--ease-out) 420ms backwards;
+}
+.rps-cut {
+  animation: rps-slice 240ms cubic-bezier(0.6, 0, 1, 0.8) 260ms backwards;
+}
+
+/* Paper covers rock */
+.rps-sheet {
+  position: absolute;
+  inset: 44% -8cqw -70cqh;
+  background: var(--rps-paper);
+  clip-path: polygon(0 2.6cqh, 88% 0, 100% 3.2cqh, 100% 100%, 0 100%);
+}
+.rps-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--rps-blue);
+  clip-path: polygon(88% 0, 100% 3.2cqh, 86% 3.8cqh);
+}
+@keyframes rps-cover {
+  from {
+    transform: translateY(110%);
+  }
+}
+.rps-sheet {
+  animation: rps-cover 460ms cubic-bezier(0.2, 0.9, 0.3, 1) 320ms backwards;
+}
+.rps-band--rock:has(.rps-sheet) .rps-who > span {
+  color: var(--rps-ink);
+}
+
+/* Rock breaks scissors */
+.rps-word--scissors path {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scaleY(calc(0.4 + mod(var(--i) * 3, 5) * 0.035))
+    rotate(calc((mod(var(--i) * 5, 7) - 3) * 2.6deg));
+}
+@keyframes rps-crush {
+  from {
+    transform: none;
+  }
+}
+.rps-word--scissors path {
+  animation: rps-crush 200ms cubic-bezier(0.7, 0, 1, 0.7) calc(320ms + var(--i) * 24ms) backwards;
+}
+
+/* ── Points ────────────────────────────────────────────────────────────── */
+.rps-scores {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 12px 16px 14px;
+  list-style: none;
+  background: var(--rps-ink);
+}
+.rps-scores li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  opacity: 0.5;
+  transition: opacity 200ms linear;
+  font: 700 17px/1 var(--font-body);
+}
+.rps-scores li.is-in {
+  opacity: 1;
+}
+.rps-scores b {
+  font: 900 24px/1 var(--font-plaque);
+}
+.rps-tok {
+  position: relative;
+}
+
+/* ── TV ────────────────────────────────────────────────────────────────── */
+.rps--tv .rps-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3cqw;
+  padding: 2.2cqh 2.6cqw;
+}
+.rps--tv .rps-head h2 {
+  font-size: 6.4cqh;
+}
+.rps--tv .rps-head p {
+  margin: 0;
+  font-size: 3.4cqh;
+}
+.rps--tv .rps-who > span,
+.rps--tv .rps-scores li {
+  gap: 12px;
+  font-size: 3cqh;
+}
+.rps--tv .rps-who strong,
+.rps--tv .rps-scores b {
+  font-size: 5cqh;
+}
+.rps--tv .rps-who {
+  padding-top: 2.6cqh;
+}
+.rps--tv .rps-who,
+.rps--tv .rps-scores {
+  gap: 1cqh 2.6cqw;
+}
+.rps--tv .rps-scores {
+  padding: 2cqh 2.6cqw;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rps *,
+  .rps *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

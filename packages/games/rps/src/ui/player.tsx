@@ -1,20 +1,13 @@
 'use client';
 
-import { useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
-import type { Reaction } from '@jackdaw/engine';
+import type { GameUi, ScreenPlayer } from '@jackdaw/ui';
 import { describeRound, roundOutcome, roundWinners } from '../outcome';
-import { PICKS, type Pick, type RpsAction, type RpsPlayerView, type RpsTableView } from '../rules';
+import type { RpsAction, RpsPlayerView } from '../rules';
 import { flipped, revealing, useRevealBeat } from './beat';
-import { ScorePad, ScoreStrip } from './pad';
-import { Ring, shownHistory, shownScores } from './ring';
-import { THROW_NAME, ThrowDisc } from './throw';
-import './rps-player.css';
+import { Poster } from './poster';
+import { THROW_NAME } from './word';
 
-/**
- * Rock Paper Scissors on a phone: the ring (everyone's disc lies face down until all are in, then
- * all turn over together), the scores and round history, and this player's three throws at the
- * bottom, within thumb reach.
- */
+/** Rock Paper Scissors on a phone: the whole poster is the button. */
 export const PlayerScreen: GameUi['PlayerScreen'] = ({
   view,
   me,
@@ -23,121 +16,41 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   reactions,
 }) => {
   const v = view as RpsPlayerView;
+  const name = (id: string) => players.find((p) => p.id === id)?.name ?? 'Someone';
+  const last = v.history.at(-1);
+  const step = useRevealBeat(v.history.length);
+  const out = last && flipped(step);
+  const how = out && last.picks[me] ? roundOutcome(last, me).outcome : null;
+  const left = v.players.length - v.picked.length;
+
+  let title = v.round > v.rounds ? 'That was the last one' : `Round ${v.round} of ${v.rounds}`;
+  let detail = v.myPick
+    ? `${THROW_NAME[v.myPick]} it is. ${left ? `Waiting for ${left} more` : 'Everyone’s in'}`
+    : 'Press a word to throw it';
+  if (v.round > v.rounds) detail = 'Adding up the points';
+  if (last && revealing(step) && !out) [title, detail] = [`Round ${last.round}`, 'Everyone’s in'];
+  if (how) {
+    title =
+      how === 'win'
+        ? roundWinners(last!).length > 1
+          ? 'You share the round'
+          : 'You win the round'
+        : how === 'loss'
+          ? 'You lose the round'
+          : 'Stand-off';
+    detail = describeRound(last!, me, name);
+  }
   return (
-    <RpsTable
+    <Poster
       table={v}
+      players={players as ScreenPlayer[]}
       me={me}
-      players={players}
+      step={step}
       mine={v.myPick}
+      onPick={(pick) => void sendAction({ type: 'pick', pick } satisfies RpsAction)}
       reactions={reactions}
-      onPick={(pick) => sendAction({ type: 'pick', pick } satisfies RpsAction)}
+      title={title}
+      detail={detail}
     />
   );
 };
-
-/** The public table, optionally with this player's throw controls. Shared shape with the TV. */
-export function RpsTable({
-  table,
-  me,
-  players,
-  mine,
-  onPick,
-  reactions,
-}: {
-  table: RpsTableView;
-  me?: string;
-  players: ScreenPlayer[];
-  mine?: Pick | null;
-  onPick?: (p: Pick) => void;
-  reactions?: Reaction[];
-}) {
-  const byId = new Map(players.map((p) => [p.id, p]));
-  const name = (id: string) => byId.get(id)?.name ?? 'Someone';
-  const last = table.history[table.history.length - 1];
-  const finished = table.round > table.rounds;
-  // A round that resolves while this screen is open gets its moment (not one from before a refresh):
-  // a three-beat count, the discs turning over, then the verdict.
-  const [fresh, dismiss] = useMoment(table.history.length);
-  const step = useRevealBeat(table.history.length);
-  const roundWon = last ? roundWinners(last) : [];
-  const mineOutcome = last && me && last.picks[me] ? roundOutcome(last, me) : null;
-  const meP = me ? byId.get(me) : undefined;
-  const scores = shownScores(table, step);
-  const history = shownHistory(table, step);
-
-  const status = finished
-    ? 'Adding up the scores…'
-    : last && revealing(step)
-      ? flipped(step)
-        ? `Round ${last.round} result`
-        : 'Everyone has thrown. Turning over…'
-      : `${table.picked.length} of ${table.players.length} have thrown`;
-
-  return (
-    <div className="rps">
-      <header className="rps__head">
-        <h2 className="jd-display">
-          {finished ? 'Final round done' : `Round ${table.round} of ${table.rounds}`}
-        </h2>
-        <p>{status}</p>
-      </header>
-
-      <Ring table={table} players={players} me={me} step={step} reactions={reactions} />
-
-      <div className="rps__side">
-        <div className="rps-scores">
-          <ScoreStrip table={table} players={players} me={me} scores={scores} />
-          <ScorePad table={table} players={players} me={me} scores={scores} history={history} />
-        </div>
-
-        {onPick && !finished && (
-          <section className="rps__hand" aria-label="Your throw">
-            <div
-              className={mine ? 'rps-picks has-pick' : 'rps-picks'}
-              role="radiogroup"
-              aria-label="Throw"
-            >
-              {PICKS.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  role="radio"
-                  aria-checked={mine === p}
-                  className="rps-pick"
-                  onClick={() => onPick(p)}
-                >
-                  <ThrowDisc pick={p} selected={mine === p} />
-                  <span className="rps-pick__label">{THROW_NAME[p]}</span>
-                </button>
-              ))}
-            </div>
-            <p className="rps__status" role="status">
-              {mine
-                ? `Locked in: ${THROW_NAME[mine]}. Tap another to change it.`
-                : 'Pick a throw. Nobody sees it yet.'}
-            </p>
-          </section>
-        )}
-      </div>
-
-      {fresh !== null && step >= 5 && last && mineOutcome && !finished && (
-        <VerdictMoment
-          key={last.round}
-          outcome={mineOutcome.outcome}
-          title={
-            mineOutcome.outcome === 'win'
-              ? roundWon.length > 1
-                ? `You share round ${last.round}`
-                : `You won round ${last.round}`
-              : mineOutcome.outcome === 'loss'
-                ? `You lost round ${last.round}`
-                : `Round ${last.round} is a stand-off`
-          }
-          detail={describeRound(last, me!, name)}
-          avatar={meP?.avatar}
-          onDone={dismiss}
-        />
-      )}
-    </div>
-  );
-}

@@ -2,8 +2,7 @@
 
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
-import { TvScreen } from './tv';
-import { WatchScreen } from './watch';
+import { TvScreen, WatchScreen } from './tv';
 
 /** Rock Paper Scissors: catalog art, detail page and screens. */
 export const rpsUi: GameUi = {
@@ -31,6 +30,7 @@ export const rpsUi: GameUi = {
     ],
   },
   fit: true,
+  edge: true,
   optionHelp: {
     rounds: 'How many throws before the scores are added up. Each round takes a few seconds.',
   },

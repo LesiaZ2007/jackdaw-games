@@ -1,100 +1,86 @@
 'use client';
 
-import { useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
+import type { Reaction } from '@jackdaw/engine';
+import type { GameUi, ScreenPlayer } from '@jackdaw/ui';
 import { listNames, roundWinners } from '../outcome';
 import { beats, type RoundResult, type RpsTableView } from '../rules';
 import { flipped, revealing, useRevealBeat } from './beat';
-import { ScorePad } from './pad';
-import { Ring, shownHistory, shownScores } from './ring';
-import { THROW_NAME } from './throw';
-import './tv.css';
+import { Poster } from './poster';
+import { THROW_NAME } from './word';
 
-/**
- * Rock Paper Scissors on the TV: the ring fills the stage with everyone's token, name plaque and
- * disc. The count and the flip happen big in the middle, and a tally board at the side keeps the
- * points and the round history. Readable from across a room.
- */
-export const TvScreen: GameUi['TvScreen'] = ({ tableView, players, reactions }) => {
-  const view = tableView as RpsTableView;
-  const byId = new Map((players as ScreenPlayer[]).map((p) => [p.id, p] as const));
-  const name = (id: string) => byId.get(id)?.name ?? 'Left the lobby';
-  const waiting = view.players.length - view.picked.length;
-  const last = view.history[view.history.length - 1];
-  const [fresh, dismiss] = useMoment(view.history.length);
-  const step = useRevealBeat(view.history.length);
-  const roundWon = last ? roundWinners(last) : [];
-  const finished = view.round > view.rounds;
-  const scores = shownScores(view, step);
-  const history = shownHistory(view, step);
-
-  const status = finished
-    ? 'Adding up the scores'
-    : last && revealing(step)
-      ? flipped(step)
-        ? `Round ${last.round} result`
-        : 'Everyone has thrown'
-      : waiting === 0
-        ? 'Everyone has picked'
-        : `Waiting on ${waiting} ${waiting === 1 ? 'player' : 'players'}`;
-
+/** The poster for everyone to look at: on the TV, or for someone watching on a phone. */
+function Public({
+  t,
+  players,
+  reactions,
+  tv,
+}: {
+  t: RpsTableView;
+  players: ScreenPlayer[];
+  reactions?: Reaction[];
+  tv?: boolean;
+}) {
+  const name = (id: string) => players.find((p) => p.id === id)?.name ?? 'Someone';
+  const last = t.history.at(-1);
+  const step = useRevealBeat(t.history.length);
+  const left = t.players.length - t.picked.length;
+  let title = t.round > t.rounds ? 'That was the last one' : `Round ${t.round} of ${t.rounds}`;
+  let detail =
+    t.round > t.rounds
+      ? 'Adding up the points'
+      : left
+        ? `${left} still to throw`
+        : 'Everyone has thrown';
+  if (last && revealing(step)) {
+    title = `Round ${last.round}`;
+    detail = 'Everyone has thrown';
+    if (flipped(step)) {
+      const won = roundWinners(last);
+      title = roundTitle(last, won, name);
+      detail = roundDetail(last, won, name);
+    }
+  }
   return (
-    <div className="rps-tv">
-      <header className="rps-tv__head">
-        <h2 className="rps-tv__round jd-display">
-          {finished ? 'Final round done' : `Round ${view.round} of ${view.rounds}`}
-        </h2>
-        <p className="rps-tv__status">{status}</p>
-      </header>
-
-      <section className="rps-tv__ring" aria-label="The ring">
-        <Ring
-          table={view}
-          players={players as ScreenPlayer[]}
-          step={step}
-          reactions={reactions}
-          tv
-        />
-      </section>
-
-      <section className="rps-tv__board" aria-label="Scores">
-        <h2 className="rps-tv__heading jd-display">Scores</h2>
-        <ScorePad
-          table={view}
-          players={players as ScreenPlayer[]}
-          scores={scores}
-          history={history}
-          tv
-        />
-      </section>
-
-      {fresh !== null && step >= 5 && last && !finished && (
-        <VerdictMoment
-          key={last.round}
-          size="tv"
-          ms={4200}
-          outcome={roundWon.length ? 'win' : 'draw'}
-          title={roundTitle(last, roundWon, name)}
-          detail={roundDetail(last, roundWon, name)}
-          avatar={roundWon.length === 1 ? byId.get(roundWon[0]!)?.avatar : undefined}
-          onDone={dismiss}
-        />
-      )}
-    </div>
+    <Poster
+      table={t}
+      players={players}
+      step={step}
+      reactions={reactions}
+      title={title}
+      detail={detail}
+      tv={tv}
+    />
   );
-};
+}
 
-export function roundTitle(last: RoundResult, winners: string[], name: (id: string) => string) {
-  if (winners.length === 0) return `Round ${last.round} is a stand-off`;
+export const TvScreen: GameUi['TvScreen'] = ({ tableView, players, reactions }) => (
+  <Public
+    t={tableView as RpsTableView}
+    players={players as ScreenPlayer[]}
+    reactions={reactions}
+    tv
+  />
+);
+export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
+  tableView,
+  players,
+  reactions,
+}) => (
+  <Public t={tableView as RpsTableView} players={players as ScreenPlayer[]} reactions={reactions} />
+);
+
+function roundTitle(last: RoundResult, winners: string[], name: (id: string) => string) {
+  if (winners.length === 0) return 'Stand-off';
   if (winners.length === 1) return `${name(winners[0]!)} takes round ${last.round}`;
   return `${listNames(winners, name)} share round ${last.round}`;
 }
 
 /** "Rock beat Lark and Magpie", from the public throws only. */
-export function roundDetail(last: RoundResult, winners: string[], name: (id: string) => string) {
+function roundDetail(last: RoundResult, winners: string[], name: (id: string) => string) {
   if (winners.length === 0) return 'Nobody got ahead this round.';
   const pick = last.picks[winners[0]!]!;
   const beaten = Object.keys(last.picks).filter((id) => beats(pick, last.picks[id]!));
-  const sameThrow = winners.every((id) => last.picks[id] === pick);
-  if (!sameThrow) return 'Everyone at the top scored the same.';
+  if (!winners.every((id) => last.picks[id] === pick))
+    return 'Everyone at the top scored the same.';
   return `${THROW_NAME[pick]} beat ${listNames(beaten, name, 3)}.`;
 }

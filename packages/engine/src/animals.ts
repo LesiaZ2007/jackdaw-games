@@ -1,6 +1,7 @@
 /**
- * The fifteen animals a player can be, one for every seat at a full table. The order is the
- * order they're handed out in, and their place in the portrait sheet (5 across, 3 down).
+ * The animals a player can be. The first fifteen, one for every seat at a full table, are handed
+ * out in this order; the birds are there to be chosen. The order is also their place in the
+ * portrait sheet (5 across, 4 down).
  */
 export const ANIMALS = [
   'wolf',
@@ -18,12 +19,18 @@ export const ANIMALS = [
   'hedgehog',
   'raccoon',
   'tiger',
+  'jackdaw',
+  'owl',
+  'robin',
+  'kingfisher',
+  'puffin',
 ] as const;
 export type Animal = (typeof ANIMALS)[number];
 
 /**
- * Avalon draws players as heraldic crests, so each animal has one of its own there. No two share
- * one, so a full table still tells apart.
+ * Avalon draws players as heraldic crests. Each of the first fifteen animals has one of its own
+ * there, and so does the owl. Avalon has no more to give, so the other birds share, and the rim
+ * color tells them apart.
  */
 const HERALDRY: Record<Animal, string> = {
   wolf: 'wolf',
@@ -41,11 +48,16 @@ const HERALDRY: Record<Animal, string> = {
   hedgehog: 'sun',
   raccoon: 'tower',
   tiger: 'raven',
+  jackdaw: 'raven',
+  owl: 'owl',
+  robin: 'rose',
+  kingfisher: 'crown',
+  puffin: 'helm',
 };
 
 const FROM_CREST = new Map<string, Animal>([
-  ...ANIMALS.map((a) => [HERALDRY[a], a] as const),
-  ['owl', 'tiger'],
+  // A shared crest goes back to the animal that had it first.
+  ...[...ANIMALS].reverse().map((a) => [HERALDRY[a], a] as const),
 ]);
 
 /** The animal for an avatar id. Crests from before the animals become one, so nobody goes blank. */

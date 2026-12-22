@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, type PointerEvent } from 'react';
+import { useRef, type MouseEvent } from 'react';
 import { HOLES, POINTS, POINT_TIPS, reachableMoves } from '../board';
 import type { StarsMove } from '../rules';
 import { EngravedRing, stoneOf } from './stones';
@@ -114,11 +114,9 @@ export function StarBoard({
     }),
   );
 
-  /** Pick the nearest hole on pointer tap so 320×600 and 375×667 phones remain effortless. */
-  const handleSvgPointer = (e: PointerEvent<SVGSVGElement>) => {
+  /** A tap that lands between holes goes to the nearest one. Taps on a hole stop there. */
+  const tapNearest = (e: MouseEvent<SVGSVGElement>) => {
     if (!interactive || !onHoleTap || !svgRef.current) return;
-    const target = e.target as Element | null;
-    if (target?.getAttribute?.('data-hole')) return;
     const svg = svgRef.current;
     const pt = svg.createSVGPoint();
     pt.x = e.clientX;
@@ -163,7 +161,7 @@ export function StarBoard({
         viewBox="-7.9 -8.3 15.8 16.6"
         role="group"
         aria-label={label}
-        onPointerDown={handleSvgPointer}
+        onClick={tapNearest}
       >
         {/* Walnut and maple marquetry hexagon frame filling the space between star points */}
         {WEDGES.map((w, i) => (
@@ -282,8 +280,10 @@ export function StarBoard({
               tabIndex={canTap ? 0 : -1}
               aria-label={`Hole ${h.index + 1}${pointDesc}: ${occName}${isReach ? ', reachable' : ''}${isStaged ? ', selected destination' : ''}`}
               className={`strmq-hole${canTap ? ' is-tap' : ''}${isSelected ? ' is-sel' : ''}${isReach ? ' is-reach' : ''}${isStaged ? ' is-staged' : ''}`}
-              onClick={() => {
-                if (interactive && onHoleTap) onHoleTap(h.index);
+              onClick={(e) => {
+                if (!canTap || !onHoleTap) return;
+                e.stopPropagation();
+                onHoleTap(h.index);
               }}
               onKeyDown={(ev) => {
                 if (!interactive || !onHoleTap || (ev.key !== 'Enter' && ev.key !== ' ')) return;

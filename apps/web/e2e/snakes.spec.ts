@@ -17,8 +17,11 @@ test('Snakes and Ladders: roll, the bot rolls, and it comes back round', async (
 
   const main = page.getByRole('button', { name: /^Roll/ });
   await expect(main).toBeEnabled({ timeout: 15_000 });
-  await main.click();
-  await expect(main).toBeDisabled();
+  // A six rolls again, so keep going until the turn passes to the bot and comes back.
+  await expect(async () => {
+    if (await main.isVisible()) await main.click();
+    await expect(page.getByText(/^Bot .* rolled/)).toBeVisible({ timeout: 4_000 });
+  }).toPass({ timeout: 40_000 });
   await expect(main).toBeEnabled({ timeout: 20_000 });
 
   for (const [width, height] of [

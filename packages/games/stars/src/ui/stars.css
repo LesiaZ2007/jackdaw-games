@@ -133,8 +133,11 @@
 .strmq-hole.is-tap {
   cursor: pointer;
 }
-.strmq-hole:focus-visible {
-  outline: none;
+/* The site's outline is in pixels, which the board would draw as whole squares. */
+.strmq .strmq-hole:focus-visible,
+.strmq .strmq-hole:focus {
+  outline: none !important;
+  box-shadow: none;
 }
 .strmq-hole:focus-visible .strmq-socket {
   stroke: var(--strmq-accent);

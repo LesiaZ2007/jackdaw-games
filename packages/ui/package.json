@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./tokens.css": "./src/tokens.css",
-    "./kit.css": "./src/kit.css"
+    "./kit.css": "./src/kit.css",
+    "./wood": "./src/wood.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"

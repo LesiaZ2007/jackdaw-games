@@ -1,6 +1,7 @@
 /**
  * Words the game may pick, chosen by hand: everyday words nobody will argue about. No plurals made
- * with a plain S, no past tenses, nothing rude. Guesses may be any word in the big list.
+ * with a plain S, no past tenses made with
+ * -ed, nothing rude. Guesses may be any word in the big list.
  */
 const LISTS: Record<number, string> = {
   5: `about above acorn actor adapt admit adopt adult after again agent agree ahead alarm album alert

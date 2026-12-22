@@ -8,7 +8,7 @@
   --ikl-ink: #191a17;
   --ikl-blue: #1b7391;
   --ikl-red: #de3520;
-  --ikl-dry: #cdbf9f;
+  --ikl-dry: #b8a983;
   --ikl-cross: #a99a79;
   --ikl-set: #191a17;
   --ikl-mix: multiply;
@@ -33,7 +33,7 @@
     --ikl-ink: #f4e6d2;
     --ikl-blue: #33b7c6;
     --ikl-red: #ff7f2e;
-    --ikl-dry: #3b3f40;
+    --ikl-dry: #54595a;
     --ikl-cross: #5a5f60;
     --ikl-set: #f4e6d2;
     --ikl-mix: screen;
@@ -44,7 +44,7 @@
   --ikl-ink: #f4e6d2;
   --ikl-blue: #33b7c6;
   --ikl-red: #ff7f2e;
-  --ikl-dry: #3b3f40;
+  --ikl-dry: #54595a;
   --ikl-cross: #5a5f60;
   --ikl-set: #f4e6d2;
   --ikl-mix: screen;
@@ -130,9 +130,14 @@
   justify-self: end;
   font-variant-numeric: tabular-nums;
 }
-.ikl-head .jr-call {
+.ikl-head .jr-call,
+.ikl-note {
   grid-column: 2;
   grid-row: 1;
+}
+.ikl-note {
+  margin: 0;
+  color: var(--ikl-red);
 }
 .ikl-stage {
   container-type: size;

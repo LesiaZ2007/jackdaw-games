@@ -55,10 +55,12 @@ export function GameShell({
     return <p className="game-missing">This game can&rsquo;t be shown on this device yet.</p>;
   }
 
-  if ((!seated || s.view === undefined) && ui.WatchScreen && phone && !ui.fullBleed) {
+  if ((!seated || s.view === undefined) && ui.WatchScreen && phone) {
     const Watch = ui.WatchScreen;
     return (
-      <div className="game-shell game-shell--fit game-watch game-watch--phone">
+      <div
+        className={`game-shell ${ui.fullBleed ? 'game-shell--bleed' : 'game-shell--fit game-watch game-watch--phone'}`}
+      >
         <p className="spectator" role="status">
           Watching {entry.meta.name}. You&rsquo;ll play next game.
         </p>

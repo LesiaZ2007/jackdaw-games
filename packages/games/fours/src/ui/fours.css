@@ -218,6 +218,7 @@
   place-items: center;
   background: var(--fok-face);
   box-shadow: 0 4px 0 var(--fok-side);
+  -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   transition:
     background-color 160ms,
@@ -274,6 +275,7 @@
 /* Found: into the row, then over they go */
 .fok-block .fok-cut {
   transform: rotateX(180deg);
+  -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
 .is-found .fok-turn {

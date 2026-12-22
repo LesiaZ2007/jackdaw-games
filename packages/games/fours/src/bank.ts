@@ -31,15 +31,15 @@ Nuts: cashew, pecan, walnut, almond | Senses: touch, taste, smell, sight | Stret
 Dog breeds: boxer, poodle, beagle, pug | In a courtroom: judge, jury, bailiff, witness | Lose your footing: trip, stumble, tumble, topple | Underthings: briefs, trunks, slip>2, bloomers
 Out in space: star>2, planet, moon, asteroid | Female animals: mare, ewe, hen, doe | Top of the bill: headliner, diva, lead, idol | Santa's reindeer: Dasher, Vixen>1, Cupid, Comet>0
 Coffee orders: mocha, latte, Americano, espresso | Snakes: cobra, viper, mamba, boa | Islands: Java>0, Malta, Crete, Cuba | Coding languages: Python>1, Ruby, Swift, Rust
-Kitchen tools: whisk, ladle, spatula, tongs | Vegetables: beet, leek, turnip, radish | Under the sink: drip, pipe, faucet, drain | Get the better of: best, rout, trounce, defeat
+Kitchen tools: whisk, ladle, spatula, tongs | Vegetables: beet, leek, turnip, radish | Under the sink: pipe, faucet, drain, washer | Get the better of: best, rout, trounce, defeat
 For cold days: sled, mittens, icicle, scarf | Body parts: elbow, knee, shin, hip | At a picnic: blanket, cooler, ants, lemonade | ___ball: basket>2, foot>1, snow, eye>1
-They have branches: tree, bank, river, government | They have teeth: comb, saw, zipper, gear | They have keys: piano, map, laptop, jailer | They have eyes: potato, needle, storm, peacock
+They have branches: tree, bank, river, government | They have teeth: comb, saw, zipper, gear | They have keys: piano, map, laptop, janitor | They have eyes: potato, needle, storm, peacock
 Hats: beret, fedora, bowler>1, beanie | At the bowling alley: pin, lane, gutter>2, strike>3 | On a roof: shingle, chimney, eaves, vent | Labor talk: union, picket, wage, contract
 Tools: hammer, drill, wrench, clamp | Boats: canoe, raft, ferry, yacht | Finding your way: sonar, compass, chart, beacon | Same backward: level>0, radar>2, kayak>1, civic
 To eat with: fork, spoon, chopsticks, spork | Joints: ankle, elbow, shoulder, hip | Garden decor: fountain, trellis, flamingo, sundial | Silent first letter: knife>0, gnome>2, wrist>1, psalm
 Singing voices: tenor, alto, soprano, baritone | Just one: lone, single, solitary, unique | Come to rest: roost, settle, alight, land | Fish: bass>0, sole>1, perch>2, flounder
 Fear: dread, terror, panic, fright | Movie genres: western, horror>0, comedy, musical | ___ chair: rocking, folding, high>3, arm | ___ school: summer, middle, art, driving
-Cat___: nap, walk, fish, nip | Bird___: bath, seed, song, brain | Horse___: shoe, play, power, radish | Dog___: house>1, sled, tag, ear
+Cat___: nap, walk, nip, call | Bird___: bath, seed, song, brain | Horse___: shoe, play, power, radish | Dog___: house>1, sled, tag, ear
 Cheeses: brie, gouda, feta, Swiss | In the bakery case: baguette, croissant, muffin, donut | Hoofed animals: stag, doe, fawn, elk | Slang for money: bread>1, dough, cheddar>0, bucks>2
 Big cats: lion, tiger, puma, jaguar | States: Ohio, Maine, Utah, Idaho | Zodiac signs: Leo, Aries, Libra, Gemini | Typefaces: Arial, Courier, Impact, Georgia>1
 Dogs: hound, mutt, pooch, pup | Bones: rib, skull, spine, pelvis | Trains: express, commuter, bullet, steam | Hiding a number: freight>2, often, bone, canine>0

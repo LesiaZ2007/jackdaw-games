@@ -140,7 +140,8 @@ export function LaterVerdict({
 }: { after: number } & ComponentProps<typeof VerdictMoment>) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    const t = setTimeout(() => setReady(true), after);
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t = setTimeout(() => setReady(true), still ? 500 : after);
     return () => clearTimeout(t);
   }, [after]);
   return ready ? <VerdictMoment {...verdict} /> : null;

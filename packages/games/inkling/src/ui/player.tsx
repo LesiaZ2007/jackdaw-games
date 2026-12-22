@@ -32,6 +32,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const [busy, setBusy] = useState(false);
   const [refused, setRefused] = useState(0);
   const [shaking, setShaking] = useState(false);
+  const [short, setShort] = useState(false);
   useTick();
 
   // A line printed since this screen opened is inked with the roller; a refresh inks nothing.
@@ -65,12 +66,16 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   };
   useEffect(() => {
     if (!shaking) return;
-    const t = setTimeout(() => setShaking(false), 420);
+    const t = setTimeout(() => setShaking(false), 900);
     return () => clearTimeout(t);
   }, [shaking, refused]);
   const print = async () => {
     if (!live || busy) return;
-    if (word.length !== v.letters) return refuse();
+    if (word.length !== v.letters) {
+      setShort(true);
+      return refuse();
+    }
+    setShort(false);
     setBusy(true);
     const ok = await sendAction({
       type: 'guess',
@@ -118,7 +123,13 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                 ? `Word ${v.board + 1} of ${v.run.count}`
                 : `Guess ${Math.min(v.guesses.length + 1, v.tries)} of ${v.tries}`}
           </b>
-          <LastCall run={v.run} me={v.me} now={now} />
+          {shaking && short ? (
+            <p className="ikl-note" role="status">
+              Too short
+            </p>
+          ) : (
+            <LastCall run={v.run} me={v.me} now={now} />
+          )}
           <time>{clockMs(doneAll ? tookOf(v.run, v.me) : now() - v.since)}</time>
         </header>
         <div className="ikl-stage">

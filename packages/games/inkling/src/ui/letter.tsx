@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Mark } from '../marks';
-import { WOOD } from './wood';
+import { WOOD } from '@jackdaw/ui/wood';
 
 /**
  * One piece of wood type. The blue pass prints every letter that is in the word, and the red pass

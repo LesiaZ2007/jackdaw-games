@@ -2340,6 +2340,17 @@
   }
 }
 
+/* A short phone keeps what you're writing and its button in sight. */
+@media (max-width: 480px) and (max-height: 700px) {
+  form.fic-dock {
+    gap: var(--space-2);
+  }
+  form.fic-dock .fic-desks,
+  .fic--phone:has(form.fic-dock) .fic-fleuron {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fic *,
   .fic *::before,

@@ -33,6 +33,7 @@ import { foursUi } from '@jackdaw/game-fours/ui';
 import { scarecrowUi } from '@jackdaw/game-scarecrow/ui';
 import { soundingsUi } from '@jackdaw/game-soundings/ui';
 import { whereaboutsUi } from '@jackdaw/game-whereabouts/ui';
+import { peaksUi } from '@jackdaw/game-peaks/ui';
 import type { GameAbout, GameArt, GameUi } from '@jackdaw/ui';
 import { boxArt, kindOrder } from './games-lite';
 import { games } from './registry';
@@ -91,6 +92,7 @@ export const gameUis: Record<string, GameUi> = {
   scarecrow: scarecrowUi,
   soundings: soundingsUi,
   whereabouts: whereaboutsUi,
+  peaks: peaksUi,
 };
 
 export { CATEGORY_LABEL, COMPLEXITY_LABEL, KINDS, unfitReason, type Kind } from './games-lite';

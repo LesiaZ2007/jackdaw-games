@@ -51,6 +51,7 @@
     "@jackdaw/game-scarecrow": "workspace:*",
     "@jackdaw/game-soundings": "workspace:*",
     "@jackdaw/game-whereabouts": "workspace:*",
+    "@jackdaw/game-peaks": "workspace:*",
     "@jackdaw/server": "workspace:*",
     "@jackdaw/ui": "workspace:*",
     "next": "16.4.6",

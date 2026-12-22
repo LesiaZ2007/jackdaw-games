@@ -237,6 +237,13 @@ export const GLYPHS: Record<string, ReactNode> = {
       <path d="M20 36l8-20 8 20M23 29h10" />
     </g>
   ),
+  /** Three mountains with the sun behind (Three Peaks). */
+  summit: (
+    <g {...stroke(3.4)}>
+      <path d="M4 50l14-22 8 11 10-19 9 17 6-8 9 21M31 29l5 5 5-5" />
+      <circle cx="50" cy="14" r="5" />
+    </g>
+  ),
   /** Two routes flown to one place (Whereabouts). */
   route: (
     <g {...stroke(3.4)}>

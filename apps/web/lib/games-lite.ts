@@ -33,6 +33,7 @@ import { meta as fours } from '@jackdaw/game-fours/meta';
 import { meta as scarecrow } from '@jackdaw/game-scarecrow/meta';
 import { meta as soundings } from '@jackdaw/game-soundings/meta';
 import { meta as whereabouts } from '@jackdaw/game-whereabouts/meta';
+import { meta as peaks } from '@jackdaw/game-peaks/meta';
 import type { Field, GameArt, Heraldic } from '@jackdaw/ui';
 
 /**
@@ -146,6 +147,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   mafia: ['Includes', 'Werewolf'],
   maze: ['Plays like', 'Pac-Man'],
   monopoly: ['', 'Buy up the town'],
+  peaks: ['Plays like', 'TriPeaks'],
   poker: ['', 'Texas Hold’em'],
   risk: ['', 'Take over the world'],
   rps: ['', 'Everyone at once'],
@@ -218,6 +220,7 @@ const BOXES: [GameMeta, Field, string][] = [
   [scarecrow, 'semee', 'crow'],
   [soundings, 'semee', 'sounding'],
   [whereabouts, 'semee', 'route'],
+  [peaks, 'semee', 'summit'],
 ];
 
 /** Every playable game's box, by kind and then by name: the order of the full catalog. */
@@ -278,7 +281,7 @@ export const SHELVES: Shelf[] = [
   {
     id: 'cards',
     title: 'Card games',
-    games: ['hearts', 'poker', 'uno', 'durak', 'eights', 'solitaire', 'cambio'],
+    games: ['hearts', 'poker', 'uno', 'peaks', 'durak', 'eights', 'solitaire', 'cambio'],
   },
   {
     id: 'boards',
@@ -301,6 +304,7 @@ export const SHELVES: Shelf[] = [
     title: 'Quick ones',
     games: [
       'soundings',
+      'peaks',
       'whereabouts',
       'inkling',
       'fours',

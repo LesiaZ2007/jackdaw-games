@@ -534,6 +534,26 @@ export const GLYPHS: Record<string, ReactNode> = {
       <circle cx="32" cy="32" r="4" fill="currentColor" />
     </g>
   ),
+  /** An unrolled handscroll with a small square seal (Landlord). */
+  handscroll: (
+    <g {...stroke(3)}>
+      <path d="M8 16h48v32H8z" />
+      <path d="M4 12h4v40H4zM56 12h4v40h-4z" fill="currentColor" />
+      <path d="M14 40l10-12 8 8 10-14 8 18" />
+      <rect x="44" y="21" width="7" height="7" fill="currentColor" stroke="none" />
+    </g>
+  ),
+  /** Inlaid corner-to-corner marble squares (Cornerstones). */
+  cornerstones: (
+    <g {...stroke(2.8)}>
+      <rect x="6" y="6" width="52" height="52" />
+      <rect x="12" y="12" width="14" height="14" fill="currentColor" />
+      <rect x="26" y="26" width="14" height="14" fill="currentColor" />
+      <rect x="40" y="12" width="12" height="12" />
+      <rect x="40" y="40" width="12" height="12" fill="currentColor" />
+      <rect x="12" y="40" width="12" height="12" />
+    </g>
+  ),
 };
 
 export function Glyph({ id, size }: { id: string; size?: number | string }) {

@@ -47,6 +47,8 @@ import { meta as keystone } from '@jackdaw/game-keystone/meta';
 import { meta as peaks } from '@jackdaw/game-peaks/meta';
 import { meta as gofish } from '@jackdaw/game-gofish/meta';
 import { meta as pyramid } from '@jackdaw/game-pyramid/meta';
+import { meta as landlord } from '@jackdaw/game-landlord/meta';
+import { meta as blocks4 } from '@jackdaw/game-blocks4/meta';
 import type { Field, GameArt, Heraldic } from '@jackdaw/ui';
 
 /**
@@ -161,6 +163,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   ultimate: ['', 'Nine boards in one'],
   yacht: ['Plays like', 'Yahtzee'],
   blackjack: ['Also known as', '21'],
+  blocks4: ['Plays like', 'Blokus'],
   dominoes: ['', 'Match the ends'],
   trapcat: ['', 'Close every escape'],
   pairs: ['Plays like', 'Memory'],
@@ -168,6 +171,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   fourrow: ['Plays like', 'Connect Four'],
   inkling: ['Plays like', 'Wordle'],
   kings: ['Plays like', 'LinkedIn’s Queens'],
+  landlord: ['Plays like', 'Dou Dizhu'],
   mafia: ['Includes', 'Werewolf'],
   maze: ['Plays like', 'Pac-Man'],
   monopoly: ['', 'Buy up the town'],
@@ -266,6 +270,8 @@ const BOXES: [GameMeta, Field, string][] = [
   [keystone, 'semee', 'arch'],
   [gofish, 'wavy', 'gyotaku'],
   [pyramid, 'lozengy', 'pyramid'],
+  [landlord, 'wavy', 'handscroll'],
+  [blocks4, 'checky', 'cornerstones'],
 ];
 
 /** Every playable game's box, by kind and then by name: the order of the full catalog. */
@@ -310,6 +316,7 @@ export const SHELVES: Shelf[] = [
       'fourrow',
       'go',
       'gofish',
+      'blocks4',
     ],
   },
   {
@@ -342,6 +349,7 @@ export const SHELVES: Shelf[] = [
       'eights',
       'solitaire',
       'cambio',
+      'landlord',
     ],
   },
   {
@@ -362,6 +370,7 @@ export const SHELVES: Shelf[] = [
       'monopoly',
       'wordhoard',
       'battleship',
+      'blocks4',
     ],
   },
   {

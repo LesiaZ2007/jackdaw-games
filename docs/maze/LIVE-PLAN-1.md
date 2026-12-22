@@ -1,8 +1,6 @@
 # Live Pac-Man, milestone 1: the feel check — Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
-**Goal:** Two to four phones on the same Wi-Fi share one maze through a Cloudflare Durable Object, bump and eat each other, and Lesia judges whether it feels immediate.
+**Goal:** Two to four phones on the same Wi-Fi share one maze through a Cloudflare Durable Object, bump and eat each other, and a playtest decides whether it feels immediate.
 
 **Architecture:** A pure `LiveRound` class (in the maze package) runs chompers with the existing `ChomperSim` and resolves contact; a thin Durable Object in the `jackdaw` Worker owns the sockets and a 50 ms loop. A custom worker entry wraps OpenNext's worker, exports the Durable Object and routes `/live/spike/*` upgrades to it. A hidden spike page predicts your own chomper, interpolates others and draws with the existing renderer.
 
@@ -12,12 +10,12 @@
 
 ## Global Constraints
 
-- Milestone 1 only. No lobby, pass, result, ghosts, timer, bots, TV or catalog changes; those are later plans written after Lesia plays this.
+- Milestone 1 only. No lobby, pass, result, ghosts, timer, bots, TV or catalog changes; those are later plans written after the playtest.
 - The spike is **off unless `LIVE_SPIKE=1`** (a wrangler var set only in `apps/web/.dev.vars`): the `/live/spike/*` route returns 404 and the page calls `notFound()` without it. Never set it in `wrangler.jsonc` or production.
-- Contact values (Claude's starting point, spec "Contact rules"): touch < `0.8` tiles (euclidean, centers); bump `−50` each, `1500` ms bump shield, knock-back = both reverse direction; eat (exactly one has Hunt active) eaten `−200` (never below 0) + `DYING_MS` then respawn at its start with `SPAWN_SHIELD_MS`, eater `+400`.
+- Contact values (a starting point, spec "Contact rules"): touch < `0.8` tiles (euclidean, centers); bump `−50` each, `1500` ms bump shield, knock-back = both reverse direction; eat (exactly one has Hunt active) eaten `−200` (never below 0) + `DYING_MS` then respawn at its start with `SPAWN_SHIELD_MS`, eater `+400`.
 - Sim step is the sim's own: `50 / 3` ms (60 per second). Broadcast every `50` ms. Others drawn `100` ms behind the newest snapshot.
 - Kept code (`contact.ts`, `round.ts`) gets real tests; the Durable Object, worker entry and spike page are throwaway-labelled (a `// SPIKE (docs/maze/LIVE-PLAN-1.md)` header) and get no tests beyond a build.
-- Repo rules: no `Math.random` in game sources (none needed); no literal colours outside tokens in shipped UI (the spike reuses look colours through `draw`); commits authored as Lesia with no trailer; run `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test` and `pnpm --filter @jackdaw/web cf:build` before each commit that touches web code.
+- Repo rules: no `Math.random` in game sources (none needed); no literal colours outside tokens in shipped UI (the spike reuses look colours through `draw`); run `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test` and `pnpm --filter @jackdaw/web cf:build` before each commit that touches web code.
 - Don't break the Vercel build: `apps/web/worker.ts` must not be imported by Next code, and `next build` stays unchanged.
 
 ## Review Focus
@@ -159,7 +157,7 @@
 - [ ] **Step 1:** `wrangler.jsonc`: set `"main": "worker.ts"`; add `"durable_objects": { "bindings": [{ "name": "LIVE_SPIKE_ROOM", "class_name": "LiveSpikeRoom" }] }` and `"migrations": [{ "tag": "live-spike-1", "new_sqlite_classes": ["LiveSpikeRoom"] }]` (SQLite-backed classes are the ones the free plan allows).
 - [ ] **Step 2:** `worker.ts`: import OpenNext's handler from `./.open-next/worker.js` (with `// @ts-expect-error` for the generated file) and re-export anything that file exports besides `default` (check the generated file after `cf:build`; OpenNext's docs for custom workers list `DOQueueHandler`/`DOShardedTagCache`, which this config doesn't use, so likely none). `fetch(req, env, ctx)`: if the path starts with `/live/spike/`, return 404 unless `env.LIVE_SPIKE === '1'`, 426 without an upgrade header, 400 on a bad room, else `env.LIVE_SPIKE_ROOM.get(env.LIVE_SPIKE_ROOM.idFromName(room)).fetch(req)`. Everything else goes to the OpenNext handler. Export `LiveSpikeRoom`.
 - [ ] **Step 3:** `spike-room.ts`: `class LiveSpikeRoom extends DurableObject` using `this.ctx.acceptWebSocket(server)` (hibernation API), one `LiveRound` created on first join with layout `layoutsOf('Medium')[0].id` and `startedAt = Date.now()`; per-socket attachment holds the player id; on `join` call `round.join(name)` (close with `full` on null; close any older socket holding the same id). A `setInterval` of 50 ms runs while at least one socket is open: `round.advance(Date.now())`, then send each socket `snap` with `snapshot(lastT)`. Clear the interval and drop the round when the last socket closes.
-- [ ] **Step 4:** Build and run: `pnpm --filter @jackdaw/web cf:build`, then `pnpm --filter @jackdaw/web exec opennextjs-cloudflare preview -- --ip 0.0.0.0 --port 8787`. Check with a quick Node script in `$CLAUDE_JOB_DIR/tmp` using the global `WebSocket` (Node 22+): connect twice to `ws://localhost:8787/live/spike/TEST`, join "Wren" and "Rook", expect `hello` then `snap` frames at about 20 per second. Expected: two ids, snapshots with two chompers. Then confirm `GET /` still renders and `pnpm build:check` (Vercel/Next build) still passes. Stop the preview (whole process tree).
+- [ ] **Step 4:** Build and run: `pnpm --filter @jackdaw/web cf:build`, then `pnpm --filter @jackdaw/web exec opennextjs-cloudflare preview -- --ip 0.0.0.0 --port 8787`. Check with a quick Node script in a temp folder using the global `WebSocket` (Node 22+): connect twice to `ws://localhost:8787/live/spike/TEST`, join "Wren" and "Rook", expect `hello` then `snap` frames at about 20 per second. Expected: two ids, snapshots with two chompers. Then confirm `GET /` still renders and `pnpm build:check` (Vercel/Next build) still passes. Stop the preview (whole process tree).
 - [ ] **Step 5:** Commit: `git commit -m "Live Pac-Man spike: Durable Object room and worker entry"`.
 
 ### Task 4: Spike page (prediction, interpolation, drawing)
@@ -201,10 +199,10 @@
 - [ ] **Step 6:** Check: `pnpm --filter @jackdaw/web cf:build`, run the preview on `--ip 0.0.0.0`, open `http://localhost:8787/live-spike` in two browser windows (Playwright or by hand), join both, steer into each other; confirm bump and eat banners show on both. `pnpm typecheck && pnpm lint && pnpm test`. Stop the preview.
 - [ ] **Step 7:** Commit: `git commit -m "Live Pac-Man spike: phone page with prediction"`.
 
-### Task 5: Lesia plays it
+### Task 5: Playtest
 
-- [ ] **Step 1:** Start the preview on the LAN (`--ip 0.0.0.0 --port 8787`) and give Lesia `http://<this PC's LAN IP>:8787/live-spike` (find the IP with `ipconfig`; Windows may ask to allow wrangler through the firewall). Leave it running and say so (CLAUDE.md: dev servers).
-- [ ] **Step 2:** Ask Lesia how it felt: own chomper lag, others gliding, bump and eat feel, scores. Write what they said and the decisions that follow into `docs/maze/LIVE.md` under a new "Feel check (date)" heading, and note it in PROGRESS.md.
-- [ ] **Step 3:** Stop the preview when Lesia is done. Commit: `git commit -m "Live Pac-Man: feel-check notes"`.
+- [ ] **Step 1:** Start the preview on the LAN (`--ip 0.0.0.0 --port 8787`) and open `http://<LAN IP>:8787/live-spike` on the phones (find the IP with `ipconfig`; Windows may ask to allow wrangler through the firewall).
+- [ ] **Step 2:** Note how it felt: own chomper lag, others gliding, bump and eat feel, scores. Write the notes and the decisions that follow into `docs/maze/LIVE.md` under a new "Feel check (date)" heading.
+- [ ] **Step 3:** Stop the preview when the playtest is done. Commit: `git commit -m "Live Pac-Man: feel-check notes"`.
 
 The next plan (pass and result, server-only action, Contact mode in the real game) is written after this step, from the notes.

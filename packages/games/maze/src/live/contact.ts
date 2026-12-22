@@ -1,6 +1,6 @@
 /**
  * Contact between chompers in the live (Contact) maze, decided on the server (docs/maze/LIVE.md,
- * "Contact rules", Lesia 2026-11-26). Values are the starting point; tune in playtest.
+ * "Contact rules", 2026-11-26). Values are the starting point; tune in playtest.
  */
 
 /** Chompers whose centers are closer than this (in tiles) touch. */

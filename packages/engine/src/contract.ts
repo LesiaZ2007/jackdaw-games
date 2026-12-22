@@ -200,7 +200,7 @@ export interface GameModule<State, Action, View, TableView, Options> {
   /** Zod schema for one action, used to validate untrusted client input before applyAction. */
   actionSchema: ZodType<Action>;
   /**
-   * Optional server-only actions (Lesia, 2026-11-26, for live rooms such as the Contact maze):
+   * Optional server-only actions (2026-11-26, for live rooms such as the Contact maze):
    * moves only the server makes, e.g. a live room reporting its scores. Never reachable from a
    * phone: the runtime applies them through `serverAction`, not the HTTP action route, which
    * validates with `actionSchema` only. Validated with this schema, then `applyServerAction`.

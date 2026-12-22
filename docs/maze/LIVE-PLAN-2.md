@@ -1,11 +1,10 @@
 # Live Pac-Man, milestone 2: the real Contact mode
 
-Spec: `docs/maze/LIVE.md` (approved 2026-11-26; Lesia: "you're good to do everything and finish
-up"). Milestone 1 (`LIVE-PLAN-1.md`) built the kept pieces: `live/contact.ts`, `live/round.ts`,
-`ui/live-client.ts`. Progress is ledgered in `.superpowers/sdd/LIVE-PLAN-2/progress.md`.
+Spec: `docs/maze/LIVE.md` (approved 2026-11-26). Milestone 1 (`LIVE-PLAN-1.md`) built the kept pieces: `live/contact.ts`, `live/round.ts`,
+`ui/live-client.ts`.
 
 Each task is test-first and ends with format, lint, typecheck and the touched tests green, and a
-commit (authored as Lesia, no trailer).
+commit.
 
 1. **Server-only action** (platform, approved): `GameModule.serverActionSchema` and
    `applyServerAction(state, action, now)`; `applyServerAction(lobby, {sessionId, action}, ctx)` in
@@ -29,8 +28,8 @@ commit (authored as Lesia, no trailer).
 5. **Worker**: `apps/web/worker/index.ts` wraps `.open-next/worker.js`, routes `/live/<code>/<session>`
    to the `LiveRoom` Durable Object (hibernation API, pass checked, Origin checked), which posts
    results through `WORKER_SELF_REFERENCE`; `wrangler.jsonc` binding + migration. Verified by
-   `pnpm cf:build` (needs Windows Developer Mode on this PC) or Cloudflare's build.
+   `pnpm cf:build` (on Windows it needs Developer Mode) or Cloudflare's build.
 6. **Screens**: Contact in the phone screen and TV through `LiveClient` and the existing renderer
    (score cards, banners, sounds, results); hidden on deployments without `NEXT_PUBLIC_LIVE=1`; a
    Vercel phone in a Contact lobby gets "Open on jackdaw.lastivka.dev".
-7. **Docs and checks**: LIVE.md, MIGRATION notes for Lesia, full suite, `build:check`.
+7. **Docs and checks**: LIVE.md, MIGRATION notes, full suite, `build:check`.

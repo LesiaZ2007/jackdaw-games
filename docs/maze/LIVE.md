@@ -1,15 +1,15 @@
 # Live Pac-Man (Contact mode): design
 
-2026-11-26, approved by Lesia the same day. A real-time shared maze where chompers touch, run in a Cloudflare Durable Object.
+2026-11-26, approved the same day. A real-time shared maze where chompers touch, run in a Cloudflare Durable Object.
 Extends `docs/maze/DESIGN.md` ("Approaches considered", option 2, tabled 2026-11-14 and taken up
 today). Everything not said here works as that document says.
 
 ## Why
 
 The Shared maze over polling can't have contact: at 0.8 s "the chompers teleport all the time...
-collisions don't do anything". Lesia wants the version where you can eat each other ("eat other
+collisions don't do anything". The goal is the version where you can eat each other ("eat other
 chompers, bump penalties: any collision should take off the same amount"). It is also the first
-Durable Object on the planned move off Vercel (CLAUDE.md, Hosting, 2026-11-26), so it should
+Durable Object on the planned move off Vercel (2026-11-26), so it should
 leave a pattern the lobby rooms can reuse later.
 
 Success: friends in one room, each on a phone, chase and bump each other and it feels immediate;
@@ -32,8 +32,8 @@ phones at once; the TV shows it live.
 - Lobby state stays in Upstash behind `RoomStorage`, reached by the existing polling runtime.
 - Free Workers plan where possible. A round is a few minutes; Durable Object duration and incoming
   socket messages for a friend group are far inside the free allowance. Measure in the e2e run.
-- Changes to the game module contract, lobby state machine or message protocol need Lesia's OK
-  first (CLAUDE.md). The one needed is listed under "Platform addition".
+- Changes to the game module contract, lobby state machine or message protocol need approval
+  first. The one needed is listed under "Platform addition".
 - Pure rules with unit tests; randomness through `Rng`; the Durable Object's round logic is a pure
   class with an injected clock so it can be tested in Vitest without Workers.
 - No hidden information exists in this game (all positions and scores are public), but the views
@@ -50,7 +50,7 @@ phones at once; the TV shows it live.
 - **C. Move the whole lobby into a Durable Object now.** Step 1 of full independence, but touches
   every game's transport before anyone can chomp. Better after A proves the pattern.
 
-## Contact rules (Lesia, 2026-11-26)
+## Contact rules (2026-11-26)
 
 - **Bump:** two chompers meet (closer than about 0.8 tile, neither eating) → both lose the same
   points and both are knocked back: each reverses and is briefly shielded from another bump.
@@ -94,7 +94,7 @@ LiveRound ──signed POST (self binding)──▶ runtime: server-only `liveRe
    margin after the round's planned end, ends the game from what the state has (no live scores:
    unscored, like ending early without saving). The host's existing End Game still works.
 
-### Settled for the builder (Claude's calls, 2026-11-26)
+### Settled for the builder (2026-11-26)
 
 - **What `liveResult` carries.** It fills the same per-player record fields the Shared maze
   builds from phone reports (score parts, pellets, ghosts eaten, catches, fruit, power pickups,
@@ -123,7 +123,7 @@ LiveRound ──signed POST (self binding)──▶ runtime: server-only `liveRe
   tries a cross-site socket. The pass route works only on the Cloudflare site, and sockets check
   their `Origin` against the site's own address.
 
-### Platform addition (approved by Lesia, 2026-11-26)
+### Platform addition (approved 2026-11-26)
 
 A **server-only action**: the runtime gets an internal `applyServerAction(code, sessionId,
 action)` (not reachable from `POST /api/lobby`), and `GameModule` gets an optional
@@ -195,11 +195,11 @@ turning on Windows Developer Mode or building in WSL.
 ## Feel check (2026-11-26)
 
 Built as `docs/maze/LIVE-PLAN-1.md` (standalone `wrangler dev` Worker, `pnpm --filter
-@jackdaw/web live:spike`). Lesia played it: "this all looks good. However knowing intent is kind
+@jackdaw/web live:spike`). Playtest: "this all looks good. However knowing intent is kind
 of hard and not always right." Taken as: a turn sometimes landed at a different junction than the
 one the phone showed, because the server got it after passing that junction.
 
-Decisions that follow (Lesia approved, "you're good to implement everything"):
+Decisions that follow (approved):
 
 - **Turns go where the phone took them.** The phone sends a turn when its own chomper takes it,
   tagged with that junction; the server moves its chomper back and turns it there if it is at most
@@ -217,7 +217,7 @@ everyone drops; the Durable Object should use the hibernation API.
 ## Order of work
 
 1. **Feel check first** (a throwaway, kept off the catalog): `LiveRound` with two chompers, one
-   maze, bump and eat, on `cf:preview`, two phones on the LAN. Lesia plays it before the rest is
+   maze, bump and eat, on `cf:preview`, two phones on the LAN. Playtested before the rest is
    built; lessons come back into this document.
 2. Platform addition (server-only action) with tests, once approved.
 3. Contact mode in rules/options, the pass and result routes, the worker entry and wrangler
@@ -226,7 +226,7 @@ everyone drops; the Durable Object should use the hibernation API.
 5. Phone and TV screens, banners, sounds, results, stats and recap entries.
 6. Tests: `LiveRound` unit tests (contact rules, scoring, disconnects, idempotent result), an
    all-bot simulation test, an e2e on `cf:preview` with two browsers, and request/message counts
-   noted in `docs/maze/DESIGN.md`. Update MIGRATION.md (new binding, secret) and PROGRESS.md.
+   noted in `docs/maze/DESIGN.md`. Update MIGRATION.md (new binding, secret).
 
 ## As built (milestone 2, 2026-11-27)
 
@@ -248,7 +248,7 @@ everyone drops; the Durable Object should use the hibernation API.
   the pass fetch; the real Worker bundle with `wrangler deploy --dry-run`; and the room under
   `wrangler dev` (two passes connect and get snapshots, a forged pass and another session's pass
   are refused). **Not yet checked:** a real round in browsers on the deployed site, since
-  `cf:build` needs Developer Mode on this PC.
+  `cf:build` needs Developer Mode on Windows.
 
 ### Shipping it
 
@@ -266,7 +266,7 @@ Exact scores, shields and knock-back; snapshot format and rate; the prediction-c
 bot decision rate; pass format and lifetime; whether the step loop uses alarms or an interval;
 names of files inside the maze package.
 
-## Needs from Lesia (outside the code)
+## Setup outside the code
 
 - A secret for passes and results (`JACKDAW_LIVE_SECRET`, or reuse `JACKDAW_LINK_SECRET`), set
   with `wrangler secret put`.

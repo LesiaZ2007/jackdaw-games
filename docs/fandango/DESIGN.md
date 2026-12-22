@@ -70,12 +70,8 @@ can't be wrong).
 
 ## Look
 
-The same printed puzzle book as Kings and Zap, the same by day and in the dark: amber suns with a
-darker rim, blue crescent moons, squares that came filled in on a darker paper, and small inked =
-and × signs sitting on the line between two squares. A tap gives a sun, a second a moon, a third
-clears it. Marks that break a rule (three alike in a row, too many of one in a line, a sign not
-kept) turn red over a hatched square, and a full board that's wrong says why. Undo and Clear sit
-under the board on a phone and beside it on a laptop.
+The board is the cover. A sun is a flat red disc on marigold and a moon a pale crescent on navy, each filling its square, so solving a puzzle lays the cover's tiles one by one. Squares that came filled in have two pins. Marks that break a rule are struck through in black, over whatever color is there. When a board is solved, its tiles turn over from the top corner to the bottom.
 
-The TV, spectating and the results are Kings' and Zap's, with a bar for how much of the board each
-player has filled and the answers drawn in full.
+The race runs across three flat bands, morning, evening and night. The tiles are the same day and night; the ground is a pale sky by day and a dark one at night. Headings are in Rozha One, near the cover's lettering.
+
+On the TV, from three players up, each board sits beside its name and is as tall as its card.

@@ -12,44 +12,13 @@ export interface BoardHint {
   mistake?: boolean;
 }
 
-/** Twelve printed rays, long and short in turn, as triangles around the disc. */
-const RAYS = Array.from({ length: 12 }, (_, i) => {
-  const long = i % 2 === 0;
-  const at = (i * Math.PI) / 6 - Math.PI / 2;
-  const half = long ? 0.15 : 0.12;
-  const tip = long ? 15.4 : 13;
-  const pt = (r: number, a: number) =>
-    `${(16 + r * Math.cos(a)).toFixed(2)},${(16 + r * Math.sin(a)).toFixed(2)}`;
-  return `${pt(9, at - half)} ${pt(tip, at)} ${pt(9, at + half)}`;
-});
+/** The cover's sun: one flat disc. */
+const SunArt = () => <circle className="fd-sun" cx="16" cy="16" r="13" />;
 
-/** A woodcut sun: a flat gold disc outlined in ink, an inner ring, and twelve rays. */
-function SunArt() {
-  return (
-    <g className="fd-sun">
-      {RAYS.map((points, i) => (
-        <polygon key={i} className="fd-sun__ray" points={points} />
-      ))}
-      <circle className="fd-sun__disc" cx="16" cy="16" r="9.4" />
-      <circle className="fd-sun__ring" cx="16" cy="16" r="6" />
-    </g>
-  );
-}
-
-const star = (x: number, y: number, r: number) =>
-  `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z`;
-
-/** A crescent in the game's blue, outlined in ink, with a few four-point stars beside it. */
-function MoonArt() {
-  return (
-    <g className="fd-moon">
-      <path className="fd-moon__body" d="M19 4.6A12 12 0 1 0 25.4 22 9.6 9.6 0 0 1 19 4.6z" />
-      <path className="fd-moon__star" d={star(24, 11.5, 3)} />
-      <path className="fd-moon__star" d={star(28.4, 5.6, 1.9)} />
-      <path className="fd-moon__star" d={star(28.2, 17.5, 1.6)} />
-    </g>
-  );
-}
+/** The cover's moon: a crescent as big as the sun, open to the right. */
+const MoonArt = () => (
+  <path className="fd-moon" d="M22.4 4.7A13 13 0 1 0 22.4 27.3 13.6 13.6 0 0 1 22.4 4.7z" />
+);
 
 export function SunMark({ size }: { size?: number | string }) {
   return (
@@ -177,7 +146,7 @@ export function Board({
           const k = 0.085;
           return (
             <g key={`${s.a}-${s.b}`} className="fd-sign">
-              <circle cx={x} cy={y} r={0.18} />
+              <circle cx={x} cy={y} r={0.19} />
               {s.same ? (
                 <path d={`M${x - k} ${y - 0.035}h${2 * k}M${x - k} ${y + 0.035}h${2 * k}`} />
               ) : (

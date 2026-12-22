@@ -168,10 +168,13 @@ test('a race: a bot races, everyone gets the same boards, the finisher watches',
   await solveBoard(rook, 1);
   await solveBoard(rook, 2);
   const end = host.getByRole('button', { name: 'End game' });
-  if (await end.isVisible()) {
-    await end.click();
-    await host.getByRole('button', { name: 'Save the rounds so far' }).click();
-  }
+  const save = host.getByRole('button', { name: 'Save the rounds so far' });
+  // The bot may finish by itself at any moment, which ends the race without anyone's help.
+  if (await end.isVisible())
+    await end
+      .click({ timeout: 5000 })
+      .then(() => save.click({ timeout: 5000 }))
+      .catch(() => {});
   const stats = await (await host.request.get(`/api/lobby/${code}/stats`)).json();
   expect(stats.history).toHaveLength(1);
   expect(stats.history[0].summary).toMatch(/2 of 2 solved in/);

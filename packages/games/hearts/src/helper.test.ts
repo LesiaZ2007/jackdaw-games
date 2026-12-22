@@ -14,7 +14,7 @@ const now = (s: State, id: string) =>
 
 describe('first-time hints', () => {
   it('says to pass, then to follow the suit that was led', () => {
-    const s = hearts.setup({ playerIds: ids, options: hearts.defaultOptions(), rng } as never);
+    const s = hearts.setup({ playerIds: ids, options: hearts.defaultOptions(4), rng } as never);
     expect(now(s, 'a')).toMatch(/Pick three cards to pass left/);
     const turn = {
       ...s,

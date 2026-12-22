@@ -42,9 +42,11 @@ describe('the map', () => {
     );
     expect(distance({ lat: 0, lon: 179 }, { lat: 0, lon: -179 })).toBeCloseTo(222.4, 0);
     const way = route({ lat: 35, lon: 140 }, { lat: 37, lon: -122 });
-    expect(way).toHaveLength(2);
-    expect(way[0]!.at(-1)!.x).toBe(WIDTH);
-    expect(way[1]![0]!.x).toBe(0);
+    // Out over the right-hand edge without a break, and it ends on the next copy of the map.
+    expect(way.at(-1)!.x).toBeCloseTo(toMap({ lat: 37, lon: -122 }).x + WIDTH, 3);
+    way.slice(1).forEach((p, i) => expect(p.x).toBeGreaterThan(way[i]!.x));
+    expect(route({ lat: 0, lon: 0 }, { lat: 0, lon: 180 })).toHaveLength(2);
+    expect(fromMap(toMap({ lat: 37, lon: -122 }).x + WIDTH, 0).lon).toBeCloseTo(-122, 6);
   });
 });
 

@@ -3,13 +3,14 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
 } from 'react';
-import { fromMap, HEIGHT, toMap, WIDTH, type Spot } from '../geo';
+import { beside, fromMap, HEIGHT, toMap, WIDTH, type Spot } from '../geo';
 
 interface World {
   land: string;
@@ -37,20 +38,24 @@ interface Camera {
   y: number;
   k: number;
 }
+export interface Point {
+  x: number;
+  y: number;
+}
 interface Size {
   w: number;
   h: number;
 }
-/** The map always covers the window, so there is never anything beyond the edge of the world. */
+/** One world is as much as ever shows, and it always fills the window from top to bottom. */
 const covers = ({ w, h }: Size) => Math.max(w / WIDTH, h / HEIGHT);
 /** About a hundred pixels to a degree, close enough to tell neighboring cities apart. */
 const CLOSEST = 5;
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
+/** Up and down the map has an end; sideways it just goes on round. */
 function within(c: Camera, size: Size): Camera {
   const k = clamp(c.k, covers(size), CLOSEST);
-  const hw = size.w / 2 / k;
   const hh = size.h / 2 / k;
-  return { k, x: clamp(c.x, hw, WIDTH - hw), y: clamp(c.y, hh, HEIGHT - hh) };
+  return { k, x: beside(c.x, WIDTH / 2), y: clamp(c.y, hh, HEIGHT - hh) };
 }
 /** How much of each side of the window is under a panel, or should stay clear, in pixels. */
 export interface Inset {
@@ -59,43 +64,36 @@ export interface Inset {
   t: number;
   b: number;
 }
-/** A camera with all these spots in view, in the part of the window that's clear. */
-function around(spots: Spot[], size: Size, inset: Inset, closest = 0.9): Camera {
-  const pts = spots.map(toMap);
+/**
+ * A camera with all these map points in view, in the part of the window that's clear. When they're
+ * too far apart for that, the first of them comes before the rest.
+ */
+function around(pts: Point[], size: Size, inset: Inset, closest = 0.9): Camera {
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
   const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
   const [y0, y1] = [Math.min(...ys), Math.max(...ys)];
-  const k = Math.min(
+  const fit = Math.min(
     closest,
     Math.max(40, size.w - inset.l - inset.r) / Math.max(1, x1 - x0),
     Math.max(40, size.h - inset.t - inset.b) / Math.max(1, y1 - y0),
   );
+  const first = pts[0]!;
   const look = (k: number) => {
-    const zoom = Math.max(k, covers(size));
-    let x = (x0 + x1) / 2 - (inset.l - inset.r) / 2 / zoom;
-    let y = (y0 + y1) / 2 - (inset.t - inset.b) / 2 / zoom;
-    // Too far apart to fit: the first spot, which is the answer, comes before the rest.
-    const px = (pts[0]!.x - x) * zoom + size.w / 2;
-    const py = (pts[0]!.y - y) * zoom + size.h / 2;
-    x += (px - clamp(px, inset.l, size.w - inset.r)) / zoom;
-    y += (py - clamp(py, inset.t, size.h - inset.b)) / zoom;
-    return within({ x, y, k: zoom }, size);
+    let x = (x0 + x1) / 2 - (inset.l - inset.r) / 2 / k;
+    let y = (y0 + y1) / 2 - (inset.t - inset.b) / 2 / k;
+    const px = (first.x - x) * k + size.w / 2;
+    const py = (first.y - y) * k + size.h / 2;
+    x += (px - clamp(px, inset.l, size.w - inset.r)) / k;
+    y += (py - clamp(py, inset.t, size.h - inset.b)) / k;
+    return within({ x, y, k }, size);
   };
-  // Near the edge of the world the window can't move over any further, so it moves in.
-  let c = look(k);
-  for (let i = 0; i < 12; i++) {
-    const px = (pts[0]!.x - c.x) * c.k + size.w / 2;
-    const py = (pts[0]!.y - c.y) * c.k + size.h / 2;
-    const slack = 2;
-    if (
-      px >= inset.l - slack &&
-      px <= size.w - inset.r + slack &&
-      py >= inset.t - slack &&
-      py <= size.h - inset.b + slack
-    )
-      break;
-    c = look(c.k * 1.18);
+  // By the top or bottom of the map the window can't move over any further, so it moves in a little.
+  let c = look(Math.max(fit, covers(size)));
+  for (let i = 0; i < 5; i++) {
+    const py = (first.y - c.y) * c.k + size.h / 2;
+    if (py >= inset.t - 2 && py <= size.h - inset.b + 2) break;
+    c = look(c.k * 1.2);
   }
   return c;
 }
@@ -103,14 +101,17 @@ function around(spots: Spot[], size: Size, inset: Inset, closest = 0.9): Camera 
 export interface Projection {
   size: Size;
   /** Where a spot is in the window, in pixels. */
-  at: (spot: Spot) => { x: number; y: number };
-  /** Where a map point is in the window. */
-  px: (p: { x: number; y: number }) => { x: number; y: number };
+  at: (spot: Spot) => Point;
+  /**
+   * Where a map point is in the window. The map repeats, so it's the nearest copy of the point, or
+   * the copy that goes with the nearest `by`, to keep a line together.
+   */
+  px: (p: Point, by?: number) => Point;
 }
 
 /**
  * The world, filling its box. Drag to move, pinch or scroll to zoom, tap to point. `focus` glides
- * the camera to a set of spots whenever its key changes.
+ * the camera to a set of map points whenever its key changes.
  */
 export function WorldMap({
   onPoint,
@@ -121,7 +122,7 @@ export function WorldMap({
   pin,
 }: {
   onPoint?: (spot: Spot) => void;
-  focus?: { key: string; spots: Spot[] | null };
+  focus?: { key: string; points: Point[] | null };
   /** Read once each time the camera sets off. */
   inset?: (size: Size) => Inset;
   children?: (p: Projection) => ReactNode;
@@ -185,11 +186,13 @@ export function WorldMap({
   useEffect(() => {
     const from = live.current.cam;
     const { size } = live.current;
-    const spots = target.current.focus?.spots;
+    const points = target.current.focus?.points;
     if (!ready || !from || !size || key === undefined) return;
-    const to = spots
-      ? around(spots, size, target.current.inset?.(size) ?? { l: 56, r: 56, t: 56, b: 56 })
+    const to = points
+      ? around(points, size, target.current.inset?.(size) ?? { l: 56, r: 56, t: 56, b: 56 })
       : within({ x: from.x, y: toMap({ lat: 24, lon: 0 }).y, k: 0 }, size);
+    // Whichever way round is shorter.
+    to.x = beside(to.x, from.x);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const began = performance.now();
     const ms = still ? 1 : 1100;
@@ -212,6 +215,7 @@ export function WorldMap({
   /** Zooms by a factor, keeping one point of the window where it is. */
   const zoom = useCallback(
     (by: number, px?: number, py?: number) => {
+      cancelAnimationFrame(live.current.fly);
       const { cam, size } = live.current;
       if (!cam || !size) return;
       const dx = (px ?? size.w / 2) - size.w / 2;
@@ -253,6 +257,8 @@ export function WorldMap({
     const old = fingers.current.get(e.pointerId);
     const { cam } = live.current;
     if (!old || !cam) return;
+    // A third finger, or a palm, has no say.
+    if ([...fingers.current.keys()].indexOf(e.pointerId) > 1) return;
     const p = where(e);
     if (tap.current && Math.hypot(p.x - tap.current.x, p.y - tap.current.y) < 8) return;
     const from = tap.current ?? old;
@@ -288,16 +294,18 @@ export function WorldMap({
     const { cam } = live.current;
     if (!step || !cam || !onPoint) return;
     e.preventDefault();
+    cancelAnimationFrame(live.current.fly);
     const at = pin ? toMap(pin) : { x: cam.x, y: cam.y };
     const by = (e.shiftKey ? 60 : 12) / cam.k;
-    const x = clamp(at.x + step[0]! * by, 0, WIDTH);
+    const x = at.x + step[0]! * by;
     const y = clamp(at.y + step[1]! * by, 0, HEIGHT);
     onPoint(fromMap(x, y));
     move({ ...cam, x, y });
   };
 
-  const px = (p: { x: number; y: number }) => ({
-    x: (p.x - cam!.x) * cam!.k + size!.w / 2,
+  const id = useId();
+  const px = (p: Point, by = p.x) => ({
+    x: (p.x + beside(by, cam!.x) - by - cam!.x) * cam!.k + size!.w / 2,
     y: (p.y - cam!.y) * cam!.k + size!.h / 2,
   });
   return (
@@ -320,9 +328,13 @@ export function WorldMap({
               <g
                 transform={`translate(${size.w / 2 - cam.x * cam.k} ${size.h / 2 - cam.y * cam.k}) scale(${cam.k})`}
               >
-                <path className="wha-land" d={art.land} />
-                <path className="wha-lake" d={art.lakes} />
-                <path className="wha-border" d={art.borders} />
+                <g id={id}>
+                  <path className="wha-land" d={art.land} />
+                  <path className="wha-lake" d={art.lakes} />
+                  <path className="wha-border" d={art.borders} strokeWidth={1 / cam.k} />
+                </g>
+                {cam.x * cam.k < size.w / 2 && <use href={`#${id}`} x={-WIDTH} />}
+                {(WIDTH - cam.x) * cam.k < size.w / 2 && <use href={`#${id}`} x={WIDTH} />}
               </g>
             )}
           </svg>

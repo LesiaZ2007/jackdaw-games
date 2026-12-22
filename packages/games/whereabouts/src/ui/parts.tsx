@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { PlayerReaction, Token, type ScreenPlayer } from '@jackdaw/ui';
 import type { Reaction } from '@jackdaw/engine';
-import { route, type Spot } from '../geo';
+import { route, toMap, type Spot } from '../geo';
 import type { Answer } from '../rules';
-import type { Projection } from './map';
+import type { Point, Projection } from './map';
 
-const line = (pts: { x: number; y: number }[]) =>
+const line = (pts: Point[]) =>
   `M${pts.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}`;
 
 /** Lines of latitude and longitude through the pin, right across the window. */
@@ -15,7 +15,11 @@ export function Cross({ p, spot }: { p: Projection; spot: Spot }) {
   const { x, y } = p.at(spot);
   const deg = (n: number, a: string, b: string) => `${Math.round(Math.abs(n))}°${n < 0 ? b : a}`;
   return (
-    <div className="wha-cross" style={{ '--x': `${x}px`, '--y': `${y}px` } as CSSProperties}>
+    <div
+      className="wha-cross"
+      role="status"
+      style={{ '--x': `${x}px`, '--y': `${y}px` } as CSSProperties}
+    >
       <i />
       <i />
       <b />
@@ -45,36 +49,43 @@ export function Routes({
   reactions?: Reaction[];
 }) {
   const to = p.at(answer);
-  const all = players
-    .flatMap((x) => (answer.guesses[x.id] ? [{ ...x, g: answer.guesses[x.id]! }] : []))
-    .sort((a, b) => b.g.km - a.g.km);
+  // Flown out from the place, so every line hangs together with it wherever the map repeats.
+  const all = useMemo(
+    () =>
+      Object.entries(answer.guesses)
+        .flatMap(([id, g]) => (g ? [{ id, km: g.km, way: route(answer, g) }] : []))
+        .sort((a, b) => b.km - a.km),
+    [answer],
+  );
+  const home = toMap(answer).x;
   return (
     <>
       <svg className="wha-routes" width={p.size.w} height={p.size.h} aria-hidden="true">
-        {all.map(({ id, g }) =>
-          route(g, answer).map((part, i) => (
-            <path
-              key={`${id}${i}`}
-              className={id === me || !me ? 'is-me' : ''}
-              d={line(part.map(p.px))}
-              pathLength={1}
-              style={{ '--i': i } as CSSProperties}
-            />
-          )),
-        )}
-      </svg>
-      {all.map(({ id, g, avatar, name }) => {
-        const { x, y } = p.at(g);
-        return (
-          <span
+        {all.map(({ id, way }, i) => (
+          <path
             key={id}
-            className="wha-who"
-            style={{ transform: `translate(${x}px, ${y}px) translate(-50%, -50%)` }}
-            title={name}
-          >
-            <Token avatar={avatar} size={size} />
-            <PlayerReaction reactions={reactions} playerId={id} />
-          </span>
+            className={id === me || !me ? 'is-me' : ''}
+            d={line(way.map((q) => p.px(q, home)).reverse())}
+            pathLength={1}
+            style={{ '--i': i } as CSSProperties}
+          />
+        ))}
+      </svg>
+      {all.map(({ id, way }) => {
+        const who = players.find((x) => x.id === id);
+        const { x, y } = p.px(way.at(-1)!, home);
+        return (
+          who && (
+            <span
+              key={id}
+              className="wha-who"
+              style={{ transform: `translate(${x}px, ${y}px) translate(-50%, -50%)` }}
+              title={who.name}
+            >
+              <Token avatar={who.avatar} size={size} />
+              <PlayerReaction reactions={reactions} playerId={id} />
+            </span>
+          )
         );
       })}
       <span className="wha-place" style={{ transform: `translate(${to.x}px, ${to.y}px)` }}>
@@ -84,22 +95,16 @@ export function Routes({
   );
 }
 
-/** Every pin and the place, for the camera to take in; without anyone too far off to help. */
-export const spotsOf = (answer: Answer, me?: string): Spot[] => [
-  answer,
-  ...Object.entries(answer.guesses).flatMap(([id, g]) => (g && (!me || id === me) ? [g] : [])),
+/** What the camera should take in: the place, then the ways to everyone's pin, or only to yours. */
+export const viewOf = (answer: Answer, me?: string): Point[] => [
+  toMap(answer),
+  ...Object.entries(answer.guesses).flatMap(([id, g]) =>
+    g && (!me || id === me) ? route(answer, g) : [],
+  ),
 ];
 
-/** The time left, running out along a bar. */
-export function Clock({
-  until,
-  seconds,
-  now,
-}: {
-  until: number;
-  seconds: number;
-  now: () => number;
-}) {
+/** The time left, in seconds. */
+export function Clock({ until, now }: { until: number; now: () => number }) {
   const [left, setLeft] = useState(() => until - now());
   useEffect(() => {
     const t = setInterval(() => setLeft(until - now()), 250);
@@ -111,7 +116,6 @@ export function Clock({
       className={`wha-clock${s <= 5 ? ' is-short' : ''}`}
       role="timer"
       aria-label={`${s} seconds left`}
-      style={{ '--left': Math.max(0, Math.min(1, left / (seconds * 1000))) } as CSSProperties}
     >
       {s}
     </span>
@@ -141,8 +145,8 @@ export function Name({ children }: { children: string }) {
         } as CSSProperties
       }
     >
-      {lines.map((l) => (
-        <span key={l}>{l} </span>
+      {lines.map((l, i) => (
+        <span key={i}>{l} </span>
       ))}
     </strong>
   );

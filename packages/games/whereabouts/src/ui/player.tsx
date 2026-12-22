@@ -5,7 +5,7 @@ import { type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import type { Spot } from '../geo';
 import { kmText, miText, type WhereaboutsAction, type WhereaboutsPlayerView } from '../rules';
 import { WorldMap } from './map';
-import { Clock, Cross, Name, Routes, spotsOf } from './parts';
+import { Clock, Cross, Name, Routes, viewOf } from './parts';
 import './whereabouts.css';
 
 const CHEERS: [number, string][] = [
@@ -30,11 +30,13 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const asking = v.phase === 'ask';
   const [held, setHeld] = useState<{ round: number; spot: Spot } | null>(null);
   const [sending, setSending] = useState(false);
+  const busy = useRef(false);
   const spot = v.mine ?? (held?.round === v.round ? held.spot : null);
   const locked = v.mine !== null;
 
   const send = async () => {
-    if (!spot || locked || sending) return;
+    if (!spot || locked || busy.current) return;
+    busy.current = true;
     setSending(true);
     await sendAction({
       type: 'pin',
@@ -42,6 +44,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       lat: Math.round(spot.lat * 1000) / 1000,
       lon: Math.round(spot.lon * 1000) / 1000,
     } satisfies WhereaboutsAction);
+    busy.current = false;
     setSending(false);
   };
   // A pin that's on the map when the time runs out goes in as it is.
@@ -51,8 +54,13 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   });
   useEffect(() => {
     if (!asking) return;
-    const t = setTimeout(() => void last.current(), Math.max(0, v.until - now() - 400));
-    return () => clearTimeout(t);
+    // It tries again while the server still takes late pins, in case the first one didn't get there.
+    const late = () => {
+      const left = v.until - now();
+      if (left < 450 && left > -1200) void last.current();
+    };
+    const t = setInterval(late, 400);
+    return () => clearInterval(t);
   }, [asking, v.until, now]);
 
   const mine = v.answer?.guesses[v.me] ?? null;
@@ -83,7 +91,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         }
         focus={{
           key: `${v.round}${asking ? 'ask' : 'show'}`,
-          spots: v.answer ? spotsOf(v.answer, mine ? v.me : undefined) : null,
+          points: v.answer ? viewOf(v.answer, mine ? v.me : undefined) : null,
         }}
       >
         {(p) =>
@@ -120,7 +128,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         </p>
         <Name>{v.question.name}</Name>
         <em>{v.answer?.where ?? v.question.where ?? ''}</em>
-        {asking && <Clock key={v.until} until={v.until} seconds={v.seconds} now={now} />}
+        {asking && <Clock key={v.until} until={v.until} now={now} />}
       </header>
       <footer className="wha-foot">
         {asking ? (

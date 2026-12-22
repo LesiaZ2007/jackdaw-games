@@ -15,7 +15,7 @@ export const whereaboutsUi: GameUi = {
       'Everyone gets the same place at the same time.',
       'Drag and pinch the map, tap to put your pin down, and move it as often as you like.',
       'Press “Pin it here” when you’re sure. If the time runs out, your pin goes in where it is.',
-      'A pin within 15 miles scores 1,000, and further ones less and less.',
+      'A pin within about 15 miles scores 1,000, and further ones less and less.',
       'Most points after the last place wins.',
     ],
     credit:

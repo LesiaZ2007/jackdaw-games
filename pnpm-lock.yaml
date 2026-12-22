@@ -873,9 +873,6 @@ importers:
       '@jackdaw/engine':
         specifier: workspace:*
         version: link:../../engine
-      '@jackdaw/race':
-        specifier: workspace:*
-        version: link:../../race
       '@jackdaw/ui':
         specifier: workspace:*
         version: link:../../ui

@@ -14,7 +14,6 @@
   },
   "dependencies": {
     "@jackdaw/engine": "workspace:*",
-    "@jackdaw/race": "workspace:*",
     "@jackdaw/ui": "workspace:*",
     "zod": "4.6.7"
   },

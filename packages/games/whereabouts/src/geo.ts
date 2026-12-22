@@ -18,9 +18,11 @@ export const toMap = ({ lat, lon }: Spot): { x: number; y: number } => ({
   x: (lon + 180) * 20,
   y: (miller(TOP) - miller(Math.max(BOTTOM, Math.min(TOP, lat)))) * UNIT,
 });
+/** The copy of x nearest to another: the map repeats every WIDTH. */
+export const beside = (x: number, to: number): number => x - Math.round((x - to) / WIDTH) * WIDTH;
 export const fromMap = (x: number, y: number): Spot => ({
   lat: (2.5 / RAD) * (Math.atan(Math.exp(0.8 * (miller(TOP) - y / UNIT))) - Math.PI / 4),
-  lon: x / 20 - 180,
+  lon: ((((x / 20) % 360) + 360) % 360) - 180,
 });
 
 /** Kilometers between two places, over the ground. */
@@ -31,8 +33,11 @@ export function distance(a: Spot, b: Spot): number {
   return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
-/** The shortest way from a to b as map points, in two pieces when it crosses the map's edge. */
-export function route(a: Spot, b: Spot, steps = 48): { x: number; y: number }[][] {
+/**
+ * The shortest way from a to b over the ground, as map points. The line is unbroken: it may leave
+ * the map on one side, since the map repeats there.
+ */
+export function route(a: Spot, b: Spot, steps = 48): { x: number; y: number }[] {
   const v = ({ lat, lon }: Spot) => {
     const c = Math.cos(lat * RAD);
     return [c * Math.cos(lon * RAD), c * Math.sin(lon * RAD), Math.sin(lat * RAD)] as const;
@@ -40,23 +45,24 @@ export function route(a: Spot, b: Spot, steps = 48): { x: number; y: number }[][
   const p = v(a);
   const q = v(b);
   const w = distance(a, b) / 6371;
-  if (w < 1e-6) return [[toMap(a), toMap(b)]];
-  const out: { x: number; y: number }[][] = [[]];
-  let last: number | null = null;
-  for (let i = 0; i <= steps; i++) {
+  const s = Math.sin(w);
+  const start = toMap(a);
+  // The same spot, or opposite ends of the earth, where every way is as short as any other.
+  if (Math.abs(s) < 1e-4) {
+    const end = toMap(b);
+    return [start, { x: beside(end.x, start.x), y: end.y }];
+  }
+  const out = [start];
+  for (let i = 1; i <= steps; i++) {
     const t = i / steps;
-    const s = Math.sin(w) || 1e-9;
     const f = Math.sin((1 - t) * w) / s;
     const g = Math.sin(t * w) / s;
     const [x, y, z] = [0, 1, 2].map((k) => f * p[k]! + g * q[k]!) as [number, number, number];
-    const spot = { lat: Math.atan2(z, Math.hypot(x, y)) / RAD, lon: Math.atan2(y, x) / RAD };
-    if (last !== null && Math.abs(spot.lon - last) > 180) {
-      const edge = last > 0 ? 180 : -180;
-      out.at(-1)!.push(toMap({ lat: spot.lat, lon: edge }));
-      out.push([toMap({ lat: spot.lat, lon: -edge })]);
-    }
-    last = spot.lon;
-    out.at(-1)!.push(toMap(spot));
+    const at = toMap({
+      lat: Math.atan2(z, Math.hypot(x, y)) / RAD,
+      lon: Math.atan2(y, x) / RAD,
+    });
+    out.push({ x: beside(at.x, out.at(-1)!.x), y: at.y });
   }
   return out;
 }

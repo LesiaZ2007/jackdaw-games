@@ -194,7 +194,7 @@ function show(s: WhereaboutsState, now: number): WhereaboutsState {
         round: s.round + 1,
         ...(best ? { actor: best } : {}),
         text: best
-          ? `${p.name}: {${best}} was ${s.players.length > 1 ? 'closest, ' : ''}${kmText(all[best]!.km)} away`
+          ? `${p.name}: {${best}} was ${s.players.length > 1 ? 'closest, ' : ''}${miText(all[best]!.km)} away`
           : `${p.name}: nobody put a pin in`,
         tag: best ? `+${all[best]!.points}` : 'No pins',
         ...(best && all[best]!.km <= 25 ? { tone: 'good' as const, key: true } : {}),
@@ -265,8 +265,8 @@ function result(s: WhereaboutsState, early: boolean) {
           playerId,
           values: [
             total(playerId).toLocaleString('en-US'),
-            mean === null ? '-' : kmText(mean),
-            best ? kmText(best.km) : '-',
+            mean === null ? '-' : miText(mean),
+            best ? miText(best.km) : '-',
           ],
         };
       }),
@@ -278,7 +278,7 @@ function result(s: WhereaboutsState, early: boolean) {
           ? [
               {
                 label: 'Closest pin',
-                value: kmText(near.km),
+                value: miText(near.km),
                 detail: `{${near.id}}, ${s.places[near.r]!.name}`,
                 playerId: near.id,
               },
@@ -288,7 +288,7 @@ function result(s: WhereaboutsState, early: boolean) {
           ? [
               {
                 label: 'Furthest pin',
-                value: kmText(far.km),
+                value: miText(far.km),
                 detail: `{${far.id}}, ${s.places[far.r]!.name}`,
                 playerId: far.id,
               },
@@ -315,7 +315,7 @@ function result(s: WhereaboutsState, early: boolean) {
             {
               award: 'Closest pin',
               playerIds: [near.id],
-              text: `${kmText(near.km)} from ${s.places[near.r]!.name}`,
+              text: `${miText(near.km)} from ${s.places[near.r]!.name}`,
               value: -near.km,
             },
           ],

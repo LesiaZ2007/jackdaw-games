@@ -4,7 +4,7 @@ import type { Reaction } from '@jackdaw/engine';
 import { PlayerReaction, Token, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import { miText, type WhereaboutsTableView } from '../rules';
 import { WorldMap } from './map';
-import { Clock, Name, Routes, spotsOf } from './parts';
+import { Clock, Name, Routes, viewOf } from './parts';
 import './whereabouts.css';
 
 /** The whole map with the name across it; then every route at once, and who came how close. */
@@ -34,7 +34,7 @@ function Table({
         }
         focus={{
           key: `${t.round}${t.answer ? 'show' : 'ask'}`,
-          spots: t.answer ? spotsOf(t.answer) : null,
+          points: t.answer ? viewOf(t.answer) : null,
         }}
       >
         {(p) =>
@@ -49,7 +49,7 @@ function Table({
         </p>
         <Name>{t.question.name}</Name>
         <em>{t.answer?.where ?? t.question.where ?? ''}</em>
-        {t.phase === 'ask' && <Clock key={t.until} until={t.until} seconds={t.seconds} now={now} />}
+        {t.phase === 'ask' && <Clock key={t.until} until={t.until} now={now} />}
       </header>
       <ol className="wha-table" aria-label={g ? 'Closest first' : 'Points'}>
         {order.map((id) => {

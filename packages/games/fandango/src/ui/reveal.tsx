@@ -38,29 +38,57 @@ function Podium({
   me?: string | null;
 }) {
   const best = fastest(rv);
+  const winId = rv.order[0];
+  const winTimes = winId ? (rv.times[winId] ?? []) : [];
+  const winDone = winTimes.length === rv.count;
+  const winMs = winDone ? winTimes.at(-1)! - rv.startedAt : null;
+
+  // Equal billing for tied players (same solved count and same total ms).
+  const keyOf = (id: string) => {
+    const t = rv.times[id] ?? [];
+    return `${t.length}:${t.length === rv.count ? t.at(-1)! - rv.startedAt : 0}`;
+  };
+  let lastKey = '';
+  let lastRank = 0;
+
   return (
     <section className="fd-reveal__part" aria-label="How everyone finished">
-      <h3 className="jd-display fd-reveal__h">How everyone finished</h3>
+      <h3 className="fd-reveal__h">How everyone finished</h3>
       <ol className="fd-podium">
         {rv.order.map((id, k) => {
           const p = players.find((x) => x.id === id);
           const times = rv.times[id] ?? [];
           const all = times.length === rv.count;
+          const totalMs = all ? times.at(-1)! - rv.startedAt : null;
+          const rowKey = keyOf(id);
+          const rank = rowKey === lastKey ? lastRank : k;
+          lastKey = rowKey;
+          lastRank = rank;
+          const gapMs =
+            all && winMs !== null && totalMs !== null && rank > 0 ? totalMs - winMs : null;
           const mine = splits(rv, id);
           return (
             <li
               key={id}
-              className={`fd-podium__row${all ? ' is-all' : ''}${id === me ? ' is-me' : ''}`}
+              className={`fd-podium__row${all ? ' is-all' : ''}${rank === 0 ? ' is-first' : ''}${id === me ? ' is-me' : ''}`}
             >
-              <span className="fd-podium__place">{place(k)}</span>
+              <span className="fd-podium__place">{place(rank)}</span>
               {p ? <Token avatar={p.avatar} size={36} /> : <span className="fd-podium__gone" />}
               <span className="fd-podium__name">
                 {p?.name ?? 'Someone'}
                 {id === me && <small> (you)</small>}
               </span>
               <span className="fd-podium__total">
-                {all ? clock(times.at(-1)! - rv.startedAt) : `${times.length} of ${rv.count}`}
-                <small>{all ? (rv.count === 1 ? 'Solved' : `All ${rv.count}`) : 'Solved'}</small>
+                {all && totalMs !== null ? clock(totalMs) : `${times.length} of ${rv.count}`}
+                <small>
+                  {gapMs !== null
+                    ? `+${clock(gapMs)}`
+                    : all
+                      ? rv.count === 1
+                        ? 'Solved'
+                        : `All ${rv.count}`
+                      : 'Solved'}
+                </small>
               </span>
               {rv.count > 1 && (
                 <ol className="fd-podium__splits" aria-label="Time on each puzzle">
@@ -130,10 +158,12 @@ function Answers({
   rv,
   players,
   captions = true,
+  showCounts = false,
 }: {
   rv: FandangoReveal;
   players: ScreenPlayer[];
   captions?: boolean;
+  showCounts?: boolean;
 }) {
   const race = rv.order.length > 1;
   const best = fastest(rv);
@@ -143,7 +173,12 @@ function Answers({
       {rv.puzzles.map((p, i) => (
         <figure key={i} className="fd-answer">
           <div className="fd-answer__fit">
-            <Board puzzle={p} cells={p.answer} label={`Puzzle ${i + 1}, solved`} />
+            <Board
+              puzzle={p}
+              cells={p.answer}
+              showCounts={showCounts}
+              label={`Puzzle ${i + 1}, solved`}
+            />
           </div>
           {captions && (
             <figcaption>
@@ -169,8 +204,8 @@ export const Reveal: NonNullable<GameUi['Reveal']> = ({ result, players, me }) =
       {rv.order.length > 1 && <Sky racers={racersOfReveal(rv, players, me)} />}
       {rv.order.length > 1 ? <Podium rv={rv} players={players} me={me} /> : <Facts rv={rv} />}
       <section className="fd-reveal__part" aria-label="The answers">
-        <h3 className="jd-display fd-reveal__h">{rv.count === 1 ? 'The answer' : 'The answers'}</h3>
-        <Answers rv={rv} players={players} />
+        <h3 className="fd-reveal__h">{rv.count === 1 ? 'The answer' : 'The answers'}</h3>
+        <Answers rv={rv} players={players} showCounts={rv.count <= 4} />
       </section>
     </div>
   );
@@ -213,7 +248,7 @@ export const TvReveal: NonNullable<GameUi['TvReveal']> = ({ result, players }) =
         className="fd-tv-end__boards"
         style={{ '--cols': cols, '--rows': Math.ceil(rv.count / cols) } as CSSProperties}
       >
-        <Answers rv={rv} players={players} captions={rv.count <= 6} />
+        <Answers rv={rv} players={players} captions={rv.count <= 6} showCounts={rv.count <= 2} />
       </div>
     </div>
   );

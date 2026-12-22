@@ -47,6 +47,7 @@ export const fandangoUi: GameUi = {
     },
   },
   fit: true,
+  edge: true,
   PlayerScreen,
   TvScreen,
   WatchScreen,

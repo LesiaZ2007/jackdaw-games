@@ -116,7 +116,13 @@ const TICKS = Array.from({ length: 13 }, (_, j) => {
  * has finished sits at the dusk end with a check.
  */
 export function Sky({ racers, size = 'phone' }: { racers: Racer[]; size?: 'phone' | 'tv' }) {
-  const xs = spread(racers, size === 'tv' ? 6 : 4.5);
+  const xs = spread(racers, size === 'tv' ? 7 : 4.5);
+  // Alternate plate sides in left-to-right x order so neighboring racers on TV never overlap.
+  const xOrder = racers.map((_, i) => i).sort((a, b) => xs[a]! - xs[b]! || a - b);
+  const sideByIdx = new Array<'above' | 'below'>(racers.length);
+  xOrder.forEach((idx, pos) => {
+    sideByIdx[idx] = pos % 2 === 0 ? 'below' : 'above';
+  });
   return (
     <div className={`fd-sky fd-sky--${size}`} role="group" aria-label="The race, dawn to dusk">
       <svg className="fd-sky__art" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
@@ -133,9 +139,11 @@ export function Sky({ racers, size = 'phone' }: { racers: Racer[]; size?: 'phone
       {racers.map((r, i) => {
         const x = xs[i]!;
         const lift = Math.max(0, Math.sin((Math.PI * (x - X0)) / (X1 - X0)));
+        const plateSide = sideByIdx[i] ?? 'below';
         return (
           <span
             key={r.id}
+            data-plate={plateSide}
             className={`fd-sky__tok${r.me ? ' is-me' : ''}${r.done ? ' is-done' : ''}`}
             role="img"
             aria-label={`${r.name}: ${r.solved} solved`}
@@ -147,7 +155,7 @@ export function Sky({ racers, size = 'phone' }: { racers: Racer[]; size?: 'phone
             }
           >
             <span className="fd-sky__face">
-              <Token avatar={r.avatar} size={size === 'tv' ? 56 : 28} away={!r.online} />
+              <Token avatar={r.avatar} size={size === 'tv' ? 54 : 26} away={!r.online} />
               {r.done && (
                 <svg className="fd-sky__check" viewBox="0 0 16 16" aria-hidden="true">
                   <circle cx="8" cy="8" r="7" />
@@ -186,7 +194,11 @@ export function Race({
   const byId = new Map(players.map((p) => [p.id, p]));
   const order = ranking(t);
   return (
-    <ol className={`fd-race fd-race--${size}`} aria-label="The race">
+    <ol
+      className={`fd-race fd-race--${size}${order.length >= 3 ? ' is-multi' : ''}`}
+      data-n={order.length}
+      aria-label="The race"
+    >
       {order.map((id, i) => {
         const p = byId.get(id);
         const times = t.times[id] ?? [];
@@ -196,7 +208,11 @@ export function Race({
           <li key={id} className={`fd-lane${id === me ? ' is-me' : ''}${done ? ' is-done' : ''}`}>
             <span className="fd-lane__tok">
               {p && (
-                <Token avatar={p.avatar} size={size === 'tv' ? 64 : 28} away={p.online === false} />
+                <Token
+                  avatar={p.avatar}
+                  size={size === 'tv' ? 60 : order.length >= 3 ? 22 : 26}
+                  away={p.online === false}
+                />
               )}
               <PlayerReaction reactions={reactions} playerId={id} />
             </span>
@@ -205,8 +221,8 @@ export function Race({
               {done
                 ? `${place(i)} · ${clock(times.at(-1)! - t.startedAt)}`
                 : running
-                  ? `On ${times.length + 1} of ${t.count} · ${clock(now() - since(t, id))}`
-                  : `${times.length} of ${t.count}`}
+                  ? `${times.length + 1}/${t.count} · ${clock(now() - since(t, id))}`
+                  : `${times.length}/${t.count}`}
             </span>
           </li>
         );

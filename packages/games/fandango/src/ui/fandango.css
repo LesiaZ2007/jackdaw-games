@@ -1,27 +1,203 @@
 /*
- * Fandango: a page from a printed puzzle book, suns and moons inked on it. The board is printed,
- * so it stays the same by day and in the dark; the frame round it follows the shell. All of the
- * game's colors are in this token block. No gradients, no glows.
+ * Fandango: a ruled sheet of burnished paper inside a muted Persian illuminated border
+ * (navy, madder, muted gold and cream rosette-and-leaf band with corner medallions).
+ * Light and dark modes follow the shell via data-look. All numbers and clocks use --font-body
+ * with lining tabular figures. No gradients, no glows, no rounded pill buttons.
  */
 
 .fd {
-  --fd-ink: #1d1d1c;
-  --fd-rule: rgba(29, 29, 28, 0.22);
-  --fd-paper: #f7f3ea;
-  --fd-given: #e9e1cf;
-  --fd-sun: #e3a92b;
-  --fd-sun-rim: #a8730f;
-  --fd-day: 14%;
-  --fd-night: 13%;
-  --fd-sky-ground: 28%;
-  --fd-sky-rise: 52%;
-  --fd-moon: #3e5fa8;
-  --fd-accent: #d98a10;
-  --fd-bad: #b3261e;
-  color: var(--ink);
+  --fd-surround: #dbdce5;
+  --fd-text: #25273e;
+  --fd-muted: #52536a;
+  --fd-paper: #edeaf0;
+  --fd-card: #f5f3f7;
+  --fd-given: #e1dee7;
+  --fd-ink: #242440;
+  --fd-rule: rgba(36, 36, 64, 0.24);
+  --fd-rule-strong: rgba(36, 36, 64, 0.55);
+  --fd-accent: #933e30;
+  --fd-accent-ink: #f6f2e9;
+  --fd-bad: #933e30;
+  --fd-win: #2f6049;
+  --fd-win-ink: #26523d;
+  --fd-sun-dot: #a94432;
+  --fd-moon-dot: #3a528a;
+  --fd-navy: #242c47;
+  --fd-madder: #8c4437;
+  --fd-gold: #a98e54;
+  --fd-cream: #e8e0d0;
+  --fd-sky-ground: 24%;
+  --fd-sky-rise: 48%;
+  --fd-btn-bg: #242440;
+  --fd-btn-fg: #edeaf0;
+  --fd-btn-border: #242440;
+  --fd-display: var(--ff-fell), Georgia, serif;
+  --fd-num: var(--font-body);
+  --fd-label: var(--font-plaque);
+  --fd-body: var(--font-body);
+  --fd-band-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' fill='%23242c47'/%3E%3Cpath d='M0 2h36M0 34h36' stroke='%23a98e54' stroke-width='1.5'/%3E%3Cpath d='M0 5h36M0 31h36' stroke='%23e8e0d0' stroke-width='0.6' opacity='.65'/%3E%3Cg transform='translate(18 18)'%3E%3Cpath d='M0-9L3-3L9 0L3 3L0 9L-3 3L-9 0L-3-3Z' fill='%238c4437' stroke='%23e8e0d0' stroke-width='0.8'/%3E%3Ccircle r='2.4' fill='%23a98e54'/%3E%3C/g%3E%3Cg fill='%23a98e54' opacity='.85'%3E%3Cpath d='M4 18c2-3 4-3 5 0-1 3-3 3-5 0zM32 18c-2-3-4-3-5 0 1 3 3 3 5 0z'/%3E%3Cpath d='M18 4c-3 2-3 4 0 5 3-1 3-3 0-5zM18 32c-3-2-3-4 0-5 3 1 3 3 0 5z'/%3E%3C/g%3E%3Ccircle cx='0' cy='18' r='1.6' fill='%23e8e0d0'/%3E%3Ccircle cx='36' cy='18' r='1.6' fill='%23e8e0d0'/%3E%3Ccircle cx='18' cy='0' r='1.6' fill='%23e8e0d0'/%3E%3Ccircle cx='18' cy='36' r='1.6' fill='%23e8e0d0'/%3E%3C/svg%3E");
+  --fd-corner-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%238c4437'/%3E%3Crect x='2' y='2' width='20' height='20' fill='none' stroke='%23a98e54' stroke-width='1.5'/%3E%3Cpath d='M12 4L14.5 9.5L20 12L14.5 14.5L12 20L9.5 14.5L4 12L9.5 9.5Z' fill='%23242c47' stroke='%23e8e0d0' stroke-width='0.9'/%3E%3Ccircle cx='12' cy='12' r='2.6' fill='%23a98e54'/%3E%3C/svg%3E");
+  --fd-band-pad: 11px;
+  background: var(--fd-surround);
+  color: var(--fd-text);
+  font-family: var(--fd-body);
+}
+
+.fd[data-look='dark'] {
+  --fd-surround: #232337;
+  --fd-text: #eae8f1;
+  --fd-muted: #b9b7c9;
+  --fd-paper: #38384a;
+  --fd-card: #2f2f43;
+  --fd-given: #2c2c3f;
+  --fd-ink: #f6f2e9;
+  --fd-rule: rgba(246, 242, 233, 0.24);
+  --fd-rule-strong: rgba(246, 242, 233, 0.52);
+  --fd-accent: #e9a48c;
+  --fd-accent-ink: #232337;
+  --fd-bad: #e9a48c;
+  --fd-win: #8ec1a5;
+  --fd-win-ink: #9fd0b4;
+  --fd-sun-dot: #e2785f;
+  --fd-moon-dot: #c9d1ea;
+  --fd-btn-bg: #e9a48c;
+  --fd-btn-fg: #232337;
+  --fd-btn-border: #f6f2e9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .fd:not([data-look='light']) {
+    --fd-surround: #232337;
+    --fd-text: #eae8f1;
+    --fd-muted: #b9b7c9;
+    --fd-paper: #38384a;
+    --fd-card: #2f2f43;
+    --fd-given: #2c2c3f;
+    --fd-ink: #f6f2e9;
+    --fd-rule: rgba(246, 242, 233, 0.24);
+    --fd-rule-strong: rgba(246, 242, 233, 0.52);
+    --fd-accent: #e9a48c;
+    --fd-accent-ink: #232337;
+    --fd-bad: #e9a48c;
+    --fd-win: #8ec1a5;
+    --fd-win-ink: #9fd0b4;
+    --fd-sun-dot: #e2785f;
+    --fd-moon-dot: #c9d1ea;
+    --fd-btn-bg: #e9a48c;
+    --fd-btn-fg: #232337;
+    --fd-btn-border: #f6f2e9;
+  }
+}
+
+/* ── Marks (rosette sun and flowered silver crescent) ──────────────────── */
+.fd-mark {
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.fd-pair {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8%;
+}
+.fd-pair > .fd-mark {
+  width: 46%;
+  height: 100%;
+}
+
+/* ── Illuminated frame around the board ────────────────────────────────── */
+.fd-frame {
+  position: relative;
+  padding: var(--fd-band-pad);
+  background: var(--fd-navy) var(--fd-band-svg) center / 22px 22px repeat;
+  border: 2px solid var(--fd-ink);
+  box-sizing: border-box;
+  aspect-ratio: 1;
+  width: 100%;
+  display: grid;
+}
+.fd-frame.is-solved {
+  border-color: var(--fd-win);
+}
+.fd-corner {
+  position: absolute;
+  width: var(--fd-band-pad);
+  height: var(--fd-band-pad);
+  background: var(--fd-madder) var(--fd-corner-svg) center / cover no-repeat;
+  pointer-events: none;
+  z-index: 3;
+}
+.fd-corner--tl {
+  top: 0;
+  left: 0;
+}
+.fd-corner--tr {
+  top: 0;
+  right: 0;
+}
+.fd-corner--bl {
+  bottom: 0;
+  left: 0;
+}
+.fd-corner--br {
+  bottom: 0;
+  right: 0;
+}
+/* Compact mini boards keep a sleek hairline band so tiny grids remain legible. */
+.fd-board--mini-frame {
+  --fd-band-pad: 6px;
+  background-size: 16px 16px;
+  border-width: 1.5px;
 }
 
 /* ── The board ─────────────────────────────────────────────────────────── */
+.fd-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+}
+.fd-sheet > .fd-frame {
+  width: 100%;
+}
+.fd-counts {
+  list-style: none;
+  margin: 0;
+  padding: 2px 0;
+  display: grid;
+  grid-template-rows: repeat(var(--n), minmax(0, 1fr));
+  align-items: center;
+  font-family: var(--fd-num);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--fd-muted);
+}
+.fd-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 5px;
+  border-left: 1px solid var(--fd-rule-strong);
+  white-space: nowrap;
+}
+.fd-count__sun {
+  color: var(--fd-sun-dot);
+}
+.fd-count__moon {
+  color: var(--fd-moon-dot);
+}
+.fd-count__sep {
+  opacity: 0.6;
+}
+
 .fd-board {
   position: relative;
   display: grid;
@@ -29,11 +205,10 @@
   grid-template-rows: repeat(var(--n), minmax(0, 1fr));
   aspect-ratio: 1;
   width: 100%;
-  border: 2px solid var(--fd-ink);
-  outline: 1px solid var(--ink);
-  outline-offset: 3px;
+  height: 100%;
+  border: 1.5px solid var(--fd-gold);
   background: var(--fd-paper);
-  box-shadow: 0 20px 50px -24px var(--shadow);
+  box-sizing: border-box;
   transition: border-color 200ms var(--ease-out);
   user-select: none;
   -webkit-user-select: none;
@@ -56,117 +231,66 @@
   box-shadow: inset 0 0 0 0.5px var(--fd-rule);
   cursor: default;
   font: inherit;
+  color: var(--fd-ink);
   -webkit-tap-highlight-color: transparent;
 }
 .fd-cell:disabled {
   opacity: 1;
 }
+/* Fixed clues: slightly deeper burnished stock plus a crisp corner tack. */
 .fd-cell.is-given {
   background: var(--fd-given);
 }
-/* A sun holds a faint day tint, a moon a faint night one; the shapes differ too. */
-.fd-cell.is-sun {
-  background: color-mix(in srgb, var(--fd-sun) var(--fd-day), var(--fd-paper));
+.fd-cell.is-given::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 5px;
+  height: 5px;
+  background: var(--fd-ink);
+  transform: rotate(45deg);
+  opacity: 0.7;
+  pointer-events: none;
 }
-.fd-cell.is-moon {
-  background: color-mix(in srgb, var(--fd-moon) var(--fd-night), var(--fd-paper));
-}
-.fd-cell.is-given.is-sun {
-  background: color-mix(in srgb, var(--fd-sun) var(--fd-day), var(--fd-given));
-}
-.fd-cell.is-given.is-moon {
-  background: color-mix(in srgb, var(--fd-moon) var(--fd-night), var(--fd-given));
+.fd-board--mini .fd-cell.is-given::before {
+  top: 2px;
+  right: 2px;
+  width: 3px;
+  height: 3px;
 }
 .fd-cell.is-bad {
   background: repeating-linear-gradient(
     -45deg,
-    color-mix(in srgb, var(--fd-bad) 16%, transparent) 0 4px,
-    color-mix(in srgb, var(--fd-bad) 4%, transparent) 4px 9px
+    color-mix(in srgb, var(--fd-bad) 20%, transparent) 0 4px,
+    color-mix(in srgb, var(--fd-bad) 5%, transparent) 4px 9px
   );
+  box-shadow: inset 0 0 0 2px var(--fd-bad);
 }
 .fd-cell.is-given.is-bad {
   background-color: var(--fd-given);
-}
-/* Tick marks round the player's board, like the scale on an almanac plate. */
-.fd-stage > .fd-board::after {
-  content: '';
-  position: absolute;
-  inset: -12px;
-  padding: 12px;
-  pointer-events: none;
-  background-origin: content-box;
-  background-repeat: no-repeat;
-  background-image:
-    repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px calc(100% / var(--n))),
-    repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px calc(100% / var(--n))),
-    repeating-linear-gradient(0deg, var(--ink) 0 1.5px, transparent 1.5px calc(100% / var(--n))),
-    repeating-linear-gradient(0deg, var(--ink) 0 1.5px, transparent 1.5px calc(100% / var(--n)));
-  background-size:
-    100% 5px,
-    100% 5px,
-    5px 100%,
-    5px 100%;
-  background-position:
-    0 -10px,
-    0 calc(100% + 10px),
-    -10px 0,
-    calc(100% + 10px) 0;
 }
 .fd-board.is-live .fd-cell:not(:disabled) {
   cursor: pointer;
 }
 .fd-cell:focus-visible {
-  outline: 3px solid var(--fd-ink);
-  outline-offset: -5px;
-  z-index: 1;
+  outline: 3px solid var(--fd-accent);
+  outline-offset: -4px;
+  z-index: 3;
 }
-.fd-cell > svg {
-  width: 66%;
-  height: 66%;
-  overflow: visible;
+/* Rosette sun and silver crescent raised to ~78% of cell height with equal centers. */
+.fd-cell > .fd-mark {
+  width: 78%;
+  height: 78%;
 }
-.fd-board.is-live .fd-cell:not(.is-given) > svg {
+.fd-board.is-live .fd-cell:not(.is-given) > .fd-mark {
   animation: fd-mark 160ms var(--ease-out) both;
 }
 @keyframes fd-mark {
   from {
-    transform: scale(0.6);
-    opacity: 0.4;
+    transform: scale(0.75);
+    opacity: 0.45;
   }
-}
-/* Flat printed fills with an ink outline: no gradients, no glow. */
-.fd-sun__ray {
-  fill: var(--fd-sun);
-  stroke: var(--fd-ink);
-  stroke-width: 0.9;
-  stroke-linejoin: round;
-}
-.fd-sun__disc {
-  fill: var(--fd-sun);
-  stroke: var(--fd-ink);
-  stroke-width: 1.3;
-}
-.fd-sun__ring {
-  fill: none;
-  stroke: var(--fd-sun-rim);
-  stroke-width: 0.8;
-}
-.fd-moon__body {
-  fill: var(--fd-moon);
-  stroke: var(--fd-ink);
-  stroke-width: 1.3;
-  stroke-linejoin: round;
-}
-.fd-moon__star {
-  fill: var(--fd-ink);
-}
-.fd-cell.is-bad .fd-sun__disc,
-.fd-cell.is-bad .fd-sun__ray {
-  stroke: var(--fd-bad);
-  stroke-width: 2;
-}
-.fd-cell.is-bad .fd-moon__body {
-  fill: var(--fd-bad);
 }
 .fd-ink {
   position: absolute;
@@ -176,72 +300,82 @@
   pointer-events: none;
   z-index: 2;
 }
-/* The link marks: a small paper chip with an ink ring, straddling the border. */
-.fd-sign circle {
+/* Equals and crosses on clear rectangular bridges between cells. */
+.fd-sign__bridge {
   fill: var(--fd-paper);
   stroke: var(--fd-ink);
-  stroke-width: 0.05;
+  stroke-width: 0.042;
 }
 .fd-sign path {
   fill: none;
   stroke: var(--fd-ink);
-  stroke-width: 0.055;
-  stroke-linecap: round;
+  stroke-width: 0.056;
+  stroke-linecap: square;
 }
-/* Solved: the border turns to the win color and the pieces stamp once. */
+/* Solved: frame shifts to the win hue and pieces settle once. */
 .fd-board.is-solved {
-  border-color: var(--vert);
+  border-color: var(--fd-win);
 }
-.fd-board.is-solved .fd-cell > svg {
+.fd-board.is-solved .fd-cell > .fd-mark {
   animation: fd-solved 360ms var(--ease-out) both;
 }
 @keyframes fd-solved {
   50% {
-    transform: scale(1.2);
+    transform: scale(1.08);
   }
-}
-.fd-pair {
-  display: block;
 }
 @media (hover: hover) and (pointer: fine) {
   .fd-board.is-live .fd-cell:not(:disabled):hover {
-    box-shadow: inset 0 0 0 2px var(--fd-ink);
+    box-shadow: inset 0 0 0 2px var(--fd-accent);
   }
 }
 
-/* ── Phone: fits under the bar ─────────────────────────────────────────── */
+/* ── Phone: edge-to-edge, fits 375x667 without scrolling ───────────────── */
 .fd--phone {
   flex: 1;
   min-height: 0;
+  height: 100%;
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 6px;
+  padding: 6px 10px 8px;
   overflow: hidden;
+  box-sizing: border-box;
 }
 .fd-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2);
+  padding-bottom: 4px;
+  border-bottom: 1.5px solid var(--fd-rule-strong);
 }
 .fd-head__title {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--fd-num);
   font-weight: 800;
-  font-size: var(--step-2);
-  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: clamp(1.15rem, 4.8vw, 1.55rem);
+  line-height: 1.08;
+  color: var(--fd-text);
+  letter-spacing: 0.01em;
 }
 .fd-clock {
-  font: 800 26px var(--font-code);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--fd-num);
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--fd-text);
 }
 .fd-closing {
   margin: 0;
-  padding: var(--space-1) var(--space-3);
-  border: 2px solid var(--danger);
-  color: var(--danger);
-  font: 800 15px var(--font-plaque);
+  padding: 4px 10px;
+  border: 1.5px solid var(--fd-accent);
+  background: var(--fd-card);
+  color: var(--fd-accent);
+  font: 700 13px/1.25 var(--fd-label);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -250,7 +384,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 6px;
 }
 .fd-stage {
   flex: 1;
@@ -259,78 +393,117 @@
   display: grid;
   place-items: center;
 }
-.fd-stage > .fd-board {
-  width: calc(min(100cqw, 100cqh) - 28px);
+.fd-stage > .fd-frame {
+  width: min(100cqw, 100cqh);
+  height: auto;
+}
+.fd-stage > .fd-sheet {
+  width: min(100cqw, calc(100cqh + 40px));
 }
 .fd-side {
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 6px;
   min-height: 0;
 }
 .fd-tools {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-2);
+  gap: 8px;
 }
 .fd-tool.jd-plaque {
   min-width: 0;
-  min-height: var(--tap);
-  padding: 0 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 0;
+  border: 1.5px solid var(--fd-btn-border);
+  background: var(--fd-card);
+  color: var(--fd-text);
+  box-shadow: none;
+  font-family: var(--fd-label);
+  font-weight: 800;
   font-size: 16px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
   white-space: nowrap;
+}
+.fd-tool.jd-plaque:not(:disabled):active {
+  background: var(--fd-ink);
+  color: var(--fd-paper);
+}
+.fd-tool.jd-plaque:focus-visible {
+  outline: 3px solid var(--fd-accent);
+  outline-offset: 2px;
+}
+.fd-tool.jd-plaque:disabled {
+  opacity: 0.42;
 }
 .fd-hint {
   margin: 0;
-  padding: var(--space-1) var(--space-3);
-  border: 2px solid var(--danger);
-  color: var(--danger);
-  font-weight: 800;
+  padding: 5px 10px;
+  border: 1.5px solid var(--fd-accent);
+  border-left-width: 4px;
+  background: var(--fd-card);
+  color: var(--fd-accent);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.25;
 }
 .fd-rules {
   margin: 0;
-  color: var(--ink-2);
-  font-size: var(--step--1);
-  line-height: 1.35;
+  color: var(--fd-muted);
+  font-size: 13px;
+  line-height: 1.28;
 }
 .fd-done {
   display: grid;
   justify-items: center;
   gap: var(--space-3);
   text-align: center;
-  padding: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  background: var(--fd-paper);
+  border: 2px solid var(--fd-win);
+  outline: 1px solid var(--fd-win);
+  outline-offset: 4px;
+  color: var(--fd-ink);
 }
 .fd-done__line {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--step-3);
-  line-height: 1.05;
+  font-family: var(--fd-num);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: var(--step-2);
+  line-height: 1.15;
 }
-/* ── The race ──────────────────────────────────────────────────────────── */
+
+/* ── The race: 2-column compact grid for 3+ players on phone so up to 6 fit ─ */
 .fd-race {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 2px;
-  max-height: 158px;
-  overflow-y: auto;
+  gap: 3px;
   min-height: 0;
+}
+.fd-race.is-multi {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px 4px;
 }
 .fd-lane {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas: 'tok name time';
   align-items: center;
-  column-gap: var(--space-2);
-  padding: 3px var(--space-2);
-  background: var(--paper);
-  border: 1px solid var(--rule);
+  column-gap: 5px;
+  padding: 2px 6px;
+  background: var(--fd-card);
+  border: 1px solid var(--fd-rule);
+  color: var(--fd-text);
+  min-width: 0;
 }
 .fd-lane.is-me {
-  border: 2px solid var(--ink);
+  border: 2px solid var(--fd-accent);
 }
 .fd-lane__tok {
   grid-area: tok;
@@ -343,81 +516,91 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 800;
+  font-weight: 700;
+  font-size: 12px;
 }
 .fd-lane__time {
   grid-area: time;
-  font: 800 16px var(--font-plaque);
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--fd-num);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 12px;
   white-space: nowrap;
+  color: var(--fd-muted);
 }
 .fd-lane.is-done .fd-lane__time {
-  color: var(--win-ink);
+  color: var(--fd-win-ink);
 }
 
-/* ── The sky track: dawn to dusk, a racer's token placed along the arc ── */
+/* ── The sky track: narrower illuminated border around dawn-to-dusk arc ── */
 .fd-sky {
   --sky-base: var(--fd-sky-ground);
   --sky-amp: var(--fd-sky-rise);
-  --sky-body: 30px;
-  --sky-tok: 28px;
+  --sky-body: 24px;
+  --sky-tok: 24px;
   position: relative;
   flex: none;
-  height: 88px;
-  background: var(--fd-paper);
-  border: 2px solid var(--fd-ink);
-  outline: 1px solid var(--ink);
-  outline-offset: 2px;
-  margin: 3px;
+  height: 58px;
+  padding: 5px;
+  background: var(--fd-navy) var(--fd-band-svg) center / 16px 16px repeat;
+  border: 1.5px solid var(--fd-ink);
+  box-sizing: border-box;
   color: var(--fd-ink);
+}
+.fd-sky::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  background: var(--fd-paper);
+  border: 1px solid var(--fd-gold);
 }
 .fd-sky__art {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: 5px;
+  width: calc(100% - 10px);
+  height: calc(100% - 10px);
   overflow: visible;
 }
 .fd-sky__art path {
   fill: none;
   stroke: var(--fd-ink);
-  stroke-width: 1.5;
+  stroke-width: 1.3;
   vector-effect: non-scaling-stroke;
 }
 .fd-sky__arc {
   stroke-dasharray: 2 4;
+  opacity: 0.7;
 }
 .fd-sky__horizon {
-  stroke-width: 2;
+  stroke-width: 1.5;
 }
 .fd-sky__ticks {
-  stroke-width: 1.5;
+  stroke-width: 1.2;
+  opacity: 0.65;
 }
 .fd-sky__sun,
 .fd-sky__moon {
   position: absolute;
-  bottom: var(--sky-base);
+  bottom: calc(5px + var(--sky-base));
   width: var(--sky-body);
   height: var(--sky-body);
   transform: translate(-50%, 0);
+  z-index: 1;
 }
 .fd-sky__sun {
-  left: 5%;
+  left: 7%;
 }
 .fd-sky__moon {
-  left: 95%;
+  left: 93%;
 }
-.fd-sky__sun > svg,
-.fd-sky__moon > svg {
-  display: block;
+.fd-sky__sun > .fd-mark,
+.fd-sky__moon > .fd-mark {
   width: 100%;
   height: 100%;
-  overflow: visible;
 }
 .fd-sky__tok {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   display: grid;
   justify-items: center;
   transform: translate(-50%, 50%);
@@ -426,10 +609,10 @@
     bottom 600ms var(--ease-out);
 }
 .fd-sky__tok.is-me {
-  z-index: 3;
+  z-index: 4;
 }
 .fd-sky__tok.is-done {
-  z-index: 2;
+  z-index: 3;
 }
 .fd-sky__face {
   position: relative;
@@ -437,7 +620,7 @@
   border-radius: 50%;
 }
 .fd-sky__tok.is-me .fd-sky__face {
-  outline: 3px solid var(--or);
+  outline: 2.5px solid var(--fd-accent);
   outline-offset: 1px;
 }
 .fd-sky__check {
@@ -448,9 +631,9 @@
   height: 14px;
 }
 .fd-sky__check circle {
-  fill: var(--vert);
-  stroke: var(--fd-ink);
-  stroke-width: 1.2;
+  fill: var(--fd-win);
+  stroke: var(--fd-paper);
+  stroke-width: 1.4;
 }
 .fd-sky__check path {
   fill: none;
@@ -463,49 +646,75 @@
   position: absolute;
   top: 100%;
   margin-top: 4px;
-  max-width: 180px;
-  padding: 0 10px;
+  max-width: 210px;
+  padding: 1px 10px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   background: var(--fd-paper);
   border: 2px solid var(--fd-ink);
-  font: 800 24px/1.3 var(--font-plaque);
+  color: var(--fd-ink);
+  font: 700 24px/1.2 var(--fd-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+/* Alternate plate sides above/below so neighboring racers on TV never overlap. */
+.fd-sky__tok[data-plate='above'] .fd-sky__name {
+  top: auto;
+  bottom: 100%;
+  margin-top: 0;
+  margin-bottom: 5px;
+}
 .fd-sky--tv {
-  --sky-body: 64px;
-  height: 210px;
-  border-width: 3px;
-  margin: 4px 8px;
+  --sky-body: 56px;
+  --sky-base: 32%;
+  --sky-amp: 34%;
+  height: clamp(168px, calc(20 * var(--vh, 1vh)), 220px);
+  padding: 8px;
+  background-size: 20px 20px;
+  border-width: 2px;
+}
+.fd-sky--tv::before {
+  inset: 8px;
+}
+.fd-sky--tv .fd-sky__art {
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
 }
 .fd-sky--tv .fd-sky__art path {
-  stroke-width: 2.5;
+  stroke-width: 2.2;
+}
+.fd-sky--tv .fd-sky__sun,
+.fd-sky--tv .fd-sky__moon {
+  bottom: calc(8px + var(--sky-base));
 }
 .fd-sky--tv .fd-sky__check {
-  width: 28px;
-  height: 28px;
-  right: -10px;
-  top: -10px;
+  width: 26px;
+  height: 26px;
+  right: -8px;
+  top: -8px;
 }
 .fd-sky--tv .fd-sky__tok.is-me .fd-sky__face {
-  outline-width: 5px;
+  outline-width: 4px;
   outline-offset: 2px;
 }
-@media (prefers-reduced-motion: reduce) {
-  .fd-sky__tok {
-    transition: none;
-  }
-}
 
+/* ── Laptop (1440x900): board sized by height, side aligned top to bottom ─ */
 @container game (min-width: 760px) {
+  .fd {
+    --fd-band-pad: 22px;
+  }
+  .fd--phone {
+    padding: 12px 24px 16px;
+    gap: 12px;
+  }
   .fd-main {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
     grid-template-rows: auto minmax(0, 1fr);
-    column-gap: var(--space-5);
-    row-gap: var(--space-4);
+    column-gap: 28px;
+    row-gap: 14px;
     align-items: stretch;
   }
   .fd-main > .fd-stage {
@@ -515,17 +724,30 @@
   .fd-main > .fd-sky {
     grid-column: 2;
     grid-row: 1;
-    height: 220px;
-    --sky-body: 44px;
+    height: 180px;
+    padding: 8px;
+    --sky-body: 40px;
+  }
+  .fd-main > .fd-sky::before {
+    inset: 8px;
+  }
+  .fd-main > .fd-sky .fd-sky__art {
+    inset: 8px;
+    width: calc(100% - 16px);
+    height: calc(100% - 16px);
   }
   .fd-main > .fd-side {
     grid-column: 2;
     grid-row: 2;
+    justify-content: space-between;
+    gap: 14px;
   }
-  .fd-side {
-    flex: 1;
-    justify-content: flex-start;
-    gap: var(--space-3);
+  .fd-frame {
+    background-size: 32px 32px;
+  }
+  .fd-board--mini-frame {
+    --fd-band-pad: 6px;
+    background-size: 16px 16px;
   }
   .fd-side > * {
     order: 2;
@@ -535,23 +757,25 @@
   }
   .fd-side > .fd-race {
     order: 1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .fd-lane {
+    padding: 6px 10px;
+    column-gap: 10px;
+  }
+  .fd-lane__name,
+  .fd-lane__time {
+    font-size: 15px;
   }
   .fd-tools {
     grid-template-columns: 1fr 1fr;
     gap: var(--space-3);
   }
   .fd-tool.jd-plaque {
-    min-height: 64px;
+    min-height: 54px;
     padding: 0 16px;
-    font-size: 21px;
-  }
-  .fd-race {
-    max-height: none;
-  }
-}
-@container game (max-height: 560px) {
-  .fd-race {
-    max-height: 6.4em;
+    font-size: 19px;
   }
 }
 
@@ -564,11 +788,13 @@
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 8px;
   padding: 8px;
-  background: var(--paper);
-  border: 2px solid var(--ink);
+  background: var(--fd-card);
+  border: 1.5px solid var(--fd-ink);
+  color: var(--fd-text);
 }
 .fd-card.is-done {
-  background: color-mix(in srgb, var(--vert) 12%, var(--paper));
+  border-color: var(--fd-win);
+  background: color-mix(in srgb, var(--fd-win) 11%, var(--fd-card));
 }
 .fd-card__head {
   min-width: 0;
@@ -583,14 +809,17 @@
   padding: 0 4px;
   display: grid;
   place-items: center;
-  background: var(--ink);
-  color: var(--paper);
-  font: 800 14px/1 var(--font-plaque);
-  font-variant-numeric: tabular-nums;
+  background: var(--fd-ink);
+  color: var(--fd-paper);
+  font-family: var(--fd-num);
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 14px;
+  line-height: 1;
 }
 .fd-card.is-lead .fd-card__place {
-  background: var(--or);
-  color: var(--fd-ink);
+  background: var(--fd-accent);
+  color: var(--fd-accent-ink);
 }
 .fd-card__tok {
   position: relative;
@@ -607,15 +836,17 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 800;
+  font-weight: 700;
 }
 .fd-card__time {
-  font: 800 15px var(--font-code);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--fd-num);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 15px;
   white-space: nowrap;
 }
 .fd-card.is-done .fd-card__time {
-  color: var(--win-ink);
+  color: var(--fd-win-ink);
 }
 .fd-card__board {
   position: relative;
@@ -630,18 +861,15 @@
 .fd-card--phone .fd-card__board {
   container-type: normal;
 }
-.fd-card--phone .fd-board--mini {
+.fd-card--phone .fd-board--mini-frame {
   width: 100%;
 }
 .fd-card--phone .fd-card__done {
   aspect-ratio: 1;
   height: auto;
 }
-.fd-board--mini {
+.fd-card__board > .fd-board--mini-frame {
   width: calc(min(100cqw, 100cqh) - 2px);
-  border-width: 2px;
-  outline: none;
-  box-shadow: none;
 }
 .fd-card__done {
   width: 100%;
@@ -650,7 +878,7 @@
   place-content: center;
   justify-items: center;
   gap: 4px;
-  color: var(--win-ink);
+  color: var(--fd-win-ink);
   text-align: center;
 }
 .fd-card__done .fd-pair {
@@ -658,12 +886,14 @@
   height: 32px;
 }
 .fd-card__done b {
-  font-family: var(--font-display);
+  font-family: var(--fd-num);
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
   font-size: var(--step-2);
   line-height: 1;
 }
 .fd-card__done span {
-  font: 800 13px var(--font-plaque);
+  font: 700 13px var(--fd-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -676,8 +906,8 @@
 }
 .fd-card__count {
   flex: none;
-  color: var(--ink-2);
-  font: 800 12px var(--font-plaque);
+  color: var(--fd-muted);
+  font: 700 12px var(--fd-label);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -687,8 +917,8 @@
   flex: 1;
   max-width: 180px;
   height: 8px;
-  border: 1px solid var(--ink-2);
-  background: var(--paper);
+  border: 1px solid var(--fd-rule-strong);
+  background: var(--fd-paper);
 }
 .fd-meter > span {
   position: absolute;
@@ -699,7 +929,7 @@
   transition: transform 300ms var(--ease-out);
 }
 
-/* Each solve stamps the card, the way a puzzle book is marked off. */
+/* Each solve stamps the card cleanly, like an inked margin seal. */
 .fd-stamp {
   position: absolute;
   inset: 0;
@@ -709,36 +939,39 @@
   display: grid;
   justify-items: center;
   padding: 6px 14px;
-  border: 3px solid var(--vert);
-  outline: 1px solid var(--vert);
+  border: 2.5px solid var(--fd-win);
+  outline: 1px solid var(--fd-win);
   outline-offset: 2px;
-  background: var(--paper);
-  color: var(--vert);
-  font: 800 13px var(--font-code);
+  background: var(--fd-paper);
+  color: var(--fd-win-ink);
+  font-family: var(--fd-num);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 13px;
   pointer-events: none;
   animation: fd-stamp 1800ms var(--ease-out) both;
 }
 .fd-stamp b {
-  font: 800 22px/1 var(--font-plaque);
+  font: 800 22px/1 var(--fd-label);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 @keyframes fd-stamp {
   0% {
     opacity: 0;
-    transform: rotate(-9deg) scale(1.7);
+    transform: rotate(-7deg) scale(1.4);
   }
   14% {
     opacity: 1;
-    transform: rotate(-9deg) scale(1);
+    transform: rotate(-7deg) scale(1);
   }
   80% {
     opacity: 1;
-    transform: rotate(-9deg) scale(1);
+    transform: rotate(-7deg) scale(1);
   }
   100% {
     opacity: 0;
-    transform: rotate(-9deg) scale(1);
+    transform: rotate(-7deg) scale(1);
   }
 }
 @keyframes fd-stamp-still {
@@ -754,17 +987,19 @@
 /* ── Watching on a phone, or after finishing ───────────────────────────── */
 .fd-you {
   margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border: 2px solid var(--ink);
-  background: var(--paper);
+  padding: 8px 12px;
+  border: 1.5px solid var(--fd-ink);
+  background: var(--fd-card);
+  color: var(--fd-text);
   line-height: 1.35;
+  font-size: 14px;
 }
 .fd-you b {
-  margin-right: 4px;
-  padding: 0 6px;
-  background: var(--ink);
-  color: var(--paper);
-  font-family: var(--font-plaque);
+  margin-right: 6px;
+  padding: 1px 6px;
+  background: var(--fd-accent);
+  color: var(--fd-accent-ink);
+  font-family: var(--fd-label);
   text-transform: uppercase;
 }
 .fd-spectate {
@@ -805,14 +1040,13 @@
   }
   .fd-spectate .fd-stamp {
     padding: 8px 20px;
-    border-width: 4px;
+    border-width: 3px;
     font-size: 18px;
   }
   .fd-spectate .fd-stamp b {
-    font-size: 34px;
+    font-size: 32px;
   }
 }
-/* Sized to fill the space: every card on screen at once, boards as big as will fit. */
 .fd-spectate.is-fit {
   overflow: hidden;
   grid-template-columns: repeat(var(--cols), var(--card-w));
@@ -827,7 +1061,7 @@
 .fd-spectate.is-fit .fd-card--phone .fd-card__board {
   container-type: size;
 }
-.fd-spectate.is-fit .fd-card--phone .fd-board--mini {
+.fd-spectate.is-fit .fd-card--phone .fd-board--mini-frame {
   width: calc(min(100cqw, 100cqh) - 2px);
 }
 .fd-spectate.is-fit .fd-card--phone .fd-card__done {
@@ -835,22 +1069,23 @@
   height: 100%;
 }
 
-/* ── TV ────────────────────────────────────────────────────────────────── */
+/* ── TV (all text >= 24px, uses var(--vh, 1vh)) ────────────────────────── */
 .fd-tv {
   height: 100%;
   min-height: 0;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
-  gap: 16px;
-  padding: 16px 48px 24px;
+  gap: calc(1.3 * var(--vh, 1vh));
+  padding: calc(1.4 * var(--vh, 1vh)) 44px calc(1.8 * var(--vh, 1vh));
+  box-sizing: border-box;
 }
 .fd-tv__head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: end;
-  gap: 40px;
-  padding-bottom: 14px;
-  border-bottom: 3px solid var(--ink);
+  gap: 36px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--fd-ink);
 }
 .fd-tv__what,
 .fd-tv__lead {
@@ -861,34 +1096,37 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 64px;
+  font-family: var(--fd-display);
+  font-weight: 400;
+  font-size: clamp(44px, calc(5.8 * var(--vh, 1vh)), 62px);
   line-height: 1;
 }
 .fd-tv__sub,
 .fd-tv__clock > span,
 .fd-tv__lead > span {
   margin: 0;
-  color: var(--ink-2);
-  font: 800 24px var(--font-plaque);
-  letter-spacing: 0.12em;
+  color: var(--fd-muted);
+  font: 700 24px var(--fd-label);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .fd-tv__sub {
-  margin-top: 8px;
+  margin-top: 6px;
 }
 .fd-tv__clock {
   display: grid;
   justify-items: center;
 }
 .fd-tv__clock > b {
-  font: 800 88px/1 var(--font-code);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--fd-num);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: clamp(50px, calc(7 * var(--vh, 1vh)), 76px);
+  font-weight: 800;
+  line-height: 1;
 }
 .fd-tv__clock.is-closing > b,
 .fd-tv__clock.is-closing > span {
-  color: var(--danger);
+  color: var(--fd-accent);
 }
 .fd-tv__lead {
   display: grid;
@@ -900,8 +1138,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-display);
-  font-size: 44px;
+  font-family: var(--fd-num);
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: clamp(30px, calc(3.8 * var(--vh, 1vh)), 42px);
   line-height: 1.1;
 }
 .fd-tv__cards {
@@ -909,16 +1149,16 @@
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
-  gap: 20px;
+  gap: 18px;
 }
 .fd-tv.is-solo .fd-tv__cards {
-  grid-template-columns: minmax(0, 1100px);
+  grid-template-columns: minmax(0, 1080px);
   justify-content: center;
 }
 .fd-card--tv {
-  gap: 12px;
+  gap: 10px;
   padding: 12px 16px;
-  border-width: 3px;
+  border-width: 2px;
 }
 .fd-card--tv .fd-card__head {
   gap: 14px;
@@ -929,20 +1169,21 @@
   font-size: 28px;
 }
 .fd-card--tv .fd-card__name {
-  font-size: 34px;
-}
-.fd-card--tv .fd-card__time {
   font-size: 32px;
 }
-.fd-card--tv .fd-board--mini {
-  border-width: 3px;
+.fd-card--tv .fd-card__time {
+  font-size: 30px;
+}
+.fd-card--tv .fd-board--mini-frame {
+  --fd-band-pad: 10px;
+  background-size: 20px 20px;
 }
 .fd-card--tv .fd-card__done .fd-pair {
   width: 120px;
   height: 60px;
 }
 .fd-card--tv .fd-card__done b {
-  font-size: 56px;
+  font-size: 52px;
 }
 .fd-card--tv .fd-card__done span,
 .fd-card--tv .fd-card__count {
@@ -950,23 +1191,22 @@
 }
 .fd-card--tv .fd-meter {
   max-width: none;
-  height: 16px;
-  border-width: 2px;
+  height: 14px;
+  border-width: 1.5px;
 }
 .fd-card--tv .fd-stamp {
   padding: 10px 26px;
-  border-width: 5px;
-  outline-width: 2px;
+  border-width: 4px;
+  outline-width: 1.5px;
   outline-offset: 4px;
-  font-size: 28px;
+  font-size: 26px;
 }
 .fd-card--tv .fd-stamp b {
-  font-size: 48px;
+  font-size: 46px;
 }
 .fd-tv__cards.is-crowded {
-  gap: 14px;
+  gap: 12px;
 }
-/* Many players: each card lays its board beside the rest, as big as the card is tall. */
 .fd-tv__cards.is-crowded .fd-card--tv {
   container-type: size;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1012,7 +1252,7 @@
   grid-area: foot;
 }
 .fd-tv__cards.is-crowded .fd-card__done b {
-  font-size: 40px;
+  font-size: 38px;
 }
 .fd-tv__cards.is-crowded .fd-card__done .fd-pair {
   width: 64px;
@@ -1020,14 +1260,14 @@
 }
 .fd-tv__cards.is-crowded .fd-stamp {
   padding: 6px 14px;
-  border-width: 4px;
+  border-width: 3px;
 }
 .fd-tv__cards.is-crowded .fd-stamp b {
-  font-size: 30px;
+  font-size: 28px;
 }
 .fd-tv__cards.is-crowded .fd-card__name,
 .fd-tv__cards.is-crowded .fd-card__time {
-  font-size: 26px;
+  font-size: 25px;
 }
 .fd-tv__cards.is-crowded .fd-card__place {
   min-width: 34px;
@@ -1040,27 +1280,27 @@
 .fd-ticker {
   list-style: none;
   margin: 0;
-  padding: 12px 0 0;
+  padding: 10px 0 0;
   display: flex;
-  gap: 48px;
+  gap: 44px;
   overflow: hidden;
-  border-top: 2px solid var(--rule);
+  border-top: 1.5px solid var(--fd-rule-strong);
   font-size: 26px;
   white-space: nowrap;
 }
 .fd-ticker li {
-  color: var(--ink-2);
+  color: var(--fd-muted);
 }
 .fd-ticker li:first-child {
-  color: var(--ink);
+  color: var(--fd-text);
 }
 .fd-ticker li:first-child:not(.is-hint)::before {
   content: 'Latest';
   margin-right: 14px;
   padding: 2px 10px;
-  background: var(--ink);
-  color: var(--paper);
-  font: 800 24px var(--font-plaque);
+  background: var(--fd-ink);
+  color: var(--fd-paper);
+  font: 700 24px var(--fd-label);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -1068,8 +1308,8 @@
 /* ── Results ───────────────────────────────────────────────────────────── */
 .fd-reveal {
   display: grid;
-  gap: var(--space-5);
-  padding-bottom: var(--space-4);
+  gap: var(--space-4);
+  padding: 12px 14px var(--space-4);
 }
 .fd-reveal__part {
   display: grid;
@@ -1078,14 +1318,19 @@
 }
 .fd-reveal__h {
   margin: 0;
+  font-family: var(--fd-display);
+  font-weight: 400;
   font-size: var(--step-2);
+  color: var(--fd-text);
+  border-bottom: 1px solid var(--fd-rule-strong);
+  padding-bottom: 4px;
 }
 .fd-reveal__note {
   margin: 0;
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--ink-2);
+  color: var(--fd-muted);
   font-size: var(--step--1);
 }
 .fd-podium {
@@ -1103,34 +1348,35 @@
   column-gap: var(--space-2);
   row-gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  background: var(--paper);
-  border: 1px solid var(--rule);
+  background: var(--fd-card);
+  border: 1px solid var(--fd-rule-strong);
+  color: var(--fd-text);
 }
-.fd-podium__row:first-child {
-  border: 2px solid var(--ink);
+.fd-podium__row.is-first {
+  border: 2px solid var(--fd-accent);
 }
 .fd-podium__row.is-me {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--fd-ink);
   outline-offset: 2px;
 }
 .fd-podium__place {
   grid-area: place;
   min-width: 44px;
   padding: 3px 6px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--fd-ink);
+  color: var(--fd-paper);
   text-align: center;
-  font: 800 16px/1.2 var(--font-plaque);
+  font: 700 16px/1.2 var(--fd-label);
   text-transform: uppercase;
 }
-.fd-podium__row:first-child .fd-podium__place {
-  background: var(--or);
-  color: var(--fd-ink);
+.fd-podium__row.is-first .fd-podium__place {
+  background: var(--fd-accent);
+  color: var(--fd-accent-ink);
 }
 .fd-podium__gone {
   width: 36px;
   height: 36px;
-  border: 2px dashed var(--rule);
+  border: 1.5px dashed var(--fd-rule-strong);
   border-radius: 50%;
 }
 .fd-podium__name {
@@ -1139,11 +1385,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--step-1);
 }
 .fd-podium__name small {
-  color: var(--ink-2);
+  color: var(--fd-muted);
   font-weight: 400;
   font-size: var(--step--1);
 }
@@ -1151,17 +1397,20 @@
   grid-area: total;
   display: grid;
   justify-items: end;
-  font: 800 22px/1 var(--font-code);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--fd-num);
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 20px;
+  line-height: 1;
   white-space: nowrap;
 }
 .fd-podium__row.is-all .fd-podium__total {
-  color: var(--win-ink);
+  color: var(--fd-win-ink);
 }
 .fd-podium__total small {
   margin-top: 3px;
-  color: var(--ink-2);
-  font: 800 11px var(--font-plaque);
+  color: var(--fd-muted);
+  font: 700 12px var(--fd-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -1179,27 +1428,30 @@
   align-items: center;
   gap: 5px;
   padding: 2px 7px 2px 2px;
-  border: 1px solid var(--rule);
-  font: 700 14px var(--font-code);
-  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--fd-rule-strong);
+  font-family: var(--fd-num);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 14px;
 }
 .fd-split > span {
   min-width: 20px;
   padding: 1px 3px;
-  background: var(--rule);
+  background: var(--fd-paper);
+  border-right: 1px solid var(--fd-rule);
   text-align: center;
-  font: 800 12px var(--font-plaque);
+  font: 700 12px var(--fd-label);
 }
 .fd-split.is-none {
-  color: var(--ink-2);
+  color: var(--fd-muted);
 }
 .fd-split.is-best {
-  border-color: var(--vert);
-  background: color-mix(in srgb, var(--vert) 14%, var(--paper));
+  border-color: var(--fd-win);
+  background: color-mix(in srgb, var(--fd-win) 14%, var(--fd-card));
 }
 .fd-split.is-best > span {
-  background: var(--vert);
-  color: var(--on-fill);
+  background: var(--fd-win);
+  color: var(--fd-paper);
 }
 .fd-facts {
   margin: 0;
@@ -1209,24 +1461,26 @@
 }
 .fd-facts > div {
   padding: var(--space-2) var(--space-3);
-  background: var(--paper);
-  border: 2px solid var(--ink);
+  background: var(--fd-card);
+  border: 1.5px solid var(--fd-ink);
 }
 .fd-facts dt {
-  color: var(--ink-2);
-  font: 800 12px var(--font-plaque);
+  color: var(--fd-muted);
+  font: 700 12px var(--fd-label);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .fd-facts dd {
   margin: 2px 0 0;
-  font: 800 24px var(--font-code);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--fd-num);
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 22px;
   white-space: nowrap;
 }
 .fd-answers {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: var(--space-4) var(--space-3);
 }
 .fd-answer {
@@ -1244,18 +1498,20 @@
   place-items: center;
   aspect-ratio: 1;
 }
-.fd-answer .fd-board {
-  width: calc(min(100cqw, 100cqh) - 6px);
-  border-width: 2px;
-  outline-offset: 2px;
-  box-shadow: none;
+.fd-answer .fd-frame {
+  --fd-band-pad: 8px;
+  background-size: 18px 18px;
+  width: calc(min(100cqw, 100cqh) - 2px);
+}
+.fd-answer .fd-sheet {
+  width: calc(min(100cqw, 100cqh) - 2px);
 }
 .fd-answer figcaption {
   display: flex;
   justify-content: space-between;
   gap: 6px;
   min-width: 0;
-  font: 800 13px var(--font-plaque);
+  font: 700 13px var(--fd-label);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -1263,14 +1519,16 @@
 .fd-answer figcaption span {
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--ink-2);
-  font-family: var(--font-code);
+  color: var(--fd-muted);
+  font-family: var(--fd-num);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: 0;
   text-transform: none;
 }
 @container game (min-width: 760px) {
   .fd-answers {
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   }
 }
 
@@ -1279,10 +1537,12 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: calc(1.5 * var(--vh, 1vh));
+  padding: calc(1.5 * var(--vh, 1vh)) 44px;
+  box-sizing: border-box;
 }
 .fd-tv-end > .fd-sky {
-  height: 180px;
+  height: clamp(140px, calc(18 * var(--vh, 1vh)), 200px);
 }
 .fd-tv-end__fact {
   margin: 0;
@@ -1293,16 +1553,18 @@
   white-space: nowrap;
 }
 .fd-tv-end__fact span {
-  color: var(--ink-2);
-  font: 800 24px var(--font-plaque);
-  letter-spacing: 0.12em;
+  color: var(--fd-muted);
+  font: 700 24px var(--fd-label);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .fd-tv-end__fact b {
   overflow: hidden;
   text-overflow: ellipsis;
-  font-family: var(--font-display);
-  font-size: 36px;
+  font-family: var(--fd-num);
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 34px;
 }
 .fd-tv-end__boards {
   flex: 1;
@@ -1317,26 +1579,17 @@
 .fd-tv-end .fd-answer__fit {
   aspect-ratio: auto;
 }
-.fd-tv-end .fd-board {
-  border-width: 3px;
+.fd-tv-end .fd-frame {
+  --fd-band-pad: 14px;
+  background-size: 24px 24px;
+}
+.fd-tv-end .fd-counts {
+  font-size: 24px;
 }
 .fd-tv-end .fd-answer figcaption {
   justify-content: center;
   gap: 14px;
   font-size: 24px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fd-board.is-live .fd-cell:not(.is-given) > svg,
-  .fd-board.is-solved .fd-cell > svg {
-    animation: none;
-  }
-  .fd-board {
-    transition: none;
-  }
-  .fd-stamp {
-    animation-name: fd-stamp-still;
-  }
 }
 
 /* ── Hints, alone only ─────────────────────────────────────────────────── */
@@ -1345,21 +1598,22 @@
 }
 .fd-tip {
   margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border: 2px solid var(--ink);
-  border-left-width: 6px;
-  background: var(--paper);
-  font-size: var(--step--1);
-  line-height: 1.35;
+  padding: 6px 10px;
+  border: 1.5px solid var(--fd-ink);
+  border-left-width: 5px;
+  background: var(--fd-card);
+  color: var(--fd-text);
+  font-size: 13px;
+  line-height: 1.3;
 }
 .fd-tip.is-mistake {
-  border-color: var(--danger);
+  border-color: var(--fd-accent);
 }
 .fd-tip__count {
   display: block;
-  margin-top: 4px;
-  color: var(--ink-2);
-  font: 800 12px var(--font-plaque);
+  margin-top: 3px;
+  color: var(--fd-muted);
+  font: 700 12px var(--fd-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -1371,16 +1625,16 @@
 }
 .fd-cell.is-area::before {
   inset: 0;
-  background: color-mix(in srgb, var(--fd-ink) 13%, transparent);
+  background: color-mix(in srgb, var(--fd-ink) 12%, transparent);
 }
 .fd-cell.is-hint::after {
   inset: 3px;
   z-index: 3;
-  border: 3px solid var(--fd-ink);
+  border: 2.5px solid var(--fd-ink);
   animation: fd-hint 1400ms var(--ease-out) infinite;
 }
 .fd-board.is-mistake .fd-cell.is-hint::after {
-  border-color: var(--fd-bad);
+  border-color: var(--fd-accent);
 }
 @keyframes fd-hint {
   0%,
@@ -1391,8 +1645,20 @@
     inset: 6px;
   }
 }
+
+/* ── Reduced motion ────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
+  .fd-board.is-live .fd-cell:not(.is-given) > .fd-mark,
+  .fd-board.is-solved .fd-cell > .fd-mark,
   .fd-cell.is-hint::after {
     animation: none;
+  }
+  .fd-board,
+  .fd-sky__tok,
+  .fd-meter > span {
+    transition: none;
+  }
+  .fd-stamp {
+    animation-name: fd-stamp-still;
   }
 }

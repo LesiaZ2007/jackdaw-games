@@ -219,6 +219,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               cells={cells}
               onCells={locked ? undefined : mark}
               solved={locked}
+              showCounts={locked}
               hint={locked ? null : tip}
               label={`Puzzle ${v.index + 1}, ${v.size} by ${v.size}`}
             />

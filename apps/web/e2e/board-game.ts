@@ -15,7 +15,6 @@ export function boardGame(id: string, name: string, points: string[]) {
       .click();
     await page.getByRole('button', { name: 'Add a computer player' }).first().click();
     if (id === 'go') {
-      await page.getByRole('button', { name: 'Show options and rules' }).click();
       await page.getByRole('radio', { name: '19', exact: true }).click();
     }
     await page.getByRole('button', { name: 'Start ' + name, exact: true }).click();

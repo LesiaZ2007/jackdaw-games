@@ -224,3 +224,8 @@
     transition: none;
   }
 }
+
+/* What it plays like, for the names people know */
+.jd-cover__like {
+  font-weight: 700;
+}

@@ -74,7 +74,6 @@ for (const scheme of SCHEMES) {
       .getByRole('button', { name: /Rock Paper Scissors/ })
       .first()
       .click();
-    await host.getByRole('button', { name: 'Show options and rules' }).click();
     await host.getByRole('button', { name: 'Fewer rounds' }).click();
     await expect(host.getByText('Rounds: 2')).toBeVisible();
     await host.getByRole('button', { name: 'Fewer rounds' }).click();

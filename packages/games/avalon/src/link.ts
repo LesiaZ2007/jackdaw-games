@@ -1,4 +1,5 @@
 import {
+  heraldryOf,
   GameError,
   buildStory,
   type GameLink,
@@ -20,7 +21,7 @@ import type { AvalonOptions, AvalonState } from './rules';
  * it carries the shared secret. Web-standard `fetch`, no Node APIs.
  */
 
-/** Avalon's crests by id; Jackdaw's crests came from Avalon, so the ids are the same. */
+/** Avalon's crests by id; each of Jackdaw's animals has one (heraldryOf). */
 const AVALON_ICONS = [
   'helm',
   'crown',
@@ -368,9 +369,10 @@ function avalonStory(status: StatusResponse): GameStory | undefined {
 
 /** The avatar as Avalon stores it: a crest id (or null for initials) and a tint index. */
 export function avalonAvatar(avatar: { crest: string; tint: string }) {
+  const crest = heraldryOf(avatar.crest);
   const tint = AVALON_TINT_ORDER.indexOf(avatar.tint);
   return {
-    icon: AVALON_ICONS.includes(avatar.crest) ? avatar.crest : null,
+    icon: AVALON_ICONS.includes(crest) ? crest : null,
     tint: tint >= 0 ? tint : 0,
   };
 }

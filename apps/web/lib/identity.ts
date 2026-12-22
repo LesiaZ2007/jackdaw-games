@@ -1,4 +1,4 @@
-import { Avatar } from '@jackdaw/engine';
+import { animalOf, Avatar } from '@jackdaw/engine';
 
 /**
  * Who this device is, kept in localStorage. No accounts: a random token made on first visit
@@ -80,7 +80,8 @@ export function rememberName(name: string, store: KeyValueStore = deviceStore())
 export function rememberedAvatar(store: KeyValueStore = deviceStore()): Avatar | null {
   try {
     const parsed = Avatar.safeParse(JSON.parse(store.getItem(KEYS.avatar) ?? 'null'));
-    return parsed.success ? parsed.data : null;
+    if (!parsed.success) return null;
+    return { ...parsed.data, crest: animalOf(parsed.data.crest) ?? parsed.data.crest };
   } catch {
     return null;
   }

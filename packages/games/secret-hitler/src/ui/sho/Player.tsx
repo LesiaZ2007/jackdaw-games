@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type CSSProperties } from 'react';
-import { Crest, seatTransition as seatNames } from '@jackdaw/ui';
+import { Portrait, seatTransition as seatNames } from '@jackdaw/ui';
 import { A } from './assets';
 import { Textfit } from './Textfit';
 import { Role, type Look } from './types';
@@ -71,7 +71,7 @@ export default function Player({
     >
       <img id="player-image" src={A.playerBase} alt={altText} className={darken} />
 
-      {/* Jackdaw: the player's crest on their color, where the site has a portrait. */}
+      {/* Jackdaw: the player's animal on their color, where the site has a portrait. */}
       <span
         className={'sho-jackdaw sho-crest' + darken}
         style={
@@ -81,7 +81,7 @@ export default function Player({
           } as CSSProperties
         }
       >
-        {icon && <Crest id={icon.crest} />}
+        {icon && <Portrait id={icon.crest} />}
       </span>
 
       <img

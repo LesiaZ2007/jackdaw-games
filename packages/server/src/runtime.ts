@@ -40,6 +40,7 @@ import {
   nextTimerAt,
   runTimers,
   waitingFor,
+  animalOf,
   type Avatar,
   type Ctx,
   type GameLink,
@@ -504,7 +505,10 @@ export function createRoomRuntime(opts: RuntimeOptions) {
     new RoomError(404, 'NOT_FOUND', 'That lobby does not exist or has expired. Check the code.');
 
   function cleanAvatar(avatar: Avatar | undefined): Avatar | undefined {
-    return avatar && isKnownAvatar(avatar) ? avatar : undefined;
+    if (!avatar) return undefined;
+    // A phone may still remember a crest from before the animals.
+    const known = { ...avatar, crest: animalOf(avatar.crest) ?? avatar.crest };
+    return isKnownAvatar(known) ? known : undefined;
   }
 
   // ── Public API ──────────────────────────────────────────────────────────────────────────
@@ -836,7 +840,7 @@ export function createRoomRuntime(opts: RuntimeOptions) {
       return {
         unchanged: true,
         version: lobby.version,
-        online: lobby.players.filter((p) => fresh(p.id)).map((p) => p.id),
+        online: lobby.players.filter((p) => p.bot || fresh(p.id)).map((p) => p.id),
         displays: Object.keys(presence).filter((id) => id.startsWith('tv:') && fresh(id)).length,
         serverNow: c.now,
         ...(timerAt !== null ? { timerAt } : {}),

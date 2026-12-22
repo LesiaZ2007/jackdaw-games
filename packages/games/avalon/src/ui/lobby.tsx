@@ -8,9 +8,15 @@ import {
   type FormEvent,
   type ReactNode,
 } from 'react';
-import { REACTIONS, REACTION_NAMES, type Reaction, type ReactionKind } from '@jackdaw/engine';
 import {
-  CREST_CHOICES,
+  animalOf,
+  heraldryOf,
+  REACTIONS,
+  REACTION_NAMES,
+  type Reaction,
+  type ReactionKind,
+} from '@jackdaw/engine';
+import {
   Crest,
   reactionOf,
   seatTransition,
@@ -88,9 +94,9 @@ function Avatar({ player, children }: { player: ScreenPlayer; children?: ReactNo
         viewTransitionName: seatTransition(player.id).token,
       })}
     >
-      {(CREST_CHOICES as readonly string[]).includes(player.avatar.crest) ? (
+      {animalOf(player.avatar.crest) ? (
         <span className="avatar-icon">
-          <Crest id={player.avatar.crest} />
+          <Crest id={heraldryOf(player.avatar.crest)} />
         </span>
       ) : (
         initials(player.name)

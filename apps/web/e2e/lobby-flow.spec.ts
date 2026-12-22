@@ -32,18 +32,18 @@ test('three phones play a round, a refresh keeps its seat, and Play again keeps 
   await join(magpie, code, 'Magpie');
   await expect(host.getByText('3 of 15 seats')).toBeVisible();
 
-  // Rook changes name, crest and color from the lobby; the host sees the owl is now taken.
-  await rook.getByRole('button', { name: 'Change your crest and color' }).click();
+  // Rook changes name, crest and color from the lobby; the host sees the otter is now taken.
+  await rook.getByRole('button', { name: 'Change your animal and color' }).click();
   const mine = rook.getByRole('dialog', { name: 'You at the table' });
   await mine.getByLabel('Your name').fill('Kestrel');
-  await mine.getByRole('button', { name: 'Owl', exact: true }).click();
+  await mine.getByRole('button', { name: 'Otter', exact: true }).click();
   await mine.getByRole('button', { name: 'Lagoon', exact: true }).click();
   await mine.getByRole('button', { name: 'Save' }).click();
   await expect(mine).toBeHidden();
   await expect(host.getByRole('listitem', { name: /Kestrel/ })).toBeVisible();
-  await host.getByRole('button', { name: 'Change your crest and color' }).click();
+  await host.getByRole('button', { name: 'Change your animal and color' }).click();
   await expect(
-    host.getByRole('dialog').getByRole('button', { name: 'Owl, taken by Kestrel' }),
+    host.getByRole('dialog').getByRole('button', { name: 'Otter, taken by Kestrel' }),
   ).toBeDisabled();
   await host.keyboard.press('Escape');
 
@@ -52,9 +52,7 @@ test('three phones play a round, a refresh keeps its seat, and Play again keeps 
     .getByRole('button', { name: /Rock Paper Scissors/ })
     .first()
     .click();
-  // Next up starts small; the host opens it to reach the options.
   await expect(host.getByText('Rounds: 3')).toBeVisible();
-  await host.getByRole('button', { name: 'Show options and rules' }).click();
   await host.getByRole('button', { name: 'Fewer rounds' }).click();
   await host.getByRole('button', { name: 'Fewer rounds' }).click();
   await expect(host.getByText('Rounds: 1')).toBeVisible();

@@ -2,7 +2,7 @@
 
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 import type { Reaction } from '@jackdaw/engine';
-import { Crest } from './crests';
+import { Portrait } from './portrait';
 import { Glyph, Icon } from './icons';
 import { PlayerReaction } from './reactions';
 import { cx, range } from './util';
@@ -198,7 +198,7 @@ export function Token({ avatar, size, host, away, title, transitionName }: Token
         '--c': `var(--tint-${avatar.tint}, var(--sable))`,
       })}
     >
-      <Crest id={avatar.crest} />
+      <Portrait id={avatar.crest} />
       {host && (
         <span className="jd-host" aria-label="Host">
           <Icon.host />

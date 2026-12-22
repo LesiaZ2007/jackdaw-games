@@ -1,74 +1,22 @@
 'use client';
 
-import { useState } from 'react';
-import { GameCover, GameTile, Icon, range } from '@jackdaw/ui';
-import { catalog, CATEGORY_LABEL, KINDS, unfitReason, type CatalogEntry } from '@/lib/catalog';
+import type { CSSProperties } from 'react';
+import { Icon, range } from '@jackdaw/ui';
+import { unfitReason, type CatalogEntry } from '@/lib/catalog';
 import { optionsSummary } from '@/lib/lobby-view';
 import { games } from '@/lib/registry';
+import { Caption, Framed } from '../../shelves';
 import { OptionsPanel } from './options-panel';
-import '../next-up.css';
-
-/** The host's shelf of games to choose from, as box covers. */
-export function GamePicker({
-  selectedId,
-  count,
-  isHost,
-  onChoose,
-}: {
-  selectedId: string | null;
-  count: number;
-  isHost: boolean;
-  onChoose: (id: string) => void;
-}) {
-  return (
-    <div className="picker">
-      {!isHost && <p className="picker__hint">Only the host can choose the game.</p>}
-      {/* grouped by kind, in the same order and colors as the home page's shelves */}
-      {KINDS.map((k) => {
-        const group = catalog.filter((g) => g.meta.category === k.kind);
-        if (group.length === 0) return null;
-        return (
-          <section
-            key={k.kind}
-            className="picker__kind"
-            style={{ '--tint': `var(--${k.tint})` } as React.CSSProperties}
-            aria-labelledby={`picker-${k.kind}`}
-          >
-            <h3 id={`picker-${k.kind}`} className="picker__title">
-              {k.title}
-            </h3>
-            <ul className="picker__grid">
-              {group.map((g) => (
-                <li key={g.meta.id}>
-                  <GameCover
-                    name={g.meta.name}
-                    art={g.art}
-                    players={[g.meta.minPlayers, g.meta.maxPlayers]}
-                    minutes={g.meta.minutes}
-                    tagline={g.meta.tagline}
-                    soon={!g.playable}
-                    unfit={g.playable ? unfitReason(g.meta, count) : null}
-                    selected={g.meta.id === selectedId}
-                    onClick={isHost && g.playable ? () => onChoose(g.meta.id) : undefined}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
-    </div>
-  );
-}
 
 /**
- * The chosen game. Small by default (one row: emblem, name, sizes, options at a glance); opens
- * to show the box, the full options and how a round goes.
+ * The game on the table: its cover, what it's like, the options (always in reach) and how a
+ * round goes. The host can swap it for another from here.
  */
 export function NextUp({
   entry,
   count,
   isHost,
+  hostName,
   options,
   onOptions,
   onChange,
@@ -76,95 +24,83 @@ export function NextUp({
   entry: CatalogEntry;
   count: number;
   isHost: boolean;
+  hostName: string;
   options: Record<string, unknown>;
   onOptions: (o: Record<string, unknown>) => unknown;
   onChange: () => void;
 }) {
-  const [open, setOpen] = useState(false);
   const { meta, art, about } = entry;
   const schema = games[meta.id]?.optionsSchema;
-  const summary = schema ? optionsSummary(schema, options) : '';
   const unfit = unfitReason(meta, count);
-  const bodyId = `next-up-${meta.id}`;
 
   return (
-    <div className={`next-up${open ? ' next-up--open' : ''}`}>
-      <div
-        className="next-up__row"
-        style={{ '--band': `var(--${art.band})` } as React.CSSProperties}
-      >
-        <GameTile art={art} size={60} />
-        <div className="next-up__what">
-          <span className="jd-display next-up__name">{meta.name}</span>
-          <span className="next-up__facts">
-            <span>
-              <Icon.people />
-              {range([meta.minPlayers, meta.maxPlayers])}
-            </span>
-            <span>
-              <Icon.clock />
-              {range(meta.minutes)} min
-            </span>
-          </span>
-          {summary && <span className="next-up__summary">{summary}</span>}
-          {unfit && <span className="next-up__why">{unfit}</span>}
-        </div>
-        <button
-          type="button"
-          className="jd-iconbtn next-up__toggle"
-          aria-expanded={open}
-          aria-controls={bodyId}
-          aria-label={open ? 'Show less' : isHost ? 'Show options and rules' : 'Show rules'}
-          onClick={() => setOpen(!open)}
-        >
-          <Icon.down />
-        </button>
+    <section
+      className="lob-game"
+      aria-labelledby="next-game"
+      style={{ '--band': `var(--${art.band})` } as CSSProperties}
+    >
+      <div className="lob-game__cover">
+        <Framed box={{ meta, art }} eager />
       </div>
-
-      {open && (
-        <div id={bodyId} className="next-up__body">
-          <div className="next-up__cover">
-            <GameCover
-              name={meta.name}
-              art={art}
-              players={[meta.minPlayers, meta.maxPlayers]}
-              minutes={meta.minutes}
-              tagline={meta.tagline}
-              kind={CATEGORY_LABEL[meta.category]}
-            />
-          </div>
-          <p className="next-up__blurb">{about.description}</p>
-          <div className="next-up__more">
-            {schema && (
-              <OptionsPanel
-                schema={schema}
-                options={options}
-                editable={isHost}
-                onChange={onOptions}
-                help={entry.ui?.optionHelp}
-                groups={entry.ui?.optionGroups}
-              />
-            )}
-            <div className="next-up__how">
-              <h3 className="jd-label">How a round goes</h3>
-              <ol>
-                {about.steps.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ol>
-              <a href={`/games/${meta.id}`} target="_blank" rel="noreferrer" className="jd-link">
-                Full rules and pictures
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {isHost && (
-        <button type="button" className="jd-link next-up__change" onClick={onChange}>
-          Change game
-        </button>
-      )}
-    </div>
+      <div className="lob-game__what">
+        <h2 id="next-game" className="jd-display">
+          {meta.name}
+        </h2>
+        <p className="lob-game__like">
+          <Caption id={meta.id} />
+        </p>
+        <p className="lob-game__facts">
+          <span>
+            <Icon.people />
+            {range([meta.minPlayers, meta.maxPlayers])}
+          </span>
+          <span>
+            <Icon.clock />
+            {range(meta.minutes)} min
+          </span>
+        </p>
+        {/* the options at a glance, said aloud when the host changes one */}
+        {schema && (
+          <p className="sr-only" role="status">
+            {optionsSummary(schema, options)}
+          </p>
+        )}
+        {unfit && <p className="lob-game__why">{unfit}</p>}
+        {isHost ? (
+          <button type="button" className="lob-tool lob-game__change" onClick={onChange}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 8h13l-4-4M20 16H7l4 4" />
+            </svg>
+            Change game
+          </button>
+        ) : (
+          <p className="lob-game__host">{hostName} picks the game and the options.</p>
+        )}
+      </div>
+      <p className="lob-game__blurb">{about.description}</p>
+      <div className="lob-game__more">
+        {schema && (
+          <OptionsPanel
+            schema={schema}
+            options={options}
+            editable={isHost}
+            onChange={onOptions}
+            help={entry.ui?.optionHelp}
+            groups={entry.ui?.optionGroups}
+          />
+        )}
+        <details className="lob-how">
+          <summary>How a round goes</summary>
+          <ol>
+            {about.steps.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ol>
+          <a href={`/games/${meta.id}`} target="_blank" rel="noreferrer" className="jd-link">
+            Full rules and pictures
+          </a>
+        </details>
+      </div>
+    </section>
   );
 }

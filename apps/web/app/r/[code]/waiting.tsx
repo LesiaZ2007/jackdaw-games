@@ -14,6 +14,7 @@ import {
 } from '@jackdaw/engine';
 import {
   AvatarButton,
+  Chits,
   Icon,
   Plaque,
   ReactionBar,
@@ -29,7 +30,9 @@ import { useStartLook } from '@/lib/game-ui';
 import { games } from '@/lib/registry';
 import { useOptionsDraft } from '@/lib/use-options-draft';
 import type { Panel } from './bar';
-import { GamePicker, NextUp } from './next-up';
+import { NextUp } from './next-up';
+import { GameShelves } from '../../shelves';
+import '../lobby-table.css';
 
 /** The ids that weren't here last time, so their tokens drop onto the track. */
 function useArrivals(ids: string[]): Set<string> {
@@ -62,8 +65,9 @@ function useSeatStyle(want: string): string {
     if (want === shown || running.current) return;
     const swap = () => flushSync(() => setShown(want));
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (still || typeof document.startViewTransition !== 'function') {
-      swap();
+    if (still || flying || typeof document.startViewTransition !== 'function') {
+      // Not in the effect itself: React can't flush while it's still committing.
+      queueMicrotask(swap);
       return;
     }
     running.current = true;
@@ -74,6 +78,31 @@ function useSeatStyle(want: string): string {
     });
   }, [want, shown, settled]);
   return shown;
+}
+
+/** A game is being taken off the shelf or put back, so the seats just follow along. */
+let flying = false;
+
+/**
+ * Changing games: the cover you tapped comes off its shelf and grows into the lobby's (and the
+ * shelves come back the same way). Without View Transitions, or with reduced motion, it switches.
+ */
+function fly(cover: Element | null, change: () => void) {
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still || typeof document.startViewTransition !== 'function') {
+    change();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    return;
+  }
+  if (cover instanceof HTMLElement) cover.style.viewTransitionName = 'lob-cover';
+  flying = true;
+  const t = document.startViewTransition(() => {
+    flushSync(change);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+  void t.finished.finally(() => {
+    flying = false;
+  });
 }
 
 /**
@@ -170,6 +199,8 @@ export function Waiting({
   const [seatsOf, shownSpaces] = seatStyle.split(':') as [string, string];
   const spaces = Number(shownSpaces);
   const cols = spaces <= 4 ? spaces : spaces <= 6 ? 3 : spaces <= 8 ? 4 : 5;
+  // Whole rows only, up to the next open seat: a big table doesn't need a page of empty rings.
+  const drawn = Math.min(spaces, Math.ceil(Math.min(count + 1, spaces) / cols) * cols);
   const seatsEntry = seatsOf === 'track' ? undefined : catalogEntry(seatsOf);
   const GameSeats = seatsEntry?.ui?.LobbySeats;
 
@@ -178,14 +209,14 @@ export function Waiting({
     name: p.name,
     avatar: p.avatar,
     host: p.id === s.hostId,
-    away: !p.online,
+    away: !p.online && !p.bot,
     me: p.id === s.me,
     bot: p.bot,
     landing: arrivals.has(p.id),
     // Your own seat opens your look; the host can tap anyone else's to remove them.
     action:
       p.id === s.me
-        ? `${p.name} (you): change your name, crest or color`
+        ? `${p.name} (you): change your name, animal or color`
         : isHost
           ? p.bot
             ? `${p.name}: remove`
@@ -222,14 +253,18 @@ export function Waiting({
   };
   const onSeat = (id: string) => (id === s.me ? onOpen('me') : isHost && setTapped(id));
 
-  async function choose(id: string) {
+  async function choose(id: string, cover: Element | null) {
     if (!isHost) return;
-    await send({ type: 'setGame', gameId: id });
-    setPicking(false);
+    const set = await send({ type: 'setGame', gameId: id });
+    if (set) fly(cover, () => setPicking(false));
   }
 
   return (
-    <div className={themed ? 'waiting waiting--themed' : 'waiting'}>
+    <div
+      className={
+        themed ? 'waiting waiting--themed' : showPicker ? 'waiting lob lob--picking' : 'waiting lob'
+      }
+    >
       {themed && entry && ThemedLobby && (
         <section className="waiting__themed" aria-label={`${entry.meta.name} lobby`}>
           <ThemedLobby
@@ -255,8 +290,22 @@ export function Waiting({
       )}
 
       {!themed && (
-        <section className="waiting__table" aria-labelledby="at-table">
-          <div className="section-head">
+        <section className="lob-table" aria-labelledby="at-table">
+          <div className="lob-invite">
+            <button
+              type="button"
+              className="lob-invite__code"
+              onClick={() => onOpen('share')}
+              aria-label={`Invite people to lobby ${s.code}`}
+            >
+              <Chits code={s.code} size={54} />
+            </button>
+            <button type="button" className="lob-tool" onClick={() => onOpen('share')}>
+              <Icon.share />
+              Invite
+            </button>
+          </div>
+          <div className="lob-head">
             <h2 id="at-table" className="jd-h2">
               At the table
             </h2>
@@ -277,8 +326,9 @@ export function Waiting({
             />
           ) : (
             <SeatTrack
+              className="lob-seats"
               seats={seats}
-              spaces={spaces}
+              spaces={drawn}
               cols={cols}
               onSeat={onSeat}
               reactions={s.reactions}
@@ -287,76 +337,70 @@ export function Waiting({
             />
           )}
           {mine && (
-            <div className="you-strip">
-              <AvatarButton avatar={mine.avatar} size={44} onClick={() => onOpen('me')} />
-              <span className="you-strip__who">
+            <div className="lob-you">
+              <AvatarButton avatar={mine.avatar} size={56} onClick={() => onOpen('me')} />
+              <span className="lob-you__who">
                 <b>{mine.name}</b>
-                <span>That&rsquo;s you. Tap to change your look.</span>
+                <button type="button" className="jd-link" onClick={() => onOpen('me')}>
+                  Change your look
+                </button>
               </span>
+              <ReactionBar
+                className="lob-you__react"
+                onReact={(kind) => void send({ type: 'react', kind })}
+              />
+            </div>
+          )}
+          {(s.players.some((p) => p.bot) || (isHost && count > 1)) && (
+            <div className="lob-tools">
+              {s.players.some((p) => p.bot) && (
+                <BotLevel level={s.botLevel} send={isHost ? send : undefined} />
+              )}
               {isHost && count > 1 && (
-                <button
-                  type="button"
-                  className="jd-link waiting__manage"
-                  onClick={() => setManaging(true)}
-                >
+                <button type="button" className="lob-tool" onClick={() => setManaging(true)}>
                   Manage players
                 </button>
               )}
             </div>
           )}
-          {s.players.some((p) => p.bot) && (
-            <BotLevel level={s.botLevel} send={isHost ? send : undefined} />
-          )}
-          {mine && (
-            <ReactionBar
-              className="waiting__react"
-              onReact={(kind) => void send({ type: 'react', kind })}
-            />
-          )}
         </section>
       )}
 
-      {!themed && (
-        <section className="waiting__game" aria-labelledby="next-game">
-          <div className="section-head">
-            <h2 id="next-game" className="jd-h2">
-              {showPicker ? 'Pick a game' : 'Next up'}
-            </h2>
-            <span>
-              {isHost ? (
-                showPicker && entry ? (
-                  <button type="button" className="jd-link" onClick={() => setPicking(false)}>
-                    Keep {entry.meta.name}
-                  </button>
-                ) : (
-                  'You choose'
-                )
+      {!themed && showPicker && (
+        <section className="lob-pick cab" aria-labelledby="home-shelves-title">
+          <GameShelves
+            title="Pick a game"
+            group={count}
+            selected={s.selectedGameId}
+            onChoose={isHost ? choose : undefined}
+            aside={
+              isHost && entry ? (
+                <button type="button" className="cab-surprise" onClick={() => setPicking(false)}>
+                  Keep {entry.meta.name}
+                </button>
               ) : (
-                `${host?.name ?? 'The host'} chooses`
-              )}
-            </span>
-          </div>
-
-          {showPicker ? (
-            <GamePicker
-              selectedId={s.selectedGameId}
-              count={count}
-              isHost={isHost}
-              onChoose={choose}
-            />
-          ) : (
-            entry && (
-              <NextUp
-                entry={entry}
-                count={count}
-                isHost={isHost}
-                options={s.gameOptions}
-                onOptions={(o) => send({ type: 'setOptions', options: o })}
-                onChange={() => setPicking(true)}
-              />
-            )
-          )}
+                !isHost && (
+                  <p className="lob-pick__who">
+                    {host?.name ?? 'The host'} chooses. Tap a game to read about it.
+                  </p>
+                )
+              )
+            }
+          />
         </section>
+      )}
+
+      {!themed && !showPicker && entry && (
+        <NextUp
+          key={entry.meta.id}
+          entry={entry}
+          count={count}
+          isHost={isHost}
+          hostName={host?.name ?? 'The host'}
+          options={s.gameOptions}
+          onOptions={(o) => send({ type: 'setOptions', options: o })}
+          onChange={() => fly(null, () => setPicking(true))}
+        />
       )}
 
       {!themed && s.history.length > 0 && (
@@ -380,7 +424,7 @@ export function Waiting({
       )}
 
       {/* A game's own lobby has its own Start; the TV and stats stay in the bar. */}
-      {!themed && (
+      {!themed && !showPicker && (
         <div className="dock">
           {isHost ? (
             <>
@@ -417,7 +461,7 @@ export function Waiting({
         {other && (
           <div className="seat-sheet">
             <div className="seat-sheet__who">
-              <Token avatar={other.avatar} size={64} away={!other.online} />
+              <Token avatar={other.avatar} size={64} away={!other.online && !other.bot} />
               <span className="seat-sheet__note">
                 {other.bot
                   ? `${other.name} is a computer player.`
@@ -458,7 +502,7 @@ export function Waiting({
             .filter((p) => p.id !== s.me)
             .map((p) => (
               <li key={p.id}>
-                <Token avatar={p.avatar} size={36} away={!p.online} />
+                <Token avatar={p.avatar} size={36} away={!p.online && !p.bot} />
                 <span className="manage__name">
                   {p.name}
                   {p.bot ? <small> bot</small> : !p.online && <small> away</small>}

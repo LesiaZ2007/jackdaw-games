@@ -12,7 +12,6 @@ async function createLobby(page: Page, name: string) {
     .getByRole('button', { name: /^(Mini game )?Fandango 1/ })
     .first()
     .click();
-  await page.getByRole('button', { name: 'Show options and rules' }).click();
 }
 
 /** Reads the filled-in squares and signs from the squares' labels and works out the answer. */

@@ -3,7 +3,7 @@ import type { GameMeta } from '@jackdaw/engine';
 export const meta: GameMeta = {
   id: 'scarecrow',
   name: 'Scarecrow',
-  tagline: 'Plays like Hangman: a crow lands for every wrong letter.',
+  tagline: 'A crow lands for every wrong letter.',
   minPlayers: 1,
   maxPlayers: 15,
   category: 'word',

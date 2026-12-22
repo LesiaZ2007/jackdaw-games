@@ -238,7 +238,7 @@ export function Home() {
         <div className="home-token">
           <Token avatar={avatar} size={88} />
           <p>
-            Friends see this beside your name. If someone in a lobby already has your crest or
+            Friends see this beside your name. If someone in a lobby already has your animal or
             color, you&rsquo;ll pick another when you join.
           </p>
         </div>

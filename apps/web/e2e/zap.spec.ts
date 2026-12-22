@@ -12,7 +12,6 @@ async function createLobby(page: Page, name: string) {
     .getByRole('button', { name: /^(Mini game )?Zap 1/ })
     .first()
     .click();
-  await page.getByRole('button', { name: 'Show options and rules' }).click();
 }
 
 /** Reads the numbers and walls from the squares' labels and works out the line. */

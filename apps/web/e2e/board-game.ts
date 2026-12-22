@@ -26,7 +26,7 @@ export function boardGame(id: string, name: string, points: string[]) {
     else if (id === 'go') {
       await cell(points[0]!).click();
       await expect(page.locator('.jdduel-lens')).toBeVisible();
-      await page.getByRole('button', { name: /Confirm E5/i }).click();
+      await page.getByRole('button', { name: /Place E5/i }).click();
     } else for (const point of points) await cell(point).click();
     await expect(page.locator('.jdduel-cell[data-trace=to]')).toHaveCount(1);
     for (const [width, height] of [

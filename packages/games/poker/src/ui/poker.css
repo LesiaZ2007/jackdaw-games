@@ -686,6 +686,45 @@
   }
 }
 
+/* Shorter still, or with the first-time hint on: your cards move up beside the heading and the
+   table turns oval, so no seat hangs over your cards or the buttons. */
+@container game (max-height: 560px) and (orientation: portrait) {
+  .pk--phone:not(.pk--watch) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .pk--phone:not(.pk--watch) > .pk-stage,
+  .pk--phone:not(.pk--watch) > .pk-dock {
+    grid-column: 1 / -1;
+  }
+  .pk--phone:not(.pk--watch) > .pk-me {
+    grid-area: 1 / 2;
+  }
+  .pk--phone:not(.pk--watch) .pk-me__cards + .pk-me__what {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .pk--phone .pk__head p {
+    font-size: 13px;
+    letter-spacing: 0.02em;
+  }
+  .pk--phone .pk-stage .pk-table {
+    --pk-tok: 30px;
+    --pk-board-card: min(9cqw, 34px);
+    width: min(100cqw - 32px, (100cqh - 62px) * 1.6);
+    aspect-ratio: 1.6 / 1;
+  }
+  .pk--phone .pk-dock .jd-plaque {
+    min-height: 44px;
+    padding-block: 4px;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+}
+
 /* ── Watching on a phone: the table, then the last few bets in place of cards and dock ── */
 .pk--watch {
   grid-template-rows: auto minmax(0, 1fr) auto;

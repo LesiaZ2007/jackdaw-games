@@ -316,7 +316,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
 }
-.ctn-deck {
+.ctn-decks .ctn-deck {
   min-height: 88px;
   display: grid;
   place-content: center;
@@ -326,10 +326,10 @@
   font: 700 18px/1.1 var(--font-plaque);
   cursor: pointer;
 }
-.ctn-deck small {
+.ctn-decks .ctn-deck small {
   font: 500 13px/1 var(--font-body);
 }
-.ctn-deck:disabled {
+.ctn-decks .ctn-deck:disabled {
   opacity: 0.4;
   cursor: default;
 }

@@ -1,17 +1,20 @@
 import { coord, type Board } from '@jackdaw/boards';
 export interface Position extends Board {
   rights: number;
+  rookFiles?: [number, number];
   ep: number;
   quiet: number;
 }
 export interface Chess extends Position {
   taken: string;
+  companion?: { from: number; to: number };
   check: boolean;
 }
 export interface Move {
   from: number;
   to: number;
   promotion?: number;
+  castle?: { king: number; from: number; to: number };
 }
 export const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0';
 export function fen(s: string): Position {
@@ -24,6 +27,25 @@ export function fen(s: string): Position {
     rights: [...'KQkq'].reduce((v, c, i) => (rights!.includes(c) ? v | (1 << i) : v), 0),
     ep: ep === '-' ? -1 : 'abcdefgh'.indexOf(ep![0]!) + 8 * (8 - Number(ep![1])),
     quiet: Number(quiet) || 0,
+  };
+}
+// One index for each bishop pair, queen file and knight pair.
+export function shuffled(index: number): Position {
+  const rank = Array<string>(8).fill('');
+  const open = () => rank.flatMap((v, i) => (v ? [] : [i]));
+  rank[2 * (index % 4) + 1] = 'B';
+  rank[2 * (Math.floor(index / 4) % 4)] = 'B';
+  rank[open()[Math.floor(index / 16) % 6]!] = 'Q';
+  const files = open();
+  const pairs = files.flatMap((a, i) => files.slice(i + 1).map((b) => [a, b]));
+  for (const f of pairs[Math.floor(index / 96)]!) rank[f] = 'N';
+  const [left, king, right] = open();
+  rank[left!] = rank[right!] = 'R';
+  rank[king!] = 'K';
+  const row = rank.join('');
+  return {
+    ...fen(start.replace('rnbqkbnr', row.toLowerCase()).replace('RNBQKBNR', row)),
+    rookFiles: [right!, left!],
   };
 }
 const steps = [1, -1, 8, -8, 7, -7, 9, -9, 6, -6, 10, -10, 15, -15, 17, -17];
@@ -63,8 +85,40 @@ export function attacked(b: number[], sq: number, by: number) {
   return false;
 }
 export const inCheck = (p: Position) => attacked(p.cells, p.cells.indexOf(6 * p.turn), -p.turn);
-function mask(i: number) {
-  return i === 63 ? 1 : i === 56 ? 2 : i === 7 ? 4 : i === 0 ? 8 : 0;
+const classic = [7, 0] as const;
+function mask(p: Position, i: number) {
+  if (i >= 8 && i < 56) return 0;
+  const [right, left] = p.rookFiles ?? classic;
+  return (i % 8 === right ? 1 : i % 8 === left ? 2 : 0) << (i < 8 ? 2 : 0);
+}
+function castles(p: Position, king: number, moves: Move[]) {
+  const { cells: b, turn: s } = p,
+    base = s === 1 ? 56 : 0;
+  if (king >> 3 !== base >> 3 || attacked(b, king, -s)) return;
+  for (const file of p.rookFiles ?? classic) {
+    const rook = base + file;
+    if (!(p.rights & mask(p, rook)) || b[rook] !== 4 * s) continue;
+    const short = rook > king,
+      end = base + (short ? 6 : 2),
+      to = base + (short ? 5 : 3);
+    const clear = b.slice();
+    clear[king] = clear[rook] = 0;
+    if (clear.slice(Math.min(king, rook, end, to), Math.max(king, rook, end, to) + 1).some(Boolean))
+      continue;
+    // The rook stays for transit checks. Its departure may expose the final square.
+    const transit = b.slice();
+    transit[king] = 0;
+    let safe = true;
+    for (let i = king; i !== end; i += Math.sign(end - king))
+      if (attacked(transit, i, -s)) safe = false;
+    clear[to] = 4 * s;
+    if (safe && !attacked(clear, end, -s))
+      moves.push({
+        from: king,
+        to: p.rookFiles ? rook : end,
+        castle: { king: end, from: rook, to },
+      });
+  }
 }
 export function make(p: Position, m: Move): Position {
   const { from: f, to: t } = m,
@@ -73,20 +127,22 @@ export function make(p: Position, m: Move): Position {
     s = p.turn,
     pawn = v === s,
     king = v === 6 * s;
-  const capture = b[t] !== 0;
+  const capture = !m.castle && b[t] !== 0;
   b[f] = 0;
-  b[t] = m.promotion ? s * m.promotion : v;
-  if (pawn && t === p.ep) b[t + 8 * s] = 0;
-  if (king && Math.abs(t - f) === 2) {
-    const dir = Math.sign(t - f);
-    b[f + dir] = 4 * s;
-    b[f + (dir > 0 ? 3 : -4)] = 0;
+  if (m.castle) {
+    b[m.castle.from] = 0;
+    b[m.castle.king] = v;
+    b[m.castle.to] = 4 * s;
+  } else {
+    b[t] = m.promotion ? s * m.promotion : v;
+    if (pawn && t === p.ep) b[t + 8 * s] = 0;
   }
   return {
     cells: b,
+    rookFiles: p.rookFiles,
     turn: -s,
     ep: pawn && Math.abs(t - f) === 16 ? (f + t) / 2 : -1,
-    rights: p.rights & ~(mask(f) | mask(t) | (king ? (s === 1 ? 3 : 12) : 0)),
+    rights: p.rights & ~(mask(p, f) | mask(p, t) | (king ? (s === 1 ? 3 : 12) : 0)),
     quiet: capture || pawn ? 0 : p.quiet + 1,
   };
 }
@@ -129,20 +185,7 @@ export function legal(p: Position, tactical = false) {
         if (b[j] || v === 6) break;
       }
     }
-    if (!tactical && v === 6 && from === (s === 1 ? 60 : 4) && p.rights && !attacked(b, from, -s)) {
-      for (const d of [-1, 1]) {
-        const rook = from + (d === 1 ? 3 : -4);
-        if (
-          mask(rook) & p.rights &&
-          b[rook] === 4 * s &&
-          !b[from + d] &&
-          !b[from + 2 * d] &&
-          (d === 1 || !b[from - 3]) &&
-          !attacked(b, from + d, -s)
-        )
-          add(from + 2 * d);
-      }
-    }
+    if (!tactical && v === 6 && p.rights) castles(p, from, moves);
   }
   return moves;
 }
@@ -169,6 +212,18 @@ export function insufficient(p: Position) {
   }
   return minors < 2 || (!knights && colors !== 3);
 }
+// Include mates helped by a defender blocking an escape.
+export function canMate(p: Position, side: number) {
+  const own = p.cells.map((v) => v * side).filter((v) => v > 0 && v !== 6);
+  if (!own.length) return false;
+  if (own.some((v) => v === 1 || v >= 4)) return true;
+  if (own.includes(2))
+    return own.length > 1 || p.cells.some((v) => v * side < 0 && Math.abs(v) < 5);
+  return (
+    p.cells.some((v) => Math.abs(v) === 1 || Math.abs(v) === 2) ||
+    new Set(p.cells.flatMap((v, i) => (Math.abs(v) === 3 ? [(i + (i >> 3)) & 1] : []))).size === 2
+  );
+}
 export function figure(v: number) {
   return (v > 0 ? ' ♙♘♗♖♕♔' : ' ♟♞♝♜♛♚')[Math.abs(v)]!;
 }
@@ -176,7 +231,7 @@ export function notation(p: Position, m: Move, moves: Move[], capture: boolean) 
   const v = p.cells[m.from]!,
     file = coord(m.from, 8)[0]!,
     rank = coord(m.from, 8)[1]!;
-  if (Math.abs(v) === 6 && Math.abs(m.to - m.from) === 2) return m.to > m.from ? 'O-O' : 'O-O-O';
+  if (m.castle) return m.to > m.from ? 'O-O' : 'O-O-O';
   const other = moves.filter((x) => x.to === m.to && x.from !== m.from && p.cells[x.from] === v);
   const disambiguate = !other.length
     ? ''

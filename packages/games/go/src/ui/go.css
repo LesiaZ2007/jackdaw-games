@@ -1,31 +1,57 @@
-/*
- * Go: Kuniyoshi's print of a samurai fighting with a Go board, beside a board of the same wood.
- * All the game's colors are in this block.
- */
 .sugi {
   --lettering: var(--ff-shippori, 'Shippori Mincho'), Georgia, serif;
-  --face: #ecba92;
-  --grain: #cd8f66;
-  --line: #3c2320;
-  --rim: #7c4634;
-  --mark: #c43c26;
-  --seal: #c43c26;
-  --slate: #17191d;
-  --shell: #fdf5e6;
-  --ground: #2d4a48;
-  --type: #fbead2;
-  --button: #c43c26;
-  --button-ink: #fff4e2;
+  --face: #deb47c;
+  --grain: #b57f47;
+  --line: #402518;
+  --rim: #61371e;
+  --mark: #963f30;
+  --slate: #202229;
+  --shell: #faf5e7;
+  --ground: #d2ddd4;
+  --type: #193336;
+  --button: var(--mark);
+  --button-ink: var(--ground);
 }
 .sugi[data-look='dark'] {
-  --face: #b98663;
-  --grain: #996446;
-  --shell: #ecdfc8;
-  --rim: #532c20;
-  --ground: #172725;
+  --face: #b88659;
+  --grain: #8a5735;
+  --slate: #141820;
+  --shell: #e8e2d4;
+  --ground: #102127;
+  --type: #dee8dd;
+  --mark: #e4a379;
 }
-.sugi .jdduel-grid {
+.sugi .jdduel-stage {
+  background: #142d36 url('/games/go/brocade.webp') center / 330px auto;
+  padding: min(2.8cqw, 2.8cqh) min(3cqw, 3cqh) min(7cqw, 7cqh);
+}
+.sugi .jdduel-frame {
   background: var(--face);
+  box-shadow: 0 0 0 2px var(--line);
+}
+.sugi .jdduel-frame::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 4.5cqw;
+  background: var(--grain)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24'%3E%3Cg fill='none' stroke='%23523123' opacity='.52'%3E%3Cpath d='M0 3Q16 24 36 6T82 4L100 3M0 8Q17 29 37 11T81 9L100 8M0 13Q17 34 37 16T81 14L100 13M0 18Q17 39 37 21T81 19L100 18M0 23Q17 44 37 26T81 24L100 23'/%3E%3C/g%3E%3C/svg%3E")
+    0 0 / auto 100%;
+  border-top: 2px solid var(--rim);
+  box-shadow: 0 2px 0 2px var(--line);
+}
+.sugi-stone {
+  filter: drop-shadow(0 2px 0 #302219);
+}
+.sugi-hatch {
+  width: 85%;
+  height: 85%;
+  background: var(--grain);
+}
+.sugi-terms {
+  font-size: 0.9em;
 }
 .sugi .jdduel-rank {
   top: 50%;
@@ -43,62 +69,9 @@
   background: var(--mark);
   border: 1px solid var(--shell);
 }
-.sugi-print {
-  display: none;
-  min-height: 0;
-  background: url('/games/go/tadanobu.webp') 50% 0 / cover;
-}
-.sugi[data-look='dark'] .sugi-print {
-  filter: brightness(0.72);
-}
-.sugi-terms {
-  font-size: 0.9em;
-}
-/* Nineteen lines leave no margin for coordinates; the magnified corner names the point. */
-@container duel (max-width: 500px) {
+@container duel (max-width:500px) {
   .sugi-fine :is(.jdduel-rank, .jdduel-file) {
     display: none;
-  }
-}
-/* A short one has no room for the terms, which the lobby also shows. */
-@container duel (max-aspect-ratio: 1.1) and (max-height: 639px) {
-  .sugi-terms {
-    display: none;
-  }
-}
-/* A tall phone has room for a strip of the print over the board. */
-@container duel (max-aspect-ratio: 1.1) and (min-height: 640px) {
-  .sugi .jdduel-table {
-    grid-template:
-      'print' minmax(0, 1fr)
-      'far' auto
-      'board' minmax(0, 100cqw)
-      'near' auto
-      'mid' auto / minmax(0, 1fr);
-  }
-  .sugi-print {
-    display: block;
-    grid-area: print;
-    background-position: 50% 17%;
-  }
-}
-@container duel (min-aspect-ratio: 1.1) {
-  .sugi .jdduel-table {
-    grid-template:
-      'board print' minmax(0, 1fr)
-      'board far' auto
-      'board near' auto
-      'board mid' auto / min(calc(100cqh * var(--shape)), 66cqw) minmax(0, 1fr);
-  }
-  .sugi-print {
-    display: block;
-    grid-area: print;
-  }
-  .sugi .jdduel-seat {
-    padding-block: 0.6em 0;
-  }
-  .sugi .jdduel-mid {
-    padding-block: 0.7em;
   }
 }
 .sugi-stone {
@@ -112,11 +85,12 @@
 }
 .sugi .jdduel-piece b {
   position: absolute;
-  color: var(--seal);
+  color: var(--mark);
   font-size: 1.4em;
 }
 .sugi .jdduel-lens {
   background: var(--face);
+  color: var(--line);
   padding: 4px;
   border: 2px solid var(--line);
   box-shadow: 0 4px 0 var(--shadow);

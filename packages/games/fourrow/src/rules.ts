@@ -7,6 +7,7 @@ export interface Rack extends Board {
   h: number;
   target: number;
   line: number[];
+  previous?: number;
 }
 export function landing(p: Rack, x: number) {
   for (let i = x + p.w * (p.h - 1); i >= 0; i -= p.w) if (!p.cells[i]) return i;
@@ -24,7 +25,7 @@ export function connected(p: Rack, t: number) {
   }
   return [];
 }
-const schema = z.object({
+export const schema = z.object({
   board: z.enum(['7 × 6', '8 × 7', '9 × 7 · five']),
   bestOf: z.enum(['1', '3', '5']).describe('Best of'),
 });
@@ -52,7 +53,7 @@ export const fourrow = duel<Rack, z.infer<typeof schema>>({
     requireMove(a.type === 'move' && a.to >= 0 && a.to < p.w);
     const to = landing(p, a.to);
     requireMove(to >= 0);
-    const q = { ...p, cells: p.cells.slice(), last: { to }, turn: -p.turn };
+    const q = { ...p, cells: p.cells.slice(), last: { to }, previous: p.last?.to, turn: -p.turn };
     q.cells[to] = p.turn;
     q.line = connected(q, to);
     return {

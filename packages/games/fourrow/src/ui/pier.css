@@ -1,69 +1,132 @@
-/*
- * Four in a Row: the whole screen is one punched sheet, and the discs fall behind it. All the
- * game's colors are in this block.
- */
 .pierdrop {
-  --lettering: var(--ff-jost, 'Jost'), 'Futura', sans-serif;
-  --sheet: #1f49c6;
-  --hole: #0f2a80;
-  --red: #ff4a2f;
-  --yellow: #ffc91f;
-  --ground: var(--sheet);
-  --type: #fff;
-  --button: #fff;
-  --button-ink: #17389c;
-  --mark: #fff;
-  --rim: #fff;
+  --lettering: var(--ff-jost, 'Jost'), sans-serif;
+  --sheet: #50798a;
+  --red: #a1382e;
+  --yellow: #f2c357;
+  --ground: #d3e8ec;
+  --type: #16354b;
+  --mark: #fafaea;
+  --rim: var(--type);
+  --button: var(--type);
+  --button-ink: var(--ground);
+  --sun: #fff7d8;
+  --ridge: #a4c4cb;
+  --water: #90bbc7;
+  --wharf: #517986;
 }
 .pierdrop[data-look='dark'] {
-  --sheet: #14286a;
-  --hole: #080f2e;
-  --red: #e8452c;
-  --yellow: #efb91c;
+  --sheet: #283f56;
+  --red: #de6e56;
+  --yellow: #edce84;
+  --ground: #0e192c;
+  --type: #dce7f0;
+  --mark: #a9dbdd;
+  --sun: #e7d29c;
+  --ridge: #263552;
+  --water: #17293e;
+  --wharf: #080f20;
+}
+.pierdrop-river {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.pierdrop-scene {
+  grid-area: board;
+  position: relative;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--water);
+}
+.pierdrop-scene .pierdrop-river {
+  background: var(--ground);
+  height: auto;
+}
+@container duel (max-aspect-ratio:1.1) {
+  .pierdrop .jdduel-table {
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+  }
+  .pierdrop .jdduel-stage {
+    align-items: end;
+  }
+}
+@container duel (min-aspect-ratio:1.1) {
+  .pierdrop-scene .pierdrop-river {
+    top: -4%;
+  }
+  .pierdrop .jdduel-stage {
+    align-items: end;
+    padding-bottom: min(5cqh, 4cqw);
+  }
+}
+
+.pierdrop .jdduel-stage {
+  padding: min(3cqw, 3cqh);
 }
 .pierdrop .jdduel-frame {
-  scale: 0.97;
+  box-shadow: 0 5px 0 #142839;
+  outline: 2px solid var(--sheet);
 }
-/* Discs come in from under the top edge. */
 .pierdrop .jdduel-grid {
   overflow: hidden;
-  background: linear-gradient(var(--hole), var(--hole)) center / calc(100% - 6px) calc(100% - 6px)
-    no-repeat;
+  background: color-mix(in srgb, var(--ground) 74%, transparent);
+}
+.pierdrop-sheet {
+  z-index: 2;
 }
 .pierdrop .jdduel-piece {
   z-index: 0;
 }
-.pierdrop .jdduel-cell::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  inset: -1px;
-  background: radial-gradient(circle closest-side, transparent 85%, var(--sheet) 86%);
-}
-.pierdrop .jdduel-rank,
-.pierdrop .jdduel-file {
+.pierdrop .jdduel-rank {
   display: none;
+}
+.pierdrop .jdduel-file {
+  z-index: 3;
+  bottom: 0;
+  right: 2%;
+  color: #fff;
+  text-transform: uppercase;
 }
 .pierdrop .jdduel-cell[data-trace]::after,
 .pierdrop .jdduel-cell[data-focus='true']::after {
-  inset: 7%;
-  border: max(2px, 0.6cqw) solid var(--mark);
+  inset: 6%;
+  border: max(2px, 0.55cqw) solid var(--mark);
   border-radius: 50%;
 }
 .pierdrop-token {
   position: absolute;
-  inset: 4%;
+  inset: 5%;
   border-radius: 50%;
   background: var(--red);
+  border: 1px solid #63251c;
+  display: grid;
+  place-items: center;
 }
-/* The yellow disc has a ring cut in it, so the sides differ by more than color. */
+.pierdrop-token::before {
+  content: '';
+  width: 50%;
+  height: 12%;
+  background: #fff0cc;
+}
 .pierdrop-token[data-side='-1'] {
-  background: radial-gradient(
-    circle closest-side,
-    var(--yellow) 48%,
-    #c98d00 49% 58%,
-    var(--yellow) 59%
-  );
+  background: var(--yellow);
+  border-color: #86551f;
+}
+.pierdrop-token[data-side='-1']::before {
+  width: 47%;
+  height: 47%;
+  background: none;
+  border: max(2px, 0.5cqw) solid #79461e;
+  border-radius: 50%;
+}
+.pierdrop-previous {
+  position: absolute;
+  inset: 15%;
+  border: 2px dashed #132133;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #fefbe4;
 }
 .jdduel-mark .pierdrop-token,
 .jdduel-hand .pierdrop-token {
@@ -104,13 +167,13 @@
 }
 .pierdrop-bar path {
   fill: none;
-  stroke: var(--red);
-  stroke-width: 0.86;
+  stroke: #fff9d8;
+  stroke-width: 0.095;
   stroke-dasharray: 1 2;
   animation: pierdrop-join 0.5s cubic-bezier(0.5, 0, 0.2, 1) 0.5s backwards;
 }
 .pierdrop-bar path[data-side='-1'] {
-  stroke: var(--yellow);
+  stroke: #44291d;
 }
 @keyframes pierdrop-join {
   0% {
@@ -121,28 +184,8 @@
     opacity: 1;
   }
 }
-.pierdrop .jdduel-tools button {
-  border-radius: 99px;
-}
 
-/* The next disc to fall, big enough to read across a room. */
-.pierdrop-next {
-  display: none;
-}
-@container duel (min-aspect-ratio: 1.1) {
-  .pierdrop-next {
-    display: block;
-    position: relative;
-    order: -1;
-    width: min(38cqh, 24cqw);
-    aspect-ratio: 1;
-    margin-bottom: 0.5em;
-    animation: pierdrop-next 0.4s cubic-bezier(0.2, 0.8, 0.3, 1);
-  }
-}
-@keyframes pierdrop-next {
-  from {
-    transform: translateY(-14%);
-    opacity: 0;
-  }
+/* Column letters keep clear of the rack's edge. */
+.pierdrop .jdduel-file {
+  right: 0.45em;
 }

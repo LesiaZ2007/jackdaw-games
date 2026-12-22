@@ -1,85 +1,99 @@
-/*
- * Chess: a tiled floor. The squares run past the board to every edge of the screen, and taken
- * pieces stand on them. All the game's colors are in this block.
- */
 .rookery {
   --lettering: var(--ff-fell, 'IM Fell Double Pica'), Georgia, serif;
-  --bone: #fff4dc;
-  --ebony: #1d1413;
-  --face: #f0dfc0;
-  --tile: #b8452c;
-  --floor: #6e2419;
-  --floor-tile: #64201a;
-  --ground: var(--floor);
-  --type: #fff0d6;
-  --button: #fff0d6;
-  --button-ink: #64201a;
-  --mark: #ffc53a;
-  --rim: #5a1d15;
+  --ebony: #291c17;
+  --face: #cfb69a;
+  --tile: #ab533a;
+  --ground: #742f28;
+  --type: #fff2dc;
+  --button: var(--type);
+  --button-ink: var(--ground);
+  --mark: #e5b557;
+  --rim: #361814;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'%3E%3Cpath opacity='.09' d='M0 0h1v1H0zM1 1h1v1H1z'/%3E%3C/svg%3E");
+  background-size: clamp(80px, 16vmin, 200px) auto;
 }
 .rookery[data-look='dark'] {
-  --bone: #efdfc0;
-  --face: #cdb893;
-  --tile: #8c301f;
-  --floor: #2f110e;
-  --floor-tile: #280e0c;
-  --type: #f0dcbc;
-  --button: #f0dcbc;
-  --button-ink: #2f110e;
+  --face: #ae927e;
+  --tile: #995449;
+  --ground: #28191d;
+  --type: #ebddd1;
+  --mark: #d79b59;
+}
+.rookery .jdduel-grid {
+  background: var(--face);
+}
+.rookery
+  .jdduel-cell:is(
+    :nth-child(16n + 2),
+    :nth-child(16n + 4),
+    :nth-child(16n + 6),
+    :nth-child(16n + 8),
+    :nth-child(16n + 9),
+    :nth-child(16n + 11),
+    :nth-child(16n + 13),
+    :nth-child(16n + 15)
+  ) {
+  background: var(--tile);
+  --rim: #fff2dc;
 }
 .rookery .jdduel-grid {
   box-shadow: 0 0 0 max(2px, 0.5cqw) var(--ebony);
 }
-/* The floor: sixteen squares more on every side, in step with the board. */
-.rookery .jdduel-grid::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: -200cqw;
-  background: conic-gradient(
-      var(--floor) 25%,
-      var(--floor-tile) 0 50%,
-      var(--floor) 0 75%,
-      var(--floor-tile) 0
-    )
-    0 0 / 25cqw 25cqw;
-}
-.rookery .jdduel-grid::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: conic-gradient(var(--tile) 25%, var(--face) 0 50%, var(--tile) 0 75%, var(--face) 0) 0
-    0 / 25% 25%;
-}
-.rookery :is(.jdduel-piece, .jdduel-hand) svg {
-  width: 88%;
-  height: 88%;
-}
-.rookery .jdduel-tools svg {
-  height: 38px;
+.rookery-piece {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
   display: block;
-  margin: auto;
+  object-fit: contain;
+}
+.rookery .jdduel-mark {
+  background: var(--face);
+}
+.rookery .jdduel-tools:has(img) {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+}
+.rookery .jdduel-tools:has(img) button {
+  font-size: 0.85em;
+}
+.rookery .jdduel-tools button:has(img) {
+  background: var(--face);
+  border-color: var(--ebony);
+}
+.rookery .jdduel-tools img {
+  height: 40px;
 }
 .rookery .jdduel-cell[data-trace]::after {
-  z-index: 0;
-  inset: 0;
-  border: 0;
-  background: var(--mark);
-  opacity: 0.55;
-}
-.rookery .jdduel-cell[data-trace] .jdduel-piece {
-  z-index: 1;
+  inset: 2%;
+  border: solid var(--ebony);
+  border-width: 0 max(2px, 0.48cqw);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 28%,
+    88% 28%,
+    88% 72%,
+    100% 72%,
+    100% 100%,
+    0 100%,
+    0 72%,
+    12% 72%,
+    12% 28%,
+    0 28%
+  );
+  box-shadow: inset 0 0 0 max(2px, 0.48cqw) var(--mark);
 }
 .rookery .jdduel-cell[data-focus='true']::after {
-  z-index: 0;
-  inset: 0;
-  border: 0;
-  opacity: 1;
-  background: var(--mark);
+  border: 3px solid var(--mark);
+  clip-path: none;
 }
-.rookery .jdduel-cell[data-focus='true'] .jdduel-piece {
-  z-index: 1;
+.rookery-mate {
+  position: absolute;
+  bottom: 0;
+  width: 84%;
+  height: 9%;
+  background: var(--ebony);
+  border-bottom: 2px solid var(--mark);
 }
 .rookery-dot {
   position: absolute;
@@ -99,39 +113,53 @@
   padding: 0.1em 0.35em;
 }
 .rookery-tray {
-  flex: 0 1 auto;
-  min-width: 0;
   display: flex;
-  overflow: hidden;
+  align-items: center;
+  justify-content: flex-end;
+  max-width: 36%;
+  min-width: 0;
 }
-.rookery-tray svg {
-  flex: 0 1 26px;
-  min-width: 9px;
-  height: 30px;
-  overflow: visible;
+.rookery-tray:not(:empty) {
+  background: var(--face);
+  padding-inline: 4px;
+}
+.rookery-tray img {
+  width: 1.35em;
+  height: 1.55em;
+  object-fit: contain;
+  object-position: center;
+  min-width: 0;
+}
+.rookery-tray:has(:nth-child(9)) {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  width: 36%;
+}
+.rookery-tray:has(:nth-child(9)) img {
+  width: 100%;
+  height: 1em;
+  object-fit: contain;
 }
 .rookery-book {
   display: none;
 }
 @container duel (min-aspect-ratio: 1.1) {
-  .rookery .jdduel-latest {
-    display: none;
-  }
   .rookery .jdduel-mark {
-    width: 4em;
-    height: 4em;
+    width: 2.6em;
+    height: 2.6em;
   }
-  .rookery-tray {
-    flex: 1 0 100%;
-    height: 3.2em;
+  .rookery-tray,
+  .rookery-tray:has(:nth-child(9)) {
+    max-width: 100%;
+    width: 100%;
+    justify-content: start;
   }
-  .rookery-tray svg {
-    flex-basis: 2.9em;
-    height: 3.2em;
+  .rookery-tray:has(:nth-child(9)) img {
+    height: 1.55em;
   }
   .rookery-book {
     display: block;
-    max-height: 22cqh;
+    max-height: 4.5em;
     overflow: auto;
     scrollbar-width: none;
     font: 700 1.1em/1.5 var(--font-body);

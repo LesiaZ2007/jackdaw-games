@@ -55,6 +55,8 @@ test('Browse the games scrolls down to the shelves, which turn, search and fit a
     if (await more.isEnabled()) await more.click();
     await expect(more).toBeDisabled({ timeout: 1000 });
   }).toPass();
+  // Pressing the arrow can stop the page partway down, with only the shelf's heading in view.
+  await page.getByRole('region', { name: 'Card games' }).scrollIntoViewIfNeeded();
   await expect(last).toBeInViewport({ ratio: 0.9 });
 
   // A group size leaves out what won't fit.

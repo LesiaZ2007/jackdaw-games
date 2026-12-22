@@ -263,13 +263,23 @@ export function EndPanel({
       <Lid className="mz-lid">
         <div className="mz-kicker">{kicker}</div>
         <h2 className="mz-lid__title">{title}</h2>
-        <div className="mz-big" aria-label="Your score">
-          {total}
+        <div className="mz-scorepair">
+          <div className="mz-scorepair__item">
+            <span className="mz-scorepair__lbl">Score</span>
+            <div className="mz-big" aria-label="Your score">
+              {total}
+            </div>
+          </div>
+          {best > 0 || newBest ? (
+            <div className="mz-scorepair__item">
+              <span className="mz-scorepair__lbl">{newBest ? 'New best' : 'Best'}</span>
+              <div className={`mz-big mz-big--best${newBest ? ' mz-best' : ''}`}>
+                {Math.max(best, mine?.score ?? 0)}
+              </div>
+            </div>
+          ) : null}
         </div>
-        <p className="mz-lid__p">
-          {newBest ? <b className="mz-best">New best!</b> : best > 0 ? `Best ${best}` : ''}
-          {note ? ` ${note}` : ''}
-        </p>
+        {note ? <p className="mz-lid__p">{note}</p> : null}
         {!solo ? (
           <Ranking
             rows={order.map((s) => ({

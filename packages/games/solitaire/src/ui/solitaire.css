@@ -1,10 +1,4 @@
 /*
- * Solitaire, "the card room": printed playing cards (cream stock, charcoal ink, gules for hearts
- * and diamonds) around a baize of heraldic vert in the middle that everyone reaches into, with a
- * cream rule and dashed ghost slots for the piles. Each deck's backs are its owner's tint, and a
- * card put up in the middle carries a band in that tint. Cards and the baize are printed, so
- * they're the same in day and dark; everything else comes from tokens.
- *
  * Card sizes come from the space: `--cw` is a card's width on the phone and laptop (seven columns
  * across the tableau), `--tvw` the same on a TV panel. Both are registered lengths so the
  * container units inside them are worked out where they are set, not where they are used.
@@ -21,16 +15,86 @@
 }
 
 .sol {
-  --sol-ink: #1d1d1c;
-  --sol-stock: #f6f0e1;
-  --sol-on-felt: rgba(246, 240, 225, 0.6);
-  --sol-ghost: rgba(246, 240, 225, 0.38);
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  --sol-weave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath stroke='%23082119' opacity='.12' d='M0 1l2-1m0 3 2-1m1 2 3-1m0 3 2-1m0 3 2-1M0 7l2-1m6-5 2-1'/%3E%3Cpath stroke='%23fffbe1' opacity='.095' d='M0 4l2 1m1 1 2 1m0-6 2 1m2 1 3 1M5 5l2 1'/%3E%3C/svg%3E");
+  --sol-ink: #1c3235;
+  --sol-stock: #f8f6ed;
+  --sol-ground: light-dark(#d5ddd6, #142620);
+  --sol-felt: light-dark(#b8cdc2, #25453b);
+  --sol-mark: light-dark(#1d362e, #eaf1e5);
+  --sol-accent: light-dark(#863d4c, #eca7af);
+  --sol-on-felt: color-mix(in srgb, var(--sol-mark) 66%, transparent);
+  --sol-ghost: color-mix(in srgb, var(--sol-mark) 56%, transparent);
+  --ink: light-dark(#203a32, #e6eee6);
+  --ink-2: var(--ink);
+  --paper: var(--sol-ground);
+  --rule: color-mix(in srgb, var(--sol-mark) 47%, transparent);
+  --or: var(--sol-accent);
+  --danger: var(--sol-accent);
+  color: var(--ink);
+  background: var(--sol-ground);
+  overflow-wrap: anywhere;
   position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   width: 100%;
   margin-inline: auto;
+}
+.sol-lobby {
+  background: var(--sol-weave) var(--sol-felt);
+  padding: 12px;
+}
+.sol .sol-card__rank,
+.sol .sol__head p,
+.sol-reveal td {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.sol-number {
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 700;
+}
+/* The outside welt, thread, and the paired lines pressed into the leather. */
+.sol:is(.sol--phone, .sol--tv, .sol-lobby) {
+  --welt: clamp(5px, 1cqw, 14px);
+  --leather: light-dark(#684538, #472e28);
+  box-sizing: border-box;
+  box-shadow:
+    inset 0 0 0 1px #281913,
+    inset 0 0 0 calc(var(--welt) - 1px) var(--leather),
+    inset 0 0 0 var(--welt) #302319;
+}
+.sol:is(.sol--phone, .sol--tv, .sol-lobby)::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--welt) * 0.45);
+  border: 1px dashed #e1c5a2b0;
+  outline: 1px solid #291a1766;
+  outline-offset: calc(var(--welt) * 0.25);
+  pointer-events: none;
+}
+@container game (min-width:760px) {
+  .sol.sol--phone {
+    padding: 18px;
+  }
+}
+.sol button:focus-visible {
+  outline: 3px solid var(--sol-accent);
+  outline-offset: 1px;
+  z-index: 3;
+}
+.sol .sol-hint {
+  background: var(--sol-mark);
+  color: var(--sol-ground);
+  border: 1px solid var(--sol-mark);
+  outline: none;
+  font: 400 21px/1 var(--ff-fell);
+  text-transform: none;
+  letter-spacing: 0;
+  min-width: 78px;
+  min-height: 44px;
 }
 .sol-sr {
   position: absolute;
@@ -46,7 +110,10 @@
 .sol--phone {
   flex: 1;
   min-height: 0;
-  max-width: 1280px;
+  max-width: 1480px;
+  padding: 10px 10px max(10px, env(safe-area-inset-bottom));
+  background: var(--sol-weave) var(--sol-felt);
+  color: var(--sol-mark);
   container: sol / inline-size;
 }
 .sol--watch {
@@ -55,7 +122,7 @@
 .sol-play {
   --gap: 4px;
   /* Seven columns and their gaps across the width. */
-  --cw: min(calc((100cqw - 6 * var(--gap)) / 7), 96px);
+  --cw: min(calc((100cqw - 6 * var(--gap)) / 7), 120px);
   flex: 1;
   min-height: 0;
   display: flex;
@@ -77,17 +144,16 @@
 }
 .sol__head h2 {
   margin: 0;
-  font-size: var(--step-1);
-  line-height: 1.1;
+  font: 400 26px/1.08 var(--ff-fell);
 }
 .sol__head p {
   margin: 0;
   color: var(--ink-2);
-  font: 700 15px var(--font-plaque);
+  font: 700 15px var(--font-body);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-/* On a phone the side column dissolves into the stack: rivals, the middle, stock, columns. */
+/* On phones the stock sits below the seven columns. */
 .sol-side {
   display: contents;
 }
@@ -98,7 +164,9 @@
   order: 2;
 }
 .sol-play .sol-deal {
-  order: 3;
+  order: 5;
+  padding-top: 8px;
+  border-top: 3px double var(--rule);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -142,13 +210,13 @@ button.sol-card {
   cursor: pointer;
 }
 .sol-card--red {
-  color: var(--gules);
+  color: #91384c;
 }
 .sol-card__rank {
   position: absolute;
   top: 3%;
   left: 8%;
-  font: 800 calc(var(--w) * 0.38) / 1 var(--font-code);
+  font: 800 calc(var(--w) * 0.38) / 1 var(--font-body);
   letter-spacing: -0.04em;
 }
 .sol-card__pip {
@@ -174,16 +242,22 @@ button.sol-card {
 .sol-card__tab {
   position: absolute;
   inset: auto 0 0;
-  height: 11%;
+  height: 7%;
   background: var(--tab);
   border-radius: 0 0 calc(var(--w) * 0.06) calc(var(--w) * 0.06);
 }
 .sol-card--back {
-  background: var(--back, var(--azure))
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='16'%3E%3Cpath d='M6 0L12 8L6 16L0 8Z' fill='none' stroke='%23f6f0e1' stroke-opacity='.4' stroke-width='1.2'/%3E%3C/svg%3E");
-  background-size: calc(var(--w) * 0.24) auto;
-  outline: max(1px, calc(var(--w) * 0.025)) solid var(--sol-on-felt);
-  outline-offset: calc(var(--w) * -0.1);
+  background: #172417 url(/games/solitaire/bouquet-detail.webp) center/cover no-repeat;
+  outline: max(1px, calc(var(--w) * 0.016)) solid #dbcdaa;
+  outline-offset: calc(var(--w) * -0.075);
+}
+.sol-card--back::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7%;
+  background: var(--back);
+  border-bottom: 1px solid #eaf1e5aa;
 }
 .sol-slot {
   display: grid;
@@ -194,7 +268,7 @@ button.sol-card {
   color: var(--rule);
 }
 .sol-slot b {
-  font: 800 calc(var(--w) * 0.42) / 1 var(--font-code);
+  font: 800 calc(var(--w) * 0.42) / 1 var(--font-body);
 }
 .sol-mark {
   outline: 3px solid var(--or);
@@ -239,29 +313,25 @@ button.sol-card {
   }
 }
 
-/* ── The middle: printed baize, a cream rail, ghost slots for the piles ───── */
+/* A single seam separates the shared piles from the columns. */
 .sol-middle {
   container: solmid / inline-size;
   position: relative;
   box-sizing: border-box;
-  padding: 12px 14px 14px;
-  background: var(--vert);
-  border: 3px solid var(--sable);
-  outline: 1.5px solid var(--sol-on-felt);
-  outline-offset: -9px;
+  padding: 8px;
+  border: 1px dashed var(--sol-on-felt);
+  color: var(--sol-mark);
+  background: var(--sol-weave) var(--sol-felt);
 }
 .sol-middle__label {
   margin: 0 0 6px;
-  color: var(--on-fill);
-  font: 800 14px / 1 var(--font-plaque);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font: 400 18px/1.1 var(--ff-fell);
 }
 .sol-middle__row {
-  --gap: 6px;
+  --gap: 4px;
   /* As many across as slots, no wider than a column's card. */
   --card-w: max(
-    var(--floor, 30px),
+    var(--floor, 27px),
     min(var(--cw), calc((100cqw - (var(--n) - 1) * var(--gap)) / var(--n)))
   );
   display: flex;
@@ -284,7 +354,7 @@ button.sol-card {
   display: grid;
   place-items: center;
   background: transparent;
-  border: 2px dashed var(--sol-on-felt);
+  border: 1px solid var(--rule);
   box-shadow: none;
   color: var(--sol-ghost);
 }
@@ -292,7 +362,7 @@ button.sol-card {
   width: 46%;
 }
 .sol-ghost b {
-  font: 800 calc(var(--w) * 0.45) / 1 var(--font-code);
+  font: 800 calc(var(--w) * 0.45) / 1 var(--font-body);
 }
 .sol-ghost--hint {
   outline: 3px solid var(--or);
@@ -340,23 +410,17 @@ button.sol-card {
   margin-left: calc(var(--card-w) * -0.62);
 }
 
-/* A small sable chit, card-shaped: a number beside a stack or at the end of a row. */
+/* Counts sit beside their stacks. */
 .sol-chit {
   --chit: 26px;
   display: grid;
   place-items: center;
   flex: none;
-  box-sizing: border-box;
-  width: var(--chit);
-  aspect-ratio: 5 / 7;
-  border-radius: calc(var(--chit) * 0.14);
-  background: var(--sable);
-  color: var(--on-fill);
-  box-shadow:
-    inset 0 0 0 max(1.5px, calc(var(--chit) * 0.05)) var(--sol-on-felt),
-    0 2px 0 var(--shadow);
-  font: 800 calc(var(--chit) * 0.52) / 1 var(--font-code);
-  font-variant-numeric: tabular-nums;
+  min-width: var(--chit);
+  min-height: var(--chit);
+  font: 700 max(18px, calc(var(--chit) * 0.72))/1 var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--sol-mark);
 }
 .sol-chit--stock {
   --chit: max(26px, calc(var(--card-w) * 0.56));
@@ -365,7 +429,7 @@ button.sol-card {
 /* ── Your columns ───────────────────────────────────────────────────────── */
 .sol-tableau {
   /* A card is as wide as a column allows, and no taller than a third of the space. */
-  --card-w: min(var(--cw), calc(100cqh / 3.2));
+  --card-w: min(var(--cw), max(44px, calc(100cqh / 3.2)));
   display: grid;
   grid-template-columns: repeat(7, var(--card-w));
   column-gap: var(--gap, 4px);
@@ -374,7 +438,12 @@ button.sol-card {
 }
 .sol-col {
   --h: calc(var(--card-w) * 1.4);
-  --do: calc(var(--h) * 0.09);
+  /* Let the backs fill the opening deal. Reserve space for ranks as the run grows. */
+  --do: clamp(
+    min(4px, 1cqh),
+    calc((100cqh - var(--h) - (var(--u) - 1) * var(--h) * 0.34) / max(var(--d), 1)),
+    var(--fan, 0.34) * var(--h)
+  );
   /* The face-up run spreads up to a third of a card to read each rank, less when it's long. */
   --uo: max(
     5px,
@@ -385,6 +454,9 @@ button.sol-card {
   );
   position: relative;
   height: 100%;
+}
+.sol--phone .sol-col {
+  --fan: 0.62;
 }
 .sol-at {
   position: absolute;
@@ -400,7 +472,7 @@ button.sol-card {
 /* ── Everyone else ──────────────────────────────────────────────────────── */
 .sol-play .sol-rivals {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -428,12 +500,7 @@ button.sol-card {
   grid-column: 2;
   grid-row: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font: 700 14px / 1.1 var(--font-plaque);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 700 16px/1.05 var(--ff-body);
 }
 .sol-rival .sol-chit {
   grid-column: 3;
@@ -448,14 +515,18 @@ button.sol-card {
   box-sizing: border-box;
   height: 7px;
   border: 1px solid var(--ink-2);
-  background: var(--table-2);
+  background: var(--sol-ground);
 }
 /* the fill: a real element sized by --p */
 .sol-track i {
   display: block;
   width: var(--p);
   height: 100%;
-  background: var(--vert);
+  background: var(--sol-mark);
+}
+.sol-rival--stuck .sol-rival__name::after {
+  content: ' · Stuck';
+  font-size: 0.85em;
 }
 .sol-rival--stuck {
   border-style: dashed;
@@ -465,8 +536,8 @@ button.sol-card {
   outline-offset: 1px;
 }
 .sol-rival--lead {
-  border-color: var(--vert);
-  border-width: 2px;
+  border-color: var(--sol-mark);
+  border-bottom: 3px double var(--sol-mark);
 }
 
 /* ── A cleared-out layout: the middle's top cards hop out and settle in a fan ── */
@@ -547,7 +618,7 @@ button.sol-card {
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border: 3px double var(--ink);
-  border-radius: 10px;
+  border-radius: 2px;
   background: var(--paper);
   color: var(--ink);
   box-shadow: 0 6px 0 var(--shadow);
@@ -574,8 +645,8 @@ button.sol-card {
 @container sol (min-width: 960px) {
   .sol--phone:not(.sol--watch) .sol-play {
     --gap: 6px;
-    --side: clamp(300px, 34cqw, 560px);
-    --cw: min(calc((100cqw - var(--side) - 24px - 6 * var(--gap)) / 7), 96px);
+    --side: clamp(300px, 30cqw, 480px);
+    --cw: min(calc((100cqw - var(--side) - 24px - 6 * var(--gap)) / 7), 120px);
     display: grid;
     grid-template-columns: calc(7 * var(--cw) + 6 * var(--gap)) minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr);
@@ -603,6 +674,8 @@ button.sol-card {
     gap: var(--space-5);
   }
   .sol-play .sol-deal {
+    padding: 0;
+    border: 0;
     flex-wrap: wrap;
     justify-content: flex-start;
     gap: var(--space-3) var(--space-5);
@@ -631,23 +704,24 @@ button.sol-card {
 /* ── TV: the middle large across the top, everyone's panel below ────────── */
 .sol--tv {
   --cw: 104px;
+  background: var(--sol-weave) var(--sol-felt);
+  color: var(--sol-mark);
   height: 100%;
   box-sizing: border-box;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
   gap: 24px;
-  padding: 24px 32px;
+  padding: calc(2 * var(--vh, 1vh)) 32px;
 }
 .sol--tv .sol__head h2 {
-  font-size: var(--step-3);
+  font-size: max(32px, calc(4 * var(--vh, 1vh)));
 }
 .sol--tv .sol__head p {
   font-size: 28px;
 }
 .sol--tv .sol-middle {
   padding: 20px 28px 24px;
-  border-width: 4px;
-  outline-offset: -12px;
+  border-width: 2px;
 }
 .sol--tv .sol-middle__label {
   margin-bottom: 14px;
@@ -655,7 +729,7 @@ button.sol-card {
 }
 .sol--tv .sol-middle__row {
   --gap: 14px;
-  --floor: 48px;
+  --floor: 46px;
   gap: 12px var(--gap);
 }
 .sol-boards {
@@ -672,8 +746,8 @@ button.sol-card {
   grid-template-rows: auto minmax(0, 1fr);
   gap: 12px;
   padding: 14px 18px;
-  border: 3px double var(--rule);
-  background: var(--paper);
+  border: 1px solid var(--rule);
+  background: var(--sol-weave) var(--sol-felt);
 }
 .sol-board > header {
   display: flex;
@@ -691,12 +765,14 @@ button.sol-card {
   gap: 6px;
 }
 .sol-board__id b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font: 700 30px / 1 var(--font-plaque);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 700 30px/1 var(--ff-body);
+}
+.sol--tv .sol-card__rank {
+  font-size: max(24px, calc(var(--w) * 0.38));
+}
+.sol--tv .sol-slot b,
+.sol--tv .sol-ghost b {
+  font-size: max(24px, calc(var(--w) * 0.42));
 }
 .sol-board__state {
   display: flex;
@@ -718,7 +794,7 @@ button.sol-card {
   color: var(--danger);
 }
 .sol-board--lead {
-  border-color: var(--vert);
+  border: 3px double var(--sol-mark);
 }
 /* Stock and waste in a column beside the columns: a card is an eighth of what's left. */
 .sol-board__body {
@@ -789,11 +865,75 @@ button.sol-card {
   font-size: 32px;
 }
 
-/* ── Results ────────────────────────────────────────────────────────────── */
+/* ── Small screens and results ────────────────────────────────────────────────────────────── */
+@container sol (max-width: 520px) {
+  .sol-play {
+    --gap: 3px;
+    gap: 12px;
+  }
+  .sol-rival {
+    padding: 2px 4px;
+    gap: 2px 5px;
+  }
+  .sol-rival__name {
+    font-size: 14px;
+  }
+  .sol-play .sol-rivals {
+    gap: 4px;
+  }
+  .sol-middle__row {
+    row-gap: 4px;
+  }
+  .sol-middle__label {
+    font-size: 16px;
+  }
+  .sol-play:has(.sol-rival:nth-child(5)) .sol-middle__row {
+    --floor: 24px;
+  }
+}
+.sol-reveal {
+  padding: 12px;
+  gap: 10px;
+  font-size: 17px;
+}
+.sol-finish {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 3px double var(--sol-mark);
+}
+.sol-finish::before {
+  content: '';
+  flex: none;
+  width: clamp(96px, 38%, 252px);
+  aspect-ratio: 640/887;
+  background: url(/games/solitaire/bouquet-detail.webp) center/cover;
+  outline: 1px solid #f8f6edaa;
+  outline-offset: -5px;
+  animation: sol-uncover 650ms var(--ease-out);
+}
+@keyframes sol-uncover {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.sol-finish strong {
+  color: var(--sol-accent);
+}
+.sol-finish h2 {
+  font: 400 1.5em/1.1 var(--ff-fell);
+  margin: 4px 0;
+}
 .sol-reveal table {
+  font: inherit;
+  color: inherit;
   width: 100%;
   border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .sol-reveal th,
 .sol-reveal td {
@@ -802,7 +942,7 @@ button.sol-card {
   text-align: left;
 }
 .sol-reveal td {
-  font-family: var(--font-code);
+  font: 700 1.15em/1.1 var(--font-body);
 }
 .sol-reveal thead th {
   font: 700 13px var(--font-plaque);
@@ -810,15 +950,65 @@ button.sol-card {
   text-transform: uppercase;
   color: var(--ink-2);
 }
+.sol-reveal--win {
+  border-block: 3px double var(--sol-mark);
+  background: var(--sol-weave) var(--sol-felt);
+}
 .sol-reveal--win th {
-  color: var(--vert);
+  color: var(--sol-mark);
 }
 .sol-reveal p {
   margin: var(--space-2) 0 0;
   color: var(--ink-2);
 }
 
+.sol-tv-result {
+  container: solresult / size;
+  height: 100%;
+  display: grid;
+  align-items: center;
+  background: light-dark(#d5ddd6, #142620);
+  font-size: max(24px, calc(2.6 * var(--vh, 1vh)));
+}
+.sol-tv-result .sol-reveal {
+  font-size: max(24px, calc(2.6 * var(--vh, 1vh)));
+  padding: 16px 24px;
+}
+.sol-tv-result .sol-reveal thead th {
+  font-size: 24px;
+}
+.sol-tv-result .sol-finish::before {
+  width: min(29cqh, 36cqw);
+  background-image: url(/games/solitaire/bouquet.webp);
+  background-position: left center;
+}
+@container solresult (min-width: 660px) {
+  .sol-tv-result .sol-reveal {
+    display: grid;
+    grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 24px;
+  }
+  .sol-tv-result .sol-finish {
+    grid-row: 1 / 3;
+    flex-direction: column;
+    text-align: center;
+    justify-content: center;
+    border: none;
+    padding: 0;
+  }
+  .sol-tv-result .sol-finish::before {
+    width: min(44cqh, 30cqw);
+  }
+  .sol-tv-result table {
+    align-self: end;
+  }
+  .sol-tv-result p {
+    align-self: start;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .sol-finish::before,
   .sol-card,
   .sol-mark,
   .sol-bump,

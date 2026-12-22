@@ -7,7 +7,7 @@ import { Reveal, TvReveal } from './reveal';
 import { TvScreen } from './tv';
 import { WatchScreen } from './watch';
 
-/** Cambio: catalog art, detail page and screens. It sits round a purpure felt in the back room. */
+/** Cambio: catalog art, detail page and screens. It sits round a wool table in the back room. */
 export const cambioUi: GameUi = {
   art: { band: 'azure', field: 'wavy', glyph: 'peek' },
   about: {
@@ -25,7 +25,7 @@ export const cambioUi: GameUi = {
     pictures: [
       {
         src: '/games/cambio/game-phone.png',
-        alt: 'Cambio on a phone: three other players around a purple felt, each with four cards face down, the stock and the discard pile in the middle, and your own four cards large below.',
+        alt: 'Cambio on a phone: three other players around a wool table, each with four cards face down, the stock and the discard pile in the middle, and your own four cards large below.',
       },
       {
         src: '/games/cambio/desktop.png',
@@ -67,6 +67,7 @@ export const cambioUi: GameUi = {
     jokers: 'Two jokers in each deck, worth 0, with no power.',
   },
   fit: true,
+  edge: true,
   LobbySeats,
   PlayerScreen,
   TvScreen,

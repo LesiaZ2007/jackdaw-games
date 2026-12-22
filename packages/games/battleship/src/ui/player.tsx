@@ -23,17 +23,9 @@ import {
   type ShipId,
 } from '../fleet';
 import type { BattleshipAction, BattleshipPlayerView, Mark, OwnShip, Wreck } from '../rules';
-import { Chart, hullsFromShips, hullsFromWrecks, HULL, ShipArt } from './chart';
+import { Chart, lastSinking, hullsFromShips, hullsFromWrecks, HULL, ShipArt } from './chart';
 import { feltMoment, useArrival, useDelayedFelt } from './motion';
 import './battleship.css';
-
-const CODE: Record<ShipId, string> = {
-  carrier: 'CV',
-  battleship: 'BB',
-  cruiser: 'CA',
-  submarine: 'SS',
-  destroyer: 'DD',
-};
 
 type Draft = Partial<Record<ShipId, { dir: Dir; at: number }>>;
 
@@ -170,51 +162,35 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   return (
     <div className="bs bs--phone" data-look={look}>
-      <header className="bs-bar">
-        <h2 className="bs-bar__status">{statusLine(v, name)}</h2>
+      <header className={v.phase === 'place' ? 'bs-bar bs-bar--place' : 'bs-bar'}>
+        <div>
+          <h2 className="bs-bar__status">{statusLine(v, name)}</h2>
+          {placing && (
+            <span>
+              {spec.name} · {spec.len} squares · Leave a gap
+            </span>
+          )}
+          {v.winner && <span className="bs-number">{v.boards[v.winner]?.afloat} still afloat</span>}
+        </div>
         <Clock at={v.phase === 'place' ? v.placeBy : v.actBy} now={now} />
       </header>
 
-      <div className="bs-names">
-        {v.players.map((id) => {
-          const p = byId.get(id);
-          const turn = v.toAct === id || (v.phase === 'place' && !v.boards[id]?.ready);
-          return (
-            <span
-              key={id}
-              className={`bs-name${turn ? ' is-turn' : ''}${id === v.me ? ' is-me' : ''}`}
-            >
-              <span className="bs-name__tok">
-                {p && <Token avatar={p.avatar} size={36} />}
-                <PlayerReaction reactions={reactions} playerId={id} />
-              </span>
-              <span className="bs-name__text">
-                <b title={name(id)}>{id === v.me ? 'You' : name(id)}</b>
-              </span>
-            </span>
-          );
-        })}
-      </div>
-
-      <div className="bs-switch" role="tablist" aria-label="Which chart">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={showFleet}
-          onClick={() => setFocus('fleet')}
-        >
-          Your fleet
-        </button>
-        <button type="button" role="tab" aria-selected={!showFleet} onClick={() => setFocus('sea')}>
-          Their sea
-        </button>
-      </div>
+      <ChartTabs
+        ids={[v.me, foe]}
+        players={byId}
+        reactions={reactions}
+        me={v.me}
+        current={showFleet ? v.me : foe}
+        onSelect={(id) => setFocus(id === v.me ? 'fleet' : 'sea')}
+        active={(id) => v.toAct === id || (v.phase === 'place' && !v.boards[id]?.ready)}
+      />
 
       <div className="bs-stage">
         <div className="bs-boards">
           <div className={showFleet ? '' : 'is-back'}>
             <Chart
               label="Your fleet"
+              decisive={v.winner && v.last?.at === v.me ? lastSinking(v.last.shots) : undefined}
               size="phone"
               cells={v.boards[v.me]?.cells ?? []}
               hulls={hullsFromShips(mine)}
@@ -231,6 +207,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           <div className={showFleet ? 'is-back' : ''}>
             <Chart
               label="Their sea"
+              target
+              decisive={v.winner && v.last?.at === foe ? lastSinking(v.last.shots) : undefined}
               size="phone"
               cells={v.boards[foe]?.cells ?? []}
               hulls={hullsFromWrecks(v.boards[foe]?.wrecks ?? [])}
@@ -274,9 +252,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                     }}
                   >
                     <ShipArt id={spec.id} />
-                    <span className="bs-shipbtn__code">
-                      {CODE[spec.id]}
-                      {laid && ' ✓'}
+                    <span className="bs-shipbtn__name">
+                      {spec.name}
+                      {laid && <span className="bs-placed"> ✓</span>}
                     </span>
                   </button>
                 );
@@ -331,6 +309,70 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   );
 };
 
+/** One labeled switch on phones. Both chart owners stay visible on wider tables. */
+export function ChartTabs({
+  ids,
+  players,
+  reactions,
+  me,
+  current,
+  onSelect,
+  active,
+}: {
+  ids: string[];
+  players: Map<string, ScreenPlayer>;
+  reactions: Parameters<typeof PlayerReaction>[0]['reactions'];
+  me?: string;
+  current: string;
+  onSelect: (id: string) => void;
+  active: (id: string) => boolean;
+}) {
+  const items = ids.map((id) => {
+    const p = players.get(id);
+    const name = p?.name ?? 'Someone';
+    const title = me ? (id === me ? 'Your fleet' : 'Their sea') : `${name}’s sea`;
+    const token = (
+      <span className="bs-name__tok">
+        {p && <Token avatar={p.avatar} size={36} />}
+        <PlayerReaction reactions={reactions} playerId={id} />
+      </span>
+    );
+    const owner = id === me ? 'You' : name;
+    return { id, title, token, owner, active: active(id) };
+  });
+  return (
+    <>
+      <div className="bs-names">
+        {items.map(({ id, owner, token, active }) => (
+          <span key={id} className={active ? 'bs-name is-turn' : 'bs-name'}>
+            {token}
+            <b>{owner}</b>
+          </span>
+        ))}
+      </div>
+      <div className="bs-switch" role="tablist" aria-label="Which chart">
+        {items.map(({ id, title, token, owner, active }) => (
+          <button
+            type="button"
+            role="tab"
+            key={id}
+            aria-label={title}
+            aria-selected={current === id}
+            onClick={() => onSelect(id)}
+            className={active ? 'is-turn' : undefined}
+          >
+            {token}
+            <span className="bs-name__text">
+              {me && <b>{owner}</b>}
+              <span>{title}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
 function tallyOf(board: { afloat: number; wrecks: readonly unknown[] } | undefined) {
   return { afloat: board?.afloat ?? 5, sunk: board?.wrecks.length ?? 0 };
 }
@@ -358,7 +400,7 @@ function draftShips(draft: Draft): OwnShip[] {
   return ships;
 }
 
-function statusLine(v: BattleshipPlayerView, name: (id: string) => string): string {
+function statusLine(v: BattleshipPlayerView, name: (id: string) => string) {
   const foe = v.players.find((id) => id !== v.me);
   if (v.phase === 'show' || v.phase === 'over') {
     return v.winner === v.me ? 'You sunk the fleet' : `${name(v.winner ?? '')} sunk the fleet`;
@@ -367,7 +409,14 @@ function statusLine(v: BattleshipPlayerView, name: (id: string) => string): stri
     if (!v.ready) return 'Lay your fleet';
     return foe && !v.boards[foe]?.ready ? `Waiting for ${name(foe)}` : 'Both fleets are placed';
   }
-  if (v.toAct === v.me) return v.salvo > 1 ? `Choose ${v.salvo} squares` : 'Your shot';
+  if (v.toAct === v.me)
+    return v.salvo > 1 ? (
+      <>
+        Choose <span className="bs-number">{v.salvo}</span> squares
+      </>
+    ) : (
+      'Your shot'
+    );
   return v.toAct ? `${name(v.toAct)} is aiming` : 'Hold on';
 }
 

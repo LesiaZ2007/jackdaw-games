@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { GameUi } from '@jackdaw/ui';
+import { useTheme, type GameUi } from '@jackdaw/ui';
 import type { MazePlayerView, MazeTableView } from '../rules';
 import type { FrameModel } from './frame';
 import { Cards, ClearedPanel, EndPanel, SoundButton, StartPanel } from './hud';
@@ -55,7 +55,8 @@ const PolledScreen: GameUi['PlayerScreen'] = ({
       const b = m.board;
       const { w, h } = sizeRef.current;
       if (!c || !b || w <= 0 || h <= 0) return;
-      const tile = fitTile(w, h, b.w, b.h);
+      const pad = m.look === 'Printed' ? (w >= 760 ? 18 : 4) : FRAME_PAD;
+      const tile = fitTile(w, h, b.w, b.h, pad);
       const dpr = Math.min(3, window.devicePixelRatio || 1);
       const pw = Math.round(b.w * tile * dpr);
       const ph = Math.round(b.h * tile * dpr);
@@ -130,10 +131,14 @@ const PolledScreen: GameUi['PlayerScreen'] = ({
     if (isNew || over) fx.fire(over ? 200 : 120);
   }, [ended, over, score, table.round, fx]);
 
+  const theme = useTheme();
   const phase = model?.phase;
+  const mazeLook = model?.look ?? table.options.look ?? 'Printed';
   return (
     <div
       className="mz mz-player"
+      data-maze-look={mazeLook}
+      data-theme-mode={theme}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}

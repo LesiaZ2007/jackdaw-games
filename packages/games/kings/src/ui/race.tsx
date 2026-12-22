@@ -19,13 +19,18 @@ export function useTick(ms = 500) {
 const PLACE = ['1st', '2nd', '3rd'];
 export const place = (i: number) => PLACE[i] ?? `${i + 1}th`;
 
-/** The puzzle's title on a heraldic ribbon, and the clock on a shield. */
+/** The tapestry heading: compact blackletter title, plain lining-figure clock, and castle woven at the right. */
 export function Court({ title, time, label }: { title: string; time: string; label: string }) {
   return (
     <div className="kg-court">
-      <p className="kg-ribbon">{title}</p>
-      <div className="kg-shield" role="timer" aria-label={label}>
-        <span className="kg-shield__in">{time}</span>
+      <div className="kg-court__text">
+        <p className="kg-ribbon">{title}</p>
+        <div className="kg-shield" role="timer" aria-label={label}>
+          <span className="kg-shield__in">{time}</span>
+        </div>
+      </div>
+      <div className="kg-court__art" aria-hidden="true">
+        <img src="/games/kings/castle.webp" alt="" draggable={false} />
       </div>
     </div>
   );

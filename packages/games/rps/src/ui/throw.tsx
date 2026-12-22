@@ -1,7 +1,6 @@
 'use client';
 
 import type { CSSProperties, ReactNode } from 'react';
-import { BirdMark } from '@jackdaw/ui';
 import type { Pick } from '../rules';
 import './ring.css';
 
@@ -9,6 +8,12 @@ export const THROW_NAME: Record<Pick, string> = {
   rock: 'Rock',
   paper: 'Paper',
   scissors: 'Scissors',
+};
+
+const ART_SRC: Record<Pick, string> = {
+  rock: '/games/rps/rock.webp',
+  paper: '/games/rps/paper.webp',
+  scissors: '/games/rps/scissors.webp',
 };
 
 const line = {
@@ -19,7 +24,7 @@ const line = {
   strokeLinejoin: 'round' as const,
 };
 
-/** The three throws, in the house line style (64×64), drawn to sit on a disc. */
+/** The three throws as crisp compact line symbols, used on small controls and the rules triangle. */
 const GLYPH: Record<Pick, ReactNode> = {
   rock: (
     <g {...line}>
@@ -45,11 +50,31 @@ const GLYPH: Record<Pick, ReactNode> = {
 
 export type DiscOutcome = 'win' | 'loss' | 'draw';
 
+/** Engraved geometric reverse for hidden throws (no bird marks). */
+function MatBack() {
+  return (
+    <svg viewBox="0 0 64 64" focusable="false" aria-hidden="true">
+      <rect
+        x="14"
+        y="14"
+        width="36"
+        height="36"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        transform="rotate(45 32 32)"
+      />
+      <line x1="32" y1="10" x2="32" y2="54" stroke="currentColor" strokeWidth="1.5" opacity="0.7" />
+      <line x1="10" y1="32" x2="54" y2="32" stroke="currentColor" strokeWidth="1.5" opacity="0.7" />
+      <circle cx="32" cy="32" r="4" fill="currentColor" />
+    </svg>
+  );
+}
+
 /**
- * A throw as a printed punch-out disc: rock is sable with a cream glyph, paper is cream with an
- * ink glyph and rule, scissors is gules with a cream glyph. Face down (or with no throw given) it
- * shows the sable back with the jackdaw. Turning `up` flips it over (a CSS 3D turn).
- * The size is `--d` (set by the parent's CSS, or pass `size` in px or any CSS length).
+ * A throw token: uses the engraved French encyclopedia objects when `art` is true (larger wells,
+ * revealed ring slots, TV result history) and compact line glyphs on small controls. Face-down
+ * tokens stay private until the third beat turns them over together.
  */
 export function ThrowDisc({
   pick,
@@ -57,6 +82,7 @@ export function ThrowDisc({
   size,
   outcome,
   selected,
+  art = false,
   className,
 }: {
   pick?: Pick | null;
@@ -64,11 +90,13 @@ export function ThrowDisc({
   size?: number | string;
   outcome?: DiscOutcome | null;
   selected?: boolean;
+  art?: boolean;
   className?: string;
 }) {
   const down = !up || !pick;
   const cls = [
     'rps-disc',
+    art && 'rps-disc--art',
     pick && `rps-disc--${pick}`,
     down && 'is-down',
     outcome && `rps-disc--${outcome}`,
@@ -86,13 +114,17 @@ export function ThrowDisc({
       <span className="rps-disc__in">
         {pick && (
           <span className="rps-disc__face rps-disc__front">
-            <svg viewBox="0 0 64 64" focusable="false">
-              {GLYPH[pick]}
-            </svg>
+            {art ? (
+              <img src={ART_SRC[pick]} alt="" draggable={false} className="rps-disc__img" />
+            ) : (
+              <svg viewBox="0 0 64 64" focusable="false">
+                {GLYPH[pick]}
+              </svg>
+            )}
           </span>
         )}
         <span className="rps-disc__face rps-disc__back">
-          <BirdMark weight={3} />
+          <MatBack />
         </span>
       </span>
     </span>

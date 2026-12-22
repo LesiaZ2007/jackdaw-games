@@ -1,118 +1,110 @@
-/*
- * Wavelength: a printed dial board in the compendium. The dial is sable card with a cream rim,
- * ticked like a radio tuner; the target zone is printed in bands (vert 4, tenné 3, gold 2) under a
- * sable shutter that swings away around the pivot on the reveal. Sun team is gules, Moon azure.
- * The board is printed, so it looks the same day and dark; its colors are set here and
- * everything else comes from @jackdaw/ui tokens.
- */
 .wl {
-  --wl-card: #26282b;
-  --wl-card-2: #34373b;
-  --wl-cream: var(--on-fill);
-  --wl-ink: #1d1d1c;
-  --wl-2: #b8892a;
-  --wl-3: var(--tenne);
-  --wl-4: var(--vert);
-  --wl-sun: var(--gules);
-  --wl-moon: var(--azure);
+  --wl-ground: light-dark(#d4dfe0, #17252e);
+  --wl-ink: light-dark(#1c303a, #e2eceb);
+  --wl-card: light-dark(#e7ece8, #263e48);
+  --wl-mark: light-dark(#1c3742, #f1e7d0);
+  --wl-sun: light-dark(#923d31, #df947e);
+  --wl-moon: light-dark(#315975, #a0c9e1);
+  --wl-2: #9dbbbb;
+  --wl-3: #508181;
+  --wl-4: light-dark(#255353, #a9d6cb);
   --wl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ink: var(--wl-ink);
+  --ink-2: var(--wl-ink);
+  --paper: var(--wl-card);
+  --on-fill: var(--wl-ground);
+  --or: var(--wl-sun);
+  background: var(--wl-ground);
+  color: var(--wl-ink);
+  overflow-wrap: anywhere;
 }
-
-/* ── Phone: fits under the bar, never scrolls ───────────────────────────── */
+.wl {
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.wl .wl-number,
+.wl .wl-scores__round,
+.wl .wl-dock__count,
+.wl .wl-dock__say,
+.wl .wl-clock,
+.wl .wl-pick__head span,
+.wl .wl-reveal__total,
+.wl .wl-tv__line {
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+}
 .wl--phone {
   flex: 1;
   min-height: 0;
-  width: 100%;
-  max-width: 640px;
-  margin-inline: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  gap: var(--space-2);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: 'head' 'dial' 'score' 'dock';
+  padding: clamp(10px, 3cqw, 22px) max(12px, (100cqw - 640px)/2);
+  gap: clamp(6px, 1.6cqh, 16px);
 }
 .wl__head {
+  grid-area: head;
   text-align: center;
-  min-width: 0;
+  align-self: center;
 }
 .wl__by {
-  margin: 0;
-  color: var(--ink-2);
-  font: 700 15px var(--font-plaque);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  margin: 0 0 3px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
-.wl__clue {
+.wl__clue,
+.wl__status,
+.wl-tv__status {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--step-3);
-  line-height: 1;
-  overflow-wrap: anywhere;
-}
-.wl__status {
-  margin: 0;
-  font-size: var(--step-2);
-  line-height: 1.05;
+  font: 400 clamp(24px, 5cqh, 38px)/1.08 var(--ff-fell);
+  text-wrap: balance;
 }
 .wl-stage {
+  grid-area: dial;
   min-height: 0;
   container-type: size;
   display: grid;
   place-items: center;
 }
 .wl-stage .wl-dial {
-  width: min(100cqw, (100cqh - 52px) * 1.78);
+  width: min(100cqw, (100cqh - 60px) * 1.78);
 }
-
-/* ── Scores ─────────────────────────────────────────────────────────────── */
 .wl-scores {
+  grid-area: score;
   display: flex;
-  align-items: stretch;
-  gap: var(--space-2);
+  align-items: center;
+  gap: 12px;
+  border-block: 3px double var(--wl-mark);
+  padding: 5px 0;
 }
 .wl-score {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: 4px 10px;
-  border: 2px solid var(--wl-ink);
-  color: var(--on-fill);
-  font: 800 15px var(--font-plaque);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.72;
+  gap: 6px;
+  font-weight: 700;
+  line-height: 1;
 }
 .wl-score--sun {
-  background: var(--wl-sun);
+  color: var(--wl-sun);
 }
 .wl-score--moon {
-  background: var(--wl-moon);
+  color: var(--wl-moon);
 }
-.wl-score.is-turn,
-.wl--phone .wl-scores .wl-score:only-of-type {
-  opacity: 1;
-  outline: 1px solid var(--on-fill);
-  outline-offset: -5px;
-}
-.wl-score__you {
-  font-weight: 600;
-  text-transform: none;
-  letter-spacing: 0.02em;
+.wl-score.is-turn .wl-score__name {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .wl-score__n {
-  font-size: 22px;
+  font: 700 26px/1 var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .wl-scores__round {
   margin-left: auto;
-  align-self: center;
-  color: var(--ink-2);
-  font: 700 14px var(--font-plaque);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   text-align: right;
+  font-size: 15px;
+  line-height: 1.1;
 }
-
-/* ── The dial ───────────────────────────────────────────────────────────── */
 .wl-dial {
   position: relative;
   width: 100%;
@@ -136,22 +128,35 @@
   outline: 3px solid var(--or);
   outline-offset: 4px;
 }
-.wl-dial__rim {
-  fill: var(--wl-cream);
-  stroke: var(--wl-ink);
-  stroke-width: 1.2;
+.wl-pin {
+  fill: #d3ae67;
+  stroke: #603d22;
+  stroke-width: 0.65;
+}
+.wl-scale {
+  fill: none;
+  stroke: var(--wl-mark);
+  stroke-width: 0.4;
 }
 .wl-dial__face {
   fill: var(--wl-card);
 }
-.wl-tick {
-  stroke: var(--wl-cream);
-  stroke-width: 0.5;
-  opacity: 0.55;
+.wl-brass {
+  filter: saturate(0.42) brightness(0.78);
 }
-.wl-tick--long {
-  stroke-width: 0.9;
-  opacity: 0.9;
+.wl-engraving {
+  stroke: var(--wl-mark);
+  stroke-width: 0.32;
+  fill: none;
+  opacity: 0.34;
+}
+.wl-ray {
+  fill: var(--wl-mark);
+}
+.wl-graduations {
+  stroke: var(--wl-mark);
+  stroke-width: 0.45;
+  fill: none;
 }
 .wl-band {
   stroke: var(--wl-card);
@@ -164,27 +169,27 @@
   fill: var(--wl-3);
 }
 .wl-band--4 {
-  fill: var(--wl-4);
+  fill: #174549;
 }
 .wl-band__n {
-  fill: var(--wl-cream);
-  font: 800 7px var(--font-plaque);
+  fill: #f5f6eb;
+  font: 700 7px var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
 }
-/* The shutter swings down around the pivot, out of the face, to show the target. */
+.wl-dial--tv .wl-band__n {
+  font-size: 8px;
+}
+.wl-band__n--2 {
+  fill: #152e35;
+}
 .wl-shutter {
-  fill: var(--wl-card-2);
+  fill: var(--wl-card);
   transform-box: view-box;
   transform-origin: 100px 104px;
   transition: transform 1100ms var(--wl-ease);
 }
 .wl-shutter.is-open {
-  transform: rotate(180deg);
-}
-.wl-shutter__rule {
-  fill: none;
-  stroke: var(--wl-cream);
-  stroke-width: 0.5;
-  opacity: 0.35;
+  transform: translateY(-100%);
 }
 .wl-mark {
   stroke-width: 2.4;
@@ -195,22 +200,23 @@
   transform-origin: 100px 104px;
   transition: transform 650ms var(--wl-ease);
 }
+.wl-dial.is-revealed .wl-needle,
 .wl-needle.is-live {
   transition: none;
 }
 .wl-needle__shaft {
-  stroke: var(--wl-cream);
-  stroke-width: 2.6;
+  stroke: var(--wl-sun);
+  stroke-width: 1.1;
   stroke-linecap: round;
 }
 .wl-needle__knob {
-  fill: var(--wl-cream);
-  stroke: var(--wl-ink);
+  fill: var(--wl-sun);
+  stroke: var(--wl-card);
   stroke-width: 1;
 }
 .wl-needle__cap {
-  stroke: var(--wl-cream);
-  stroke-width: 1.6;
+  stroke: var(--wl-mark);
+  stroke-width: 0.8;
 }
 .wl-needle__cap--sun {
   fill: var(--wl-sun);
@@ -226,15 +232,9 @@
 }
 .wl-end {
   max-width: 48%;
-  padding: 6px 10px;
-  border: 2px solid var(--wl-ink);
-  outline: 1px solid var(--wl-ink);
-  outline-offset: -5px;
-  background: var(--wl-cream);
-  color: var(--wl-ink);
-  font: 800 17px/1.05 var(--font-plaque);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  border-top: 1px solid currentColor;
+  padding-top: 5px;
+  font: 400 clamp(18px, 6cqw, 26px)/1.05 var(--ff-fell);
 }
 .wl-end--right {
   text-align: right;
@@ -242,9 +242,28 @@
 
 /* ── Dock ───────────────────────────────────────────────────────────────── */
 .wl-dock {
+  grid-area: dock;
   display: grid;
-  gap: var(--space-2);
+  gap: 8px;
   padding-bottom: env(safe-area-inset-bottom);
+}
+.wl-dock .jd-plaque {
+  min-height: 44px;
+  font: 400 21px/1 var(--ff-fell);
+  text-transform: none;
+  letter-spacing: 0;
+  border: 1px solid var(--wl-mark);
+  outline: none;
+}
+.wl-dock .jd-plaque--go,
+button.wl-card[aria-checked='true'] {
+  color: var(--wl-card);
+  background: var(--wl-mark);
+}
+.wl-dock .jd-plaque:focus-visible,
+button.wl-card:focus-visible {
+  outline: 3px solid var(--wl-sun);
+  outline-offset: 2px;
 }
 .wl-dock__say {
   margin: 0;
@@ -284,24 +303,21 @@
 /* The two cards on offer, and the psychic's choice between them. */
 .wl-offer {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
+  gap: 4px;
   list-style: none;
+  padding: 0;
+  margin: 0;
 }
 .wl-card {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 52px;
-  padding: 6px 10px;
-  border: 2px solid var(--ink);
-  background: var(--paper);
-  color: var(--ink);
-  font: 800 15px/1.05 var(--font-plaque);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--wl-mark);
+  background: var(--wl-card);
+  color: var(--wl-mark);
+  font: 400 18px/1.1 var(--ff-fell);
   text-align: left;
 }
 .wl-card > span:last-child {
@@ -309,31 +325,22 @@
 }
 .wl-card__line {
   flex: 1;
-  min-width: 10px;
-  height: 0;
-  border-top: 2px dotted var(--rule);
+  min-width: 12px;
+  border-top: 1px dotted currentColor;
 }
 button.wl-card {
   cursor: pointer;
 }
-button.wl-card[aria-checked='true'] {
-  background: var(--wl-card);
-  color: var(--wl-cream);
-  outline: 1px solid var(--wl-cream);
-  outline-offset: -6px;
-}
-button.wl-card[aria-checked='true'] .wl-card__line {
-  border-color: var(--wl-cream);
-}
-button.wl-card:focus-visible {
-  outline: 3px solid var(--or);
-  outline-offset: 2px;
+button.wl-card[aria-checked='true']:not(:focus-visible) {
+  outline: 1px solid var(--wl-card);
+  outline-offset: -4px;
 }
 .wl-clue-in {
   display: grid;
   gap: 4px;
 }
 .wl-clue-in input {
+  min-width: 0;
   min-height: 48px;
   padding: 8px 12px;
   border: 2px solid var(--ink);
@@ -346,158 +353,157 @@ button.wl-card:focus-visible {
   outline-offset: 1px;
 }
 
-/* The points, stamped on the reveal: printed on cream, so the inks read day and dark. */
 .wl-stamp {
   justify-self: center;
   margin: 0;
-  padding: 6px 18px;
-  background: var(--wl-cream);
-  border: 3px solid currentColor;
-  outline: 1px solid currentColor;
-  outline-offset: -7px;
-  font: 900 30px/1 var(--font-plaque);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-align: center;
-  rotate: -4deg;
-  max-width: 100%;
-  text-wrap: balance;
-  animation: wl-stamp 700ms var(--wl-ease) 900ms both;
-}
-.wl-stamp--4 {
+  border-block: 3px double;
+  padding: 6px 12px;
+  font: 400 26px/1.1 var(--ff-fell);
   color: var(--wl-4);
-}
-.wl-stamp--3 {
-  color: var(--wl-3);
-}
-.wl-stamp--2 {
-  color: var(--wl-2);
+  text-align: center;
+  animation: wl-stamp 360ms 520ms both;
 }
 .wl-stamp--0 {
-  color: var(--wl-card-2);
+  color: var(--wl-sun);
 }
 .wl-stamp__call {
   display: block;
   margin-top: 4px;
-  font-size: 0.5em;
-  letter-spacing: 0.06em;
+  font: 700 max(16px, 0.65em)/1.1 var(--ff-body);
+  color: var(--wl-ink);
 }
 @keyframes wl-stamp {
   from {
     opacity: 0;
-    scale: 1.8;
-  }
-  60% {
-    opacity: 1;
-    scale: 0.94;
-  }
-  to {
-    scale: 1;
+    translate: 0 6px;
   }
 }
-
-/* ── TV: one 1920 × 1080 stage, sized in stage pixels ───────────────────── */
-.wl-tv {
-  position: relative;
-  isolation: isolate;
+@container game (min-width:840px) {
+  .wl--phone {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'dial dial' 'head dock' 'score dock';
+    gap: 12px 28px;
+    padding: 12px 24px 20px;
+  }
+  .wl--phone .wl-stage {
+    align-items: start;
+  }
+  .wl--phone .wl-stage .wl-dial {
+    width: min(100cqw, (100cqh - 48px) * 1.78);
+  }
+  .wl__head {
+    text-align: left;
+  }
+  .wl-dock {
+    align-self: end;
+  }
+  .wl-dock .wl-offer {
+    grid-template-columns: 1fr 1fr;
+  }
+  form.wl-dock {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  form.wl-dock .wl-offer {
+    grid-column: 1/-1;
+  }
+  form.wl-dock .jd-plaque {
+    min-height: 48px;
+  }
+}
+.wl-tv,
+.wl-last {
+  --wl-unit: var(--vh, 1vh);
   height: 100%;
   display: grid;
-  grid-template-columns: 330px minmax(0, 1fr) 330px;
+  text-align: center;
+  padding: calc(2 * var(--wl-unit));
+  gap: 16px;
+  font-size: max(24px, calc(2.6 * var(--wl-unit)));
+}
+.wl-tv {
+  grid-template-columns: 20% minmax(0, 1fr) 20%;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 16px 40px;
-  padding: 22px 48px 34px;
-  box-sizing: border-box;
-  overflow: hidden;
 }
 .wl-tv--together {
-  grid-template-columns: 330px minmax(0, 1fr) 330px;
+  grid-template-columns: 22% minmax(0, 1fr);
 }
 .wl-tv__head {
-  grid-column: 1 / -1;
-  text-align: center;
+  grid-column: 2;
+  grid-row: 1;
 }
 .wl-tv__line {
-  margin: 0;
   display: flex;
   justify-content: center;
-  align-items: center;
   gap: 32px;
-  color: var(--ink-2);
-  font: 800 26px var(--font-plaque);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  align-items: center;
+  margin: 0 0 8px;
 }
-.wl-tv__line .wl-clock {
-  font-size: 30px;
+.wl-tv .wl-clock {
+  font-size: inherit;
 }
-.wl-tv__clue {
-  font-size: 104px;
-}
+.wl-tv__clue,
 .wl-tv__status {
-  margin: 0;
-  font-size: 76px;
-  line-height: 1.05;
+  font-size: max(36px, calc(6 * var(--wl-unit)));
 }
 .wl-tv__sub {
   margin: 4px 0 0;
-  font-size: 32px;
-  color: var(--ink-2);
 }
 .wl-tv__board {
-  grid-column: 2;
-  grid-row: 2;
-  position: relative;
+  grid-area: 2 / 2;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 12px;
   min-height: 0;
+  min-width: 0;
+}
+.wl-tv__instrument {
   container-type: size;
   display: grid;
   place-items: center;
-  align-content: center;
-  gap: 18px;
 }
-.wl-tv__board .wl-dial {
-  width: min(100cqw, (100cqh - 90px) * 1.78);
+.wl-tv__instrument .wl-dial,
+.wl-last .wl-dial {
+  width: min(100cqw, (100cqh - 64px) * 1.78);
+}
+.wl-tv__board.has-offer .wl-dial {
+  width: min(100cqw, 100cqh * 1.78);
+}
+.wl-tv__board.has-offer .wl-dial__ends {
+  display: none;
 }
 .wl-dial--tv .wl-end {
-  padding: 10px 18px;
-  font-size: 40px;
-  border-width: 3px;
-  outline-offset: -8px;
-}
-.wl-dial--tv .wl-dial__ends {
-  margin-top: 12px;
-}
-/* While the psychic chooses, the two cards sit under a slightly smaller dial. */
-.wl-tv__board.has-offer .wl-dial {
-  width: min(100cqw, (100cqh - 200px) * 1.78);
+  font-size: max(24px, calc(3.5 * var(--wl-unit)));
 }
 .wl-tv__offer {
-  width: min(1000px, 100cqw);
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
 }
 .wl-tv__offer .wl-card {
-  min-height: 72px;
-  padding: 10px 16px;
-  font-size: 28px;
+  font-size: max(24px, calc(2.7 * var(--wl-unit)));
+  padding: 12px;
 }
-/* The points stamp sits in its own band under the dial, clear of the needle and the band labels. */
-.wl-tv__board.has-stamp .wl-dial {
-  width: min(100cqw, (100cqh - 260px) * 1.78);
+.wl-tv__stamp,
+.wl-last .wl-stamp {
+  font-size: max(38px, calc(4.6 * var(--wl-unit)));
 }
-.wl-tv__stamp {
-  max-width: 100%;
-  font-size: 56px;
-  border-width: 4px;
-  outline-offset: -10px;
-  padding: 10px 36px;
+.wl-last {
+  grid-template-areas: 'clue' 'dial' 'result';
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.wl-last h2 {
+  font: 400 1.3em/1.1 var(--ff-fell);
+  margin: 0;
 }
 .wl-team {
-  grid-row: 2;
+  grid-row: 1/-1;
   align-self: start;
-  border: 3px solid var(--ink);
-  outline: 1px solid var(--ink);
-  outline-offset: -8px;
+  text-align: left;
   background: var(--paper);
+  border-block: 3px double var(--ink);
   padding: 18px 20px 20px;
-  opacity: 0.8;
 }
 .wl-team--sun {
   grid-column: 1;
@@ -505,32 +511,25 @@ button.wl-card:focus-visible {
 .wl-team--moon {
   grid-column: 3;
 }
-.wl-team.is-turn {
-  opacity: 1;
+.wl-team.is-turn .wl-team__head {
+  border-bottom: 3px double currentColor;
 }
 .wl-team__head {
-  margin: -18px -20px 14px;
-  padding: 10px 20px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  color: var(--on-fill);
-  font: 900 40px var(--font-plaque);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.wl-team--sun .wl-team__head {
-  background: var(--wl-sun);
-}
-.wl-team--moon .wl-team__head {
-  background: var(--wl-moon);
+  justify-content: space-between;
+  margin: 0 0 22px;
+  padding: 0 0 10px;
+  font: 400 40px/1 var(--ff-fell);
+  border-bottom: 1px solid var(--wl-ink);
 }
 .wl-team__score {
-  font-size: 56px;
+  font: 700 48px/1 var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .wl-team__list {
   display: grid;
-  gap: 10px;
+  gap: calc(2 * var(--wl-unit));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -545,16 +544,28 @@ button.wl-card:focus-visible {
 .wl-team__tok {
   position: relative;
   grid-row: span 2;
+  display: grid;
+  place-items: center;
+  min-height: 68px;
 }
 .wl-team__name {
   font: 700 30px/1.05 var(--font-body);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
-.wl-tv--together .wl-team__list {
-  grid-template-columns: 1fr;
+.wl-team:has(li:nth-child(9)) .wl-team__list {
+  gap: 6px;
 }
+.wl-team:has(li:nth-child(9)) .wl-team__p {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 36px;
+}
+.wl-team:has(li:nth-child(9)) .wl-team__tok {
+  display: none;
+}
+.wl-team:has(li:nth-child(9)) .wl-team__name {
+  font-size: 24px;
+}
+
 .wl-tag {
   justify-self: start;
   padding: 1px 8px;
@@ -570,12 +581,12 @@ button.wl-card:focus-visible {
   border-color: var(--ink);
 }
 .wl-tag--lock {
-  background: var(--wl-4);
+  background: var(--wl-mark);
   color: var(--on-fill);
   border-color: var(--wl-4);
 }
 .wl-tag--call {
-  background: var(--wl-3);
+  background: var(--wl-mark);
   color: var(--on-fill);
   border-color: var(--wl-3);
 }
@@ -655,9 +666,7 @@ button.wl-card:focus-visible {
 }
 .wl-pick__name {
   font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .wl-pick__p.is-me .wl-pick__name {
   font-weight: 800;
@@ -716,12 +725,42 @@ button.wl-card:focus-visible {
   color: var(--ink-2);
 }
 
-/* ── Results: every round ───────────────────────────────────────────────── */
+.wl-reveal {
+  padding: 12px;
+}
 .wl-reveal__total {
-  margin: 0 0 var(--space-3);
-  font: 800 22px var(--font-plaque);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  margin: 0 0 12px;
+  border-bottom: 3px double;
+  padding-bottom: 8px;
+  font: 400 23px/1.1 var(--ff-fell);
+}
+.wl-reveal__total strong {
+  color: var(--wl-sun);
+}
+.wl-rounds {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+.wl-rounds button {
+  min-width: 64px;
+  min-height: 44px;
+  border: 1px solid var(--wl-mark);
+  background: var(--wl-card);
+  color: var(--wl-mark);
+  font: 400 18px var(--ff-fell);
+  cursor: pointer;
+}
+.wl-rounds button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.wl-rounds button:focus-visible {
+  outline: 3px solid var(--wl-sun);
+  outline-offset: 2px;
 }
 .wl-reveal__list {
   display: grid;
@@ -732,7 +771,7 @@ button.wl-card:focus-visible {
 }
 .wl-reveal__round {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
+  grid-template-columns: 46% minmax(0, 1fr);
   gap: var(--space-3);
   align-items: center;
   padding-left: var(--space-3);
@@ -750,19 +789,63 @@ button.wl-card:focus-visible {
   margin: 0;
 }
 .wl-reveal__clue {
-  font: 800 24px/1.1 var(--font-display);
+  font: 400 22px/1.1 var(--ff-fell);
 }
 
 /* ── Watching on a phone ────────────────────────────────────────────────── */
 .wl-watch {
-  padding-bottom: var(--space-3);
+  padding: 8px;
 }
-/* Who is playing this round, two name cards to a row; a big table scrolls inside the list. */
+/* Compact public roster, with a third column at larger tables. */
+.wl-watch .wl-dock {
+  gap: 5px;
+}
+.wl-watch .wl-dock__say {
+  font-size: 16px;
+  line-height: 1.15;
+}
+.wl-watch .wl-card {
+  min-height: 0;
+  padding: 4px 8px;
+  font-size: 16px;
+}
+.wl-watch .wl-offer {
+  gap: 3px;
+}
+.wl-watch .wl-stage .wl-dial {
+  width: min(100cqw, (100cqh - 40px) * 1.78);
+}
+.wl-watch .wl-end {
+  font-size: 16px;
+}
+.wl-watch__who:has(li:nth-child(5)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+}
+.wl-watch__who:has(li:nth-child(5)) .wl-watch__p {
+  min-height: 32px;
+  gap: 3px;
+  padding: 1px 3px;
+  border-width: 1px 1px 1px 3px;
+}
+.wl-watch__who:has(li:nth-child(5)) .wl-watch__tok {
+  zoom: 0.7;
+}
+.wl-watch__who:has(li:nth-child(5)) .wl-watch__name {
+  font-size: 14px;
+  line-height: 1;
+}
+.wl-watch__who:has(li:nth-child(5)) small {
+  font: 500 13px/1 var(--ff-body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
 .wl-watch__who {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  max-height: 34cqh;
+  max-height: 38cqh;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -814,9 +897,7 @@ button.wl-card:focus-visible {
 }
 .wl-watch__name,
 .wl-watch__name small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .wl-watch__name small {
   font: 800 14px var(--font-plaque);

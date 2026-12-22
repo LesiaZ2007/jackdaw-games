@@ -39,21 +39,28 @@ function Podium({
   me?: string | null;
 }) {
   const best = fastest(rv);
+  const keyOf = (id: string) => {
+    const t = rv.times[id] ?? [];
+    return `${t.length}:${t.length === rv.count ? t.at(-1)! - rv.startedAt : 0}`;
+  };
+
   return (
     <section className="kg-reveal__part" aria-label="How everyone finished">
-      <h3 className="jd-display kg-reveal__h">How everyone finished</h3>
+      <h3 className="kg-reveal__h">How everyone finished</h3>
       <ol className="kg-podium">
-        {rv.order.map((id, k) => {
+        {rv.order.map((id) => {
           const p = players.find((x) => x.id === id);
           const times = rv.times[id] ?? [];
           const all = times.length === rv.count;
+          const rowKey = keyOf(id);
+          const rank = rv.order.findIndex((x) => keyOf(x) === rowKey);
           const mine = splits(rv, id);
           return (
             <li
               key={id}
-              className={`kg-podium__row${all ? ' is-all' : ''}${id === me ? ' is-me' : ''}`}
+              className={`kg-podium__row${all ? ' is-all' : ''}${rank === 0 ? ' is-first' : ''}${id === me ? ' is-me' : ''}`}
             >
-              <span className="kg-podium__place">{place(k)}</span>
+              <span className="kg-podium__place">{place(rank)}</span>
               {p ? <Token avatar={p.avatar} size={36} /> : <span className="kg-podium__gone" />}
               <span className="kg-podium__name" title={p?.name}>
                 {p?.name ?? 'Someone'}
@@ -167,9 +174,12 @@ export const Reveal: NonNullable<GameUi['Reveal']> = ({ result, players, me }) =
   const look = useTheme();
   return (
     <div className="kg kg-reveal" data-look={look}>
+      <div className="kg-hanging kg-hanging--compact" aria-hidden="true">
+        <img src="/games/kings/hanging.webp" alt="" draggable={false} />
+      </div>
       {rv.order.length > 1 ? <Podium rv={rv} players={players} me={me} /> : <Facts rv={rv} />}
       <section className="kg-reveal__part" aria-label="The answers">
-        <h3 className="jd-display kg-reveal__h">{rv.count === 1 ? 'The answer' : 'The answers'}</h3>
+        <h3 className="kg-reveal__h">{rv.count === 1 ? 'The answer' : 'The answers'}</h3>
         <Answers rv={rv} players={players} />
       </section>
     </div>
@@ -199,6 +209,9 @@ export const TvReveal: NonNullable<GameUi['TvReveal']> = ({ result, players }) =
   const cols = fitColumns(rv.count);
   return (
     <div className="kg kg-tv-end" data-look={look}>
+      <div className="kg-hanging kg-hanging--tv-end" aria-hidden="true">
+        <img src="/games/kings/hanging.webp" alt="" draggable={false} />
+      </div>
       {quickest && (
         <p className="kg-tv-end__fact">
           <span>Fastest puzzle</span>

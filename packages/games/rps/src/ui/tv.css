@@ -1,38 +1,43 @@
-/* Rock Paper Scissors on the TV, in stage pixels (the stage is 1920×1080, this fills below the
-   strip). Read from the sofa: nothing is smaller than 24px. Colors are tokens in ring.css. */
+/* Rock Paper Scissors on the TV: all text >= 24px, uses var(--vh, 1vh) scaling. */
 .rps-tv {
   height: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 760px;
+  grid-template-columns: minmax(0, 1fr) 740px;
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
     'head board'
     'ring board';
-  gap: 16px 56px;
-  padding: 32px 64px 40px;
+  gap: calc(1.6 * var(--vh, 1vh)) 48px;
+  padding: calc(2.4 * var(--vh, 1vh)) 56px calc(3 * var(--vh, 1vh));
   position: relative;
+  box-sizing: border-box;
 }
 .rps-tv__head {
   grid-area: head;
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 8px 40px;
+  gap: 8px 36px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--rps-rule-strong);
 }
 .rps-tv__round {
   margin: 0;
-  font-size: 88px;
+  font-family: var(--rps-num);
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: clamp(44px, calc(6.8 * var(--vh, 1vh)), 76px);
   line-height: 1;
+  color: var(--rps-text);
 }
 .rps-tv__status {
   margin: 0;
-  font: 800 40px/1.1 var(--font-plaque);
+  font: 700 clamp(24px, calc(3.2 * var(--vh, 1vh)), 36px) / 1.1 var(--rps-label);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ink-2);
+  letter-spacing: 0.05em;
+  color: var(--rps-muted);
 }
 
-/* the ring takes the room the head leaves: the largest square that fits */
 .rps-tv__ring {
   grid-area: ring;
   min-height: 0;
@@ -42,71 +47,73 @@
   flex: 1;
 }
 .rps-ring--tv {
-  --rps-fs: clamp(24px, 3.3cqw, 44px);
+  --rps-fs: clamp(24px, 3.2cqw, 40px);
 }
 .rps-ring--tv .rps-ring__table {
   border-width: 3px;
 }
 .rps-ring--tv .rps-seat__plate {
-  border-width: 3px;
+  border-width: 2.5px;
 }
 .rps-ring--tv .rps-count__word {
-  font-size: clamp(48px, 9cqw, 140px);
+  font-size: clamp(48px, 8.6cqw, 128px);
 }
 .rps-ring--tv .rps-result__line {
-  font-size: clamp(32px, 6cqw, 84px);
+  font-size: clamp(32px, 5.8cqw, 78px);
 }
 .rps-ring--tv .rps-result__round {
-  font-size: max(24px, 3cqw);
+  font-size: max(24px, 2.8cqw);
 }
 .rps-ring--tv .rps-slot__empty {
-  border-width: 3px;
+  border-width: 2.5px;
 }
 
-/* the tally board: points and the round history */
 .rps-tv__board {
   grid-area: board;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 .rps-tv__heading {
   margin: 0;
-  font-size: 64px;
+  font-family: var(--rps-display);
+  font-weight: 400;
+  font-size: clamp(40px, calc(5.6 * var(--vh, 1vh)), 60px);
   line-height: 1;
+  color: var(--rps-text);
 }
 .rps-tv .rps-pad {
-  --w1: 330px;
+  --w1: 310px;
   flex: 0 1 auto;
-  border-width: 3px;
+  border-width: 2.5px;
 }
 .rps-tv .rps-pad th,
 .rps-tv .rps-pad td {
-  padding: 6px 14px;
+  padding: 8px 14px;
 }
 .rps-tv .rps-pad thead th {
   font-size: 24px;
 }
 .rps-tv .rps-pad__name {
-  font-size: 32px;
+  font-size: 30px;
 }
 .rps-tv .rps-pad__id {
   gap: 14px;
 }
 .rps-tv .rps-pad__tot .jd-tally {
-  font-size: 44px;
+  font-size: 40px;
 }
 .rps-tv .rps-pad__cell > span {
   gap: 12px;
 }
 .rps-tv .rps-pad__cell .rps-disc {
-  --d: 44px;
+  --d: 52px;
 }
 .rps-tv .rps-pad__cell b {
   font-size: 28px;
 }
 .rps-tv .rps-pad__empty {
   padding: 12px 20px;
-  font-size: 28px;
+  font-size: 26px;
 }

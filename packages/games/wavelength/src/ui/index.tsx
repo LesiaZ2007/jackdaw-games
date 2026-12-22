@@ -3,7 +3,7 @@
 import type { GameUi } from '@jackdaw/ui';
 import { LobbySeats } from './lobby';
 import { PlayerScreen } from './player';
-import { Reveal } from './reveal';
+import { Reveal, TvReveal } from './reveal';
 import { TvScreen } from './tv';
 import { WatchScreen } from './watch';
 
@@ -56,6 +56,8 @@ export const wavelengthUi: GameUi = {
     timer: 'When time runs out, the dial locks where it is.',
   },
   fit: true,
+  edge: true,
+  TvReveal,
   LobbySeats,
   PlayerScreen,
   TvScreen,

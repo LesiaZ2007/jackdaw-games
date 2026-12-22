@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, type CSSProperties } from 'react';
+import { useId, type CSSProperties, type ReactNode } from 'react';
 import { PlayerReaction, Token, type ScreenPlayer } from '@jackdaw/ui';
 import type { Reaction } from '@jackdaw/engine';
 import { roundWinners } from '../outcome';
@@ -55,15 +55,164 @@ const RIM = 37;
 
 const CYCLE: Pick[] = ['rock', 'scissors', 'paper'];
 const SPOT: Record<Pick, [number, number]> = {
-  rock: [50, 19],
-  scissors: [81, 73],
-  paper: [19, 73],
+  rock: [50, 20],
+  scissors: [80, 74],
+  paper: [20, 74],
 };
 
-/** The printed "what beats what" triangle: rock → scissors → paper → rock. */
+/** Fine engraved line marks for the center cycle diagram (no filled discs). */
+const ENGRAVED_MARK: Record<Pick, ReactNode> = {
+  rock: (
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M11 45c-2-9 2-18 10-23 4-6 12-9 19-7 9 1 16 8 18 17 1 8-2 15-9 18-10 4-29 4-38-5z" />
+      <path d="M19 39c6 2 10 4 14 9M36 16c-1 5 2 9 7 12" strokeWidth="2.1" opacity="0.8" />
+    </g>
+  ),
+  paper: (
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M17 8h21l10 10v38H17z" />
+      <path d="M38 8v10h10M24 28h17M24 36h17M24 44h11" strokeWidth="2.1" opacity="0.8" />
+    </g>
+  ),
+  scissors: (
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="18" cy="44" r="6.5" />
+      <circle cx="18" cy="20" r="6.5" />
+      <path d="M23.5 40.5L54 18M23.5 23.5l30.5 22.5" />
+      <circle cx="35" cy="32" r="1.8" fill="currentColor" />
+    </g>
+  ),
+};
+
+const MAT_TICKS = Array.from({ length: 72 }, (_, i) => {
+  const deg = i * 5;
+  const rad = ((deg - 90) * Math.PI) / 180;
+  const major = deg % 90 === 0;
+  const med = deg % 15 === 0;
+  const rOut = 93;
+  const rIn = major ? 85.5 : med ? 88.2 : 90.4;
+  return {
+    deg,
+    major,
+    med,
+    x1: +(100 + rIn * Math.cos(rad)).toFixed(2),
+    y1: +(100 + rIn * Math.sin(rad)).toFixed(2),
+    x2: +(100 + rOut * Math.cos(rad)).toFixed(2),
+    y2: +(100 + rOut * Math.sin(rad)).toFixed(2),
+  };
+});
+
+const GRID_POS = [20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180];
+
+/** Circular bookbinder's cutting mat: ruled grid, degree ticks, and subtle cardinal scale numbers. */
+function CuttingMat() {
+  const clipId = `rps-mat-clip-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  return (
+    <svg className="rps-mat-svg" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath id={clipId}>
+          <circle cx="100" cy="100" r="85" />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${clipId})`}>
+        {GRID_POS.map((v) => {
+          const major = v === 100 || v === 50 || v === 150;
+          const op = v === 100 ? 0.24 : major ? 0.16 : 0.1;
+          return (
+            <g key={v} stroke="currentColor" strokeWidth={major ? 0.55 : 0.35} opacity={op}>
+              <line x1={v} y1="10" x2={v} y2="190" />
+              <line x1="10" y1={v} x2="190" y2={v} />
+            </g>
+          );
+        })}
+        <circle
+          cx="100"
+          cy="100"
+          r="56"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="0.45"
+          opacity="0.18"
+          strokeDasharray="2 3"
+        />
+      </g>
+      <circle
+        cx="100"
+        cy="100"
+        r="93"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="0.8"
+        opacity="0.6"
+      />
+      <circle
+        cx="100"
+        cy="100"
+        r="85"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="0.5"
+        opacity="0.4"
+      />
+      {MAT_TICKS.map((t) => (
+        <line
+          key={t.deg}
+          x1={t.x1}
+          y1={t.y1}
+          x2={t.x2}
+          y2={t.y2}
+          stroke="currentColor"
+          strokeWidth={t.major ? 0.9 : t.med ? 0.6 : 0.35}
+          opacity={t.major ? 0.65 : t.med ? 0.45 : 0.28}
+        />
+      ))}
+      <g
+        className="rps-mat-nums"
+        fill="currentColor"
+        opacity="0.52"
+        fontSize="4.6"
+        textAnchor="middle"
+        dominantBaseline="central"
+      >
+        <text x="108" y="19">
+          0°
+        </text>
+        <text x="180" y="92">
+          90°
+        </text>
+        <text x="109" y="181">
+          180°
+        </text>
+        <text x="20" y="92">
+          270°
+        </text>
+      </g>
+    </svg>
+  );
+}
+
+/** The engraved "what beats what" triangle: fine line marks and thin arrows on the mat. */
 function BeatsDiagram() {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const r = 16;
+  const r = 15;
   return (
     <div
       className="rps-beats"
@@ -78,11 +227,11 @@ function BeatsDiagram() {
             refX="8"
             refY="5"
             markerUnits="userSpaceOnUse"
-            markerWidth="8"
-            markerHeight="8"
+            markerWidth="6.5"
+            markerHeight="6.5"
             orient="auto"
           >
-            <path d="M1 1L9 5L1 9z" fill="currentColor" />
+            <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
           </marker>
         </defs>
         {CYCLE.map((from, i) => {
@@ -95,10 +244,10 @@ function BeatsDiagram() {
           return (
             <line
               key={from}
-              x1={ax + ux * (r + 2)}
-              y1={ay + uy * (r + 2)}
-              x2={bx - ux * (r + 4)}
-              y2={by - uy * (r + 4)}
+              x1={ax + ux * (r + 1)}
+              y1={ay + uy * (r + 1)}
+              x2={bx - ux * (r + 3)}
+              y2={by - uy * (r + 3)}
               markerEnd={`url(#rps-arrow-${id})`}
             />
           );
@@ -107,10 +256,13 @@ function BeatsDiagram() {
       {CYCLE.map((p) => (
         <span
           key={p}
-          className="rps-beats__disc"
+          className="rps-beats__mark"
           style={{ left: `${SPOT[p][0]}%`, top: `${SPOT[p][1]}%` }}
+          aria-hidden="true"
         >
-          <ThrowDisc pick={p} />
+          <svg viewBox="0 0 64 64" focusable="false">
+            {ENGRAVED_MARK[p]}
+          </svg>
         </span>
       ))}
     </div>
@@ -136,7 +288,7 @@ function Middle({
             <i key={n} className={n <= step ? 'is-on' : undefined} />
           ))}
         </span>
-        <b key={step} className="rps-count__word jd-display">
+        <b key={step} className="rps-count__word">
           {['One', 'Two', 'Three'][step - 1]}
         </b>
       </div>
@@ -145,7 +297,7 @@ function Middle({
   if (last && flipped(step)) {
     return (
       <div className="rps-result">
-        <b className="rps-result__line jd-display">{resultLine(last)}</b>
+        <b className="rps-result__line">{resultLine(last)}</b>
         <span className="rps-result__round">Round {last.round}</span>
       </div>
     );
@@ -193,7 +345,9 @@ export function Ring({
         data-n={n}
         style={{ '--rt': t, '--rd': d } as CSSProperties}
       >
-        <div className="rps-ring__table" aria-hidden="true" />
+        <div className="rps-ring__table" aria-hidden="true">
+          <CuttingMat />
+        </div>
         <div className="rps-ring__mid">
           <Middle table={table} step={step} last={last} />
         </div>
@@ -241,6 +395,7 @@ export function Ring({
                     <ThrowDisc
                       pick={pick}
                       up={up && onRing}
+                      art={up && onRing}
                       outcome={onRing && up ? outcomeOf(last, id) : null}
                     />
                   ) : (

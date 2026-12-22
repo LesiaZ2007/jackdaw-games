@@ -1,7 +1,7 @@
 'use client';
 
 import type { CSSProperties } from 'react';
-import { PlayerReaction, Token, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
+import { PlayerReaction, Token, useTheme, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import type { SolitaireTableView } from '../rules';
 import { Cascade, Middle, StockWaste, Tableau, tintOf } from './pieces';
 import { PullBanner, Rivals, Track, statusLine } from './player';
@@ -13,15 +13,17 @@ import './solitaire.css';
  * four to six). When everyone is stuck, the pull is called out large.
  */
 export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, ...props }) => {
+  const look = useTheme();
   const t = tableView as SolitaireTableView;
   const players = props.players as ScreenPlayer[];
   const name = (id: string) => players.find((p) => p.id === id)?.name ?? 'Someone';
   const leader = Math.min(...t.players.map((id) => t.seats[id]!.left));
-  // Panels keep table order so they never jump around mid-game; the leader's is ruled in vert.
+  // Panels keep table order so they never jump around mid-game; the leader gets a double rule.
   const ordered = t.players;
   return (
     <div
       className="sol sol--tv"
+      data-look={look}
       style={{ '--boards': Math.min(t.players.length, 3) } as CSSProperties}
     >
       <header className="sol__head">
@@ -93,11 +95,12 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
   reactions,
   ...props
 }) => {
+  const look = useTheme();
   const t = tableView as SolitaireTableView;
   const players = props.players as ScreenPlayer[];
   const name = (id: string) => players.find((p) => p.id === id)?.name ?? 'Someone';
   return (
-    <div className="sol sol--phone sol--watch">
+    <div className="sol sol--phone sol--watch" data-look={look}>
       <div className="sol-play">
         <header className="sol__head">
           <h2 className="jd-display">{statusLine(t, null, name)}</h2>

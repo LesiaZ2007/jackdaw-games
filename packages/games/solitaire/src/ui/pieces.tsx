@@ -46,7 +46,7 @@ export function PlayingCard({
 }: {
   card?: Card;
   down?: boolean;
-  /** The back's color (a player's tint). */
+  /** The narrow owner band on a covered card. */
   back?: string;
   /** A tab along the foot in this color: whose deck the card came from. */
   tab?: string;
@@ -124,7 +124,7 @@ function Ghost({ suit, hint }: { suit?: Suit; hint?: boolean }) {
 }
 
 /**
- * The middle everyone builds on, printed as a baize with a cream rule: one slot per suit (a
+ * The middle everyone builds on, enclosed by a single stitched line: one slot per suit (a
  * ghost where no pile has started) and, with more than one player, a spare slot for a second
  * ace of any suit. Each started pile shows its top card with a band in the tint of whoever put
  * that card there. The pile that just took a card lands it with a small thunk.
@@ -157,7 +157,7 @@ export function Middle({
         <span
           key={f.i}
           className={cx('sol-pile', f.count === 13 && 'sol-pile--done', hint && 'sol-pile--hint')}
-          title={`${f.count} ${f.count === 1 ? 'card' : 'cards'}`}
+          title={`${players.find((p) => p.id === f.by)?.name ?? 'Someone'} · ${f.count} ${f.count === 1 ? 'card' : 'cards'}`}
         >
           <span
             key={here ? `n${landed.n}` : 's'}
@@ -177,7 +177,13 @@ export function Middle({
   return (
     <div className="sol-middle" aria-label="The middle">
       <p className="sol-middle__label">
-        The middle · {up} {up === 1 ? 'card' : 'cards'} up
+        {seats === 1 ? (
+          'Foundations'
+        ) : (
+          <>
+            The middle · <span className="sol-number">{up}</span> {up === 1 ? 'card' : 'cards'} up
+          </>
+        )}
       </p>
       <div className="sol-middle__row" style={{ '--n': slots.length } as CSSProperties}>
         {slots}

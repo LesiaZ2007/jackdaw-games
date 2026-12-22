@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { nameClash, type Avatar, type ClientMessage, type LobbySnapshot } from '@jackdaw/engine';
 import {
   AvatarPicker,
@@ -21,6 +21,8 @@ import {
   rememberSeat,
 } from '@/lib/identity';
 import { catalogEntry } from '@/lib/catalog';
+import { Ornament } from '../../parts';
+import { Framed } from '../../shelves';
 
 /** How many times a removed player's knock is repeated before it waits for a tap. */
 const KNOCK_TRIES = 30;
@@ -80,6 +82,8 @@ export function JoinCard({
 
   const full = snapshot.players.length >= 15;
   const game = catalogEntry(snapshot.selectedGameId);
+  // Seats drawn round the table: always a few free ones.
+  const places = Math.min(15, Math.max(8, snapshot.players.length + 2));
   const playing = snapshot.status === 'in_game';
   // The host removed this device earlier and is being asked whether to let it back in.
   const asking = refusal === 'ASK_HOST';
@@ -156,10 +160,42 @@ export function JoinCard({
   }
 
   return (
-    <Lid className="join-card">
+    <Lid className="join-card" corners={false}>
+      <Ornament />
+      <Ornament />
       <div className="join-card__head">
-        <span className="jd-label">Joining lobby</span>
-        <Chits code={code} size={40} flip />
+        <div className="join-table" style={{ '--of': places } as CSSProperties}>
+          <div className="join-table__mid">
+            <span className="jd-label">Joining lobby</span>
+            <Chits code={code} size={40} flip />
+          </div>
+          <ul aria-label="Who’s here">
+            {snapshot.players.map((p, i) => (
+              <li key={p.id} style={{ '--i': i } as CSSProperties}>
+                <Token avatar={p.avatar} size={48} />
+                <span>{p.name}</span>
+              </li>
+            ))}
+            {!full && (
+              <li
+                key={`${avatar.crest}${avatar.tint}`}
+                className="join-table__you"
+                style={{ '--i': snapshot.players.length } as CSSProperties}
+              >
+                <Token avatar={avatar} size={48} />
+                <span>{name.trim() || 'You'}</span>
+              </li>
+            )}
+            {Array.from({ length: Math.max(0, places - snapshot.players.length - 1) }, (_, i) => (
+              <li
+                key={`open${i}`}
+                className="join-table__open"
+                aria-hidden="true"
+                style={{ '--i': snapshot.players.length + 1 + i } as CSSProperties}
+              />
+            ))}
+          </ul>
+        </div>
         {removed ? (
           <p className="join-card__note" role="alert">
             You were removed from this lobby, or your seat moved to another phone. You can take a
@@ -172,6 +208,12 @@ export function JoinCard({
             {game ? `, getting ready for ${game.meta.name}` : ''}.
             {playing ? ' A game is on; you’ll be seated for the next one.' : ''}
           </p>
+        )}
+        {game && (
+          <div className="join-card__game" aria-hidden="true">
+            <Framed box={game} eager />
+            <span className="jd-display">{game.meta.name}</span>
+          </div>
         )}
       </div>
 

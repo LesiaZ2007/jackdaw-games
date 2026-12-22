@@ -20,6 +20,7 @@ import { createLobby } from '@/lib/use-lobby';
 import { InstallButton } from './pwa';
 import { GameShelves } from './shelves';
 import { ThemeButton } from './theme-toggle';
+import { Ornament } from './parts';
 import './home.css';
 
 const FALLBACK_AVATAR: Avatar = { crest: 'raven', tint: 'slate' };
@@ -58,14 +59,6 @@ function Trail() {
 }
 
 /** The four-way ornament in the corners of the welcome card. */
-function Ornament() {
-  return (
-    <svg className="cab-orn" viewBox="0 0 20 20" aria-hidden="true">
-      <path d="M10 0l3 4-2 1v4h4l1-2 4 3-4 3-1-2h-4v4l2 1-3 4-3-4 2-1v-4H5l-1 2-4-3 4-3 1 2h4V5L7 4Z" />
-    </svg>
-  );
-}
-
 export function Home() {
   const router = useRouter();
   const [name, setName] = useState('');
@@ -156,8 +149,8 @@ export function Home() {
             </div>
 
             <Lid className="cab-card" corners={false} aria-label="Start playing">
-              <Ornament />
-              <Ornament />
+              <Ornament className="cab-orn" />
+              <Ornament className="cab-orn" />
               <label className="jd-label" htmlFor="home-name">
                 Your name
               </label>

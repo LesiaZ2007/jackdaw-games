@@ -3,7 +3,10 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { BirdMark, CodeInput, Lid, Plaque } from '@jackdaw/ui';
+import { CodeInput, Plaque } from '@jackdaw/ui';
+import { boxes, type BoxEntry } from '@/lib/games-lite';
+import { Framed } from '../shelves';
+import '../scenes.css';
 
 /** A TV (or any big screen) types a lobby code here to show that lobby's table. */
 export default function TvEntry() {
@@ -17,27 +20,42 @@ export default function TvEntry() {
   }
 
   return (
-    <main className="tv-entry">
-      <Lid className="tv-entry__lid">
-        <BirdMark width={120} height={120} />
-        <h1 className="jd-h1">Show a lobby on this screen</h1>
-        <p className="tv-entry__note">
+    <main className="sc sc--tv papered">
+      <Lane boxes={boxes.filter((_, i) => i % 2 === 0)} />
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          show();
+        }}
+      >
+        <h1 className="jd-display">Show a lobby on this screen</h1>
+        <p>
           Type the four letters from any phone in the lobby. This screen shows the table for
-          everyone; it takes no seat and never sees anyone&apos;s secrets.
+          everyone and never sees anyone&apos;s secrets.
         </p>
-        <CodeInput value={code} onChange={setCode} onEnter={show} size="min(84px, 18vw)" />
-        {error && (
-          <p role="alert" className="tv-entry__error">
-            {error}
-          </p>
-        )}
-        <Plaque go onClick={show} className="tv-entry__go">
-          Show lobby
-        </Plaque>
-      </Lid>
-      <Link href="/" className="tv-entry__home">
-        Back to Jackdaw
-      </Link>
+        <div className="sc-enter">
+          <CodeInput value={code} onChange={setCode} size="min(92px, 17vw, 13svh)" />
+          <Plaque go type="submit">
+            Show lobby
+          </Plaque>
+        </div>
+        {error && <p role="alert">{error}</p>}
+        <Link href="/" className="jd-link">
+          Back to Jackdaw
+        </Link>
+      </form>
+      <Lane boxes={boxes.filter((_, i) => i % 2 === 1)} back />
     </main>
+  );
+}
+
+/** A shelf of covers going slowly past. Printed twice, so it loops without a seam. */
+function Lane({ boxes: row, back }: { boxes: BoxEntry[]; back?: boolean }) {
+  return (
+    <div className={back ? 'sc-lane sc-lane--back' : 'sc-lane'} aria-hidden="true">
+      {[...row, ...row].map((b, i) => (
+        <Framed key={i} box={b} />
+      ))}
+    </div>
   );
 }

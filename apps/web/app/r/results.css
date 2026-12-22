@@ -10,64 +10,92 @@
   display: grid;
   justify-items: center;
   gap: var(--space-3);
-  padding: var(--space-5) var(--space-4) var(--space-5);
+  padding: var(--space-5) var(--space-4) calc(var(--space-5) + 14px);
   text-align: center;
   overflow: hidden;
 }
-.results__winners-wrap {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-2);
-}
-.results__winners {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* Everyone on blocks: winners high, the rest low */
+.steps {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: center;
-  gap: var(--space-4) var(--space-5);
+  width: 100%;
+  margin: var(--space-3) 0 0;
+  padding: 0 4px;
+  list-style: none;
+  border-bottom: 4px double var(--frame);
 }
-.results__winners li {
+.steps li {
   --ring-bg: var(--paper);
+  --up: 22px;
+  flex: 0 1 104px;
+  min-width: 0;
   display: grid;
   justify-items: center;
-  gap: var(--space-2);
-  font: 800 18px/1 var(--font-plaque);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  animation: results-rise 900ms var(--ease-out) both;
+  gap: 5px;
+  animation: results-rise 700ms var(--ease-out) both;
+  animation-delay: calc(700ms + var(--i) * 90ms);
 }
-.results__winners .jd-token {
-  --ring-bg: var(--paper);
+.steps li[data-outcome='win'] {
+  --up: 66px;
+}
+.steps li[data-outcome='draw'] {
+  --up: 40px;
+}
+.steps__name {
+  max-width: 100%;
+  padding-inline: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 700;
+}
+.steps__block {
+  width: 100%;
+  height: var(--up);
+  border: 1px solid var(--frame);
+  border-bottom: 0;
+  box-shadow:
+    inset 0 0 0 3px var(--paper),
+    inset 0 0 0 4px var(--frame);
+  background: var(--table);
+}
+.steps li[data-outcome='win'] .steps__block {
+  background: var(--vert);
 }
 @keyframes results-rise {
   from {
-    transform: translateY(28px) scale(0.85);
+    transform: translateY(28px);
     opacity: 0;
   }
 }
+.results__read {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+  min-width: 0;
+}
 
 /* ── Standings: each row printed in its outcome's color ── */
-.results__standings h2 {
-  margin-bottom: var(--space-2);
+.results__standings .ruled {
+  margin-bottom: var(--space-3);
 }
 .results__standings ol {
   list-style: none;
   margin: 0;
   padding: 0;
-  border: 2px solid var(--ink);
-  background: var(--paper);
+  border-block: 4px double var(--frame);
 }
 .results__standings li {
-  --ring-bg: var(--row, var(--paper));
+  --ring-bg: var(--row, var(--table));
   position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
   min-height: 60px;
   padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
-  background: var(--row, var(--paper));
+  background: var(--row, transparent);
   animation: results-row 420ms var(--ease-out) both;
 }
 .results__standings li + li {
@@ -82,7 +110,7 @@
   background: var(--edge, transparent);
 }
 .results__standings li[data-outcome='win'] {
-  --row: color-mix(in srgb, var(--vert) 13%, var(--paper));
+  --row: color-mix(in srgb, var(--vert) 13%, var(--table));
   --edge: var(--vert);
 }
 .results__standings li[data-outcome='loss'] {
@@ -95,7 +123,7 @@
   font-weight: 800;
 }
 .results__standings .jd-token {
-  --ring-bg: var(--row, var(--paper));
+  --ring-bg: var(--row, var(--table));
 }
 .results__gone {
   width: 36px;
@@ -143,9 +171,35 @@
     grid-column: 1 / -1;
   }
 }
+/* Laptops: the verdict and what's next stay on the left while you read the rest. */
+@media (min-width: 1180px) {
+  .results {
+    grid-template: 'head read' auto 'dock read' 1fr / minmax(330px, 4fr) minmax(0, 7fr);
+    gap: var(--space-4) var(--space-6);
+    max-width: 1240px;
+  }
+  .results__head {
+    grid-area: head;
+  }
+  .results__read {
+    grid-area: read;
+  }
+  .results > .dock {
+    grid-area: dock;
+    position: sticky;
+    top: var(--space-4);
+    bottom: auto;
+    align-self: start;
+    grid-template-columns: 1fr;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .results__winners li,
+  .steps li,
   .results__standings li {
     animation: none;
   }

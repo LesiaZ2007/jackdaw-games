@@ -184,7 +184,7 @@ function DemoSession({ initialGame }: { initialGame: string }) {
             </div>
           ) : result ? (
             <div className="results">
-              <Lid className="results__head">
+              <Lid className="results__head" corners={false}>
                 <span className="jd-label">{gameName} demo complete</span>
                 <Verdict
                   outcome={outcome}
@@ -193,42 +193,44 @@ function DemoSession({ initialGame }: { initialGame: string }) {
                   detail={withNames(result.summary, names)}
                 />
               </Lid>
-              {standings.length > 0 && (
-                <section className="results__standings" aria-label="How everyone finished">
-                  <h2 className="jd-h2">Standings</h2>
-                  <ol>
-                    {standings.map((st, i) => {
-                      const p = byId.get(st.playerId);
-                      return (
-                        <li
-                          key={st.playerId}
-                          data-outcome={st.outcome}
-                          data-me={st.playerId === DEMO_ME_ID || undefined}
-                          style={{ animationDelay: `${200 + i * 70}ms` }}
-                        >
-                          {p ? (
-                            <Token avatar={p.avatar} size={36} />
-                          ) : (
-                            <span className="results__gone" />
-                          )}
-                          <span className="results__who">
-                            <span className="results__name">
-                              {names[st.playerId] ?? 'Someone'}
-                              {st.playerId === DEMO_ME_ID && <small> (you)</small>}
+              <div className="results__read">
+                {standings.length > 0 && (
+                  <section className="results__standings" aria-label="How everyone finished">
+                    <h2 className="jd-h2">Standings</h2>
+                    <ol>
+                      {standings.map((st, i) => {
+                        const p = byId.get(st.playerId);
+                        return (
+                          <li
+                            key={st.playerId}
+                            data-outcome={st.outcome}
+                            data-me={st.playerId === DEMO_ME_ID || undefined}
+                            style={{ animationDelay: `${200 + i * 70}ms` }}
+                          >
+                            {p ? (
+                              <Token avatar={p.avatar} size={36} />
+                            ) : (
+                              <span className="results__gone" />
+                            )}
+                            <span className="results__who">
+                              <span className="results__name">
+                                {names[st.playerId] ?? 'Someone'}
+                                {st.playerId === DEMO_ME_ID && <small> (you)</small>}
+                              </span>
+                              {st.role && <span className="results__role">{st.role}</span>}
                             </span>
-                            {st.role && <span className="results__role">{st.role}</span>}
-                          </span>
-                          <OutcomeChip outcome={st.outcome}>
-                            {OUTCOME_LABEL[st.outcome]}
-                          </OutcomeChip>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </section>
-              )}
-              <RecapStatsTable stats={result.stats} names={names} me={DEMO_ME_ID} />
-              <RecapTimeline events={result.recap} names={names} roundName={result.roundName} />
+                            <OutcomeChip outcome={st.outcome}>
+                              {OUTCOME_LABEL[st.outcome]}
+                            </OutcomeChip>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </section>
+                )}
+                <RecapStatsTable stats={result.stats} names={names} me={DEMO_ME_ID} />
+                <RecapTimeline events={result.recap} names={names} roundName={result.roundName} />
+              </div>
               <div className="dock">
                 <Plaque go onClick={newDeal}>
                   Play {gameName} again

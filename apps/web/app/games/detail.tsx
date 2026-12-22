@@ -3,81 +3,58 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import type { GameCategory } from '@jackdaw/engine';
-import { CoverArt, Glyph, Plaque, range } from '@jackdaw/ui';
+import { Glyph, Icon, Plaque, range } from '@jackdaw/ui';
 import { COMPLEXITY_LABEL, type CatalogEntry } from '@/lib/catalog';
+import { boxes, type BoxEntry } from '@/lib/games-lite';
+import { Ruled } from '../parts';
+import { Caption, Framed } from '../shelves';
 import { isDemoGame } from '../demo/demo-engine';
 import { rememberedAvatar, rememberedName, rememberName } from '@/lib/identity';
 import { createLobby } from '@/lib/use-lobby';
 
-/** The fourth cell of the spec strip: the kind of game, in two short words. */
-const KIND_SPEC: Record<GameCategory, [string, string]> = {
-  'social-deduction': ['Roles', 'hidden'],
-  word: ['Words', 'and party'],
-  card: ['Cards', 'in hand'],
-  board: ['Board', 'game'],
-  mini: ['Mini', 'game'],
-};
-
 /**
- * Everything about one game: banner, facts, pictures, how a round goes, and a button to start a
- * lobby with it. Used as the phone page (/games/[id]) and as the laptop side panel.
+ * Everything about one game: its cover and facts, a button to start a lobby with it, pictures and
+ * how a round goes. Used as a full page (/games/[id]) and as the laptop side panel.
  */
 export function GameDetail({
   entry,
   headingLevel = 1,
-  back,
+  start,
 }: {
   entry: CatalogEntry;
   headingLevel?: 1 | 2;
-  /** A back button, pinned to the banner's top-left corner (the full page has one). */
-  back?: React.ReactNode;
+  /** The start button, when it belongs with the cover (the full page). */
+  start?: React.ReactNode;
 }) {
   const { meta, art, about } = entry;
   const Heading = headingLevel === 1 ? 'h1' : 'h2';
-  const [kindBig, kindSmall] = KIND_SPEC[meta.category];
   return (
     <article className="cat-detail" aria-labelledby={`game-${meta.id}`}>
-      <div
-        className={`cat-detail__hero jd-field-${art.field}`}
-        style={{ '--band': `var(--${art.band})` } as React.CSSProperties}
-      >
-        {back && <div className="cat-detail__back">{back}</div>}
-        {art.cover ? (
-          <span className="cat-detail__cover">
-            <CoverArt cover={art.cover} sizes="240px" eager />
-          </span>
-        ) : (
-          <span className="cat-detail__dev">
-            <Glyph id={art.glyph} />
-          </span>
-        )}
-      </div>
-      <div className="cat-detail__body">
-        <div>
+      <header className="cat-detail__head">
+        <Framed box={{ meta, art }} eager />
+        <div className="cat-detail__what">
           <Heading id={`game-${meta.id}`} className="jd-display cat-detail__name">
             {meta.name}
           </Heading>
-          <p className="cat-detail__tag">{meta.tagline}</p>
+          <p className="cat-detail__like">
+            <Caption id={meta.id} />
+          </p>
+          <ul className="cat-detail__facts">
+            <li>
+              <Icon.people />
+              {range([meta.minPlayers, meta.maxPlayers])} players
+            </li>
+            <li>
+              <Icon.clock />
+              {range(meta.minutes)} min
+            </li>
+            <li>{COMPLEXITY_LABEL[meta.complexity]} rules</li>
+          </ul>
         </div>
-        <dl className="cat-spec">
-          <div>
-            <dt>players</dt>
-            <dd>{range([meta.minPlayers, meta.maxPlayers])}</dd>
-          </div>
-          <div>
-            <dt>minutes</dt>
-            <dd>{range(meta.minutes)}</dd>
-          </div>
-          <div>
-            <dt>rules</dt>
-            <dd>{COMPLEXITY_LABEL[meta.complexity]}</dd>
-          </div>
-          <div>
-            <dt>{kindSmall}</dt>
-            <dd>{kindBig}</dd>
-          </div>
-        </dl>
+      </header>
+      <div className="cat-detail__body">
+        <p className="cat-detail__tag">{meta.tagline}</p>
+        <p>{about.description}</p>
         {about.pictures?.length ? (
           (['phone', 'desktop'] as const).map((kind) => {
             const pics = about.pictures!.filter((p) => (p.desktop ? 'desktop' : 'phone') === kind);
@@ -104,8 +81,9 @@ export function GameDetail({
             <p>Pictures arrive once {meta.name} is built.</p>
           </div>
         )}
-        <p>{about.description}</p>
-        <h3 className="jd-display cat-detail__h3">How a round goes</h3>
+        <Ruled>
+          <h3>How a round goes</h3>
+        </Ruled>
         <ol className="cat-steps">
           {about.steps.map((s) => (
             <li key={s}>{s}</li>
@@ -113,7 +91,38 @@ export function GameDetail({
         </ol>
         {about.credit && <p className="cat-credit">{about.credit}</p>}
       </div>
+      {start}
     </article>
+  );
+}
+
+/** A row of similar games, so there's somewhere to go from here. */
+export function MoreGames({ entry }: { entry: CatalogEntry }) {
+  const others = boxes.filter((b) => b.meta.id !== entry.meta.id);
+  const near = (b: BoxEntry) =>
+    (b.meta.category === entry.meta.category ? 0 : 10) +
+    Math.abs(b.meta.maxPlayers - entry.meta.maxPlayers) / 2 +
+    Math.abs(b.meta.complexity - entry.meta.complexity);
+  const picks = others.sort((a, b) => near(a) - near(b)).slice(0, 6);
+  return (
+    <section className="cat-more" aria-labelledby="more-games">
+      <Ruled>
+        <h2 id="more-games">Next to it on the shelf</h2>
+      </Ruled>
+      <ul>
+        {picks.map((b) => (
+          <li key={b.meta.id}>
+            <Link href={`/games/${b.meta.id}`} className="cab-game">
+              <Framed box={b} />
+              <span className="cat-more__name">{b.meta.name}</span>
+              <span className="cat-more__like">
+                <Caption id={b.meta.id} />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

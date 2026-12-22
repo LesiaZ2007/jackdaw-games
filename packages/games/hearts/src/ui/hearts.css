@@ -1,0 +1,68 @@
+.hmoon {
+  --jdck-ground: #f0e3d5;
+  --jdck-type: #342034;
+  --jdck-accent: #88233f;
+  --jdck-sky: #242b45;
+  --jdck-stars: #f4caba;
+  --jdck-ink: #24213a;
+  --jdck-paper: #fff4e6;
+  --jdck-red: #a01f42;
+  --jdck-back: var(--jdck-sky);
+  --jdck-trim: #ba8970;
+}
+.hmoon[data-look='dark'] {
+  --jdck-ground: #2e222e;
+  --jdck-type: #f6e3d6;
+  --jdck-accent: #ffa4aa;
+  --jdck-sky: #151a30;
+  --jdck-stars: #dcb4ad;
+}
+.hmoon > header {
+  border-bottom: 4px double var(--jdck-accent);
+}
+.hmoon > header strong {
+  font-family: var(--font-display);
+  color: var(--jdck-accent);
+}
+.hmoon .jdck-field {
+  background: var(--jdck-sky);
+  color: var(--jdck-stars);
+  outline: 1px solid currentColor;
+  outline-offset: -5px;
+}
+.hmoon-chart {
+  position: absolute;
+  width: 100%;
+  height: 95%;
+  opacity: 0.74;
+  pointer-events: none;
+}
+.hmoon-envelope {
+  display: flex;
+  width: min(54%, 120cqh);
+  gap: 8%;
+  justify-content: center;
+}
+.hmoon-envelope .jdck-card {
+  width: 30%;
+}
+.hmoon .jdck-event {
+  background: var(--jdck-accent);
+  color: var(--jdck-ground);
+  font-family: var(--font-code);
+}
+.hmoon .jdck-trick {
+  padding: 0 3%;
+}
+.hmoon .jdck-trick b {
+  background: var(--jdck-sky);
+}
+.hmoon .jdck-seats {
+  font-family: var(--font-code);
+}
+.hmoon .jdck-actions button {
+  border: 4px double var(--jdck-ground);
+}
+.hmoon .jdck-actions {
+  letter-spacing: 0.03em;
+}

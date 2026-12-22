@@ -14,6 +14,9 @@ import { meta as maze } from '@jackdaw/game-maze/meta';
 import { meta as monopoly } from '@jackdaw/game-monopoly/meta';
 import { meta as poker } from '@jackdaw/game-poker/meta';
 import { meta as risk } from '@jackdaw/game-risk/meta';
+import { meta as durak } from '@jackdaw/game-durak/meta';
+import { meta as eights } from '@jackdaw/game-eights/meta';
+import { meta as hearts } from '@jackdaw/game-hearts/meta';
 import { meta as rps } from '@jackdaw/game-rps/meta';
 import { meta as secretHitler } from '@jackdaw/game-secret-hitler/meta';
 import { meta as solitaire } from '@jackdaw/game-solitaire/meta';
@@ -144,6 +147,9 @@ const BOXES: [GameMeta, Field, string][] = [
   [monopoly, 'fretty', 'house'],
   [poker, 'lozengy', 'cards'],
   [risk, 'checky', 'banners'],
+  [durak, 'fretty', 'durak'],
+  [eights, 'bendy', 'eights'],
+  [hearts, 'semee', 'hearts'],
   [rps, 'paly', 'rps'],
   [secretHitler, 'lozengy', 'ballot'],
   [solitaire, 'bendy', 'patience'],

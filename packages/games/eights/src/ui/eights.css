@@ -1,0 +1,107 @@
+.octo8 {
+  --jdck-ground: #f6e7bd;
+  --jdck-type: #122f40;
+  --jdck-accent: #9e321b;
+  --jdck-ink: #102b40;
+  --jdck-paper: #fff3d4;
+  --jdck-red: #bd301c;
+  --jdck-trim: #50a6ad;
+  --jdck-back: #145264;
+  --octo8-sky: #97cbcb;
+  --octo8-hill: #418599;
+  --octo8-sun: #ed692d;
+  --octo8-rail: #174159;
+}
+.octo8[data-look='dark'] {
+  --jdck-ground: #132e3c;
+  --jdck-type: #ece3c8;
+  --jdck-accent: #ffa477;
+  --octo8-sky: #244c61;
+  --octo8-hill: #32677b;
+  --octo8-sun: #dd7447;
+  --octo8-rail: #0e2639;
+}
+.octo8 > header {
+  background: var(--jdck-type);
+  color: var(--jdck-ground);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.octo8 > header strong {
+  border-left: 0.36em solid var(--octo8-sun);
+  padding-left: 0.32em;
+}
+.octo8 .jdck-seats {
+  font-family: var(--font-plaque);
+  border-bottom: 2px dashed currentColor;
+}
+.octo8 .jdck-field {
+  background: var(--octo8-sky);
+}
+.octo8-print {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.octo8-platform {
+  position: relative;
+  display: flex;
+  align-items: start;
+  justify-content: center;
+  gap: 9cqw;
+  width: 100%;
+  margin-bottom: 6cqh;
+}
+.octo8-platform > div,
+.octo8-platform button {
+  width: min(25cqw, 45cqh);
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+.octo8-platform b {
+  position: relative;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  margin-top: 0.6em;
+  padding: 0.2em 0.52em;
+  background: var(--jdck-ink);
+  color: var(--jdck-paper);
+  font: 800 1em var(--font-plaque);
+  border: 1px solid currentColor;
+}
+.octo8-platform button:enabled b {
+  background: var(--jdck-red);
+}
+.octo8 .jdck-event {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-family: var(--font-plaque);
+  border-bottom: 2px dashed currentColor;
+}
+.octo8 .jdck-actions .octo8-call {
+  font-size: 1.6em;
+  padding: 0;
+}
+.octo8 .jdck-actions {
+  font-family: var(--font-code);
+}
+
+@container game (max-width:400px) {
+  .octo8 > header strong {
+    font-size: 1.12em;
+  }
+  .octo8 > header {
+    letter-spacing: 0.025em;
+    white-space: nowrap;
+  }
+}
+.octo8 .jdck-hand {
+  border-bottom: 5px solid var(--jdck-type);
+}
+.octo8 .jdck-actions {
+  align-self: end;
+}

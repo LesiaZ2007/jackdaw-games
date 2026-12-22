@@ -12,6 +12,9 @@ import { crosswordUi } from '@jackdaw/game-crossword/ui';
 import { unoUi } from '@jackdaw/game-uno/ui';
 import { pokerUi } from '@jackdaw/game-poker/ui';
 import { riskUi } from '@jackdaw/game-risk/ui';
+import { durakUi } from '@jackdaw/game-durak/ui';
+import { eightsUi } from '@jackdaw/game-eights/ui';
+import { heartsUi } from '@jackdaw/game-hearts/ui';
 import { rpsUi } from '@jackdaw/game-rps/ui';
 import { secretHitlerUi } from '@jackdaw/game-secret-hitler/ui';
 import { wavelengthUi } from '@jackdaw/game-wavelength/ui';
@@ -58,6 +61,9 @@ export const gameUis: Record<string, GameUi> = {
   uno: unoUi,
   poker: pokerUi,
   risk: riskUi,
+  durak: durakUi,
+  eights: eightsUi,
+  hearts: heartsUi,
   rps: rpsUi,
   'secret-hitler': secretHitlerUi,
   wavelength: wavelengthUi,

@@ -1,4 +1,5 @@
 'use client';
+import { helper } from './helper';
 import { useState } from 'react';
 import type { GameUi, ScreenPlayer } from '@jackdaw/ui';
 import type { RecapEvent } from '@jackdaw/engine';
@@ -225,6 +226,7 @@ function Screen({
 }
 
 export const eightsUi: GameUi = {
+  helper,
   art: { field: 'bendy', glyph: 'eights', band: 'azure' },
   fit: true,
   edge: true,

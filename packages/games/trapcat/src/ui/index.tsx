@@ -1,9 +1,11 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen, Reveal, TvReveal, TvScreen } from './screens';
 
 export const trapcatUi: GameUi = {
+  helper,
   art: { band: 'vert', field: 'semee', glyph: 'tabby' },
   about: {
     description:

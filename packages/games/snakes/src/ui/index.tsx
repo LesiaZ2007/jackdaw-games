@@ -1,11 +1,13 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { Reveal, TvReveal } from './reveal';
 import { PlayerScreen, TvScreen } from './screens';
 
 /** Snakes and Ladders: a Kangra-style ruled board with bamboo ladders and red cobras. */
 export const snakesUi: GameUi = {
+  helper,
   art: { band: 'vert', field: 'checky', glyph: 'ladder' },
   about: {
     description:

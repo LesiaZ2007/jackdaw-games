@@ -1,11 +1,13 @@
 'use client';
 
 import type { GameUi } from '@jackdaw/ui';
+import { helper } from './helper';
 import { PlayerScreen, Reveal, TvReveal, TvScreen } from './screens';
 
 /** Blackjack: a half-round marquetry table and mother-of-pearl counters. */
 export const blackjackUi: GameUi = {
   art: { band: 'sable', field: 'lozengy', glyph: 'twentyone' },
+  helper,
   about: {
     description:
       'Bet your counters, then try to get closer to 21 than the dealer without going over. Everyone plays their hand at the same time, so nobody waits for a turn. The most counters at the end wins.',

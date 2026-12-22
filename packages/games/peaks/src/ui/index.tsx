@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
@@ -7,6 +8,7 @@ import { TvScreen, WatchScreen } from './tv';
 
 /** TriPeaks: ink-wash mountains over blank silk. It uses Jackdaw's lobby. */
 export const peaksUi: GameUi = {
+  helper,
   art: { band: 'azure', field: 'semee', glyph: 'summit' },
   about: {
     description:

@@ -1,4 +1,5 @@
 'use client';
+import { helper } from './helper';
 import { useState } from 'react';
 import type { GameUi, ScreenPlayer } from '@jackdaw/ui';
 import type { View, Table as Board, Action } from '../rules';
@@ -218,6 +219,7 @@ function Screen({
   );
 }
 export const durakUi: GameUi = {
+  helper,
   art: { field: 'fretty', glyph: 'durak', band: 'azure' },
   fit: true,
   edge: true,

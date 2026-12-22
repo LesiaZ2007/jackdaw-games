@@ -1,4 +1,5 @@
 'use client';
+import { helper } from './helper';
 import { useState, type CSSProperties } from 'react';
 import { Table, active, screens, style, type Screen } from '@jackdaw/boards/ui';
 import type { GameUi } from '@jackdaw/ui';
@@ -192,6 +193,7 @@ function Game(screen: Screen<Mancala>) {
 }
 
 export const mancalaUi: GameUi = {
+  helper,
   ...screens(Game),
   art: { band: 'gules', field: 'semee', glyph: 'pits' },
   optionHelp: {

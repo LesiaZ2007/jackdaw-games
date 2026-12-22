@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { CatanTvLobby, LobbySeats } from './lobby';
 import { PlayerScreen } from './player';
@@ -15,6 +16,7 @@ const LATE =
  * bound for the island) and its own TV lobby.
  */
 export const catanUi: GameUi = {
+  helper,
   art: { band: 'tenne', field: 'semee', glyph: 'hexes' },
   about: {
     description:

@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
@@ -7,6 +8,7 @@ import { TvScreen, WatchScreen } from './tv';
 
 /** Backgammon: the tables, a folding walnut case with ivory and ebony. It uses Jackdaw's lobby. */
 export const backgammonUi: GameUi = {
+  helper,
   art: { band: 'gules', field: 'paly', glyph: 'tables' },
   about: {
     description:

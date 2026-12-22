@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import { clockMs, SeatTrack, useTheme, type GameUi } from '@jackdaw/ui';
 import type { SolitaireReveal } from '../rules';
 import { PlayerScreen, names } from './player';
@@ -60,6 +61,7 @@ const Reveal: NonNullable<GameUi['Reveal']> = ({ result, players, me }) => {
 
 /** Solitaire: catalog art, detail page and screens. It uses Jackdaw's lobby. */
 export const solitaireUi: GameUi = {
+  helper,
   art: { band: 'sable', field: 'bendy', glyph: 'patience' },
   about: {
     description:

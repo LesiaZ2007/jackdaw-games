@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
@@ -8,6 +9,7 @@ import { WatchScreen } from './watch';
 
 /** Kings: a printed puzzle book of colored boards. It uses Jackdaw's lobby. */
 export const kingsUi: GameUi = {
+  helper,
   art: { band: 'gules', field: 'checky', glyph: 'crown' },
   about: {
     description:

@@ -1,6 +1,7 @@
 'use client';
 
 import type { GameUi } from '@jackdaw/ui';
+import { helper } from './helper';
 import { LobbySeats } from './lobby';
 import { PlayerScreen } from './player';
 import { TvScreen } from './tv';
@@ -9,6 +10,7 @@ import { WatchScreen } from './watch';
 /** Poker: catalog art, detail page and screens. It uses Jackdaw's own lobby. */
 export const pokerUi: GameUi = {
   art: { band: 'vert', field: 'lozengy', glyph: 'cards' },
+  helper,
   about: {
     description:
       'No-limit Texas Hold’em, played for chips instead of money. You get two cards only you can see, and five more go face up in the middle for everyone. Bet big when you have it, bluff when you don’t, and win the pot with the best hand or by making everyone else fold.',

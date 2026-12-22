@@ -1,10 +1,12 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen, Reveal, TvReveal, TvScreen } from './screens';
 
 /** Dominoes: carved bone and ebony on the felt lid of an Italian marquetry casket. */
 export const dominoesUi: GameUi = {
+  helper,
   art: { band: 'vert', field: 'lozengy', glyph: 'domino' },
   about: {
     description:

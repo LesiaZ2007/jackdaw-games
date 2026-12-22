@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
@@ -8,6 +9,7 @@ import { WatchScreen } from './watch';
 
 /** Fandango: a printed puzzle book of sun and moon grids. It uses Jackdaw's lobby. */
 export const fandangoUi: GameUi = {
+  helper,
   art: { band: 'azure', field: 'semee', glyph: 'sunmoon' },
   about: {
     description:

@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
@@ -7,6 +8,7 @@ import { TvScreen, WatchScreen } from './tv';
 
 /** Keystone: letters cut in an arch, and a wall built of the words. It uses Jackdaw's lobby. */
 export const keystoneUi: GameUi = {
+  helper,
   art: { band: 'gules', field: 'semee', glyph: 'arch' },
   about: {
     description:

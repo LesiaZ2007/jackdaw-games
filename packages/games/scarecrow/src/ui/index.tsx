@@ -1,5 +1,6 @@
 'use client';
 
+import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
@@ -7,6 +8,7 @@ import { TvScreen, WatchScreen } from './tv';
 
 /** Hangman: heavy type on rules across a misty field, and the crows. It uses Jackdaw's lobby. */
 export const scarecrowUi: GameUi = {
+  helper,
   art: { band: 'sable', field: 'semee', glyph: 'crow' },
   about: {
     description:

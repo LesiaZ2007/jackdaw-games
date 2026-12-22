@@ -429,7 +429,10 @@
 .ikl-sheet .ikl-pattern {
   /* tall blocks, like the type itself, so the sheet fills whatever room it has */
   --px: min(calc(98cqw / (var(--n) * 1.24)), calc((100cqh - 11.5 * var(--u)) / var(--rows) * 0.95));
-  --py: min(calc((100cqh - 11.5 * var(--u)) / var(--rows) - var(--px) * 0.24), calc(var(--px) * 1.75));
+  --py: min(
+    calc((100cqh - 11.5 * var(--u)) / var(--rows) - var(--px) * 0.24),
+    calc(var(--px) * 1.75)
+  );
 }
 .ikl-sheet footer {
   width: 100%;

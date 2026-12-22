@@ -1,0 +1,173 @@
+/* Nine glazed tiles set in stone grout. Prefixes `iznwall` (the table) and `iznmark`. */
+.iznwall {
+  --lettering: var(--font-body);
+  --ground: #d2e1e1;
+  --type: #153345;
+  --grout: #a9bdbf;
+  --glaze: #e2eae9;
+  --hair: #6f93a0;
+  --cross: #193f67;
+  --ringed: #8f382d;
+  --rim: #153345;
+  --mark: #00645f;
+  --button: #00645f;
+  --button-ink: #f3f8f6;
+}
+.iznwall[data-look='dark'] {
+  --ground: #172d37;
+  --type: #e1eeee;
+  --grout: #0e1f28;
+  --glaze: #234455;
+  --hair: #56808f;
+  --cross: #c2dfed;
+  --ringed: #f3ab94;
+  --dry: #234455;
+  --mark: #8dd7c7;
+  --button: #8dd7c7;
+  --button-ink: #10262d;
+}
+.iznwall .jdduel-stage {
+  padding: 0;
+}
+.iznwall .jdduel-frame {
+  width: min(98cqw, 98cqh);
+  background: var(--grout);
+}
+.iznwall .jdduel-rank,
+.iznwall .jdduel-file {
+  display: none;
+}
+.iznwall-tiles {
+  display: contents;
+}
+.iznwall-tile {
+  --gap: 0.75%;
+  position: absolute;
+  left: calc(var(--c) * 100% / 3 + var(--gap));
+  top: calc(var(--r) * 100% / 3 + var(--gap));
+  width: calc(100% / 3 - 2 * var(--gap));
+  height: calc(100% / 3 - 2 * var(--gap));
+  pointer-events: none;
+}
+/* a fired tile; after dark, the same flowers on a blue glaze */
+.iznwall-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/games/ultimate/tile.webp') center / cover;
+}
+.iznwall[data-look='dark'] .iznwall-tile::before {
+  background: var(--glaze) url('/games/ultimate/flowers.webp') center / cover;
+}
+.iznwall-tile i {
+  position: absolute;
+  inset: 0;
+}
+/* where the next mark may go */
+.iznwall-tile[data-open='true']::after,
+.iznwall-tile[data-sent='true']::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset: -1.4%;
+  border: max(4px, 0.75cqw) solid var(--mark);
+}
+.iznwall-tile[data-sent='true']::after {
+  inset: 2.5%;
+  border: max(4px, 0.8cqw) dotted var(--type);
+}
+.iznwall-tile[data-won]::before {
+  opacity: 0.86;
+}
+.iznwall-rules,
+.iznwall-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.iznwall-rules path {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: max(1.2px, 0.2cqw);
+  vector-effect: non-scaling-stroke;
+}
+.iznwall .jdduel-cell {
+  z-index: 1;
+}
+.iznwall .jdduel-cell[data-trace='to']::after {
+  inset: 9%;
+  border: max(2px, 0.4cqw) solid var(--mark);
+}
+.iznwall .jdduel-travel {
+  animation: none;
+}
+.iznmark {
+  width: 76%;
+  height: 76%;
+  fill: var(--cross);
+}
+.iznmark[data-side='-1'] {
+  fill: var(--ringed);
+}
+.iznmark-dry {
+  fill: none;
+  stroke: var(--dry, #fff);
+  stroke-opacity: 0.3;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.jdduel-mark .iznmark {
+  width: 100%;
+  height: 100%;
+}
+.iznmark-ghost {
+  opacity: 0.62;
+}
+.iznmark-new {
+  animation: iznmark-press 0.28s ease-out;
+}
+@keyframes iznmark-press {
+  from {
+    transform: scale(1.6) rotate(-7deg);
+    opacity: 0;
+  }
+}
+/* A won board: its mark painted large over what was played there */
+.iznmark-claim {
+  position: absolute;
+  z-index: 3;
+  inset: 7%;
+  width: 86%;
+  height: 86%;
+  animation: iznmark-press 0.5s 0.12s ease-out backwards;
+}
+.iznwall-tile[data-won='1'] i,
+.iznwall-tile[data-won='-1'] i {
+  z-index: 2;
+  background: var(--glaze);
+  opacity: 0.8;
+}
+.iznwall-tile[data-won='2'] i {
+  background: var(--grout);
+  opacity: 0.5;
+}
+.iznwall-line {
+  z-index: 4;
+}
+.iznwall-line path {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: 0.085;
+  stroke-dasharray: 1;
+  animation: iznwall-join 0.8s 0.5s ease-in-out backwards;
+}
+@keyframes iznwall-join {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

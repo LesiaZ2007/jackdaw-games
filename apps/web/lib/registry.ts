@@ -3,6 +3,8 @@ import { avalon } from '@jackdaw/game-avalon';
 import { backgammon } from '@jackdaw/game-backgammon';
 import { chess } from '@jackdaw/game-chess';
 import { go } from '@jackdaw/game-go';
+import { mancala } from '@jackdaw/game-mancala';
+import { ultimate } from '@jackdaw/game-ultimate';
 import { reversi } from '@jackdaw/game-reversi';
 import { fourrow } from '@jackdaw/game-fourrow';
 import { battleship } from '@jackdaw/game-battleship';
@@ -47,6 +49,8 @@ export const games: GameRegistry = {
   [chess.meta.id]: chess,
   [go.meta.id]: go,
   [reversi.meta.id]: reversi,
+  [mancala.meta.id]: mancala,
+  [ultimate.meta.id]: ultimate,
   [fourrow.meta.id]: fourrow,
   [battleship.meta.id]: battleship,
   [monopoly.meta.id]: monopoly,

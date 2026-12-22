@@ -151,6 +151,27 @@ export const GLYPHS: Record<string, ReactNode> = {
       <circle cx="45" cy="45" r="8" fill="currentColor" />
     </g>
   ),
+  pits: (
+    <g {...stroke(2.8)}>
+      <rect x="3" y="15" width="58" height="34" rx="8" />
+      <ellipse cx="10.5" cy="32" rx="3.5" ry="10" fill="currentColor" />
+      <ellipse cx="53.5" cy="32" rx="3.5" ry="10" />
+      <circle cx="22" cy="25" r="4" fill="currentColor" />
+      <circle cx="32" cy="25" r="4" />
+      <circle cx="42" cy="25" r="4" fill="currentColor" />
+      <circle cx="22" cy="39" r="4" />
+      <circle cx="32" cy="39" r="4" fill="currentColor" />
+      <circle cx="42" cy="39" r="4" />
+    </g>
+  ),
+  nine: (
+    <g {...stroke(3)}>
+      <path d="M23 5V59M41 5V59M5 23H59M5 41H59" />
+      <path d="M8 8L18 18M18 8L8 18M46 46L56 56M56 46L46 56" />
+      <circle cx="32" cy="32" r="5.5" />
+      <circle cx="51" cy="13" r="5" />
+    </g>
+  ),
   eclipse: (
     <g {...stroke(3)}>
       <circle cx="32" cy="32" r="21" />

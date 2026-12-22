@@ -1,8 +1,11 @@
 .rookery {
   --lettering: var(--ff-fell, 'IM Fell Double Pica'), Georgia, serif;
   --ebony: #291c17;
-  --face: #cfb69a;
-  --tile: #ab533a;
+  --face: #d3c6ac;
+  --tile: #b0705a;
+  --went: #dcc983;
+  --came: #c6a552;
+  --held: #8fa08a;
   --ground: #742f28;
   --type: #fff2dc;
   --button: var(--type);
@@ -13,8 +16,11 @@
   background-size: clamp(80px, 16vmin, 200px) auto;
 }
 .rookery[data-look='dark'] {
-  --face: #ae927e;
-  --tile: #995449;
+  --face: #b3a48c;
+  --tile: #865447;
+  --went: #b5a263;
+  --came: #a08340;
+  --held: #73856f;
   --ground: #28191d;
   --type: #ebddd1;
   --mark: #d79b59;
@@ -63,29 +69,24 @@
 .rookery .jdduel-tools img {
   height: 40px;
 }
+.rookery .jdduel-cell[data-trace][data-trace] {
+  --rim: #361814;
+  background: var(--came);
+}
+.rookery .jdduel-cell[data-trace='from'][data-trace] {
+  background: var(--went);
+}
 .rookery .jdduel-cell[data-trace]::after {
-  inset: 2%;
-  border: solid var(--ebony);
-  border-width: 0 max(2px, 0.48cqw);
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% 28%,
-    88% 28%,
-    88% 72%,
-    100% 72%,
-    100% 100%,
-    0 100%,
-    0 72%,
-    12% 72%,
-    12% 28%,
-    0 28%
-  );
-  box-shadow: inset 0 0 0 max(2px, 0.48cqw) var(--mark);
+  content: none;
+}
+.rookery .jdduel-cell[data-focus='true'][data-focus] {
+  --rim: #361814;
+  background: var(--held);
 }
 .rookery .jdduel-cell[data-focus='true']::after {
-  border: 3px solid var(--mark);
-  clip-path: none;
+  content: '';
+  inset: 0;
+  border: max(2px, 0.4cqw) solid var(--ebony);
 }
 .rookery-mate {
   position: absolute;
@@ -95,13 +96,19 @@
   background: var(--ebony);
   border-bottom: 2px solid var(--mark);
 }
+/* Where a held piece can go, and a ring around anything it can take. */
 .rookery-dot {
   position: absolute;
-  background: var(--mark);
-  border: max(1px, 0.3cqw) solid var(--ebony);
-  width: 30%;
+  width: 28%;
   aspect-ratio: 1;
   border-radius: 50%;
+  background: var(--ebony);
+  opacity: 0.72;
+}
+.rookery-dot.is-take {
+  width: 94%;
+  background: none;
+  border: max(3px, 0.8cqw) solid var(--ebony);
 }
 .rookery-check {
   position: absolute;
@@ -168,4 +175,9 @@
     display: grid;
     grid-template-columns: 2.4em 1fr 1fr;
   }
+}
+/* The lettering's own figures drop below the line, and its 1 reads as a capital I. */
+.rookery :is(.jdduel-rank, .jdduel-file, .jdduel-score, .jdduel-clock b) {
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
 }

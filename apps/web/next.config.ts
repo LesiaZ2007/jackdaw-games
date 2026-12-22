@@ -44,6 +44,7 @@ const config: NextConfig = {
     '@jackdaw/engine',
     '@jackdaw/server',
     '@jackdaw/ui',
+    '@jackdaw/race',
     '@jackdaw/game-rps',
     '@jackdaw/game-risk',
     '@jackdaw/game-avalon',
@@ -66,6 +67,7 @@ const config: NextConfig = {
     '@jackdaw/game-solitaire',
     '@jackdaw/game-cambio',
     '@jackdaw/game-maze',
+    '@jackdaw/game-inkling',
   ],
   // Put metadata in <head> for every client so link previews work.
   htmlLimitedBots: /.*/,

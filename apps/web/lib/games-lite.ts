@@ -21,6 +21,7 @@ import { meta as uno } from '@jackdaw/game-uno/meta';
 import { meta as wavelength } from '@jackdaw/game-wavelength/meta';
 import { meta as wordhoard } from '@jackdaw/game-wordhoard/meta';
 import { meta as zap } from '@jackdaw/game-zap/meta';
+import { meta as inkling } from '@jackdaw/game-inkling/meta';
 import type { Field, GameArt, Heraldic } from '@jackdaw/ui';
 
 /**
@@ -151,6 +152,7 @@ const BOXES: [GameMeta, Field, string][] = [
   [wavelength, 'bendy', 'dial'],
   [wordhoard, 'semee', 'tiles'],
   [zap, 'bendy', 'bolt'],
+  [inkling, 'semee', 'letter'],
 ];
 
 /** Every playable game's box, by kind and then by name: the order of the full catalog. */

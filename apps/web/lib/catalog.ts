@@ -21,6 +21,7 @@ import { fandangoUi } from '@jackdaw/game-fandango/ui';
 import { fictionaryUi } from '@jackdaw/game-fictionary/ui';
 import { solitaireUi } from '@jackdaw/game-solitaire/ui';
 import { mazeUi } from '@jackdaw/game-maze/ui';
+import { inklingUi } from '@jackdaw/game-inkling/ui';
 import type { GameAbout, GameArt, GameUi } from '@jackdaw/ui';
 import { boxArt, kindOrder } from './games-lite';
 import { games } from './registry';
@@ -67,6 +68,7 @@ export const gameUis: Record<string, GameUi> = {
   fictionary: fictionaryUi,
   solitaire: solitaireUi,
   maze: mazeUi,
+  inkling: inklingUi,
 };
 
 export { CATEGORY_LABEL, COMPLEXITY_LABEL, KINDS, unfitReason, type Kind } from './games-lite';

@@ -39,6 +39,7 @@
     "@jackdaw/game-wavelength": "workspace:*",
     "@jackdaw/game-wordhoard": "workspace:*",
     "@jackdaw/game-zap": "workspace:*",
+    "@jackdaw/game-inkling": "workspace:*",
     "@jackdaw/server": "workspace:*",
     "@jackdaw/ui": "workspace:*",
     "next": "16.4.6",

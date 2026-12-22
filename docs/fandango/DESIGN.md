@@ -76,8 +76,8 @@ following the site's choice (`data-look`). Light pairs cool pearl surround (`#DB
 (`#933E30`). Dark pairs deep slate-indigo surround (`#232337`), pale ink (`#EAE8F1`), slate paper
 (`#38384A`), ivory marks (`#F6F2E9`), and terracotta accent (`#E9A48C`).
 
-The solar rosette (`/games/fandango/sun.webp`) and flowered silver crescent
-(`/games/fandango/moon.webp`) sit centered at 78% of cell height inside a muted Persian illuminated
+The marks are the game's original woodcut sun (gold, twelve rays) and blue crescent with three
+stars, outlined in ink, drawn as SVG in `board.tsx`. They sit centered at 78% of cell height inside a muted Persian illuminated
 border of repeating rosette-and-leaf ornament in navy, madder, muted gold and cream with corner
 pieces (at most 12 px on phones, narrower on the sky track). Fixed clues sit on slightly recessed
 stock with a diamond corner tack. Equals and crosses rest on clear rectangular bridges between

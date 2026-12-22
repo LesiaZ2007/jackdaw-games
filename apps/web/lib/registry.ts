@@ -31,6 +31,8 @@ import { maze } from '@jackdaw/game-maze';
 import { inkling } from '@jackdaw/game-inkling';
 import { fours } from '@jackdaw/game-fours';
 import { scarecrow } from '@jackdaw/game-scarecrow';
+import { soundings } from '@jackdaw/game-soundings';
+import { whereabouts } from '@jackdaw/game-whereabouts';
 
 /**
  * The one place games are registered. The room runtime runs these modules, and the catalog
@@ -70,4 +72,6 @@ export const games: GameRegistry = {
   [inkling.meta.id]: inkling,
   [fours.meta.id]: fours,
   [scarecrow.meta.id]: scarecrow,
+  [soundings.meta.id]: soundings,
+  [whereabouts.meta.id]: whereabouts,
 };

@@ -56,6 +56,20 @@ test('Inkling prints a guess from the keys and the keyboard, and refuses a non-w
   await expect(page.locator('.is-set')).toHaveCount(4);
 });
 
+test('Scarecrow fills in letters and brings crows, from the keys and the keyboard', async ({
+  page,
+}) => {
+  await open(page, 'Scarecrow');
+  await expect(page.getByLabel('0 of 7 crows')).toBeVisible();
+  await fits(page, '.scw-key, .scw-place', SIZES);
+  await page.keyboard.type('e');
+  await expect(page.getByRole('button', { name: /^e, (not )?in it$/ })).toBeDisabled();
+  await page.getByRole('button', { name: 'q', exact: true }).click();
+  // No more than one or two phrases have a Q, so a crow has all but surely landed.
+  await expect(page.getByRole('button', { name: /^q, (not )?in it$/ })).toBeDisabled();
+  await expect(page.locator('.scw-fence .scw-crow, .scw-letter').first()).toBeVisible();
+});
+
 test('Four of a Kind picks, shuffles and counts a wrong four', async ({ page }) => {
   await open(page, 'Four of a Kind');
   const blocks = page.locator('.fok-block');

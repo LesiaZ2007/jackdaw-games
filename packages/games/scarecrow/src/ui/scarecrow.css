@@ -102,11 +102,12 @@
 
 /* ── The phrase ────────────────────────────────────────────────────────── */
 .scw-phrase {
+  /* long words get tall, narrow type, as a poster would set them */
   --col: min(calc(100cqw / var(--wide)), calc(100cqh / var(--lines) / 1.42), 150px);
-  --h: calc(var(--col) * 0.92);
+  --h: min(calc(var(--col) * 1.5), calc(100cqh / var(--lines) / 1.5), 170px);
   --w: calc(var(--col) * 0.84);
   display: grid;
-  gap: calc(var(--col) * 0.26);
+  gap: calc(var(--h) * 0.24);
 }
 .scw-line {
   display: flex;
@@ -119,7 +120,7 @@
 .scw-place {
   position: relative;
   width: var(--col);
-  height: calc(var(--col) * 1.14);
+  height: calc(var(--h) + var(--col) * 0.22);
   display: grid;
   justify-items: center;
   align-items: start;
@@ -144,7 +145,7 @@
 }
 /* Lost: a crow comes down on every place that was never filled */
 .scw-place > .scw-crow {
-  --crow: calc(var(--col) * 1.16);
+  --crow: max(calc(var(--col) * 1.2), calc(var(--h) * 0.92));
   position: absolute;
   bottom: calc(var(--col) * -0.02);
   z-index: 1;
@@ -164,7 +165,7 @@
 
 /* ── The fence ─────────────────────────────────────────────────────────── */
 .scw-fence {
-  --crow: min(12.4cqw, 11cqh, 92px);
+  --crow: min(17cqw, 13.5cqh, 116px);
   position: relative;
   display: flex;
   justify-content: space-evenly;
@@ -182,8 +183,9 @@
   background: var(--scw-ink);
 }
 .scw-fence > span {
-  width: var(--crow);
+  width: 0;
   display: grid;
+  justify-content: center;
   align-items: end;
   margin-bottom: 1px;
 }
@@ -361,7 +363,7 @@
   display: grid;
 }
 .scw-field__phrase {
-  --s: min(calc(3.4 * var(--u)), 5.2cqw, 13cqh);
+  --s: min(calc(92cqw / var(--wide) / 1.18), calc(44cqh / var(--lines) / 1.7), calc(9 * var(--u)));
   display: grid;
   align-content: center;
   justify-items: start;
@@ -390,7 +392,7 @@
   animation: scw-stand 360ms cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
 }
 .scw-field .scw-fence {
-  --crow: min(11cqw, 27cqh);
+  --crow: min(15cqw, 32cqh);
 }
 .scw-watch {
   --u: 5px;
@@ -424,6 +426,10 @@
   margin-left: auto;
   font: 800 calc(9 * var(--u)) / 0.86 var(--font-plaque);
   font-variant-numeric: tabular-nums;
+}
+.scw-reveal .scw-phrase,
+.scw-title {
+  --h: calc(var(--col) * 0.92);
 }
 .scw-title {
   --col: calc(9.4 * var(--u));

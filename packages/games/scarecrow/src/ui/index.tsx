@@ -33,7 +33,7 @@ export const scarecrowUi: GameUi = {
     },
   },
   fit: true,
-  fullBleed: true,
+  edge: true,
   PlayerScreen,
   TvScreen,
   WatchScreen,

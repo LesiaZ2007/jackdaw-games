@@ -41,7 +41,10 @@ function Fields({
         const { filled, crows } = t.progress[id]!;
         const done = finished(t.run, id);
         const entry = done ? t.run.done[id]!.at(-1) : undefined;
-        const lines = breakLines(filled.map((w) => w.length));
+        const lines = breakLines(
+          filled.map((w) => w.length),
+          8,
+        );
         return (
           <article key={id} className="scw-field">
             <header>
@@ -59,7 +62,17 @@ function Fields({
               </span>
               <strong>{pointsOf(t.run, id)}</strong>
             </header>
-            <div className="scw-field__phrase">
+            <div
+              className="scw-field__phrase"
+              style={
+                {
+                  '--lines': lines.length,
+                  '--wide': Math.max(
+                    ...lines.map((l) => l.reduce((n, w) => n + filled[w]!.length + 0.85, 0)),
+                  ),
+                } as CSSProperties
+              }
+            >
               {lines.map((line, l) => (
                 <div key={l}>
                   {line.map((w) => (

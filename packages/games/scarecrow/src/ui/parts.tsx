@@ -73,8 +73,11 @@ export function Phrase({
   );
 }
 
-/** Splits word lengths into the lines that let the letters be largest on a tall screen. */
-export function breakLines(lengths: number[]): number[][] {
+/**
+ * Splits word lengths into the lines that let the letters be largest. `line` is how many letters
+ * wide a space as tall as one line would be: a phone's is about square, a row on the TV is wide.
+ */
+export function breakLines(lengths: number[], line = 1.9): number[][] {
   const total = lengths.reduce((n, x) => n + x, 0);
   let best: number[][] = [lengths.map((_, i) => i)];
   let score = Infinity;
@@ -92,8 +95,7 @@ export function breakLines(lengths: number[]): number[][] {
     const width = Math.max(
       ...lines.map((l) => l.reduce((s, i) => s + lengths[i]!, 0) + (l.length - 1) * 0.6),
     );
-    // A line of type is about 1.5 letters tall, and the space for it is about as wide as it is tall.
-    const size = Math.max(width, lines.length * 1.9);
+    const size = Math.max(width, lines.length * line);
     if (size < score) {
       score = size;
       best = lines;

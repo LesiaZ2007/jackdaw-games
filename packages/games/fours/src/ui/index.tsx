@@ -29,7 +29,7 @@ export const foursUi: GameUi = {
     },
   },
   fit: true,
-  fullBleed: true,
+  edge: true,
   PlayerScreen,
   TvScreen,
   WatchScreen,

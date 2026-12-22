@@ -22,6 +22,7 @@ import { solitaire } from '@jackdaw/game-solitaire';
 import { cambio } from '@jackdaw/game-cambio';
 import { maze } from '@jackdaw/game-maze';
 import { inkling } from '@jackdaw/game-inkling';
+import { fours } from '@jackdaw/game-fours';
 
 /**
  * The one place games are registered. The room runtime runs these modules, and the catalog
@@ -52,4 +53,5 @@ export const games: GameRegistry = {
   [cambio.meta.id]: cambio,
   [maze.meta.id]: maze,
   [inkling.meta.id]: inkling,
+  [fours.meta.id]: fours,
 };

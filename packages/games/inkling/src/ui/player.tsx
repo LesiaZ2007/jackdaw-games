@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { clockMs, useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
+import { clockMs, Ruler, useMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import { finished, pointsOf, ranking, tookOf } from '@jackdaw/race';
-import { LastCall, Lanes, place, useTick } from '@jackdaw/race/ui';
+import { LastCall, Lanes, LaterVerdict, place, useTick } from '@jackdaw/race/ui';
 import { letterMarks } from '../marks';
 import type { InklingAction, InklingPlayerView } from '../rules';
 import { Pattern, Proof } from './proof';
@@ -106,23 +106,22 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   return (
     <div className="ikl ikl--phone">
-      <header className="ikl-head">
-        <p className="ikl-head__title">
-          {doneAll
-            ? solo
-              ? 'All printed'
-              : `${place(mine)} place`
-            : v.run.count > 1
-              ? `Word ${v.board + 1} of ${v.run.count}`
-              : 'Find the word'}
-        </p>
-        <LastCall run={v.run} me={v.me} now={now} />
-        <span className="ikl-clock">
-          {clockMs(doneAll ? tookOf(v.run, v.me) : now() - v.since)}
-        </span>
-      </header>
-
       <div className={`ikl-main${solo ? ' is-solo' : ''}`}>
+        <Ruler
+          className="ikl-ruler"
+          left={
+            doneAll
+              ? solo
+                ? 'All printed'
+                : `${place(mine)} place`
+              : v.run.count > 1
+                ? `Word ${v.board + 1} of ${v.run.count}`
+                : `Proof ${Math.min(v.guesses.length + 1, v.tries)} of ${v.tries}`
+          }
+          right={clockMs(doneAll ? tookOf(v.run, v.me) : now() - v.since)}
+        >
+          {v.run.closesAt !== null ? <LastCall run={v.run} me={v.me} now={now} /> : undefined}
+        </Ruler>
         <div className="ikl-stage">
           <Proof
             key={showLast ? v.board - 1 : v.board}
@@ -179,7 +178,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       </div>
 
       {freshBoard !== null && freshBoard > 0 && last && (
-        <VerdictMoment
+        <LaterVerdict
           key={freshBoard}
           outcome={won ? 'win' : 'loss'}
           title={last.answer.toUpperCase()}
@@ -188,6 +187,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               ? `${last.guesses.length === 1 ? 'First try' : `Found in ${last.guesses.length}`}. ${pointsOf(v.run, v.me)} points so far.`
               : 'That was the word.'
           }
+          after={won ? 900 : 1300}
           ms={2600}
           onDone={dismiss}
         />

@@ -22,6 +22,7 @@ import { meta as wavelength } from '@jackdaw/game-wavelength/meta';
 import { meta as wordhoard } from '@jackdaw/game-wordhoard/meta';
 import { meta as zap } from '@jackdaw/game-zap/meta';
 import { meta as inkling } from '@jackdaw/game-inkling/meta';
+import { meta as fours } from '@jackdaw/game-fours/meta';
 import type { Field, GameArt, Heraldic } from '@jackdaw/ui';
 
 /**
@@ -153,6 +154,7 @@ const BOXES: [GameMeta, Field, string][] = [
   [wordhoard, 'semee', 'tiles'],
   [zap, 'bendy', 'bolt'],
   [inkling, 'semee', 'letter'],
+  [fours, 'checky', 'drawers'],
 ];
 
 /** Every playable game's box, by kind and then by name: the order of the full catalog. */

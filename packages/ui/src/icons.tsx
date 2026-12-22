@@ -202,6 +202,13 @@ export const GLYPHS: Record<string, ReactNode> = {
       <path d="M20 36l8-20 8 20M23 29h10" />
     </g>
   ),
+  /** A chest of four drawers, one pulled out (Four of a Kind). */
+  drawers: (
+    <g {...stroke(3.4)}>
+      <path d="M10 8h44v44H10zM10 30h44M32 8v22M14 52v5M50 52v5" />
+      <path d="M36 33h14v13H36zM18 38h8M18 19h6M40 19h6M40 40h6" />
+    </g>
+  ),
   /** A quill pen writing a line, its feather cut in barbs (Fictionary). */
   quill: (
     <g {...stroke(3.4)}>

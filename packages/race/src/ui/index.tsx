@@ -2,7 +2,15 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Reaction } from '@jackdaw/engine';
-import { clockMs, PlayerReaction, Token, useCountdown, type ScreenPlayer } from '@jackdaw/ui';
+import {
+  clockMs,
+  PlayerReaction,
+  Token,
+  useCountdown,
+  VerdictMoment,
+  type ScreenPlayer,
+} from '@jackdaw/ui';
+import type { ComponentProps } from 'react';
 import { boardOf, finished, pointsOf, ranking, sinceOf, tookOf, type Run } from '../index';
 import './race.css';
 
@@ -123,4 +131,17 @@ export function LastCall({ run, me, now }: { run: Run; me?: string; now: () => n
 /** How many columns of cards suit this many players on a wide screen. */
 export function columnsFor(n: number): number {
   return n <= 1 ? 1 : n <= 2 ? 2 : n <= 3 ? 3 : n <= 4 ? 4 : n <= 6 ? 3 : n <= 8 ? 4 : 5;
+}
+
+/** A verdict that waits for the board to finish moving before it covers it. */
+export function LaterVerdict({
+  after,
+  ...verdict
+}: { after: number } & ComponentProps<typeof VerdictMoment>) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), after);
+    return () => clearTimeout(t);
+  }, [after]);
+  return ready ? <VerdictMoment {...verdict} /> : null;
 }

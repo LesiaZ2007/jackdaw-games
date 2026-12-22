@@ -64,7 +64,7 @@ it('bots finish a game among themselves without filling their own ground', () =>
     let s = start(),
       n = 0;
     while (!s.rounds.length && n++ < 400) {
-      const id = go.waitingOn(s)[0]!;
+      const id = go.waitingOn!(s)[0]!;
       const a = go.bot!({ playerId: id, view: go.getPlayerView(s, id), rng, level } as never)!;
       s = act(s, a as never, id);
     }

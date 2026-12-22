@@ -217,6 +217,9 @@ button.gfsh-seat:not(:disabled) {
   white-space: nowrap;
 }
 .gfsh-seat__counts {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 11px;
   color: var(--gf-text-2);
 }
@@ -469,72 +472,6 @@ button.gfsh-card:not(:disabled) {
   width: 100%;
 }
 
-/* ── Books (gyotaku print + red hanko seal) ─────────────────────────── */
-.gfsh-book {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  border: 1px solid var(--gf-rule);
-  border-radius: 1px;
-  background: var(--gf-card);
-  overflow: hidden;
-}
-.gfsh-book--sm {
-  width: 34px;
-  height: 24px;
-}
-.gfsh-book--md {
-  width: 68px;
-  height: 48px;
-}
-.gfsh-book--lg {
-  width: 104px;
-  height: 74px;
-}
-.gfsh-book img {
-  width: 90%;
-  height: 84%;
-  object-fit: contain;
-  display: block;
-}
-.gfsh-book__rank {
-  position: absolute;
-  left: 2px;
-  top: 1px;
-  color: var(--gf-card-ink);
-  font: 800 9px/1 var(--font-body);
-}
-.gfsh-book--md .gfsh-book__rank {
-  font-size: 13px;
-  left: 4px;
-  top: 3px;
-}
-.gfsh-book--lg .gfsh-book__rank {
-  font-size: 18px;
-  left: 6px;
-  top: 4px;
-}
-.gfsh-book__seal {
-  position: absolute;
-  right: 2px;
-  bottom: 2px;
-  width: 5px;
-  height: 5px;
-  background: var(--gf-seal);
-}
-.gfsh-book--md .gfsh-book__seal {
-  width: 8px;
-  height: 8px;
-  right: 4px;
-  bottom: 4px;
-}
-.gfsh-book--lg .gfsh-book__seal {
-  width: 11px;
-  height: 11px;
-  right: 5px;
-  bottom: 5px;
-}
-
 /* ── Action button ──────────────────────────────────────────────────── */
 .gfsh-ask {
   appearance: none;
@@ -575,8 +512,14 @@ button.gfsh-card:not(:disabled) {
     gap: 4px;
   }
   .gfsh-seat {
-    padding: 4px 5px;
+    padding: 4px;
     gap: 2px;
+  }
+  .gfsh-seat__top {
+    gap: 3px;
+  }
+  .gfsh-seat__name {
+    font-size: 12px;
   }
   .gfsh-hand {
     min-height: 64px;
@@ -590,6 +533,17 @@ button.gfsh-card:not(:disabled) {
   .gfsh-ask {
     height: 40px;
     font-size: 14px;
+  }
+}
+
+@container game (max-width: 359px) {
+  .gfsh-seat__counts b {
+    padding: 0 0.35em;
+    background: var(--gf-seal);
+    color: #f6efe8;
+  }
+  .gfsh-seat__counts b span {
+    display: none;
   }
 }
 
@@ -741,41 +695,48 @@ button.gfsh-card:not(:disabled) {
 
 /* ── Reveal ─────────────────────────────────────────────────────────── */
 .gfsh-reveal {
+  container-type: inline-size;
   display: grid;
   gap: 10px;
-  padding: 10px;
-  background: var(--gf-ground);
 }
-.gfsh-reveal__row {
-  display: grid;
-  gap: 6px;
-  padding: 8px;
-  border: 1px solid var(--gf-rule);
-  background: var(--gf-surface);
+.gfsh-reveal .gfsh-sheet {
+  grid-auto-rows: 84px;
+  grid-template-rows: none;
 }
-.gfsh-reveal__row header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-}
-.gfsh-reveal__row header span {
-  margin-left: auto;
-  font-weight: 700;
-  color: var(--gf-text-2);
-}
-.gfsh-reveal__prints {
+.gfsh-tally {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 15px;
+}
+.gfsh-tally li {
+  display: flex;
+  align-items: center;
   gap: 6px;
+}
+.gfsh-tally b {
+  color: var(--gf-seal-text);
+}
+@container (min-width: 560px) {
+  .gfsh-reveal .gfsh-sheet {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-rows: 112px;
+  }
 }
 .gfsh-reveal--tv {
   --u: var(--vh, 1vh);
   gap: calc(1.4 * var(--u));
-  padding: calc(1.6 * var(--u));
 }
-.gfsh-reveal--tv .gfsh-reveal__row header {
+.gfsh-reveal--tv .gfsh-tally {
+  gap: calc(1 * var(--u)) calc(3 * var(--u));
   font-size: calc(2.6 * var(--u));
+}
+.gfsh-reveal--tv .gfsh-sheet {
+  grid-auto-rows: calc(13 * var(--u));
+  --gf-rank: calc(2.4 * var(--u));
 }
 
 @keyframes gfsh-print {

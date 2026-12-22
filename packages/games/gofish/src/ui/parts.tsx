@@ -79,25 +79,6 @@ export function CardFace({
   );
 }
 
-/** A finished book: the fish species printed in indigo ink with a tiny square red seal. */
-export function BookStamp({ rank, size = 'sm' }: { rank: Rank; size?: 'sm' | 'md' | 'lg' }) {
-  const fish = FISH_BY_RANK[rank];
-  return (
-    <span
-      className={`gfsh-book gfsh-book--${size}`}
-      title={`${fish.name} (${rankPlural(rank)})`}
-      role="img"
-      aria-label={`Book of ${fish.name} (${rankPlural(rank)})`}
-    >
-      <img src={fishImage(rank)} alt="" draggable={false} />
-      <b className="gfsh-book__rank" aria-hidden="true">
-        {rankFace(rank)}
-      </b>
-      <i className="gfsh-book__seal" aria-hidden="true" />
-    </span>
-  );
-}
-
 const few = ['no', 'one', 'two', 'three'];
 
 /** Human-readable summary line for a public ask event. */
@@ -156,7 +137,8 @@ export function SeatCard({
             {count} {count === 1 ? 'card' : 'cards'}
             {books.length > 0 && (
               <b>
-                {books.length} {books.length === 1 ? 'book' : 'books'}
+                {books.length}
+                <span> {books.length === 1 ? 'book' : 'books'}</span>
               </b>
             )}
           </span>
@@ -233,7 +215,9 @@ export function PrintSheet({
   asking,
   tv,
 }: {
-  v: GoFishTableView;
+  /** The table, or the finished game (which has no pond). */
+  v: Pick<GoFishTableView, 'ids' | 'books'> &
+    Partial<Pick<GoFishTableView, 'pondCount' | 'lastEvent'>>;
   players: ScreenPlayer[];
   /** The rank picked in this player's hand, shown a little darker on the sheet. */
   asking?: Rank | null;
@@ -262,7 +246,7 @@ export function PrintSheet({
           </li>
         );
       })}
-      <Pond count={v.pondCount} lastEvent={v.lastEvent} />
+      {v.pondCount !== undefined && <Pond count={v.pondCount} lastEvent={v.lastEvent ?? null} />}
     </ul>
   );
 }

@@ -11,7 +11,7 @@ import {
   type GoFishTableView,
 } from '../rules';
 import type { Rank } from '../types';
-import { askSummary, BookStamp, CardFace, nameOf, PrintSheet, SeatCard } from './parts';
+import { askSummary, CardFace, nameOf, PrintSheet, SeatCard } from './parts';
 import './gofish.css';
 
 function BookMoment({
@@ -277,28 +277,19 @@ function BooksGallery({
   const order = [...rv.ids].sort((a, b) => (rv.books[b]?.length ?? 0) - (rv.books[a]?.length ?? 0));
   return (
     <div className={`gfsh gfsh-reveal${tv ? ' gfsh-reveal--tv' : ''}`}>
-      {order.map((id) => {
-        const p = players.find((x) => x.id === id);
-        const books = rv.books[id] ?? [];
-        return (
-          <section key={id} className="gfsh-reveal__row">
-            <header>
-              {p && <Token avatar={p.avatar} size={tv ? 44 : 26} />}
-              <b>{p?.name ?? 'Someone'}</b>
-              <span>
-                {books.length} {books.length === 1 ? 'book' : 'books'}
-              </span>
-            </header>
-            <div className="gfsh-reveal__prints">
-              {books.length > 0 ? (
-                books.map((r) => <BookStamp key={r} rank={r} size={tv ? 'lg' : 'md'} />)
-              ) : (
-                <span className="gfsh-seat__nobooks">No books printed</span>
-              )}
-            </div>
-          </section>
-        );
-      })}
+      <ul className="gfsh-tally" aria-label="Books printed">
+        {order.map((id) => {
+          const p = players.find((x) => x.id === id);
+          return (
+            <li key={id}>
+              {p && <Token avatar={p.avatar} size={tv ? 44 : 24} />}
+              <span>{p?.name ?? 'Someone'}</span>
+              <b>{rv.books[id]?.length ?? 0}</b>
+            </li>
+          );
+        })}
+      </ul>
+      <PrintSheet v={rv} players={players} tv={tv} />
     </div>
   );
 }

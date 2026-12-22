@@ -5,7 +5,8 @@
  */
 .wha {
   --wha-sea: #a9cdd8;
-  --wha-shoal: #c6dfe4;
+  --wha-shoal: #97bfcc;
+  --wha-coast: #2b4a58;
   --wha-land: #e6dcc0;
   --wha-ink: #15303f;
   --wha-paper: #e9f0ec;
@@ -25,8 +26,9 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .wha {
     --wha-sea: #1b3d55;
-    --wha-shoal: #2c5570;
-    --wha-land: #5f7a70;
+    --wha-shoal: #15334a;
+    --wha-coast: #0b1c2a;
+    --wha-land: #6d8a7d;
     --wha-ink: #f0ead8;
     --wha-paper: #101d2e;
     --wha-mark: #ffab8d;
@@ -38,8 +40,9 @@
 }
 :root[data-theme='dark'] .wha {
   --wha-sea: #1b3d55;
-  --wha-shoal: #2c5570;
-  --wha-land: #5f7a70;
+  --wha-shoal: #15334a;
+  --wha-coast: #0b1c2a;
+  --wha-land: #6d8a7d;
   --wha-ink: #f0ead8;
   --wha-paper: #101d2e;
   --wha-mark: #ffab8d;
@@ -89,6 +92,8 @@
 }
 .wha-land {
   fill: var(--wha-land);
+  stroke: var(--wha-coast);
+  stroke-linejoin: round;
 }
 .wha-shoal {
   fill: none;
@@ -146,7 +151,7 @@
 }
 .wha-border {
   fill: none;
-  stroke: var(--wha-sea);
+  stroke: color-mix(in srgb, var(--wha-coast) 42%, var(--wha-land));
 }
 .wha-zoom {
   position: absolute;
@@ -357,7 +362,7 @@
 .wha-name {
   --h: min(calc(172cqw / var(--len)), 62px, calc(92px / var(--lines)));
   display: block;
-  font: 400 var(--h) / 0.98 var(--wha-face);
+  font: 400 var(--h) / 1.1 var(--wha-face);
 }
 .wha-name span {
   display: block;

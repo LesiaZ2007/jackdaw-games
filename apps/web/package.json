@@ -44,6 +44,7 @@
     "@jackdaw/game-zap": "workspace:*",
     "@jackdaw/game-inkling": "workspace:*",
     "@jackdaw/game-fours": "workspace:*",
+    "@jackdaw/game-scarecrow": "workspace:*",
     "@jackdaw/server": "workspace:*",
     "@jackdaw/ui": "workspace:*",
     "next": "16.4.6",

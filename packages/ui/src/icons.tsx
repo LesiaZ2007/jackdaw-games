@@ -202,6 +202,13 @@ export const GLYPHS: Record<string, ReactNode> = {
       <path d="M20 36l8-20 8 20M23 29h10" />
     </g>
   ),
+  /** A crow on a wire (Scarecrow). */
+  crow: (
+    <g {...stroke(3.4)}>
+      <path d="M8 18l10-3c2-5 11-6 14 1 2 6 8 9 14 15l9 11-13-4c-8 3-17 1-20-6-2-5-2-9-4-13z" />
+      <path d="M29 39l-3 13M36 40l1 12M6 53h52M23 17h.1" />
+    </g>
+  ),
   /** A chest of four drawers, one pulled out (Four of a Kind). */
   drawers: (
     <g {...stroke(3.4)}>

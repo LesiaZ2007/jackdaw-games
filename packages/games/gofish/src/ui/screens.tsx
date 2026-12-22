@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Token, useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import { FISH_BY_RANK, rankPlural } from '../fish';
 import {
@@ -11,7 +11,7 @@ import {
   type GoFishTableView,
 } from '../rules';
 import type { Rank } from '../types';
-import { askSummary, BookStamp, CardFace, nameOf, Pond, SeatCard } from './parts';
+import { askSummary, BookStamp, CardFace, nameOf, PrintSheet, SeatCard } from './parts';
 import './gofish.css';
 
 function BookMoment({
@@ -46,6 +46,13 @@ function BookMoment({
   );
 }
 
+/** How many card widths a row of the hand takes: cards of one rank overlap, and big hands wrap. */
+const units = (hand: readonly string[]) => {
+  const groups = new Set(hand.map((c) => c[0])).size;
+  const wide = groups + (hand.length - groups) * 0.42;
+  return Math.max(4, wide > 7 ? wide / 2 + 0.8 : wide);
+};
+
 export const PlayerScreen: GameUi['PlayerScreen'] = ({
   view,
   me,
@@ -58,7 +65,6 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const others = v.ids.filter((id) => id !== me);
   const myTurn = !v.over && v.turn === me;
   const activeTargets = others.filter((id) => (v.counts[id] ?? 0) > 0);
-  const myBooks = v.books[me] ?? [];
   const totalBooks = Object.values(v.books).reduce((n, list) => n + list.length, 0);
 
   const [pickedRank, setPickedRank] = useState<Rank | null>(null);
@@ -92,13 +98,12 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     setBusy(false);
   };
 
-  const recentLog = v.log.slice(-3).reverse();
   const statusLine = v.over
     ? 'All 13 books printed.'
     : v.lastEvent
       ? askSummary(v.lastEvent, players, me)
       : myTurn
-        ? 'Your turn — tap a card and a player.'
+        ? 'Your turn. Pick a card and a player.'
         : `Waiting for ${nameOf(players, v.turn, me)}.`;
 
   const actionLabel = !myTurn
@@ -109,7 +114,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         ? 'Pick a player to ask'
         : validTarget
           ? 'Pick a card in your hand'
-          : 'Pick a card & player';
+          : 'Pick a card and a player';
 
   return (
     <div className="gfsh gfsh--play">
@@ -143,30 +148,16 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           ))}
         </div>
 
-        <div className="gfsh-center">
-          <Pond count={v.pondCount} lastEvent={v.lastEvent} />
-          {recentLog.length > 0 && (
-            <ol className="gfsh-log" aria-label="Recent asks">
-              {recentLog.map((e) => (
-                <li key={e.seq} className={e.got > 0 ? 'is-hit' : e.fishedMatch ? 'is-hook' : ''}>
-                  {askSummary(e, players, me)}
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
+        <PrintSheet v={v} players={players} asking={validRank} />
       </section>
 
       <section className="gfsh-dock" aria-label="Your hand">
-        {myBooks.length > 0 && (
-          <div className="gfsh-mybooks" aria-label={`Your ${myBooks.length} books`}>
-            {myBooks.map((r) => (
-              <BookStamp key={r} rank={r} size="sm" />
-            ))}
-          </div>
-        )}
-
-        <div className="gfsh-hand" role="group" aria-label="Your cards">
+        <div
+          className="gfsh-hand"
+          role="group"
+          aria-label="Your cards"
+          style={{ '--units': units(v.hand) } as CSSProperties}
+        >
           {v.hand.length > 0 ? (
             v.hand.map((c, i) => {
               const r = c[0] as Rank;
@@ -174,7 +165,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                 <CardFace
                   key={c}
                   card={c}
-                  i={i}
+                  follows={i > 0 && v.hand[i - 1]![0] === r}
                   selected={myTurn && validRank === r}
                   disabled={!myTurn || busy}
                   onClick={() => setPickedRank((prev) => (prev === r ? null : r))}
@@ -220,7 +211,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, ...props })
           ))}
         </div>
 
-        <Pond count={v.pondCount} lastEvent={v.lastEvent} tv />
+        <PrintSheet v={v} players={players} tv />
       </div>
 
       <aside className="gfsh-tv__side">
@@ -251,7 +242,6 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
   const v = tableView as GoFishTableView;
   const ps = players as ScreenPlayer[];
   const totalBooks = Object.values(v.books).reduce((n, list) => n + list.length, 0);
-  const recentLog = v.log.slice(-3).reverse();
 
   return (
     <div className="gfsh gfsh-watch">
@@ -269,16 +259,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
             <SeatCard key={id} v={v} id={id} players={ps} reactions={reactions} />
           ))}
         </div>
-        <div className="gfsh-center">
-          <Pond count={v.pondCount} lastEvent={v.lastEvent} />
-          {recentLog.length > 0 && (
-            <ol className="gfsh-log">
-              {recentLog.map((e) => (
-                <li key={e.seq}>{askSummary(e, ps)}</li>
-              ))}
-            </ol>
-          )}
-        </div>
+        <PrintSheet v={v} players={ps} />
       </section>
     </div>
   );

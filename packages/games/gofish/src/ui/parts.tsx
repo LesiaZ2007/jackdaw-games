@@ -1,10 +1,9 @@
 'use client';
 
-import { face, label, marks, suit, type Code } from '@jackdaw/cards';
+import { face, label, marks, ranks, suit, type Code } from '@jackdaw/cards';
 import { Pip } from '@jackdaw/cards/ui';
 import type { Reaction } from '@jackdaw/engine';
 import { PlayerReaction, Token, type ScreenPlayer } from '@jackdaw/ui';
-import type { CSSProperties } from 'react';
 import { FISH_BY_RANK, fishImage, rankFace, rankPlural } from '../fish';
 import type { AskEvent, GoFishTableView } from '../rules';
 import type { Rank } from '../types';
@@ -22,14 +21,15 @@ export function CardFace({
   disabled,
   onClick,
   ariaLabel,
-  i = 0,
+  follows,
 }: {
   card: Code;
   selected?: boolean;
   disabled?: boolean;
   onClick?: () => void;
   ariaLabel?: string;
-  i?: number;
+  /** Tucked behind the card before it, which has the same rank. */
+  follows?: boolean;
 }) {
   const rank = card[0] as Rank;
   const s = suit(card);
@@ -58,8 +58,7 @@ export function CardFace({
     return (
       <button
         type="button"
-        className={`gfsh-card${isRed ? ' is-red' : ''}${selected ? ' is-picked' : ''}`}
-        style={{ '--i': i } as CSSProperties}
+        className={`gfsh-card${follows ? ' is-tucked' : ''}${isRed ? ' is-red' : ''}${selected ? ' is-picked' : ''}`}
         disabled={disabled}
         aria-pressed={selected}
         aria-label={ariaLabel ?? `${label(card)}, ${fish.name}`}
@@ -72,7 +71,6 @@ export function CardFace({
   return (
     <span
       className={`gfsh-card${isRed ? ' is-red' : ''}`}
-      style={{ '--i': i } as CSSProperties}
       role="img"
       aria-label={`${label(card)}, ${fish.name}`}
     >
@@ -100,26 +98,21 @@ export function BookStamp({ rank, size = 'sm' }: { rank: Rank; size?: 'sm' | 'md
   );
 }
 
+const few = ['no', 'one', 'two', 'three'];
+
 /** Human-readable summary line for a public ask event. */
 export function askSummary(e: AskEvent, players: ScreenPlayer[], me?: string): string {
   const asker = nameOf(players, e.asker, me);
-  const target = nameOf(players, e.target, me);
+  const target = e.target === me ? 'you' : nameOf(players, e.target);
   const want = rankPlural(e.rank);
-  const fish = FISH_BY_RANK[e.rank].name;
-  if (e.booksMade.length > 0) {
-    const made = FISH_BY_RANK[e.booksMade[0]!].name;
-    return `${asker} printed ${made} (${rankPlural(e.booksMade[0]!)})!`;
-  }
-  if (e.got > 0) {
-    return `${target} gave ${asker} ${e.got} ${want} (${fish})`;
-  }
-  if (e.fishedMatch) {
-    return `${asker} hooked a ${fish} (${want}) from the pond!`;
-  }
-  if (e.fished) {
-    return `${asker} asked ${target} for ${want} — Go fish!`;
-  }
-  return `${asker} asked ${target} for ${want} — pond empty`;
+  if (e.booksMade.length > 0)
+    return `${asker} printed the ${FISH_BY_RANK[e.booksMade[0]!].name.toLowerCase()}!`;
+  if (e.got > 0)
+    return `${asker} took ${few[e.got]} ${e.got === 1 ? rankFace(e.rank) : want} from ${target}`;
+  if (e.fishedMatch)
+    return `${asker} fished up ${want === '8s' || want === 'As' ? 'an' : 'a'} ${rankFace(e.rank)}!`;
+  if (e.fished) return `${asker} asked ${target} for ${want}. Go fish!`;
+  return `${asker} asked ${target} for ${want}. The pond is empty.`;
 }
 
 /** Compact opponent seat button (or display tile on TV/Watch). */
@@ -160,16 +153,14 @@ export function SeatCard({
         <span className="gfsh-seat__meta">
           <span className="gfsh-seat__name">{p?.name ?? 'Someone'}</span>
           <span className="gfsh-seat__counts">
-            <b>{count}</b> {count === 1 ? 'card' : 'cards'}
+            {count} {count === 1 ? 'card' : 'cards'}
+            {books.length > 0 && (
+              <b>
+                {books.length} {books.length === 1 ? 'book' : 'books'}
+              </b>
+            )}
           </span>
         </span>
-      </span>
-      <span className="gfsh-seat__books" aria-label={`${books.length} books`}>
-        {books.length > 0 ? (
-          books.map((r) => <BookStamp key={r} rank={r} size={tv ? 'md' : 'sm'} />)
-        ) : (
-          <span className="gfsh-seat__nobooks">No books</span>
-        )}
       </span>
       {lastHit > 0 && (
         <span key={`hit-${lastHit}`} className="gfsh-seat__burst" aria-hidden="true">
@@ -205,41 +196,73 @@ export function SeatCard({
   );
 }
 
-/** The pond in the center of the table, showing remaining cards and playing a splash on Go fish. */
-export function Pond({
-  count,
-  lastEvent,
+/** Water in the corner of the sheet: the cards still to fish, with a splash on "Go fish". */
+function Pond({ count, lastEvent }: { count: number; lastEvent: AskEvent | null }) {
+  const splash = lastEvent?.fished ? lastEvent.seq : 0;
+  return (
+    <li
+      className={`gfsh-pond${count === 0 ? ' is-dry' : ''}`}
+      aria-label={`${count} cards in the pond`}
+    >
+      {count > 0 && (
+        <span className="gfsh-pond__stack" aria-hidden="true">
+          <i className="gfsh-back" />
+          {count > 1 && <i className="gfsh-back" />}
+        </span>
+      )}
+      <span className="gfsh-pond__label" aria-hidden="true">
+        <strong>{count}</strong> in the pond
+      </span>
+      {splash > 0 && (
+        <span key={splash} className="gfsh-splash" aria-hidden="true">
+          <i />
+          <i />
+        </span>
+      )}
+    </li>
+  );
+}
+
+/**
+ * The table is one sheet of paper with a place for every fish. Each finished book prints its fish
+ * in full ink, sealed in red and marked with whoever made it.
+ */
+export function PrintSheet({
+  v,
+  players,
+  asking,
   tv,
 }: {
-  count: number;
-  lastEvent: AskEvent | null;
+  v: GoFishTableView;
+  players: ScreenPlayer[];
+  /** The rank picked in this player's hand, shown a little darker on the sheet. */
+  asking?: Rank | null;
   tv?: boolean;
 }) {
-  const splashKey = lastEvent?.fished ? lastEvent.seq : 0;
-  const transferKey = lastEvent && lastEvent.got > 0 ? lastEvent.seq : 0;
+  const fresh = v.lastEvent?.booksMade ?? [];
   return (
-    <div className={`gfsh-pond${tv ? ' gfsh-pond--tv' : ''}${count === 0 ? ' is-dry' : ''}`}>
-      <div className="gfsh-pond__water" aria-label={`${count} cards left in the pond`}>
-        <span className="gfsh-pond__ring" aria-hidden="true" />
-        <span className="gfsh-pond__stack" aria-hidden="true">
-          {count > 0 && <span className="gfsh-back" />}
-          {count > 1 && <span className="gfsh-back is-under" />}
-        </span>
-        {splashKey > 0 && (
-          <span key={`splash-${splashKey}`} className="gfsh-splash" aria-hidden="true">
-            <i />
-            <i />
-          </span>
-        )}
-        {transferKey > 0 && (
-          <span key={`pass-${transferKey}`} className="gfsh-transfer" aria-hidden="true">
-            +{lastEvent!.got} {rankFace(lastEvent!.rank)}
-          </span>
-        )}
-      </div>
-      <span className="gfsh-pond__label">
-        <strong>{count}</strong> {count === 1 ? 'card' : 'cards'} in pond
-      </span>
-    </div>
+    <ul className="gfsh-sheet" aria-label="Fish printed so far">
+      {ranks.map((r) => {
+        const owner = v.ids.find((id) => v.books[id]?.includes(r));
+        const p = players.find((x) => x.id === owner);
+        const fish = FISH_BY_RANK[r].name;
+        return (
+          <li
+            key={r}
+            className={`gfsh-plot${owner ? ' is-printed' : ''}${asking === r ? ' is-asking' : ''}${fresh.includes(r) ? ' is-fresh' : ''}`}
+            aria-label={
+              owner
+                ? `${fish}, ${rankPlural(r)}: ${p?.name ?? 'Someone'}`
+                : `${fish}, ${rankPlural(r)}: not printed yet`
+            }
+          >
+            <img src={fishImage(r)} alt="" draggable={false} />
+            <b aria-hidden="true">{rankFace(r)}</b>
+            {p && <Token avatar={p.avatar} size={tv ? 44 : 24} />}
+          </li>
+        );
+      })}
+      <Pond count={v.pondCount} lastEvent={v.lastEvent} />
+    </ul>
   );
 }

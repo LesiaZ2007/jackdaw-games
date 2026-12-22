@@ -218,8 +218,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       : hintMove !== null
         ? `Hint: ${describeMove(deal, b, hintMove)}`
         : selectedVal !== null && needed !== null
-          ? `${rankName(selectedVal)} needs a ${rankName(needed)}`
-          : 'Tap uncovered pairs that add to 13';
+          ? `${rankName(selectedVal)} needs ${/^(A|8)/.test(rankName(needed)) ? 'an' : 'a'} ${rankName(needed)}`
+          : 'Pick two open cards that add to 13';
 
   return (
     <div className={`pyrmd pyrmd--play${solo ? ' is-solo' : ''}`}>
@@ -249,6 +249,14 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         </p>
 
         <div className="pyrmd-field" key={boardNum} role="group" aria-label="The pyramid">
+          {SPOTS.map(({ row, x }, i) => (
+            <i
+              key={`tile-${i}`}
+              className="pyrmd-tile"
+              style={{ '--row': row, '--x': x } as CSSProperties}
+              aria-hidden="true"
+            />
+          ))}
           {SPOTS.map(({ row, x }, i) => {
             const card = shown.cards[i]!;
             const gone = Boolean(b.gone & (1 << i));
@@ -311,20 +319,22 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               <span className="pyrmd-empty">—</span>
             )}
             <span className="pyrmd-pile__meta">
-              <b>{b.queue.length}</b> · {b.pass}/{shown.maxPasses}
+              <b>{b.queue.length}</b> · pass {b.pass}/{shown.maxPasses}
             </span>
           </button>
 
           <button
             type="button"
-            className={`pyrmd-pile pyrmd-waste${selected === WASTE_SLOT ? ' is-picked' : ''}${wasteCard && live && needed !== null && valueOf(wasteCard) === needed ? ' is-match' : ''}${hintSlots.has(WASTE_SLOT) ? ' is-hint' : ''}`}
+            className={`pyrmd-pile pyrmd-waste${wasteCard ? '' : ' is-bare'}${selected === WASTE_SLOT ? ' is-picked' : ''}${wasteCard && live && needed !== null && valueOf(wasteCard) === needed ? ' is-match' : ''}${hintSlots.has(WASTE_SLOT) ? ' is-hint' : ''}`}
             disabled={!live || !wasteCard}
             aria-pressed={selected === WASTE_SLOT}
             aria-label={wasteCard ? cardAria(wasteCard, 'on waste') : 'Waste empty'}
             onClick={() => tapSlot(WASTE_SLOT)}
           >
             {wasteCard ? <CardFace card={wasteCard} /> : <span className="pyrmd-empty" />}
-            <span className="pyrmd-pile__meta">Waste ({b.waste.length})</span>
+            <span className="pyrmd-pile__meta">
+              <b>{b.waste.length}</b> turned
+            </span>
           </button>
         </div>
 

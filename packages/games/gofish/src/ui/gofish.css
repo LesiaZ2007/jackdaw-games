@@ -17,6 +17,11 @@
   --gf-card-red: #8e352b;
   --gf-rule: color-mix(in srgb, #1c2a3a 24%, transparent);
   --gf-fish-filter: none;
+  --gf-paper: #eceded;
+  --gf-paper-blend: multiply;
+  --gf-wave: #35536b;
+  --gf-wave-text: #eef2f3;
+  --gf-seal-text: #8e352b;
   --gf-back: #263f58;
 
   /* Shared component aliases */
@@ -48,6 +53,11 @@
     --gf-card-red: #8e352b;
     --gf-rule: color-mix(in srgb, #dce3e8 22%, transparent);
     --gf-fish-filter: invert(0.88) hue-rotate(180deg) brightness(1.06);
+    --gf-paper: #1a2736;
+    --gf-paper-blend: soft-light;
+    --gf-wave: #2c4a61;
+    --gf-wave-text: #e6edf0;
+    --gf-seal-text: #e59a8b;
     --gf-back: #344d68;
   }
 }
@@ -67,6 +77,11 @@
   --gf-card-red: #8e352b;
   --gf-rule: color-mix(in srgb, #dce3e8 22%, transparent);
   --gf-fish-filter: invert(0.88) hue-rotate(180deg) brightness(1.06);
+  --gf-paper: #1a2736;
+  --gf-paper-blend: soft-light;
+  --gf-wave: #2c4a61;
+  --gf-wave-text: #e6edf0;
+  --gf-seal-text: #e59a8b;
   --gf-back: #344d68;
 }
 
@@ -206,16 +221,10 @@ button.gfsh-seat:not(:disabled) {
   color: var(--gf-text-2);
 }
 .gfsh-seat__counts b {
-  color: var(--gf-text);
+  margin-left: 0.5em;
+  color: var(--gf-seal-text);
 }
 
-.gfsh-seat__books {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  min-height: 22px;
-  align-items: center;
-}
 .gfsh-seat__nobooks {
   font-size: 11px;
   color: var(--gf-text-2);
@@ -232,70 +241,101 @@ button.gfsh-seat:not(:disabled) {
   animation: gfsh-pop 700ms ease-out both;
 }
 
-/* ── Pond & Log ─────────────────────────────────────────────────────── */
-.gfsh-center {
+/* ── The sheet: thirteen fish and the pond ──────────────────────────── */
+.gfsh-sheet {
   grid-row: 2;
   min-height: 0;
+  list-style: none;
+  margin: 0;
+  padding: 4px;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  padding: 4px 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  background: var(--gf-paper) url('/games/gofish/washi.webp') center / 420px;
+  background-blend-mode: var(--gf-paper-blend);
   border: 1px solid var(--gf-rule);
-  background: var(--gf-surface);
 }
-.gfsh-pond {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-}
-.gfsh-pond__water {
+.gfsh-plot {
   position: relative;
-  width: 72px;
-  height: 72px;
+  min-width: 0;
+  min-height: 0;
   display: grid;
   place-items: center;
-  border: 1.5px solid var(--gf-indigo);
-  border-radius: 50%;
-  background: var(--gf-water);
-  overflow: hidden;
 }
-.gfsh-pond__ring {
+.gfsh-plot img {
   position: absolute;
-  inset: 8px;
-  border: 1px solid color-mix(in srgb, var(--gf-indigo) 25%, transparent);
-  border-radius: 50%;
+  inset: 5% 6%;
+  width: 88%;
+  height: 90%;
+  object-fit: contain;
+  opacity: 0.13;
+  filter: var(--gf-fish-filter);
+  transition: opacity 240ms ease-out;
+}
+.gfsh-plot.is-asking img {
+  opacity: 0.42;
+}
+.gfsh-plot.is-printed img {
+  opacity: 1;
+}
+.gfsh-plot.is-fresh img {
+  animation: gfsh-print 1100ms ease-out both;
+}
+.gfsh-plot b {
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  min-width: 1.35em;
+  padding: 0.12em 0.2em;
+  color: var(--gf-text-2);
+  font: 700 var(--gf-rank, 14px) / 1.1 var(--font-body);
+  text-align: center;
+}
+.gfsh-plot.is-printed b {
+  background: var(--gf-seal);
+  color: #f6efe8;
+}
+.gfsh-plot > :last-child:not(b) {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+}
+
+.gfsh-pond {
+  position: relative;
+  grid-column: span 2;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 3px;
+  overflow: hidden;
+  color: var(--gf-wave-text);
+  background: var(--gf-wave) url('/games/gofish/waves.svg') center / var(--gf-wave-size, 44px);
 }
 .gfsh-pond__stack {
   position: relative;
-  width: 30px;
-  height: 42px;
+  height: min(74%, var(--gf-stack, 52px));
+  aspect-ratio: 5 / 7;
 }
 .gfsh-back {
   position: absolute;
   inset: 0;
   border: 1.5px solid var(--gf-card);
   border-radius: 2px;
-  background:
-    repeating-linear-gradient(45deg, #d7e0e633 0 1px, transparent 1px 5px),
-    repeating-linear-gradient(-45deg, #d7e0e633 0 1px, transparent 1px 5px), var(--gf-back);
+  background: var(--gf-back) url('/games/gofish/waves.svg') center / 60%;
 }
-.gfsh-back.is-under {
-  transform: translate(3px, 3px);
-  z-index: 0;
-}
-.gfsh-pond__stack .gfsh-back:first-child {
-  z-index: 1;
+.gfsh-back:first-child:not(:last-child) {
+  transform: translate(4px, 4px);
 }
 .gfsh-pond__label {
-  font-size: 11px;
-  color: var(--gf-text-2);
+  padding: 0.15em 0.5em;
+  background: var(--gf-wave);
+  font-size: var(--gf-rank, 14px);
+  font-weight: 600;
   white-space: nowrap;
 }
-.gfsh-pond__label strong {
-  color: var(--gf-text);
-}
-
 .gfsh-splash {
   position: absolute;
   inset: 0;
@@ -305,53 +345,25 @@ button.gfsh-seat:not(:disabled) {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 18px;
-  height: 18px;
-  margin: -9px 0 0 -9px;
-  border: 2px solid var(--gf-indigo);
+  width: 22%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 2px solid var(--gf-wave-text);
   border-radius: 50%;
-  animation: gfsh-ripple 750ms ease-out forwards;
+  animation: gfsh-ripple 900ms ease-out both;
 }
 .gfsh-splash i:last-child {
-  animation-delay: 160ms;
+  animation-delay: 180ms;
 }
-.gfsh-transfer {
-  position: absolute;
-  inset: auto 0 6px;
-  text-align: center;
-  padding: 2px 4px;
-  background: var(--gf-indigo);
-  color: var(--gf-indigo-on);
-  font-size: 12px;
-  font-weight: 800;
-  animation: gfsh-pop 900ms ease-out forwards;
-}
-
-.gfsh-log {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 3px;
-  overflow: hidden;
-  font-size: 12px;
-  line-height: 1.25;
-}
-.gfsh-log li {
-  padding: 2px 6px;
-  border-left: 2px solid var(--gf-rule);
-  color: var(--gf-text-2);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.gfsh-log li:first-child {
-  color: var(--gf-text);
-  font-weight: 600;
-  border-left-color: var(--gf-indigo);
-}
-.gfsh-log li.is-hit:first-child {
-  border-left-color: var(--gf-seal);
+@container game (min-width: 560px) {
+  .gfsh-sheet {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    padding: 8px;
+    --gf-rank: 17px;
+    --gf-stack: 92px;
+    --gf-wave-size: 60px;
+  }
 }
 
 /* ── Dock & Hand ────────────────────────────────────────────────────── */
@@ -363,12 +375,6 @@ button.gfsh-seat:not(:disabled) {
   background: var(--gf-surface);
   border-top: 1.5px solid var(--gf-indigo);
 }
-.gfsh-mybooks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-items: center;
-}
 .gfsh-hand {
   display: flex;
   align-items: flex-end;
@@ -376,10 +382,15 @@ button.gfsh-seat:not(:disabled) {
   min-height: 76px;
   padding: 8px 4px 2px;
   overflow: visible;
-  --gf-cw: clamp(44px, 14vw, 72px);
+  flex-wrap: wrap;
+  row-gap: 6px;
+  --gf-cw: min(72px, (100cqw - 52px) / var(--units));
 }
-.gfsh-hand > .gfsh-card + .gfsh-card {
-  margin-left: clamp(-24px, -2.6vw, -8px);
+.gfsh-hand {
+  column-gap: 4px;
+}
+.gfsh-card.is-tucked {
+  margin-left: calc(var(--gf-cw) * -0.58 - 4px);
 }
 .gfsh-empty {
   margin: 0;
@@ -567,14 +578,10 @@ button.gfsh-card:not(:disabled) {
     padding: 4px 5px;
     gap: 2px;
   }
-  .gfsh-pond__water {
-    width: 58px;
-    height: 58px;
-  }
   .gfsh-hand {
     min-height: 64px;
     padding: 6px 2px 0;
-    --gf-cw: clamp(42px, 13.5vw, 56px);
+    --gf-cw: min(56px, (100cqw - 44px) / var(--units));
   }
   .gfsh-dock {
     padding: 5px 6px max(6px, env(safe-area-inset-bottom));
@@ -614,35 +621,13 @@ button.gfsh-card:not(:disabled) {
   .gfsh-seat__counts {
     font-size: 13px;
   }
-  .gfsh-center {
-    padding: 14px 20px;
-    gap: 20px;
-  }
-  .gfsh-pond__water {
-    width: 112px;
-    height: 112px;
-  }
-  .gfsh-pond__stack {
-    width: 46px;
-    height: 64px;
-  }
-  .gfsh-pond__label {
-    font-size: 14px;
-  }
-  .gfsh-log {
-    font-size: 15px;
-    gap: 6px;
-  }
   .gfsh-dock {
     padding: 12px 20px 16px;
     gap: 10px;
   }
   .gfsh-hand {
-    --gf-cw: clamp(64px, 7vw, 88px);
+    --gf-cw: min(88px, (100cqw - 120px) / var(--units));
     min-height: 124px;
-  }
-  .gfsh-hand > .gfsh-card + .gfsh-card {
-    margin-left: 6px;
   }
   .gfsh-ask {
     justify-self: center;
@@ -664,8 +649,8 @@ button.gfsh-card:not(:disabled) {
 }
 .gfsh-tv__main {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: calc(2 * var(--u));
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: calc(1.6 * var(--u));
   padding: calc(2.4 * var(--u));
   min-width: 0;
   min-height: 0;
@@ -685,7 +670,6 @@ button.gfsh-card:not(:disabled) {
   display: grid;
   gap: calc(1.6 * var(--u));
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-content: center;
 }
 .gfsh-tv__seats[data-count='2'] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -701,19 +685,18 @@ button.gfsh-card:not(:disabled) {
 .gfsh-tv .gfsh-seat__nobooks {
   font-size: calc(2.2 * var(--u));
 }
-.gfsh-pond--tv {
-  justify-self: center;
+.gfsh-tv__seats[data-count='4'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.gfsh-pond--tv .gfsh-pond__water {
-  width: calc(16 * var(--u));
-  height: calc(16 * var(--u));
-}
-.gfsh-pond--tv .gfsh-pond__stack {
-  width: calc(7 * var(--u));
-  height: calc(9.8 * var(--u));
-}
-.gfsh-pond--tv .gfsh-pond__label {
-  font-size: calc(2.4 * var(--u));
+.gfsh-tv .gfsh-sheet {
+  grid-row: 3;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  padding: calc(1 * var(--u));
+  background-size: calc(60 * var(--u));
+  --gf-rank: calc(2.5 * var(--u));
+  --gf-stack: calc(13 * var(--u));
+  --gf-wave-size: calc(8 * var(--u));
 }
 .gfsh-tv__side {
   display: flex;
@@ -795,6 +778,16 @@ button.gfsh-card:not(:disabled) {
   font-size: calc(2.6 * var(--u));
 }
 
+@keyframes gfsh-print {
+  from {
+    opacity: 0.13;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 -5% 0 0);
+  }
+}
 @keyframes gfsh-ripple {
   from {
     transform: scale(0.8);

@@ -12,7 +12,9 @@
   --py-faience-hi: #398691;
   --py-faience-on: #eef2f0;
   --py-lapis: #213a5e;
-  --py-held: #b6bcb8;
+  --py-held: #aeb9b8;
+  --py-held-ink: #26303a;
+  --py-held-red: #7c2f29;
   --py-card: #ecebe4;
   --py-card-ink: #222933;
   --py-card-red: #8a3a33;
@@ -20,6 +22,7 @@
   --py-relief-opacity: 0.42;
   --py-relief-filter: saturate(0.75) contrast(0.95);
   --py-relief-blend: multiply;
+  --py-tile-filter: none;
 
   /* Shared component aliases */
   --ink: var(--py-text);
@@ -44,7 +47,9 @@
     --py-faience-hi: #8ac9d1;
     --py-faience-on: #131d2c;
     --py-lapis: #b8cedb;
-    --py-held: #384f68;
+    --py-held: #35506a;
+    --py-held-ink: #dfe7e8;
+    --py-held-red: #f0aa9c;
     --py-card: #d9dcd4;
     --py-card-ink: #1c2430;
     --py-card-red: #8a3a33;
@@ -52,6 +57,7 @@
     --py-relief-opacity: 0.16;
     --py-relief-filter: invert(0.85) hue-rotate(180deg) saturate(0.35);
     --py-relief-blend: screen;
+    --py-tile-filter: brightness(0.72);
   }
 }
 
@@ -64,7 +70,9 @@
   --py-faience-hi: #8ac9d1;
   --py-faience-on: #131d2c;
   --py-lapis: #b8cedb;
-  --py-held: #384f68;
+  --py-held: #35506a;
+  --py-held-ink: #dfe7e8;
+  --py-held-red: #f0aa9c;
   --py-card: #d9dcd4;
   --py-card-ink: #1c2430;
   --py-card-red: #8a3a33;
@@ -72,6 +80,7 @@
   --py-relief-opacity: 0.16;
   --py-relief-filter: invert(0.85) hue-rotate(180deg) saturate(0.35);
   --py-relief-blend: screen;
+  --py-tile-filter: brightness(0.72);
 }
 
 .pyrmd--play,
@@ -115,9 +124,9 @@
   content: '';
   position: absolute;
   inset: 0 0 auto;
-  height: 5px;
-  background: url('/games/pyramid/tile.webp') repeat-x center / 24px 24px;
-  opacity: 0.85;
+  height: 7px;
+  background: url('/games/pyramid/tile.webp') repeat-x center 0 / 34px;
+  filter: var(--py-tile-filter);
   pointer-events: none;
 }
 
@@ -184,7 +193,18 @@
   --w: min(max(40px, calc((100cqw - 8px) / 7)), calc((100cqh - 14px) / 5.4), 76px);
   --h: calc(var(--w) * 1.38);
   --step: min(calc(var(--h) * 0.45), calc((100cqh - var(--h) - 10px) / 6));
-  --gap: 2px;
+  --gap: 3px;
+}
+/* The glazed panel under the cards. Clearing the pyramid uncovers it. */
+.pyrmd-tile {
+  position: absolute;
+  left: calc(50% + (var(--x) - 3.5) * var(--w));
+  top: calc(6px + var(--row) * var(--step) - 2px);
+  width: calc(var(--w) + 0.5px);
+  height: calc(var(--h) + 4px);
+  background: url('/games/pyramid/tile.webp') calc(var(--x) * var(--w) * -1)
+    calc(var(--row) * var(--step) * -1) / calc(var(--w) * 2);
+  filter: var(--py-tile-filter);
 }
 
 .pyrmd-card {
@@ -210,7 +230,13 @@
     box-shadow 140ms ease;
 }
 .pyrmd-card.is-held .pyrmd-face {
-  opacity: 0.72;
+  color: var(--py-held-ink);
+}
+.pyrmd-card.is-held .pyrmd-face.is-red {
+  color: var(--py-held-red);
+}
+.pyrmd-card.is-held .pyrmd-face__pip {
+  opacity: 0.45;
 }
 .pyrmd-card.is-free {
   background: var(--py-card);
@@ -335,6 +361,10 @@
 }
 .pyrmd-pile:not(:disabled) {
   cursor: pointer;
+}
+.pyrmd-pile.is-bare {
+  border: 1.5px dashed var(--py-text-2);
+  background: none;
 }
 .pyrmd-pile.is-picked {
   transform: translateY(-6px);
@@ -469,6 +499,28 @@
     gap: 28px;
     padding: 10px 20px 28px;
   }
+  .pyrmd--play {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(260px, 32%);
+  }
+  .pyrmd-main {
+    grid-row: 1 / 3;
+    border-bottom: 0;
+    border-right: 3px solid var(--py-faience);
+  }
+  .pyrmd-field {
+    --w: min(calc((100cqw - 32px) / 7), calc((100cqh - 90px) / 5.2), 108px);
+  }
+  .pyrmd-side {
+    grid-column: 2;
+    max-height: none;
+    padding: 8px;
+  }
+  .pyrmd-dock {
+    grid-column: 2;
+    flex-wrap: wrap;
+    border-top: 0;
+  }
   .pyrmd-pile {
     --w: 66px;
     width: 66px;
@@ -487,24 +539,27 @@
 
 /* ── Mini pyramid (TV, Watch, Reveal) ───────────────────────────────── */
 .pyrmd-mini {
-  width: 86%;
-  height: 76%;
+  width: 94%;
+  height: 88%;
   display: block;
   margin: auto;
 }
-.pyrmd-mini rect {
+.pyrmd-mini rect:not(.pyrmd-mini__tile) {
   fill: var(--py-held);
   stroke: var(--py-rule);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
-.pyrmd-mini rect.is-free {
+.pyrmd-mini rect.is-free:not(.pyrmd-mini__tile) {
   fill: var(--py-card);
   stroke: var(--py-faience);
   stroke-width: 1.5px;
 }
 .pyrmd-mini rect.is-gone {
-  opacity: 0.1;
+  opacity: 0;
+}
+.pyrmd-mini__tile {
+  filter: var(--py-tile-filter);
 }
 
 /* ── TV & Watch ─────────────────────────────────────────────────────── */

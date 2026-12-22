@@ -554,6 +554,15 @@ export const GLYPHS: Record<string, ReactNode> = {
       <rect x="12" y="40" width="12" height="12" />
     </g>
   ),
+  /** A carved Mahjong tile with bamboo back edge and bamboo emblem (Mahjong). */
+  mjtile: (
+    <g {...stroke(3)}>
+      <rect x="14" y="8" width="32" height="44" />
+      <path d="M46 12l6 4v40H20l-4-4" />
+      <path d="M30 18v24M24 24c3-2 9-2 12 0M24 36c3 2 9 2 12 0" />
+      <rect x="24" y="18" width="12" height="24" fill="currentColor" fillOpacity="0.18" />
+    </g>
+  ),
 };
 
 export function Glyph({ id, size }: { id: string; size?: number | string }) {

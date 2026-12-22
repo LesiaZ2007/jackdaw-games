@@ -44,6 +44,7 @@
     "@jackdaw/game-kings": "workspace:*",
     "@jackdaw/game-landlord": "workspace:*",
     "@jackdaw/game-mafia": "workspace:*",
+    "@jackdaw/game-mahjong": "workspace:*",
     "@jackdaw/game-mancala": "workspace:*",
     "@jackdaw/game-maze": "workspace:*",
     "@jackdaw/game-monopoly": "workspace:*",

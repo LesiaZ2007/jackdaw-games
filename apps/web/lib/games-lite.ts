@@ -49,6 +49,7 @@ import { meta as gofish } from '@jackdaw/game-gofish/meta';
 import { meta as pyramid } from '@jackdaw/game-pyramid/meta';
 import { meta as landlord } from '@jackdaw/game-landlord/meta';
 import { meta as blocks4 } from '@jackdaw/game-blocks4/meta';
+import { meta as mahjong } from '@jackdaw/game-mahjong/meta';
 import type { Field, GameArt, Heraldic } from '@jackdaw/ui';
 
 /**
@@ -173,6 +174,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   kings: ['Plays like', 'LinkedIn’s Queens'],
   landlord: ['Plays like', 'Dou Dizhu'],
   mafia: ['Includes', 'Werewolf'],
+  mahjong: ['', 'Four sets and a pair'],
   maze: ['Plays like', 'Pac-Man'],
   monopoly: ['', 'Buy up the town'],
   peaks: ['', 'Clear all three peaks'],
@@ -272,6 +274,7 @@ const BOXES: [GameMeta, Field, string][] = [
   [pyramid, 'lozengy', 'pyramid'],
   [landlord, 'wavy', 'handscroll'],
   [blocks4, 'checky', 'cornerstones'],
+  [mahjong, 'fretty', 'mjtile'],
 ];
 
 /** Every playable game's box, by kind and then by name: the order of the full catalog. */
@@ -371,6 +374,7 @@ export const SHELVES: Shelf[] = [
       'wordhoard',
       'battleship',
       'blocks4',
+      'mahjong',
     ],
   },
   {

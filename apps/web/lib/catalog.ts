@@ -49,6 +49,7 @@ import { gofishUi } from '@jackdaw/game-gofish/ui';
 import { pyramidUi } from '@jackdaw/game-pyramid/ui';
 import { landlordUi } from '@jackdaw/game-landlord/ui';
 import { blocks4Ui } from '@jackdaw/game-blocks4/ui';
+import { mahjongUi } from '@jackdaw/game-mahjong/ui';
 import type { GameAbout, GameArt, GameUi } from '@jackdaw/ui';
 import { boxArt, kindOrder } from './games-lite';
 import { games } from './registry';
@@ -123,6 +124,7 @@ export const gameUis: Record<string, GameUi> = {
   pyramid: pyramidUi,
   landlord: landlordUi,
   blocks4: blocks4Ui,
+  mahjong: mahjongUi,
 };
 
 export { CATEGORY_LABEL, COMPLEXITY_LABEL, KINDS, unfitReason, type Kind } from './games-lite';

@@ -21,6 +21,10 @@ export const pyramidUi: GameUi = {
     ],
     credit:
       'Traditional solitaire. Surface inspired by New Kingdom faience tiles and limestone relief.',
+    pictures: [
+      { src: '/games/pyramid/phone.webp', alt: 'Pyramid played on a phone' },
+      { src: '/games/pyramid/desktop.webp', alt: 'Pyramid played on a laptop', desktop: true },
+    ],
   },
   optionHelp: {
     boards: 'Everyone gets the same deals, in the same order.',

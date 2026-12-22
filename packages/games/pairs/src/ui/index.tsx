@@ -11,6 +11,10 @@ export const pairsUi: GameUi = {
       'Keep a match and play again. Otherwise both cards turn back and the next player goes.',
       'When the table is clear, the most pairs wins. Playing solo? Try to finish in as few tries as you can.',
     ],
+    pictures: [
+      { src: '/games/pairs/phone.webp', alt: 'Concentration played on a phone' },
+      { src: '/games/pairs/desktop.webp', alt: 'Concentration played on a laptop', desktop: true },
+    ],
   },
   optionHelp: {
     size: {

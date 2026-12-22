@@ -19,6 +19,10 @@ export const blocks4Ui: GameUi = {
       'Players with no legal move pass automatically. When nobody can move, the fewest squares left wins.',
     ],
     credit: 'Styled after medieval Cosmati and opus sectile inlaid marble floors.',
+    pictures: [
+      { src: '/games/blocks4/phone.webp', alt: 'Cornerstones played on a phone' },
+      { src: '/games/blocks4/desktop.webp', alt: 'Cornerstones played on a laptop', desktop: true },
+    ],
   },
   helper,
   fit: true,

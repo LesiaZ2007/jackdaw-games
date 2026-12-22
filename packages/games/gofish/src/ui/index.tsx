@@ -19,6 +19,10 @@ export const gofishUi: GameUi = {
       'The game ends when all thirteen books are stamped. Most books wins, ties shared.',
     ],
     credit: 'Traditional card game. Inspired by traditional Japanese gyotaku fish prints.',
+    pictures: [
+      { src: '/games/gofish/phone.webp', alt: 'Go Fish played on a phone' },
+      { src: '/games/gofish/desktop.webp', alt: 'Go Fish played on a laptop', desktop: true },
+    ],
   },
   helper,
   fit: true,

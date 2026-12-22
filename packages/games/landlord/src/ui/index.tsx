@@ -20,6 +20,10 @@ export const landlordUi: GameUi = {
     ],
     credit:
       'Traditional Chinese climbing card game. Styled after Song dynasty blue-green landscape scrolls.',
+    pictures: [
+      { src: '/games/landlord/phone.webp', alt: 'Landlord played on a phone' },
+      { src: '/games/landlord/desktop.webp', alt: 'Landlord played on a laptop', desktop: true },
+    ],
   },
   optionHelp: {
     hands: 'Scores carry across every hand; highest total wins.',

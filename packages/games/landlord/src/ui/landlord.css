@@ -566,6 +566,18 @@
 }
 
 /* ── Small phones (320x600) ─────────────────────────────────────────── */
+/* With the first-time hint on, the kitty and the first bid share a line. */
+@container game (max-height: 500px) and (orientation: portrait) {
+  .lndrd-center {
+    gap: 3px;
+    padding-block: 3px;
+  }
+  .lndrd-center:has(.lndrd-trick__empty) {
+    grid-template: minmax(0, 1fr) / auto auto;
+    align-items: center;
+    justify-content: center;
+  }
+}
 @media (max-height: 620px) {
   .lndrd-scroll {
     padding: 5px 6px 6px;

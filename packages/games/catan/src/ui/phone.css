@@ -1352,3 +1352,35 @@
     transition: transform 120ms var(--ease-out);
   }
 }
+
+/* A short phone, or one with the first-time hint on: rivals share one row, so the island keeps
+   its room. Their crests go before their names do. */
+@container game (max-height: 560px) and (orientation: portrait) {
+  .ctn--phone {
+    gap: 5px;
+  }
+  .ctn-strip {
+    min-height: 44px;
+    padding-block: 2px;
+  }
+  .ctn-rail[data-count='3'],
+  .ctn-rail[data-count='4'] {
+    grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  }
+  .ctn-rail[data-count='3'] .ctn-opp,
+  .ctn-rail[data-count='4'] .ctn-opp {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px;
+    padding-inline: 6px;
+  }
+  .ctn-rail[data-count='3'] .ctn-opp__tok,
+  .ctn-rail[data-count='4'] .ctn-opp__tok {
+    display: none;
+  }
+  .ctn--phone .ctn-rail[data-count='3'] .ctn-opp__pts,
+  .ctn--phone .ctn-rail[data-count='4'] .ctn-opp__pts {
+    min-width: 26px;
+    height: 26px;
+    font-size: 16px;
+  }
+}

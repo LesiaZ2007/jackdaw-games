@@ -24,11 +24,11 @@ export const fandangoUi: GameUi = {
     pictures: [
       {
         src: '/games/fandango/game-phone.png',
-        alt: 'Fandango on a phone: the racers’ tokens crossing a sky from sun to moon, a 6×6 board part filled with woodcut suns and moons, = and × signs between some squares, Undo and Clear, and the race list.',
+        alt: 'Fandango on a phone: a 6×6 board part filled with woodcut suns and moons, = and × signs between some squares, Undo and Clear, and each racer’s sun on its way to the moon.',
       },
       {
         src: '/games/fandango/desktop.png',
-        alt: 'Fandango on a laptop: the board on the left part filled, the sky track and the race beside it, and table talk on the right.',
+        alt: 'Fandango on a laptop: the board on the left part filled, each racer’s track from sun to moon beside it, and table talk on the right.',
         desktop: true,
       },
     ],
@@ -47,6 +47,7 @@ export const fandangoUi: GameUi = {
     },
   },
   fit: true,
+  edge: true,
   PlayerScreen,
   TvScreen,
   WatchScreen,

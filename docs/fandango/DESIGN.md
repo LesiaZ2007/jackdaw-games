@@ -70,12 +70,25 @@ can't be wrong).
 
 ## Look
 
-The same printed puzzle book as Kings and Zap, the same by day and in the dark: amber suns with a
-darker rim, blue crescent moons, squares that came filled in on a darker paper, and small inked =
-and × signs sitting on the line between two squares. A tap gives a sun, a second a moon, a third
-clears it. Marks that break a rule (three alike in a row, too many of one in a line, a sign not
-kept) turn red over a hatched square, and a full board that's wrong says why. Undo and Clear sit
-under the board on a phone and beside it on a laptop.
+A ruled sheet of burnished paper after a Persian illuminated frontispiece, with light and dark modes
+following the site's choice (`data-look`). Light pairs cool pearl surround (`#DBDCE5`), indigo ink
+(`#25273E`), burnished paper (`#EDEAF0`), deep indigo marks (`#242440`), and vermilion accent
+(`#933E30`). Dark pairs deep slate-indigo surround (`#232337`), pale ink (`#EAE8F1`), slate paper
+(`#38384A`), ivory marks (`#F6F2E9`), and terracotta accent (`#E9A48C`).
 
-The TV, spectating and the results are Kings' and Zap's, with a bar for how much of the board each
-player has filled and the answers drawn in full.
+The marks are the game's original woodcut sun (gold, twelve rays) and blue crescent with three
+stars, outlined in ink, drawn as SVG in `board.tsx`. They sit centered at 78% of cell height inside a muted Persian illuminated
+border of repeating rosette-and-leaf ornament in navy, madder, muted gold and cream with corner
+pieces (at most 12 px on phones). Fixed clues sit on slightly recessed
+stock with a diamond corner tack. Equals and crosses rest on clear rectangular bridges between
+cells. Pure letter headings use `--ff-fell`; all numbers, clocks, and puzzle counts use
+`--font-body` with lining tabular numerals. Marks that break a rule show a terracotta cross-hatch
+and border; a full wrong board says why.
+
+Undo and Clear sit under the board on a phone and beside it on a laptop. Each racer's row holds
+their progress: a small sun on a straight track, one notch per puzzle, on its way to a moon. There
+is no shared track, so nobody overlaps. With more than six players a phone shows three columns of
+names with a slim line for progress, which keeps the board large. The TV puts the same track at the
+foot of each player's card. The TV, spectating and the
+results show progress bars, tie-aware standings with winner gaps in the margin, and solved boards
+with balanced counts.

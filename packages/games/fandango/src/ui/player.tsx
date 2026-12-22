@@ -15,7 +15,7 @@ import { ranking, type FandangoAction, type FandangoPlayerView } from '../rules'
 import { clock } from '../time';
 import { Board, PairMark } from './board';
 import { PlayerCard, Spectate } from './card';
-import { place, Race, racersOf, Sky, useTick } from './race';
+import { Path, place, Race, racersOf, useTick } from './race';
 import { findMistake, nextStep, type Hint } from '../hints';
 import './fandango.css';
 
@@ -211,7 +211,14 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       )}
 
       <div className={`fd-main${solo ? ' is-solo' : ''}`}>
-        <Sky racers={racersOf(v, players, v.me)} />
+        {solo && v.count > 1 && (
+          <Path
+            progress={racersOf(v, players, v.me)[0]?.progress ?? 0}
+            count={v.count}
+            done={doneAll}
+            label={`Puzzle ${Math.min(v.index + 1, v.count)} of ${v.count}`}
+          />
+        )}
         <div className="fd-stage">
           {v.puzzle ? (
             <Board
@@ -219,6 +226,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               cells={cells}
               onCells={locked ? undefined : mark}
               solved={locked}
+              showCounts={locked}
               hint={locked ? null : tip}
               label={`Puzzle ${v.index + 1}, ${v.size} by ${v.size}`}
             />

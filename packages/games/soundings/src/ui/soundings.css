@@ -119,6 +119,23 @@
   grid-template: auto auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
   padding-bottom: env(safe-area-inset-bottom);
 }
+/* Rows by name, not by order: the hint and the ship come and go, and the board must keep its row. */
+.snd-head {
+  grid-row: 1;
+}
+.snd-hint,
+.snd-sail-lane {
+  grid-row: 2;
+}
+.snd-sheet {
+  grid-row: 3;
+}
+.snd-tools {
+  grid-row: 4;
+}
+.snd-side {
+  grid-row: 5;
+}
 .snd-head {
   display: flex;
   align-items: center;

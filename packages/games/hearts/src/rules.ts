@@ -41,6 +41,8 @@ export interface State extends Series {
   taken: Scores;
   broken: boolean;
   turn: string;
+  /** Who took the last trick, so its cards fly to them even as the next hand is dealt. */
+  taker: string;
   collect: number | null;
   event: string;
   done: boolean;
@@ -66,6 +68,7 @@ function deal(s: Series, options: Options, rng: Rng): State {
     taken: seats(s.ids, () => 0),
     broken: false,
     turn: '',
+    taker: (s as Partial<State>).taker ?? '',
     collect: null,
     event: '',
     done: false,
@@ -107,6 +110,7 @@ function table(s: State) {
   return {
     ids: s.ids,
     turn: s.turn,
+    taker: s.taker,
     waiting: waiting(s),
     trick: s.trick,
     seen: s.seen,
@@ -176,7 +180,7 @@ export const hearts: GameModule<State, Action, View, Table, Options> = {
     s.event = '{' + id + '} played ' + short(a.card);
     s.turn = s.ids[(s.ids.indexOf(id) + 1) % s.ids.length]!;
     if (s.trick.length === s.ids.length) {
-      s.turn = winning(s.trick).by;
+      s.turn = s.taker = winning(s.trick).by;
       s.collect = now + 1550;
       s.event =
         '{' + s.turn + '} takes the trick · +' + s.trick.reduce((n, p) => n + cost(p.card), 0);

@@ -235,9 +235,10 @@
   position: relative;
   touch-action: none;
   cursor: grab;
+  transition: translate 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .jdck-choice:disabled .jdck-card {
-  opacity: 0.6;
+  opacity: 0.72;
   box-shadow: 0 0 0 1px var(--jdck-ink);
 }
 .jdck-choice:disabled {
@@ -259,6 +260,7 @@
   border-radius: 7%;
 }
 .jdck-choice[data-drag='true'] {
+  transition: none;
   z-index: 9;
   pointer-events: none;
   cursor: grabbing;
@@ -294,7 +296,9 @@
   font-size: 1.5em;
 }
 @media (prefers-reduced-motion: reduce) {
-  .jdck * {
+  .jdck *,
+  .jdck *::before,
+  .jdck *::after {
     transition: none !important;
     animation: none !important;
   }

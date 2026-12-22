@@ -131,3 +131,21 @@ it('draws through misses and stops at the first playable card', () => {
   expect(t.stock).toEqual(['Ad']);
   expect(game.getPlayerView(t, 'Wren').legal).toEqual(['9d']);
 });
+it('gives an ace another go when only two play', () => {
+  const s = game.setup({
+    playerIds: ['Wren', 'Rook'],
+    options: { ...game.defaultOptions(2), aces: true },
+    rng: createRng(1),
+    now: 0,
+  });
+  s.called = 'h';
+  s.hands.Wren = ['Ah', '4c'];
+  expect(act(s, 'Wren', { type: 'play', card: 'Ah' }).turn).toBe('Wren');
+});
+it('counts a debt nobody can draw toward a stranded table', () => {
+  const s = fresh();
+  Object.assign(s, { stock: [], pile: ['2h'], called: 'h', debt: 2, stuck: 1 });
+  s.hands.Wren = ['4s'];
+  const t = act(s, 'Wren', { type: 'draw' });
+  expect([t.debt, t.stuck]).toEqual([0, 2]);
+});

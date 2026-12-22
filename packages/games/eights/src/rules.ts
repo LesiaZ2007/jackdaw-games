@@ -163,7 +163,7 @@ export const eights: GameModule<State, Action, View, Table, Options> = {
       );
       s.hands[id] = sort(hand);
       s.debt = 0;
-      s.stuck = count || debt ? 0 : s.stuck + 1;
+      s.stuck = count ? 0 : s.stuck + 1;
       s.event = '{' + id + '} ' + (count ? 'drew ' + count : 'passed');
       if (s.stuck === s.ids.length) {
         score(s, now);
@@ -190,8 +190,10 @@ export const eights: GameModule<State, Action, View, Table, Options> = {
         s.event += ' · Skip';
       }
       if (s.options.aces && c[0] === 'A') {
-        s.step *= -1;
-        s.event += ' · Reverse';
+        // With two at the table there is nobody else to turn to, so a reverse is another go.
+        if (s.ids.length === 2) steps = 2;
+        else s.step *= -1;
+        s.event += s.ids.length === 2 ? ' · Again' : ' · Reverse';
       }
     }
     const n = s.ids.length;
@@ -220,7 +222,7 @@ export const eights: GameModule<State, Action, View, Table, Options> = {
       const disrupt =
         (t.options.twos && c[0] === '2') ||
         (t.options.queens && c[0] === 'Q') ||
-        (t.options.aces && c[0] === 'A' && n > 2);
+        (t.options.aces && c[0] === 'A');
       return (
         (c[0] === '8' ? -18 : points(c)) + count(suit(c)) * 3 + (disrupt ? (threat ? 60 : 8) : 0)
       );

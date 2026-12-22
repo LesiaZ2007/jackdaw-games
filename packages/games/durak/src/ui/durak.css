@@ -28,6 +28,14 @@
   background: url('/games/durak/flowers.webp') right bottom / 100% 100%;
   mix-blend-mode: screen;
 }
+/* the room's dark, so the names above the bouquet stay readable */
+.dpet .jdck-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 42cqh;
+  background: linear-gradient(var(--jdck-ground) 45%, transparent);
+}
 .dpet-ledge {
   position: absolute;
   inset: auto 0 0;
@@ -111,8 +119,8 @@
 }
 .dpet .dpet-pairs button {
   position: relative;
-  width: min(17cqw, 44cqh);
-  margin-bottom: 6cqh;
+  width: min(17cqw, 40cqh);
+  margin-bottom: 8cqh;
 }
 .dpet .dpet-pairs[data-many='true'] button {
   width: min(16cqw, 24cqh);

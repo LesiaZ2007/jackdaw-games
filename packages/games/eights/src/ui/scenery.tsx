@@ -142,7 +142,13 @@ export function Train({
           {scores && <small>{scores[id]} pts</small>}
         </div>
       ))}
-      <svg className="o8-engine" viewBox="0 0 60 60" preserveAspectRatio="none" aria-hidden="true">
+      <svg
+        key={step}
+        className="o8-engine"
+        viewBox="0 0 60 60"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
         <path className="o8-body" d="M0 0H14Q44 2 58 38V60H0Z" />
         <path className="o8-glass" d="M8 10H18Q34 13 42 28H8Z" />
         <path className="o8-stripe" d="M0 38H58V47H0Z" />

@@ -100,7 +100,7 @@ function Screen({
       me={me}
       players={players}
       revision={JSON.stringify([t.completed, t.trick, t.turn, t.seen.length])}
-      collect={!t.trick.length ? t.turn : undefined}
+      collect={!t.trick.length ? t.turn || t.taker : undefined}
       header={
         <>
           <strong>Hearts</strong>
@@ -140,9 +140,7 @@ function Screen({
           </button>
         ) : (
           <span>
-            {pass ? (
-              'Cards ready'
-            ) : t.done ? (
+            {t.done ? (
               'Final score'
             ) : t.collecting ? (
               'Trick complete'

@@ -114,8 +114,6 @@ export function Hand({
                       const d = drag.current;
                       if (!d || d.id !== e.pointerId) return;
                       const button = e.currentTarget;
-                      delete button.dataset.drag;
-                      button.style.translate = '';
                       if (!d.moved) {
                         drag.current = null;
                         return;
@@ -123,8 +121,17 @@ export function Hand({
                       const drop = document
                         .elementFromPoint(e.clientX, e.clientY)
                         ?.closest<HTMLElement>('[data-drop]');
-                      if (drop) onPlay(card, drop.dataset.drop);
-                      else if (e.clientY < d.y - 40) onPlay(card);
+                      const played = drop || e.clientY < d.y - 40;
+                      const settle = () => {
+                        delete button.dataset.drag;
+                        button.style.translate = '';
+                      };
+                      if (!played) return settle();
+                      // Hold it where it was dropped until the table takes it. If the table never
+                      // does (a suit still to call, a refused move), it slides home.
+                      button.dispatchEvent(new CustomEvent('jdck-drop', { bubbles: true }));
+                      onPlay(card, drop?.dataset.drop);
+                      setTimeout(settle, 600);
                     }}
                     onClick={(e) => {
                       if (e.detail && drag.current?.moved) {

@@ -255,9 +255,18 @@
   align-self: stretch;
   height: auto;
   min-height: 0;
+  animation: o8-couple 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+/* The engine couples up at its end of the train, from just outside the picture. */
+@keyframes o8-couple {
+  from {
+    translate: var(--o8-from, 60%) 0;
+    opacity: 0;
+  }
 }
 .o8-train[data-step='-1'] .o8-engine {
   order: -1;
+  --o8-from: -60%;
   transform: scaleX(-1);
 }
 .o8-body {
@@ -364,5 +373,15 @@
   }
   .octo8 .o8-train[data-long='true'] b {
     font-size: 1.4em;
+  }
+}
+@container game (max-width: 480px) {
+  .octo8-platform b {
+    margin-top: 0.25em;
+    font-size: 1.1em;
+  }
+  .octo8-long .octo8-platform > div,
+  .octo8-long .octo8-platform button {
+    width: min(26cqw, 47cqh);
   }
 }

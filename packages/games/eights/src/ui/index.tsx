@@ -45,7 +45,7 @@ function Screen({
   const draw = () => send?.({ type: 'draw' });
   return (
     <Table
-      theme={'octo8 octo8-' + t.called}
+      theme={'octo8 octo8-' + t.called + (t.ids.length > 5 ? ' octo8-long' : '')}
       tv={!me}
       me={me}
       players={players}
@@ -161,6 +161,6 @@ export const eightsUi: GameUi = {
     draw: 'Draw only when stuck.',
     twos: 'Stack twos or draw the total and miss a turn.',
     queens: 'Skip the next player.',
-    aces: 'Reverse play.',
+    aces: 'Reverse play. With two players, go again.',
   },
 };

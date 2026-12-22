@@ -1,27 +1,83 @@
 /*
- * Zap: the cover's cable. A bright wire on dark teal, and numbers that are lamps: dark until the
- * current reaches them. The same day and night. All of the game's colors are here.
+ * Zap: the cover's cable, and numbers that are lamps, dark until the current reaches them. By day
+ * it is a plan on limestone paper with deep-colored wire; in the dark, a bright wire on teal. All
+ * of the game's colors are here, except the wires' own (board.tsx).
  */
 
 .zp {
+  --zp-ink: #fbf7ec;
+  --zp-ground: #d9d4c7;
+  --zp-board: #f1ecdf;
+  --zp-rule: #b9b1a0;
+  --zp-paper: #2b2a26;
+  --zp-lamp: #2b2a26;
+  --zp-line: #96600d;
+  --zp-trail: #ecd9ae;
+  --zp-bad: #c8301f;
+  --zp-off: #2b2a2699;
+  --zp-surge: #fff8e6;
+  --ink: var(--zp-paper);
+  --ink-2: #5c574c;
+  --rule: #2b2a2633;
+  --paper: #e8e2d4;
+  --danger: #a32a1b;
+  --win-ink: #1f6b5b;
+  --font-display: var(--font-plaque);
+  --font-code: var(--font-plaque);
+  background: var(--zp-ground);
+  color: var(--ink);
+}
+.zp-board {
+  --zp-line: var(--zp-wire-day);
+  --zp-trail: var(--zp-wire-day-trail);
+}
+:root[data-theme='dark'] .zp {
   --zp-ink: #0d2a33;
   --zp-ground: #0f3541;
   --zp-board: #134350;
   --zp-rule: #0d2a3399;
   --zp-paper: #fff3d6;
+  --zp-lamp: #0d2a33;
   --zp-line: #ffc63a;
   --zp-trail: #2d5046;
   --zp-bad: #f0442e;
+  --zp-off: #fff3d699;
+  --zp-surge: #fff;
   --ink: var(--zp-paper);
   --ink-2: #a9c6c4;
   --rule: #fff3d62e;
   --paper: #184b58;
   --danger: #ff9a85;
   --win-ink: #ffc63a;
-  --font-display: var(--font-plaque);
-  --font-code: var(--font-plaque);
-  background: var(--zp-ground);
-  color: var(--ink);
+}
+:root[data-theme='dark'] .zp-board {
+  --zp-line: var(--zp-wire);
+  --zp-trail: var(--zp-wire-trail);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .zp {
+    --zp-ink: #0d2a33;
+    --zp-ground: #0f3541;
+    --zp-board: #134350;
+    --zp-rule: #0d2a3399;
+    --zp-paper: #fff3d6;
+    --zp-lamp: #0d2a33;
+    --zp-line: #ffc63a;
+    --zp-trail: #2d5046;
+    --zp-bad: #f0442e;
+    --zp-off: #fff3d699;
+    --zp-surge: #fff;
+    --ink: var(--zp-paper);
+    --ink-2: #a9c6c4;
+    --rule: #fff3d62e;
+    --paper: #184b58;
+    --danger: #ff9a85;
+    --win-ink: #ffc63a;
+  }
+  :root:not([data-theme='light']) .zp-board {
+    --zp-line: var(--zp-wire);
+    --zp-trail: var(--zp-wire-trail);
+  }
 }
 
 /* ── The board ─────────────────────────────────────────────────────────── */
@@ -98,12 +154,12 @@
 }
 /* A lamp: only its rim and number until the wire gets there. */
 .zp-dot circle {
-  fill: var(--zp-ink);
+  fill: var(--zp-lamp);
   stroke: var(--zp-paper);
   stroke-width: 0.05;
 }
 .zp-dot text {
-  fill: var(--zp-paper);
+  fill: #fff3d6;
   font-family: var(--font-plaque);
   font-weight: 900;
   font-size: 0.42px;
@@ -111,10 +167,10 @@
   dominant-baseline: central;
 }
 .zp-dot.is-lit circle {
-  fill: var(--zp-paper);
+  fill: #fff3d6;
 }
 .zp-dot.is-lit text {
-  fill: var(--zp-ink);
+  fill: #1f2b2c;
 }
 .zp-dot.is-bad circle {
   fill: var(--zp-bad);
@@ -122,7 +178,7 @@
 /* Solved: the current runs the whole length of the wire. */
 .zp-surge {
   fill: none;
-  stroke: #fff;
+  stroke: var(--zp-surge);
   stroke-width: 0.2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -256,7 +312,7 @@
 }
 .zp .zp-tool.jd-plaque:disabled {
   background: var(--paper);
-  color: #fff3d699;
+  color: var(--zp-off);
 }
 .zp .zp-tool.jd-plaque:focus-visible {
   outline: 3px solid var(--zp-paper);

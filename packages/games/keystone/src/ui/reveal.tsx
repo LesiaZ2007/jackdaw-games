@@ -7,7 +7,9 @@ import './keystone.css';
 /** The whole wall: every word there was, with gaps where nobody found one. */
 function Wall({ rv, players, tv }: { rv: KeystoneReveal; players: ScreenPlayer[]; tv?: boolean }) {
   const solo = players.length === 1;
-  const words = tv ? rv.words.slice(0, 48) : rv.words;
+  const words = tv
+    ? [...rv.words].sort((a, b) => Number(!a.by.length) - Number(!b.by.length)).slice(0, 48)
+    : rv.words;
   return (
     <section className={`kst kst-reveal${tv ? ' kst-reveal--tv' : ''}`}>
       <p>
@@ -37,6 +39,7 @@ function Wall({ rv, players, tv }: { rv: KeystoneReveal; players: ScreenPlayer[]
       </ul>
       <p className="kst-note">
         Outlined words are ones nobody found.
+        {words.length < rv.words.length && ' The rest are on your phones.'}
         {rv.double && ' Words that only one player found counted double.'}
       </p>
     </section>

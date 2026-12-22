@@ -264,7 +264,9 @@ export const keystone: GameModule<
   getResult: (s) => (s.phase === 'over' ? result(s, false) : null),
   partialResult: (s) => result(s, true),
 
-  botDelayMs: 4000,
+  // Everyone plays at once, so each bot keeps its own time.
+  realTime: true,
+  botDelayMs: 6000,
   bot({ view, playerId, now, level }) {
     if (view.phase === 'over' || now > view.until) return null;
     const puzzle = puzzles().find((p) => p.letters === view.letters);

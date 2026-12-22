@@ -29,7 +29,7 @@
     --kst-stone: #cdbfae;
     --kst-door: #f3b13c;
     --kst-in: #2a1a1f;
-    --kst-in-key: #a81f1c;
+    --kst-in-key: #8f1512;
     --kst-line: #1b141f;
     --kst-ground: #1b141f;
     --kst-on-sky: #f6e7cf;
@@ -41,7 +41,7 @@
   --kst-stone: #cdbfae;
   --kst-door: #f3b13c;
   --kst-in: #2a1a1f;
-  --kst-in-key: #a81f1c;
+  --kst-in-key: #8f1512;
   --kst-line: #1b141f;
   --kst-ground: #1b141f;
   --kst-on-sky: #f6e7cf;
@@ -85,12 +85,14 @@
   display: flex;
   gap: 6px 14px;
   margin: 8px 0 0;
-  padding: 0 16px;
+  padding: 0 16px 4px;
   list-style: none;
-  overflow: hidden;
+  overflow: auto hidden;
+  scrollbar-width: none;
   color: var(--kst-on-sky, var(--kst-text));
 }
 .kst-field li {
+  flex: none;
   position: relative;
   display: flex;
   align-items: center;
@@ -226,7 +228,9 @@
   padding: 3px 0 0;
   overflow: hidden auto;
   scrollbar-width: none;
-  background: var(--kst-line);
+  /* The wall as drawn, before it's built */
+  background: var(--kst-line)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='72'%3E%3Cpath d='M0 1.5h130M0 37.5h130M32 1v36M97 1v36M65 37v36' stroke='%23fff' stroke-opacity='.13' stroke-width='2' fill='none'/%3E%3C/svg%3E");
   outline: none;
 }
 .kst-wall li,
@@ -288,6 +292,16 @@
 }
 .kst-keys button:disabled {
   cursor: default;
+  background: color-mix(in srgb, var(--kst-sky) 82%, var(--kst-line));
+  color: color-mix(in srgb, currentColor 55%, transparent);
+}
+@keyframes kst-hurry {
+  50% {
+    opacity: 0.45;
+  }
+}
+.kst-clock.is-short {
+  animation: kst-hurry 1s ease-in-out infinite;
 }
 .kst-keys button:active:not(:disabled) {
   filter: brightness(0.92);
@@ -389,6 +403,11 @@
 }
 .kst-walls strong {
   font: 900 clamp(18px, min(4.2cqw, 34cqw / var(--walls)), 76px) / 0.9 var(--font-plaque);
+}
+.kst-walls .is-top strong {
+  text-decoration: underline;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.1em;
 }
 .kst-who {
   position: relative;

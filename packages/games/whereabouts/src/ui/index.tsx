@@ -11,6 +11,17 @@ export const whereaboutsUi: GameUi = {
   about: {
     description:
       'A place comes up and everyone puts a pin where they think it is: cities, capitals, landmarks and natural wonders. Then every pin flies to the right spot, and the closest scores the most. Play alone or with up to 15.',
+    pictures: [
+      {
+        src: '/games/whereabouts/phone.webp',
+        alt: 'Whereabouts on a phone: a map of the world in vermilion and paper, with a line from each pin to the right place.',
+      },
+      {
+        src: '/games/whereabouts/desktop.webp',
+        alt: 'Whereabouts on a laptop: a map of the world in vermilion and paper, with a line from each pin to the right place.',
+        desktop: true,
+      },
+    ],
     steps: [
       'Everyone gets the same place at the same time.',
       'Drag and pinch the map, tap to put your pin down, and move it as often as you like.',

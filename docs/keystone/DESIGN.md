@@ -10,7 +10,7 @@ A word hunt in seven letters, one of which has to be in every word. It plays lik
 
 **Words.** 240 puzzles, each with 20 to 45 everyday words and at least one that uses all seven letters. The words come from ENABLE (public domain), without slurs and crude words. SCOWL says which are common enough to count toward the goal; the others are accepted too. Its notice is in `WORD-LIST-COPYRIGHT.txt`.
 
-**Requests.** A phone gets a salted hash of every word, so it can say yes or no at once. Words are sent together seven seconds after the first, when the phone is put away, and just before the end: at most eight or nine requests a minute, and none while nothing is found. The server checks every word itself, takes them for three seconds after the end, and ignores ones sent twice.
+**Requests.** A phone gets a salted hash of every word, so it can say yes or no at once. Words are sent together seven seconds after the first (and kept through a reload), when the phone is put away, and just before the end: at most eight or nine requests a minute, and none while nothing is found. The server checks every word itself, takes them for three seconds after the end, and ignores ones sent twice.
 
 **Secrets.** Others see how many words someone has, how long they are, and the points. The words come out at the end.
 

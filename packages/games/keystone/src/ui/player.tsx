@@ -20,19 +20,35 @@ const LONGEST = 18;
 
 type Said = { text: string; good: boolean; n: number };
 
+const KEEP = 'jackdaw:keystone';
+/** Words from before a reload that the server may not have. */
+function kept(v: KeystonePlayerView): string[] {
+  try {
+    const k = JSON.parse(sessionStorage.getItem(KEEP) ?? 'null') as {
+      salt: string;
+      words: string[];
+    } | null;
+    return k?.salt === v.salt ? k.words.filter((w) => typeof w === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 /** What this phone has found: shown at once, and sent a few at a time. */
 function useWords(
   v: KeystonePlayerView,
   now: () => number,
   send: (a: KeystoneAction) => Promise<boolean>,
 ) {
-  const [held, setHeld] = useState<{ salt: string; words: string[] }>({ salt: v.salt, words: [] });
+  const [held, setHeld] = useState(() => ({ salt: v.salt, words: kept(v) }));
   const waiting = (held.salt === v.salt ? held.words : []).filter((w) => !v.mine.includes(w));
   const latest = useRef({ v, waiting, send });
+  const waiting0 = useRef(waiting.length > 0);
   useEffect(() => {
     latest.current = { v, waiting, send };
   });
   const busy = useRef(false);
+  const here = useRef(true);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const flush = async () => {
     clearTimeout(timer.current);
@@ -40,10 +56,10 @@ function useWords(
     const { v: at, waiting: words, send: go } = latest.current;
     if (busy.current || !words.length || at.phase === 'over') return;
     busy.current = true;
-    await go({ type: 'words', words: words.slice(0, 80) });
+    const ok = await go({ type: 'words', words: words.slice(0, 80) });
     busy.current = false;
     // Whatever was found meanwhile, or didn't get there, goes with the next lot.
-    timer.current ??= setTimeout(() => void run.current(), HOLD_MS);
+    if (here.current) timer.current ??= setTimeout(() => void run.current(), ok ? HOLD_MS : 2000);
   };
   const run = useRef(flush);
   useEffect(() => {
@@ -51,22 +67,33 @@ function useWords(
   });
   // The last ones have to be in before the end.
   useEffect(() => {
+    here.current = true;
     const t = setInterval(() => {
       const left = latest.current.v.until - now();
-      if (left < 700 && left > -2600) void run.current();
+      if (left < 700 && left > -2900) void run.current();
     }, 600);
     const hide = () => {
       if (document.visibilityState === 'hidden') void run.current();
     };
     document.addEventListener('visibilitychange', hide);
+    // A reload picks them up again from here.
+    if (waiting0.current) timer.current ??= setTimeout(() => void run.current(), 500);
     return () => {
+      here.current = false;
       clearInterval(t);
       clearTimeout(timer.current);
+      timer.current = undefined;
       document.removeEventListener('visibilitychange', hide);
     };
   }, [now]);
   const add = (word: string) => {
-    setHeld({ salt: v.salt, words: [...waiting, word] });
+    const words = [...waiting, word];
+    setHeld({ salt: v.salt, words });
+    try {
+      sessionStorage.setItem(KEEP, JSON.stringify({ salt: v.salt, words }));
+    } catch {
+      // Private windows can refuse; the words still go to the server.
+    }
     timer.current ??= setTimeout(() => void run.current(), HOLD_MS);
   };
   return [[...v.mine, ...waiting], add] as const;
@@ -120,7 +147,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     if (word.length < MIN_LENGTH) say(`${MIN_LENGTH} letters or more`);
     else if (!word.includes(key)) say(`It needs the ${key.toUpperCase()}`);
     else if (mine.includes(word)) say('Already in your wall');
-    else if (now() > v.until + 1500) say('Time’s up');
+    else if (now() > v.until) say('Time’s up');
     else if (!v.hashes.includes(hash(v.salt, word))) say(`No “${word}” in our list`);
     else {
       add(word);
@@ -191,7 +218,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             textAnchor="middle"
             style={{
               fontSize: word
-                ? Math.min(74, 400 / Math.max(1, word.length))
+                ? Math.min(74, 325 / Math.max(1, word.length))
                 : said?.good
                   ? Math.min(72, 380 / shown.length)
                   : Math.min(27, 420 / Math.max(1, shown.length)),

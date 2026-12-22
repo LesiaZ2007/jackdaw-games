@@ -23,12 +23,12 @@ export const battleshipUi: GameUi = {
       'Battleship is a trademark of Hasbro. The game was published by Milton Bradley. Played here by the classic rules, with a Salvo option from the same family.',
     pictures: [
       {
-        src: '/games/battleship/game-phone.png',
-        alt: 'Battleship on a phone: laying your fleet on a pale printed sea, the five ships in their dock below, with Horizontal and Fleet ready.',
+        src: '/games/battleship/phone.webp',
+        alt: 'Battleship on a phone: your shots on a printed sea chart, with rings for misses, crosses for hits, a sunk submarine, and their fleet below.',
       },
       {
-        src: '/games/battleship/tv.png',
-        alt: 'Battleship on a TV: both charts on pale water side by side, Wren still placing and the bot’s fleet placed.',
+        src: '/games/battleship/desktop.webp',
+        alt: 'Battleship on a laptop: your fleet and their sea side by side as printed charts, with both fleets listed below.',
         desktop: true,
       },
     ],

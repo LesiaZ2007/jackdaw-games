@@ -20,12 +20,12 @@ export const rpsUi: GameUi = {
     credit: 'The playground classic. It’s also the game we test Jackdaw with.',
     pictures: [
       {
-        src: '/games/rps/game-phone.png',
-        alt: 'Rock Paper Scissors on a phone: everyone around a printed ring with their throws face down, the beats diagram in the middle, the scores, and the three throw discs.',
+        src: '/games/rps/phone.webp',
+        alt: 'Rock Paper Scissors on a phone: everyone around a measuring mat with their throws face down, the scores, and a rock, a sheet of paper and scissors to pick from.',
       },
       {
-        src: '/games/rps/desktop.png',
-        alt: 'Rock Paper Scissors on a laptop: the ring on the left, and the scores and the three throw discs beside it.',
+        src: '/games/rps/desktop.webp',
+        alt: 'Rock Paper Scissors on a laptop: the measuring mat on the left, with the round-by-round scores and the three throws beside it.',
         desktop: true,
       },
     ],

@@ -3,6 +3,7 @@
 import type { CSSProperties } from 'react';
 import { Icon, range } from '@jackdaw/ui';
 import { unfitReason, type CatalogEntry } from '@/lib/catalog';
+import { fitName } from '@/lib/fit-name';
 import { optionsSummary } from '@/lib/lobby-view';
 import { games } from '@/lib/registry';
 import { Caption, Framed } from '../../shelves';
@@ -43,7 +44,7 @@ export function NextUp({
         <Framed box={{ meta, art }} eager />
       </div>
       <div className="lob-game__what">
-        <h2 id="next-game" className="jd-display">
+        <h2 id="next-game" className="jd-display" style={fitName(meta.name)}>
           {meta.name}
         </h2>
         <p className="lob-game__like">

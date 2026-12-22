@@ -75,11 +75,11 @@ export const solitaireUi: GameUi = {
       'Klondike is a traditional patience game; this way of racing it together is a house rule.',
     pictures: [
       {
-        src: '/games/solitaire/game-phone.png',
-        alt: 'Solitaire on a phone: the other players and their cards to go along the top, the shared middle on green baize with its empty slots marked, your stock and waste, and your seven columns.',
+        src: '/games/solitaire/phone.webp',
+        alt: 'Solitaire on a phone: the other players and their cards to go, the shared middle, your seven columns, and flower-painted card backs.',
       },
       {
-        src: '/games/solitaire/desktop.png',
+        src: '/games/solitaire/desktop.webp',
         alt: 'Solitaire on a laptop: the shared middle across the top, your seven columns large below, and your stock and the other players beside them.',
         desktop: true,
       },

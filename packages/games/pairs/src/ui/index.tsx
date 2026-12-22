@@ -5,7 +5,7 @@ export const pairsUi: GameUi = {
   art: { band: 'azure', field: 'fretty', glyph: 'twins' },
   about: {
     description:
-      'Plays like Memory. Find the twins in a medieval bestiary, from the whale to the tiny hedgehog. Play alone for a quick time or collect more pairs than your friends.',
+      'Find the twins in a medieval bestiary, from the whale to the tiny hedgehog. Play alone for a quick time or collect more pairs than your friends.',
     steps: [
       'Choose two face-down cards. Everyone sees what you turn up.',
       'Keep a match and play again. Otherwise both cards turn back and the next player goes.',

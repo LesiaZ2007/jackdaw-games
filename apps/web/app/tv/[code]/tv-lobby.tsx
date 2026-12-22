@@ -1,5 +1,6 @@
 'use client';
 
+import { fitName } from '@/lib/fit-name';
 import Link from 'next/link';
 import { useState, useSyncExternalStore } from 'react';
 import { BirdMark, Chits, SeatTrack, type Seat } from '@jackdaw/ui';
@@ -229,7 +230,9 @@ export function TvLobby({ code }: { code: string }) {
               <div className="tv-next__game">
                 <Framed box={next} eager />
                 <div>
-                  <h2 className="jd-display">{next.meta.name}</h2>
+                  <h2 className="jd-display" style={fitName(next.meta.name)}>
+                    {next.meta.name}
+                  </h2>
                   <p className="tv-next__like">
                     <Caption id={next.meta.id} />
                   </p>

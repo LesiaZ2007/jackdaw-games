@@ -24,12 +24,12 @@ export const wavelengthUi: GameUi = {
       'Wavelength is by Alex Hague, Justin Vickers and Wolfgang Warsch. Played here by its rules, with Jackdaw’s own spectrum cards.',
     pictures: [
       {
-        src: '/games/wavelength/game-phone.png',
-        alt: 'Wavelength on a phone: the clue at the top, the dial with its needle, the two ends of the spectrum on plaques, and Lock in.',
+        src: '/games/wavelength/phone.webp',
+        alt: 'Wavelength on a phone: you’re the psychic, with the scoring wedge open on an engraved half dial, two cards to choose from and a box for your clue.',
       },
       {
-        src: '/games/wavelength/tv.png',
-        alt: 'Wavelength on a TV: the clue across the top, the big dial with its needle, and the score beside it.',
+        src: '/games/wavelength/desktop.webp',
+        alt: 'Wavelength on a laptop: the engraved dial fills the table with its scoring wedge open, and your clue goes below.',
         desktop: true,
       },
     ],

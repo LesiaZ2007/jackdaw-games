@@ -90,7 +90,7 @@ function findAirplane(
     if (!isConsecutive(slice)) continue;
 
     // Check remaining cards after taking 3 of each rank in slice.
-    let ok = true;
+    let ok: boolean;
     const rem = new Map(counts);
     for (const r of slice) {
       const left = rem.get(r)! - 3;
@@ -101,22 +101,13 @@ function findAirplane(
     if (wingMode === 'none') {
       ok = rem.size === 0;
     } else if (wingMode === 'singles') {
-      // Disallow carrying both jokers as a rocket? Standard Dou Dizhu allows two single cards;
-      // check remaining count equals k (guaranteed by totalCards === 4*k).
+      // Loose cards may not hide a bomb or the rocket.
       let remCount = 0;
       for (const cnt of rem.values()) remCount += cnt;
-      ok = remCount === k;
+      ok = remCount === k && ![...rem.values()].includes(4) && !(rem.has(16) && rem.has(17));
     } else {
-      // Every remaining rank must have an even count (2 or 4, counting 4 as two pairs).
-      let pairCount = 0;
-      for (const cnt of rem.values()) {
-        if (cnt % 2 !== 0) {
-          ok = false;
-          break;
-        }
-        pairCount += cnt / 2;
-      }
-      ok = ok && pairCount === k;
+      // One real pair each; four of a kind is a bomb, not two pairs.
+      ok = rem.size === k && [...rem.values()].every((cnt) => cnt === 2);
     }
 
     if (ok) {
@@ -238,7 +229,7 @@ export function classifyAll(cards: readonly CardCode[]): Combo[] {
   // Four with two singles (6 cards)
   if (n === 6) {
     const quad = [...entries].filter(([, c]) => c === 4).sort((a, b) => b[0] - a[0])[0];
-    if (quad) {
+    if (quad && !(counts.has(16) && counts.has(17))) {
       out.push({ kind: 'four-two-singles', mainRank: quad[0], length: 1, cardCount: 6 });
     }
   }
@@ -248,7 +239,7 @@ export function classifyAll(cards: readonly CardCode[]): Combo[] {
     const quads = [...entries].filter(([, c]) => c === 4).sort((a, b) => b[0] - a[0]);
     for (const quad of quads) {
       const others = entries.filter(([r]) => r !== quad[0]);
-      if (others.every(([, c]) => c % 2 === 0)) {
+      if (others.length === 2 && others.every(([, c]) => c === 2)) {
         out.push({ kind: 'four-two-pairs', mainRank: quad[0], length: 1, cardCount: 8 });
         break;
       }
@@ -402,7 +393,7 @@ export function explainSelection(
     };
   }
 
-  const best = all[0]!;
+  const best = all.find((c) => c.kind === lead!.kind) ?? all[0]!;
   if (lead!.kind === 'rocket') {
     return {
       combo: best,
@@ -421,7 +412,7 @@ export function explainSelection(
     return {
       combo: best,
       legal: false,
-      text: `${describeCombo(best)}. You need a ${comboShortLabel(lead!.kind).toLowerCase()} (or a bomb).`,
+      text: `${describeCombo(best)}. To beat this: ${comboShortLabel(lead!.kind).toLowerCase()}, or a bomb.`,
     };
   }
   if (best.length !== lead!.length || best.cardCount !== lead!.cardCount) {
@@ -434,7 +425,7 @@ export function explainSelection(
   return {
     combo: best,
     legal: false,
-    text: `${describeCombo(best)} — too low to beat ${rankLabel(lead!.mainRank)}.`,
+    text: `${describeCombo(best)}. Too low to beat ${rankLabel(lead!.mainRank)}.`,
   };
 }
 
@@ -655,5 +646,6 @@ export function findBeatingPlays(hand: readonly CardCode[], lead: Combo): CardCo
     }
   }
 
-  return results;
+  // Loose cards picked from a thin hand can form a bomb or rocket, which isn't a legal play.
+  return results.filter((cards) => matchCombo(cards, lead) !== null);
 }

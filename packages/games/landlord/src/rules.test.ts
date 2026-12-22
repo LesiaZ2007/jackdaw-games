@@ -52,6 +52,15 @@ describe('Landlord cards and combinations', () => {
     expect(classify([SMALL_JOKER, BIG_JOKER])?.kind).toBe('rocket');
   });
 
+  it('never lets loose cards hide a bomb or the rocket', () => {
+    const plane = ['3c', '3d', '3h', '4c', '4d', '4h'] as const;
+    expect(classify([...plane, SMALL_JOKER, BIG_JOKER])).toBeNull();
+    expect(classify([...plane, '7c', '7d', '7h', '7s'])).toBeNull();
+    expect(classify(['Jc', 'Jd', 'Jh', 'Js', SMALL_JOKER, BIG_JOKER])).toBeNull();
+    expect(classify(['Kc', 'Kd', 'Kh', 'Ks', '3c', '3d', '3h', '3s'])).toBeNull();
+    expect(classify([...plane, '7c', SMALL_JOKER])?.kind).toBe('airplane-singles');
+  });
+
   it('rejects invalid combinations', () => {
     expect(classify(['3c', '4d', '5h', '6s'])).toBeNull(); // straight < 5
     expect(classify(['Jc', 'Qd', 'Kh', 'As', '2c'])).toBeNull(); // 2 in straight

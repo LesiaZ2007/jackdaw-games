@@ -159,19 +159,23 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           style={{ '--units': units(v.hand) } as CSSProperties}
         >
           {v.hand.length > 0 ? (
-            v.hand.map((c, i) => {
-              const r = c[0] as Rank;
-              return (
-                <CardFace
-                  key={c}
-                  card={c}
-                  follows={i > 0 && v.hand[i - 1]![0] === r}
-                  selected={myTurn && validRank === r}
-                  disabled={!myTurn || busy}
-                  onClick={() => setPickedRank((prev) => (prev === r ? null : r))}
-                />
-              );
-            })
+            [...new Set(v.hand.map((c) => c[0] as Rank))].map((r) => (
+              // one rank stays together when the hand wraps
+              <span key={r} className="gfsh-hand__rank">
+                {v.hand
+                  .filter((c) => c[0] === r)
+                  .map((c, i) => (
+                    <CardFace
+                      key={c}
+                      card={c}
+                      follows={i > 0}
+                      selected={myTurn && validRank === r}
+                      disabled={!myTurn || busy}
+                      onClick={() => setPickedRank((prev) => (prev === r ? null : r))}
+                    />
+                  ))}
+              </span>
+            ))
           ) : (
             <p className="gfsh-empty">{v.pondCount === 0 ? 'Out of cards.' : 'No cards.'}</p>
           )}

@@ -18,6 +18,7 @@
   --ln-azurite: #284e70;
   --ln-azurite-on: #eef1f3;
   --ln-seal: #8f382e;
+  --ln-seal-text: #8f382e;
   --ln-seal-ink: #eee9de;
   --ln-card: #e8e6de;
   --ln-card-ink: #1b282b;
@@ -53,6 +54,7 @@
     --ln-azurite: #6e99bd;
     --ln-azurite-on: #0d181b;
     --ln-seal: #b95e4e;
+    --ln-seal-text: #e59a8b;
     --ln-seal-ink: #121c1f;
     --ln-card: #dcdad0;
     --ln-card-ink: #1a262a;
@@ -76,6 +78,7 @@
   --ln-azurite: #6e99bd;
   --ln-azurite-on: #0d181b;
   --ln-seal: #b95e4e;
+  --ln-seal-text: #e59a8b;
   --ln-seal-ink: #121c1f;
   --ln-card: #dcdad0;
   --ln-card-ink: #1a262a;
@@ -255,7 +258,7 @@
   color: var(--ln-text-2);
 }
 .lndrd-estate__sub .is-low {
-  color: var(--ln-seal);
+  color: var(--ln-seal-text);
 }
 .lndrd-estate__note {
   font-size: 11px;
@@ -264,7 +267,7 @@
 }
 
 .lndrd-mark--seal {
-  color: var(--ln-seal);
+  color: var(--ln-seal-text);
   flex: none;
 }
 .lndrd-mark--plough {
@@ -392,7 +395,7 @@
   font-weight: 700;
 }
 .lndrd-status.is-illegal {
-  color: var(--ln-seal);
+  color: var(--ln-seal-text);
   font-weight: 700;
 }
 
@@ -583,6 +586,14 @@
 .lndrd-sheet-wrap {
   position: fixed;
   inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: inherit;
   z-index: 40;
   display: grid;
   place-items: center;
@@ -614,8 +625,8 @@
 .lndrd-icon-btn {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--ln-rule);
   background: var(--ln-ground);
   color: var(--ln-text);
@@ -775,7 +786,7 @@
     width: auto;
   }
   .lndrd-hand .lndrd-card {
-    --c: 84px;
+    --c: min(84px, (100cqw - 60px) / (var(--total, 20) * 0.56 + 0.44));
     --shown: 0.56;
   }
   .lndrd-hand__row + .lndrd-hand__row .lndrd-card:first-child {

@@ -559,7 +559,12 @@
 .crnst-tv__name {
   flex: 1;
   min-width: 0;
-  display: grid;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crnst-tv__name small {
+  display: block;
 }
 .crnst-tv__name small {
   font-size: calc(2.25 * var(--u));
@@ -612,7 +617,7 @@
   grid-template-columns: minmax(0, 1fr) calc(34 * var(--u));
   align-items: center;
 }
-.crnst-reveal--tv .crnst-reveal--tv .crnst-reveal__list li {
+.crnst-reveal--tv .crnst-reveal__list li {
   font-size: calc(2.4 * var(--u));
 }
 

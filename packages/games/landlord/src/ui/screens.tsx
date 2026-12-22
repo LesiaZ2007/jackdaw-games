@@ -278,7 +278,12 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           {statusLine}
         </p>
 
-        <div className="lndrd-hand" role="group" aria-label="Your cards">
+        <div
+          className="lndrd-hand"
+          role="group"
+          aria-label="Your cards"
+          style={{ '--total': Math.max(4, v.hand.length) } as CSSProperties}
+        >
           {rows.map((row, ri) => (
             <div
               key={ri}

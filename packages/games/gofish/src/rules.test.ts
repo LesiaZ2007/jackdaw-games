@@ -1,5 +1,6 @@
 import { createRng, type Rng } from '@jackdaw/engine';
 import { describe, expect, it } from 'vitest';
+import { buildMemory } from './bot';
 import { FISH, FISH_BY_RANK } from './fish';
 import { gofish, handSizeFor, TOTAL_BOOKS, type GoFishState } from './rules';
 
@@ -15,6 +16,21 @@ const setup = (playerIds: string[], seed = 'gofish'): GoFishState =>
     rng: seeded(seed),
     now: 0,
   } as Parameters<typeof gofish.setup>[0]);
+
+describe('Go Fish bots', () => {
+  it('remember the whole game when no window is given', () => {
+    const view = {
+      ids: ['a', 'b', 'c'],
+      books: { a: [], b: [], c: [] },
+      log: [
+        { seq: 1, asker: 'b', target: 'c', rank: '7', got: 0, fishedMatch: false, booksMade: [] },
+        { seq: 2, asker: 'c', target: 'b', rank: '9', got: 0, fishedMatch: false, booksMade: [] },
+      ],
+    } as unknown as Parameters<typeof buildMemory>[0];
+    expect(buildMemory(view, 0).holds.b!.has('7')).toBe(true);
+    expect(buildMemory(view, 1).holds.b!.has('7')).toBe(false);
+  });
+});
 
 describe('Go Fish rules', () => {
   it('defines 13 distinct fish species', () => {

@@ -22,7 +22,7 @@ export function buildMemory(view: GoFishPlayerView, windowSize: number): Memory 
     denied[id] = new Map();
   }
   const booked = new Set<Rank>(Object.values(view.books).flat());
-  const start = windowSize > 0 ? Math.max(0, view.log.length - windowSize) : view.log.length;
+  const start = windowSize > 0 ? Math.max(0, view.log.length - windowSize) : 0;
 
   for (let i = start; i < view.log.length; i++) {
     const e = view.log[i]!;

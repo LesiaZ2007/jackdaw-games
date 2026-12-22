@@ -12,6 +12,7 @@
   --gf-indigo-on: #e9eef1;
   --gf-water: #c4d0d8;
   --gf-seal: #8e352b;
+  --gf-seal-on: #f6efe8;
   --gf-card: #f1f3f2;
   --gf-card-ink: #1e2d3e;
   --gf-card-red: #8e352b;
@@ -48,6 +49,7 @@
     --gf-indigo-on: #121c28;
     --gf-water: #162434;
     --gf-seal: #cc6e5f;
+    --gf-seal-on: #121c28;
     --gf-card: #dce2e6;
     --gf-card-ink: #1c2b3c;
     --gf-card-red: #8e352b;
@@ -72,6 +74,7 @@
   --gf-indigo-on: #121c28;
   --gf-water: #162434;
   --gf-seal: #cc6e5f;
+  --gf-seal-on: #121c28;
   --gf-card: #dce2e6;
   --gf-card-ink: #1c2b3c;
   --gf-card-red: #8e352b;
@@ -238,7 +241,7 @@ button.gfsh-seat:not(:disabled) {
   top: 4px;
   padding: 1px 4px;
   background: var(--gf-seal);
-  color: #f4f2ee;
+  color: var(--gf-seal-on);
   font-size: 11px;
   font-weight: 800;
   animation: gfsh-pop 700ms ease-out both;
@@ -296,7 +299,7 @@ button.gfsh-seat:not(:disabled) {
 }
 .gfsh-plot.is-printed b {
   background: var(--gf-seal);
-  color: #f6efe8;
+  color: var(--gf-seal-on);
 }
 .gfsh-plot > :last-child:not(b) {
   position: absolute;
@@ -392,8 +395,12 @@ button.gfsh-seat:not(:disabled) {
 .gfsh-hand {
   column-gap: 4px;
 }
+.gfsh-hand__rank {
+  display: inline-flex;
+  flex: none;
+}
 .gfsh-card.is-tucked {
-  margin-left: calc(var(--gf-cw) * -0.58 - 4px);
+  margin-left: calc(var(--gf-cw) * -0.58);
 }
 .gfsh-empty {
   margin: 0;
@@ -540,7 +547,7 @@ button.gfsh-card:not(:disabled) {
   .gfsh-seat__counts b {
     padding: 0 0.35em;
     background: var(--gf-seal);
-    color: #f6efe8;
+    color: var(--gf-seal-on);
   }
   .gfsh-seat__counts b span {
     display: none;

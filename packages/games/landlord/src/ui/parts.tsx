@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { Pip } from '@jackdaw/cards/ui';
 import { marks, suit, type Code } from '@jackdaw/cards';
 import type { Reaction } from '@jackdaw/engine';
@@ -304,9 +304,21 @@ const GUIDE_ROWS: { name: string; note: string; cards: CardCode[] }[] = [
 ];
 
 export function ComboGuideSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (open) ref.current?.showModal();
+  }, [open]);
   if (!open) return null;
   return (
-    <div className="lndrd-sheet-wrap" role="dialog" aria-modal="true" aria-label="What can I play?">
+    <dialog
+      ref={ref}
+      className="lndrd-sheet-wrap"
+      aria-label="What can I play?"
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="lndrd-sheet">
         <header className="lndrd-sheet__head">
           <h2>What can I play?</h2>
@@ -336,7 +348,7 @@ export function ComboGuideSheet({ open, onClose }: { open: boolean; onClose: () 
           ))}
         </ul>
       </div>
-    </div>
+    </dialog>
   );
 }
 

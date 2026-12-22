@@ -36,18 +36,24 @@ function useBoardMoves(
   live: boolean,
   send: (a: PyramidAction) => Promise<boolean>,
 ) {
-  const [held, setHeld] = useState<{ board: number; moves: number[] }>({ board: -1, moves: [] });
+  // `over` is the server's list this one replaces after an undo, until the shorter one arrives.
+  const [held, setHeld] = useState<{ board: number; moves: number[]; over?: string }>({
+    board: -1,
+    moves: [],
+  });
   const ahead =
     live &&
     held.board === v.board &&
-    held.moves.length >= current.moves.length &&
-    current.moves.every((m, i) => m === held.moves[i]);
+    (held.over === current.moves.join() ||
+      (held.moves.length >= current.moves.length &&
+        current.moves.every((m, i) => m === held.moves[i])));
   const moves = ahead ? held.moves : current.moves;
   const latest = useRef({ v, current, moves, live });
   useEffect(() => {
     latest.current = { v, current, moves, live };
   });
   const busy = useRef(false);
+  const undoing = useRef(false);
   const taken = useRef({ board: -1, count: 0 });
   const idle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -58,8 +64,7 @@ function useBoardMoves(
     await new Promise((r) => setTimeout(r, 0));
     for (let tries = 0; ;) {
       const { v: at, current: cur, moves: all, live: on } = latest.current;
-      const known = taken.current.board === at.board ? taken.current.count : 0;
-      const from = Math.max(cur.moves.length, known);
+      const from = taken.current.board === at.board ? taken.current.count : cur.moves.length;
       if (!on || all.length <= from) break;
       const ok = await send({ type: 'moves', board: at.board, from, moves: all.slice(from) });
       if (ok) taken.current = { board: at.board, count: all.length };
@@ -78,7 +83,7 @@ function useBoardMoves(
   useEffect(() => () => clearTimeout(idle.current), []);
 
   const push = (move: number, over: boolean) => {
-    setHeld({ board: v.board, moves: [...moves, move] });
+    setHeld((h) => ({ board: v.board, moves: [...moves, move], over: h.over }));
     clearTimeout(idle.current);
     if (move === DRAW || over) void flush();
     else idle.current = setTimeout(() => void flush(), IDLE_MS);
@@ -88,17 +93,22 @@ function useBoardMoves(
     if (!v.solo || !live || moves.length === 0) return;
     clearTimeout(idle.current);
     if (moves.length > current.moves.length && moves.length > taken.current.count) {
-      setHeld({ board: v.board, moves: moves.slice(0, -1) });
+      setHeld((h) => ({ board: v.board, moves: moves.slice(0, -1), over: h.over }));
       return;
     }
-    // Undo on server after waiting briefly for any in-flight flush.
-    if (busy.current) return;
+    // Let moves on their way land first, then take the newest one back on the server.
+    if (undoing.current) return;
+    undoing.current = true;
+    while (busy.current) await new Promise((r) => setTimeout(r, 60));
+    undoing.current = false;
+    const { moves: all, current: cur, live: on } = latest.current;
+    if (!on || all.length === 0) return;
     busy.current = true;
-    const expected = moves.length;
+    const expected = all.length;
     const ok = await send({ type: 'undo', board: v.board, from: expected });
     if (ok) {
       taken.current = { board: v.board, count: Math.max(0, expected - 1) };
-      setHeld({ board: v.board, moves: moves.slice(0, -1) });
+      setHeld({ board: v.board, moves: all.slice(0, -1), over: cur.moves.join() });
     }
     busy.current = false;
   };
@@ -131,7 +141,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const won = cleared(b);
   const over = isOver(deal, b, shown.maxPasses);
   const live = !past && !over;
-  const drawable = live && canDraw(b, shown.maxPasses);
+  // On a slow connection the next card may not have arrived yet; it can't be turned until it has.
+  const nextIn = b.queue.length === 0 || deal.stock[b.queue[0]!] !== null;
+  const drawable = live && canDraw(b, shown.maxPasses) && nextIn;
   const wasteCard = cardAt(deal, b, WASTE_SLOT);
   const rem = leftCount(b.gone);
 

@@ -9,6 +9,8 @@
   --py-text: #1f2730;
   --py-text-2: #434d58;
   --py-faience: #2a6e78;
+  --py-need: #17505a;
+  --py-danger: #7a2c26;
   --py-faience-hi: #398691;
   --py-faience-on: #eef2f0;
   --py-lapis: #213a5e;
@@ -44,6 +46,8 @@
     --py-text: #dde2dc;
     --py-text-2: #9eb0be;
     --py-faience: #69b2bc;
+    --py-need: #8ac9d1;
+    --py-danger: #f0aa9c;
     --py-faience-hi: #8ac9d1;
     --py-faience-on: #131d2c;
     --py-lapis: #b8cedb;
@@ -67,6 +71,8 @@
   --py-text: #dde2dc;
   --py-text-2: #9eb0be;
   --py-faience: #69b2bc;
+  --py-need: #8ac9d1;
+  --py-danger: #f0aa9c;
   --py-faience-hi: #8ac9d1;
   --py-faience-on: #131d2c;
   --py-lapis: #b8cedb;
@@ -172,7 +178,7 @@
 }
 .pyrmd-status.is-need {
   border-color: var(--py-faience);
-  color: var(--py-faience);
+  color: var(--py-need);
 }
 .pyrmd-status.is-win {
   background: var(--py-faience);
@@ -180,8 +186,8 @@
   color: var(--py-faience-on);
 }
 .pyrmd-status.is-over {
-  border-color: var(--py-card-red);
-  color: var(--py-card-red);
+  border-color: var(--py-danger);
+  color: var(--py-danger);
 }
 
 /* ── Pyramid cards layout ───────────────────────────────────────────── */
@@ -520,6 +526,10 @@
     grid-column: 2;
     flex-wrap: wrap;
     border-top: 0;
+  }
+  .pyrmd--play.is-solo .pyrmd-dock {
+    grid-row: 1 / 3;
+    align-content: center;
   }
   .pyrmd-pile {
     --w: 66px;

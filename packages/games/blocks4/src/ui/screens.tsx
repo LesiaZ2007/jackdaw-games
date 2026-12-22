@@ -165,10 +165,11 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
     dragging.current = false;
   };
   const onBoardKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const key = e.key.toLowerCase();
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[
       e.key
     ];
-    if (!activePiece || (!step && !['r', 'f', 'Enter'].includes(e.key))) return;
+    if (!activePiece || (!step && !['r', 'f', 'enter'].includes(key))) return;
     e.preventDefault();
     if (step) {
       const { width, height } = pieceBounds(
@@ -178,8 +179,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
         x: Math.max(0, Math.min(v.size - width, at.x + step[0]!)),
         y: Math.max(0, Math.min(v.size - height, at.y + step[1]!)),
       }));
-    } else if (e.key === 'r') rotatePiece();
-    else if (e.key === 'f') flipPiece();
+    } else if (key === 'r') rotatePiece();
+    else if (key === 'f') flipPiece();
     else void confirmPlace();
   };
 

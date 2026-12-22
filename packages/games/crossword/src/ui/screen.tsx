@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState, type KeyboardEvent, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Token, PlayerReaction, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import type { Reaction } from '@jackdaw/engine';
 import type { CrosswordAction, CrosswordView, Cursor } from '../rules';
@@ -53,11 +53,7 @@ function Solvers({
           const cursor = view.cursors[p.id];
           const clue = cursor && time - cursor.at < 30000 ? clueAt(view, cursor) : null;
           return (
-            <span
-              className="cw-solver"
-              key={p.id}
-              style={{ '--cw-tint': 'var(--tint-' + p.avatar.tint + ')' } as CSSProperties}
-            >
+            <span className="cw-solver" key={p.id}>
               <Token avatar={p.avatar} size={32} />
               <span>
                 <b>
@@ -81,23 +77,68 @@ function Solvers({
     </div>
   );
 }
-function Masthead({ view, elapsed }: { view: CrosswordView; elapsed: number }) {
+function Newsprint() {
+  return (
+    <svg className="cw-print" viewBox="0 0 190 100" aria-hidden="true" fill="currentColor">
+      <g transform="rotate(-10 79 55)" stroke="currentColor" strokeLinejoin="round">
+        <path d="M17 24 129 17l9 68-117 1Z" strokeWidth="3" />
+        <path d="M11 18h118l5 62-115 3Q9 82 11 71Z" fill="var(--cw-paper)" strokeWidth="3" />
+        <path d="M17 22h117l-4 51q0 6-7 6H11q6-1 6-8Z" fill="var(--cw-paper)" strokeWidth="2.5" />
+        <path
+          d="M19 75h105M23 72h99M23 69h20m-19-4h24m-23-4h19m-20-4h25m-25-4h26m-25-4h21m-21-4h25m-25-4h24m-24-4h22"
+          strokeWidth="1.6"
+        />
+        <path
+          d="M24 27h26v6H24zM105 28h22m-23 5h22m-22 5h17m-18 5h22m-23 5h23m-23 5h17m-17 5h21m-22 5h21m-22 5h18"
+          strokeWidth="2"
+        />
+        <g transform="translate(56 28) skewX(-4)">
+          <path d="M0 0h44v40H0z" fill="var(--cw-paper)" strokeWidth="2.5" />
+          <path d="M0 20h44" stroke="#ffcb40" strokeWidth="12" />
+          <path d="M0 0h11v14H0zM22 0h11v14H22zM11 27h11v13H11zM33 27h11v13H33z" />
+          <path d="M11 0v40M22 0v40M33 0v40M0 14h44M0 27h44" fill="none" strokeWidth="2" />
+        </g>
+      </g>
+      <g
+        transform="translate(83 56) rotate(-27)"
+        stroke="#10151a"
+        strokeLinejoin="round"
+        strokeWidth="2"
+      >
+        <path fill="#ffdfa0" d="M0 0 22-9h80q5 9 0 18H22Z" />
+        <path fill="#10151a" d="M0 0 8-3l1 6Z" />
+        <path fill="#ee4023" d="M22-9h72V9H22l3-5-3-5 3-4Z" />
+        <path fill="#ff9070" stroke="none" d="M26-7h61v4H25z" />
+        <path fill="#aa2517" stroke="none" d="M26 4h62v4H24z" />
+        <path fill="#e1e4e6" d="M87-9h8V9h-8z" />
+        <path d="M90-9V9M27 3h59" fill="none" strokeWidth="1" />
+      </g>
+    </svg>
+  );
+}
+function Masthead({
+  view,
+  elapsed,
+  shared = false,
+}: {
+  view: CrosswordView;
+  elapsed: number;
+  shared?: boolean;
+}) {
   const filled = view.letters.filter(Boolean).length;
   const total = view.blocks.filter((b) => !b).length;
   return (
     <header className="cw-masthead">
+      <Newsprint />
       <div className="cw-edition">
-        <span>Jackdaw · {view.mode === 'race' ? 'Crossword race' : 'Crossword'}</span>
+        Crossword
+        <span>{view.mode === 'race' ? 'The grid race' : 'The daily grid'}</span>
+      </div>
+      <div className="cw-byline">
         <span>
           <Clock seconds={elapsed} />
         </span>
-      </div>
-      <h1>{view.title}</h1>
-      <div className="cw-byline">
-        <span>By {view.author}</span>
-        <span>
-          {filled} / {total} squares · {view.mode === 'race' ? 'your grid' : 'together'}
-        </span>
+        {shared && view.mode === 'race' ? 'Elapsed' : filled + ' / ' + total + ' filled'}
       </div>
     </header>
   );
@@ -133,7 +174,7 @@ function ClueRow({
     >
       <b>{clue.number}</b>
       <span>
-        {clue.text} <small>({clue.cells.length})</small>
+        {clue.text}&nbsp;<small>({clue.cells.length})</small>
         {filled && <span className="cw-sr">, filled</span>}
       </span>
     </button>
@@ -554,19 +595,94 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       ref={rootRef}
     >
       <Masthead view={view} elapsed={elapsed} />
-      <Solvers view={view} players={players} reactions={reactions} time={time} me={me} />
       <div className="cw-workspace">
-        <div className="cw-grid-wrap">
-          <Board
-            view={view}
-            active={active}
-            selected={selected}
-            letters={letters}
-            onSelect={(cell) => {
-              if (cell !== selectedRef.current) focus(cell);
-            }}
-            onEdit={fitted ? undefined : (cell, letter) => edit(letter, cell)}
-          />
+        <div className="cw-center">
+          <h1>{view.title}</h1>
+          <div className="cw-grid-wrap">
+            <Board
+              view={view}
+              active={active}
+              selected={selected}
+              letters={letters}
+              onSelect={(cell) => {
+                if (cell !== selectedRef.current) focus(cell);
+              }}
+              onEdit={fitted ? undefined : (cell, letter) => edit(letter, cell)}
+            />
+          </div>
+          <div className="cw-current">
+            <button type="button" aria-label="Previous clue" onClick={() => nextClue(-1)}>
+              ‹
+            </button>
+            <button
+              type="button"
+              className="cw-current-text"
+              onClick={() => focus(selected, direction === 'across' ? 'down' : 'across')}
+            >
+              <b>
+                {active.number} {active.direction}
+              </b>
+              <span>
+                {active.text}&nbsp;({active.cells.length})
+              </span>
+            </button>
+            <button type="button" aria-label="Next clue" onClick={() => nextClue(1)}>
+              ›
+            </button>
+          </div>
+          {fitted && (
+            <div className="cw-entry" role="group" aria-label="Active word">
+              {active.cells.map((cell) => (
+                <input
+                  key={cell}
+                  className={
+                    'cw-input cw-entry-input' +
+                    (cell === selected ? ' cw-entry-input--selected' : '') +
+                    (view.errors.includes(cell) ? ' cw-entry-input--error' : '') +
+                    (view.revealed.includes(cell) ? ' cw-entry-input--revealed' : '')
+                  }
+                  data-cell={cell}
+                  aria-label={
+                    'Row ' +
+                    (Math.floor(cell / view.width) + 1) +
+                    ', column ' +
+                    ((cell % view.width) + 1) +
+                    ': ' +
+                    (letters[cell] || 'empty') +
+                    (view.errors.includes(cell) ? ', incorrect' : '') +
+                    (view.revealed.includes(cell) ? ', revealed' : '')
+                  }
+                  inputMode="text"
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={letters[cell]}
+                  readOnly={view.revealed.includes(cell)}
+                  onFocus={(e) => {
+                    e.currentTarget.select();
+                    if (cell !== selectedRef.current) focus(cell);
+                  }}
+                  onChange={(e) => {
+                    const letter = typedLetter(e, letters[cell] ?? '');
+                    if (letter !== null) edit(letter, cell);
+                  }}
+                />
+              ))}
+            </div>
+          )}
+          <div className="cw-tools">
+            <button type="button" className="cw-all-clues" onClick={() => setShowClues(true)}>
+              All clues
+            </button>
+            {help}
+          </div>
+          <p className="cw-notice" role="status">
+            {failure ||
+              (saving
+                ? 'Saving ' + saving + ' ' + (saving === 1 ? 'move' : 'moves') + '…'
+                : view.notice || 'Tap a square to type · tap the clue bar to turn')}
+          </p>
         </div>
         <div className={'cw-clue-panel' + (showClues ? ' cw-clue-panel--open' : '')}>
           <button type="button" className="cw-close" onClick={() => setShowClues(false)}>
@@ -581,79 +697,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           />
         </div>
       </div>
-      <div className="cw-current">
-        <button type="button" aria-label="Previous clue" onClick={() => nextClue(-1)}>
-          ‹
-        </button>
-        <button
-          type="button"
-          className="cw-current-text"
-          onClick={() => focus(selected, direction === 'across' ? 'down' : 'across')}
-        >
-          <b>
-            {active.number} {active.direction}
-          </b>
-          <span>
-            {active.text} ({active.cells.length})
-          </span>
-        </button>
-        <button type="button" aria-label="Next clue" onClick={() => nextClue(1)}>
-          ›
-        </button>
-      </div>
-      {fitted && (
-        <div className="cw-entry" role="group" aria-label="Active word">
-          {active.cells.map((cell) => (
-            <input
-              key={cell}
-              className={
-                'cw-input cw-entry-input' +
-                (cell === selected ? ' cw-entry-input--selected' : '') +
-                (view.errors.includes(cell) ? ' cw-entry-input--error' : '') +
-                (view.revealed.includes(cell) ? ' cw-entry-input--revealed' : '')
-              }
-              data-cell={cell}
-              aria-label={
-                'Row ' +
-                (Math.floor(cell / view.width) + 1) +
-                ', column ' +
-                ((cell % view.width) + 1) +
-                ': ' +
-                (letters[cell] || 'empty') +
-                (view.errors.includes(cell) ? ', incorrect' : '') +
-                (view.revealed.includes(cell) ? ', revealed' : '')
-              }
-              inputMode="text"
-              autoCapitalize="characters"
-              autoCorrect="off"
-              autoComplete="off"
-              spellCheck={false}
-              value={letters[cell]}
-              readOnly={view.revealed.includes(cell)}
-              onFocus={(e) => {
-                e.currentTarget.select();
-                if (cell !== selectedRef.current) focus(cell);
-              }}
-              onChange={(e) => {
-                const letter = typedLetter(e, letters[cell] ?? '');
-                if (letter !== null) edit(letter, cell);
-              }}
-            />
-          ))}
-        </div>
-      )}
-      <div className="cw-tools">
-        <button type="button" className="cw-all-clues" onClick={() => setShowClues(true)}>
-          All clues
-        </button>
-        {help}
-      </div>
-      <p className="cw-notice" role="status">
-        {failure ||
-          (saving
-            ? 'Saving ' + saving + ' ' + (saving === 1 ? 'move' : 'moves') + '…'
-            : view.notice || 'Tap a square to type · tap the clue bar to turn')}
-      </p>
+      <Solvers view={view} players={players} reactions={reactions} time={time} me={me} />
     </div>
   );
 };
@@ -743,15 +787,18 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView: raw, players, now, rea
       : undefined;
   return (
     <div className={'cw cw-tv' + (view.width > 13 ? ' cw-tv--giant' : '')}>
-      <Masthead view={view} elapsed={elapsed} />
+      <Masthead view={view} elapsed={elapsed} shared />
       <div className="cw-workspace">
-        <TvBoard view={view} active={active} />
+        <div className="cw-center">
+          <h1>{view.title}</h1>
+          <TvBoard view={view} active={active} />
+        </div>
         <TvClues view={view} elapsed={elapsed} active={active} />
       </div>
       <Solvers view={view} players={players} reactions={reactions} time={time} />
       <p className="cw-notice">
         {view.mode === 'race'
-          ? 'Race grids stay private. Compare the progress counts below.'
+          ? 'Race grids stay private. Compare the progress counts above.'
           : view.notice || 'Solve together on your phones.'}
         {view.width > 13 ? ' · Board follows the latest entry.' : ''}
       </p>
@@ -763,6 +810,7 @@ export const Reveal: NonNullable<GameUi['Reveal']> = ({ result }) => {
   return (
     <div className={'cw cw-final' + (view.width > 13 ? ' cw-final--giant' : '')}>
       <h2>
+        <Newsprint />
         {view.title} · {view.mode === 'race' ? 'race finished' : 'solved together'}
       </h2>
       <div className="cw-workspace">
@@ -778,7 +826,10 @@ export const TvReveal: NonNullable<GameUi['TvReveal']> = ({ result }) => {
   const view = result.reveal as CrosswordView;
   return (
     <div className={'cw cw-tv cw-final' + (view.width > 13 ? ' cw-tv--giant' : '')}>
-      <h2>{view.title}</h2>
+      <h2>
+        <Newsprint />
+        {view.title}
+      </h2>
       <TvBoard view={view} />
     </div>
   );

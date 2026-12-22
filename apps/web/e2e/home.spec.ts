@@ -48,11 +48,15 @@ test('Browse the games scrolls down to the shelves, which turn, search and fit a
   const last = page.getByRole('region', { name: 'Card games' }).getByRole('link').last();
   await expect(last).not.toBeInViewport({ ratio: 0.9 });
   const more = page.getByRole('button', { name: 'More of Card games' });
+  // It's off until the shelf has been measured.
+  await expect(more).toBeEnabled();
   await expect(async () => {
     // One press a page, however many games there are.
     if (await more.isEnabled()) await more.click();
     await expect(more).toBeDisabled({ timeout: 1000 });
   }).toPass();
+  // Pressing the arrow can stop the page partway down, with only the shelf's heading in view.
+  await page.getByRole('region', { name: 'Card games' }).scrollIntoViewIfNeeded();
   await expect(last).toBeInViewport({ ratio: 0.9 });
 
   // A group size leaves out what won't fit.

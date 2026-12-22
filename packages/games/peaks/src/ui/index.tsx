@@ -11,6 +11,17 @@ export const peaksUi: GameUi = {
   about: {
     description:
       'Twenty-eight cards stand as three mountains, and you have one day to take them down. The card in the sun is the one to match: take any free card one higher or one lower. Stuck? Let an hour go by. Every day can be cleared before dark.',
+    pictures: [
+      {
+        src: '/games/peaks/phone.webp',
+        alt: 'Three Peaks on a phone: three mountains made of cards under a sun with the card to match on it.',
+      },
+      {
+        src: '/games/peaks/desktop.webp',
+        alt: 'Three Peaks on a laptop: three mountains made of cards under a sun with the card to match on it.',
+        desktop: true,
+      },
+    ],
     steps: [
       'Everyone gets the same days. Every card is face up, but one with others in front of it is stuck until they’re gone.',
       'Take a card one higher or one lower than the one in the sun. Kings and aces go together, and suits don’t matter.',

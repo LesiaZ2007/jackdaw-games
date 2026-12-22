@@ -66,7 +66,8 @@ export interface Inset {
 }
 /**
  * A camera with all these map points in view, in the part of the window that's clear. When they're
- * too far apart for that, the first of them comes before the rest.
+ * too far apart for that, the first of them goes in the middle of the clear part, so what's close
+ * to it shows and the lines run off toward the rest.
  */
 function around(pts: Point[], size: Size, inset: Inset, closest = 0.9): Camera {
   const xs = pts.map((p) => p.x);
@@ -79,9 +80,11 @@ function around(pts: Point[], size: Size, inset: Inset, closest = 0.9): Camera {
     Math.max(40, size.h - inset.t - inset.b) / Math.max(1, y1 - y0),
   );
   const first = pts[0]!;
+  const apart = fit < covers(size) * 0.97;
+  const mid = apart ? first : { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
   const look = (k: number) => {
-    let x = (x0 + x1) / 2 - (inset.l - inset.r) / 2 / k;
-    let y = (y0 + y1) / 2 - (inset.t - inset.b) / 2 / k;
+    let x = mid.x - (inset.l - inset.r) / 2 / k;
+    let y = mid.y - (inset.t - inset.b) / 2 / k;
     const px = (first.x - x) * k + size.w / 2;
     const py = (first.y - y) * k + size.h / 2;
     x += (px - clamp(px, inset.l, size.w - inset.r)) / k;
@@ -89,7 +92,7 @@ function around(pts: Point[], size: Size, inset: Inset, closest = 0.9): Camera {
     return within({ x, y, k }, size);
   };
   // By the top or bottom of the map the window can't move over any further, so it moves in a little.
-  let c = look(Math.max(fit, covers(size)));
+  let c = look(apart ? covers(size) * 1.25 : Math.max(fit, covers(size)));
   for (let i = 0; i < 5; i++) {
     const py = (first.y - c.y) * c.k + size.h / 2;
     if (py >= inset.t - 2 && py <= size.h - inset.b + 2) break;

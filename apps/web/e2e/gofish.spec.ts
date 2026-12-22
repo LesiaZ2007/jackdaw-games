@@ -19,11 +19,12 @@ test('Go Fish: ask a bot for a rank and fit every viewport', async ({ browser })
   await expect(hand.getByRole('button').first()).toBeVisible({ timeout: 15_000 });
   await hand.getByRole('button').first().click();
 
-  const askBtn = page.getByRole('button', { name: /^Ask .+ for / });
+  const askBtn = page.getByRole('button', { name: /^(Ask .+ for |Pick |Waiting for )/ });
   await expect(askBtn).toBeEnabled();
   await askBtn.click();
 
-  await expect(page.getByRole('list', { name: 'Recent asks' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Fish printed so far' })).toBeVisible();
+  await expect(page.getByRole('status').first()).toContainText(/You|asked|took|fished|printed/);
 
   for (const [width, height] of [
     [320, 600],

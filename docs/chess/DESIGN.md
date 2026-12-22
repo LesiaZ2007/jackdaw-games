@@ -1,9 +1,7 @@
-# Chess — The royal aviary
+# Chess
 
-An ornithologist’s folio opens on a library table. Carved birds in bone and ink stand on sage and linen squares beside a ruled game record.
+**Look.** A tiled floor in brick red and cream. The checkerboard runs past the board to every edge of the screen, darker outside, and each side's taken pieces stand on it. The pieces are birds, cut so that each keeps its usual outline: the rook is a tower, the bishop has its notch. The last move and the chosen piece light their squares yellow. The lid is one huge knight that changes color at every square.
 
-## Play
+**Rules.** The full rules: castling, en passant, promotion, stalemate, threefold repetition, fifty moves, insufficient material. Clocks of 5, 10 or 15+10 minutes, or none. Undo and draws are offered, and the other side answers.
 
-White opens. Legal moves include castling, en passant and all four promotions. Threefold repetition, a hundred half moves without captures or pawn moves, stalemate and insufficient material automatically draw. Choose untimed, five or ten minutes, or fifteen with ten seconds added per move.
-
-The first two players take the seats. People joining during play watch. A takeback needs consent and restores the previous move. Draw offers and resignations settle the current board.
+**Bots.** A depth-limited search with a node ceiling, so a move never costs more than a few milliseconds of server time. Easy sees one move ahead.

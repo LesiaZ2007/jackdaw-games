@@ -1,9 +1,7 @@
-# Four in a Row — The end of the pier
+# Four in a Row
 
-A seaside amusement machine takes punched tickets and striped tokens. A scalloped canopy and screen-printed Ferris wheel crown a deep blue rack.
+**Look.** The whole screen is one punched sheet of blue. Discs fall behind it and show through the holes, and a finished line runs together into a single bar, as on the lid. On a laptop or the TV one huge disc shows whose turn it is. The yellow disc has a ring cut into it, so the sides differ by more than color.
 
-## Play
+**Rules.** 7 × 6, 8 × 7, or 9 × 7 where five are needed. Single boards, or the best of three or five with the opening move alternating.
 
-Connect four horizontally, vertically or diagonally on seven by six or eight by seven. On nine by seven connect five. Play one, three or five boards, alternating the opener. Draws use a board. Most wins takes the series, ending early with an uncatchable lead.
-
-The first two players take the seats. People joining during play watch. A takeback needs consent and restores the previous move. Draw offers and resignations settle the current board.
+**Bots.** An alpha-beta search from the center out.

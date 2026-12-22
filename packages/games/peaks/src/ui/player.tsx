@@ -42,7 +42,7 @@ function useDay(
     if (busy.current) return;
     busy.current = true;
     await new Promise((r) => setTimeout(r, 0));
-    for (let tries = 0; ; ) {
+    for (let tries = 0; ;) {
       const { v: at, day: d, moves: all, live: on } = latest.current;
       const known = taken.current.board === at.board ? taken.current.count : 0;
       const from = Math.max(d.moves.length, known);
@@ -141,9 +141,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           <div className="tpk-banner" role="status">
             <SummitSeals />
             <strong>All three peaks cleared</strong>
-            <span>
-              {hoursLeft ? `${plural(hoursLeft, 'hour')} to spare` : 'Last light'}
-            </span>
+            <span>{hoursLeft ? `${plural(hoursLeft, 'hour')} to spare` : 'Last light'}</span>
           </div>
         )}
         {over && !won && (

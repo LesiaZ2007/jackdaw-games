@@ -27,7 +27,9 @@ function Days({ rv, players, tv }: { rv: PeaksReveal; players: ScreenPlayer[]; t
                       {clearedAll ? (
                         <SummitSeals small />
                       ) : (
-                        <span className="tpk-reveal-count">{plural(left({ gone }), 'card')} left</span>
+                        <span className="tpk-reveal-count">
+                          {plural(left({ gone }), 'card')} left
+                        </span>
                       )}
                       {clearedAll && spare > 0 && (
                         <span className="tpk-reveal-count">{plural(spare, 'hour')} spare</span>

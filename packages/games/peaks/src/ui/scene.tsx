@@ -34,7 +34,11 @@ export function SummitSeals({ small }: { small?: boolean }) {
   return (
     <span className={small ? 'tpk-reveal-seals' : 'tpk-seals'} aria-label="Three summit seals">
       {[1, 2, 3].map((n) => (
-        <i key={n} className="tpk-seal" style={small ? { width: 20, height: 20, fontSize: 12 } : undefined}>
+        <i
+          key={n}
+          className="tpk-seal"
+          style={small ? { width: 20, height: 20, fontSize: 12 } : undefined}
+        >
           ▲
         </i>
       ))}
@@ -63,7 +67,13 @@ export function Mountains({ gone }: { gone: number; hour?: number; hours?: numbe
           <g key={i} className={`${free ? 'is-free' : ''}${gone & (1 << i) ? ' is-gone' : ''}`}>
             <rect x={rx} y={y} width={w} height={tall} rx="0.1" />
             {row === 0 && (
-              <rect className="is-top-seal" x={rx + w - 0.22} y={y + 0.1} width="0.14" height="0.14" />
+              <rect
+                className="is-top-seal"
+                x={rx + w - 0.22}
+                y={y + 0.1}
+                width="0.14"
+                height="0.14"
+              />
             )}
           </g>
         );

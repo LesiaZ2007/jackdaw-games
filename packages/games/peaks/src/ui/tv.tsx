@@ -44,7 +44,9 @@ function Views({
             <Sky hour={hour} hours={t.hours} dark={dark}>
               <Mountains gone={gone} hour={hour} hours={t.hours} />
               {gone === (1 << 28) - 1 && <SummitSeals small />}
-              {dark && <span className="tpk-reveal-count">{plural(left({ gone }), 'card')} left</span>}
+              {dark && (
+                <span className="tpk-reveal-count">{plural(left({ gone }), 'card')} left</span>
+              )}
             </Sky>
             <footer>
               <span className="tpk-view__who">
@@ -61,11 +63,7 @@ function Views({
                       : `${plural(t.hours - 1 - hour, 'hour')} left`}
                 </small>
               </span>
-              {!done && (
-                <span className="tpk-view__hours">
-                  {t.hours - 1 - hour}h left
-                </span>
-              )}
+              {!done && <span className="tpk-view__hours">{t.hours - 1 - hour}h left</span>}
               <strong>{pointsOf(t.run, id) + (done ? 0 : points)}</strong>
             </footer>
           </article>

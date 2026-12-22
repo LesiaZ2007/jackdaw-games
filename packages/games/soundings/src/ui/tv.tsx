@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import type { Reaction } from '@jackdaw/engine';
 import {
   clockMs,
@@ -14,34 +14,10 @@ import {
 import { boardOf, finished, plural, pointsOf, ranking, tookOf } from '@jackdaw/race';
 import { LastCall, place, useTick } from '@jackdaw/race/ui';
 import { HULLS, type SoundingsTableView } from '../rules';
-import { coast, Ship } from './chart';
+import { Ship } from './chart';
 import './soundings.css';
 
-const LONG = 40;
-/** A headland for one channel, its shore different for every seat. */
-const Headland = memo(function Headland({ seat }: { seat: number }) {
-  const rows = 6;
-  const edge = Array.from({ length: rows }, (_, y) =>
-    Math.round(1.6 + 1.5 * Math.sin(seat * 2.3 + y * 1.7)),
-  );
-  const d = coast((x, y) => x >= edge[y]!, LONG, rows);
-  return (
-    <svg
-      className="snd-headland"
-      viewBox={`-1 0 ${LONG + 1} ${rows}`}
-      preserveAspectRatio="xMinYMid slice"
-      aria-hidden="true"
-    >
-      <path className="snd-line" d={d} strokeWidth="2.1" />
-      <path className="snd-shoal" d={d} strokeWidth="2" />
-      <path className="snd-line" d={d} strokeWidth="1.1" />
-      <path className="snd-shallow" d={d} strokeWidth="1" />
-      <path className="snd-land" d={d} />
-    </svg>
-  );
-});
-
-/** Everyone's channel: the land draws back as they chart, and their ship follows. */
+/** Everyone's progress channel: sand pulls back as safe squares open, ship follows. */
 function Channels({
   t,
   players,
@@ -58,17 +34,23 @@ function Channels({
       className="snd-channels"
       style={{ '--cols': cols, '--rows': Math.ceil(order.length / cols) } as CSSProperties}
     >
-      {t.run.players.map((id, seat) => {
+      {t.run.players.map((id) => {
         const p = players.find((x) => x.id === id);
         const { open, of, hits } = t.progress[id]!;
         const done = finished(t.run, id);
         const at = done ? 1 : (boardOf(t.run, id) + open / of) / t.run.count;
-        const sunk = done ? !t.run.done[id]!.at(-1)!.won : false;
+        const lost = done ? !t.run.done[id]!.at(-1)!.won : false;
+        const lives = Math.max(0, HULLS - hits);
         return (
           <article key={id} className="snd-channel" style={{ '--at': at } as CSSProperties}>
-            <Headland seat={seat} />
-            <span className="snd-course" />
-            <Ship sunk={sunk} />
+            <span className="snd-channel__sand" aria-hidden="true" />
+            <span className="snd-course" aria-hidden="true" />
+            <img
+              className={`snd-channel__ship${lost ? ' is-sunk' : ''}`}
+              src="/games/soundings/ship.webp"
+              alt=""
+              aria-hidden="true"
+            />
             <header>
               <span className="snd-channel__who">
                 {p && <Token avatar={p.avatar} size={44} away={!p.online} />}
@@ -79,17 +61,17 @@ function Channels({
             <footer>
               <span>
                 {done
-                  ? `${place(order.indexOf(id))}, ${clockMs(tookOf(t.run, id))}`
-                  : `${t.run.count > 1 ? `${boardOf(t.run, id) + 1} of ${t.run.count}, ` : ''}${Math.floor((open / of) * 100)}%`}
+                  ? lost
+                    ? `Lost, ${clockMs(tookOf(t.run, id))}`
+                    : `${place(order.indexOf(id))}, ${clockMs(tookOf(t.run, id))}`
+                  : `${t.run.count > 1 ? `Board ${boardOf(t.run, id) + 1}/${t.run.count}, ` : ''}${Math.floor((open / of) * 100)}%`}
               </span>
-              <span
-                className="snd-hulls"
-                role="img"
-                aria-label={`${plural(HULLS - hits, 'hull')} left`}
-              >
-                {Array.from({ length: HULLS }, (_, i) => (
-                  <Ship key={i} sunk={i >= HULLS - hits} />
-                ))}
+              <span className="snd-lives" role="img" aria-label={`Lives: ${lives} of ${HULLS}`}>
+                <span className="snd-hulls">
+                  {Array.from({ length: HULLS }, (_, i) => (
+                    <Ship key={i} sunk={i >= lives} />
+                  ))}
+                </span>
               </span>
               <strong>{pointsOf(t.run, id)}</strong>
             </footer>
@@ -113,8 +95,10 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
   return (
     <div className="snd snd-tv">
       <header className="snd-tv__head">
-        <b>{plural(t.run.count, 'chart')}</b>
+        <img src="/games/soundings/compass.webp" alt="" aria-hidden="true" />
+        <b>Minesweeper · {plural(t.run.count, 'board')}</b>
         <LastCall run={t.run} now={now} />
+        <img src="/games/soundings/serpent.webp" alt="" aria-hidden="true" />
         <time>{clockMs(now() - t.run.startedAt)}</time>
       </header>
       <div className="snd-frame">
@@ -125,7 +109,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
           key={fresh}
           size="tv"
           outcome="reveal"
-          title={`${who?.name ?? 'Someone'} is in`}
+          title={`${who?.name ?? 'Someone'} finished`}
           detail={`${pointsOf(t.run, latest)} points in ${clockMs(tookOf(t.run, latest))}`}
           avatar={who?.avatar}
           ms={2600}

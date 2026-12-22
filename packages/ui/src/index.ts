@@ -17,3 +17,4 @@ export * from './format';
 export * from './util';
 export * from './option-groups';
 export * from './story';
+export * from './edition';

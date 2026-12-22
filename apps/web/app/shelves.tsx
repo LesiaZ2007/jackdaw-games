@@ -1,272 +1,438 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { BirdMark, GameCover, Glyph } from '@jackdaw/ui';
-import { boxes, KINDS, unfitReason, type BoxEntry } from '@/lib/games-lite';
-import { FilterBar } from './games/filter-bar';
-import { filterQuery, hasFilters, matches, NO_FILTERS, type Filters } from './games/filters';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { CoverArt, Plaque, range, Sheet } from '@jackdaw/ui';
+import { boxes, CAPTIONS, SHELVES, unfitReason, type BoxEntry, type Shelf } from '@/lib/games-lite';
+import { MAX_PLAYERS } from './games/filters';
 import './shelves.css';
 
-/** Columns on wide screens. */
-const COLS = 6;
-
-/**
- * Columns a shelf's label takes on a wide screen: whatever its boxes leave of the last row, so
- * every row is full however many games a kind has. A kind that fills its rows exactly gets a
- * label across the whole row above them.
- */
-const labelSpan = (count: number) => COLS - (count % COLS);
-
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 const countOf = (n: number) => (n === 1 ? '1 game' : `${n} games`);
+const byName = [...boxes].sort((a, b) => a.meta.name.localeCompare(b.meta.name));
+const box = new Map(boxes.map((b) => [b.meta.id, b]));
+
+/** Loose spelling for the index: "pacman" finds "Pac Man". */
+const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /**
- * The games on shelves, one per kind and always in the same order (2026-10-31: "carousels or
- * categories for each type of game", "less empty whitespace", "stay looking good when I add
- * games"; 2026-11-09: "not super organized"). On a wide screen each shelf is one row of six:
- * its label, then its boxes, so rows line up and nothing is left empty. Narrower screens put
- * the label on top and swipe the boxes sideways. The contents line sticks to the top and marks
- * the shelf in view. Last comes a face-down box that draws a game at random.
+ * The games, as a cabinet: every game's printed cover in a linework frame, standing on ledges a
+ * few to a shelf. Arrows or a swipe turn a shelf. The index lists the same games by name, with a
+ * search. A group size leaves out what won't fit, and "Surprise me" draws one that does.
  */
 export function GameShelves() {
-  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
-  const shown = boxes.filter((e) => matches(e.meta, filters));
-  const shelves = KINDS.map((k) => ({
-    ...k,
-    games: shown.filter((e) => e.meta.category === k.kind),
-  })).filter((s) => s.games.length > 0);
+  const [view, setView] = useState<'shelves' | 'index'>('shelves');
+  const [players, setPlayers] = useState<number | null>(null);
+  const [find, setFind] = useState('');
+  const [drawing, setDrawing] = useState(false);
 
-  const pool = shown.filter((e) => !(filters.players && unfitReason(e.meta, filters.players)));
-
-  const wrap = useRef<HTMLDivElement>(null);
-  const [inView, setInView] = useState<string[]>([]);
-  const kinds = shelves.map((s) => s.kind).join();
-
-  // Which shelves are in the middle band of the screen, for the contents line.
-  useEffect(() => {
-    const els = wrap.current?.querySelectorAll<HTMLElement>('.shelf') ?? [];
-    const seen = new Set<string>();
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          const kind = (e.target as HTMLElement).dataset.kind!;
-          if (e.isIntersecting) seen.add(kind);
-          else seen.delete(kind);
-        }
-        setInView([...seen]);
-      },
-      { rootMargin: '-35% 0px -45% 0px' },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [kinds]);
-
-  // Boxes rise onto each shelf the first time it scrolls into view.
-  useEffect(() => {
-    const root = wrap.current;
-    if (!root || reduceMotion()) return;
-    const els = [...root.querySelectorAll<HTMLElement>('.shelf, .shelf-draw')].filter(
-      (el) => !el.classList.contains('is-in'),
-    );
-    root.classList.add('is-armed');
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          e.target.classList.add('is-in');
-          io.unobserve(e.target);
-        }
-      },
-      { rootMargin: '0px 0px -12% 0px' },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [kinds]);
-
-  function jump(kind: string) {
-    document
-      .getElementById(`shelf-${kind}`)
-      ?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
-  }
-
-  const clear = () => setFilters(NO_FILTERS);
+  const fits = (b: BoxEntry) => !players || !unfitReason(b.meta, players);
+  const pool = boxes.filter(fits);
+  const shelves = SHELVES.map((s) => ({
+    ...s,
+    boxes: s.games.flatMap((id) => box.get(id) ?? []).filter(fits),
+  })).filter((s) => s.boxes.length > 0);
+  const wanted = plain(find);
+  const listed = byName.filter(
+    (b) =>
+      fits(b) &&
+      (plain(b.meta.name).includes(wanted) ||
+        plain((CAPTIONS[b.meta.id] ?? []).join('')).includes(wanted)),
+  );
 
   return (
     <>
-      <header className="home-shelves__head">
+      <div className="cab-bar">
         <h2 id="home-shelves-title" className="jd-display">
           The games
         </h2>
-        {/* the full list opens with the same filters */}
-        <Link href={`/games${filterQuery(filters)}`} className="jd-plaque jd-plaque--small">
-          See all games
-        </Link>
-      </header>
-      <div className="home-games">
-        <FilterBar filters={filters} onChange={setFilters} />
-        <nav className="shelf-index" aria-label="Jump to a shelf">
-          <ol>
-            {shelves.map((s) => (
-              <li key={s.kind}>
-                <button
-                  type="button"
-                  style={{ '--tint': `var(--${s.tint})` } as React.CSSProperties}
-                  aria-current={inView.includes(s.kind) ? 'true' : undefined}
-                  onClick={() => jump(s.kind)}
-                >
-                  {s.title}
-                  <span>{s.games.length}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-          <p className={`shelf-index__count${hasFilters(filters) ? ' is-filtered' : ''}`}>
-            {countOf(shown.length)}
-            {filters.players ? ` for ${filters.players}` : ''}
-            {hasFilters(filters) && (
-              <button type="button" className="jd-link" onClick={clear}>
-                Clear filters
-              </button>
-            )}
-          </p>
-        </nav>
+        <div className="cab-switch" role="group" aria-label="How to list the games">
+          <button
+            type="button"
+            aria-pressed={view === 'shelves'}
+            onClick={() => setView('shelves')}
+          >
+            Shelves
+          </button>
+          <button type="button" aria-pressed={view === 'index'} onClick={() => setView('index')}>
+            Index
+          </button>
+        </div>
+        <select
+          className="cab-seats"
+          aria-label="Find games by group size"
+          value={players ?? ''}
+          onChange={(e) => setPlayers(Number(e.target.value) || null)}
+        >
+          <option value="">Any group size</option>
+          {Array.from({ length: MAX_PLAYERS }, (_, i) => (
+            <option key={i} value={i + 1}>
+              {i ? `${i + 1} players` : '1 player'}
+            </option>
+          ))}
+        </select>
+        <button type="button" className="cab-surprise" onClick={() => setDrawing(true)}>
+          <Die />
+          <span>Surprise me</span>
+        </button>
+      </div>
 
-        {shelves.length === 0 ? (
-          <p className="cat-empty">
-            No games match those filters.{' '}
-            <button type="button" className="jd-link" onClick={clear}>
-              Show every game
+      {view === 'shelves' ? (
+        <div className="cab-shelves">
+          {shelves.map((s, i) => (
+            <Rack key={s.id} shelf={s} boxes={s.boxes} visitor={i === 1} />
+          ))}
+        </div>
+      ) : (
+        <div className="cab-index">
+          <div className="cab-find">
+            <input
+              className="jd-input"
+              type="search"
+              aria-label="Find a game by name"
+              placeholder="Find a game"
+              value={find}
+              onChange={(e) => setFind(e.target.value)}
+            />
+            <span role="status">{countOf(listed.length)}</span>
+          </div>
+          {listed.length === 0 ? (
+            <p className="cat-empty">
+              Nothing by that name{players ? ` for ${players}` : ''}.{' '}
+              <button type="button" className="jd-link" onClick={() => setFind('')}>
+                Show every game
+              </button>
+            </p>
+          ) : (
+            <ul>
+              {listed.map((b) => (
+                <li key={b.meta.id}>
+                  <Link href={`/games/${b.meta.id}`} className="cab-entry">
+                    <span className="cab-entry__art">
+                      {b.art.cover && <CoverArt cover={b.art.cover} sizes="64px" />}
+                    </span>
+                    <b>{b.meta.name}</b>
+                    <span className="cab-entry__line">
+                      {/* The index gives the name already, so “Plays like Scrabble” would echo it. */}
+                      {plain(CAPTIONS[b.meta.id]?.[1] ?? '') === plain(b.meta.name) ? (
+                        b.meta.tagline
+                      ) : (
+                        <Caption id={b.meta.id} />
+                      )}
+                    </span>
+                    <small>{facts(b)}</small>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      <Surprise open={drawing} onClose={() => setDrawing(false)} pool={pool} />
+    </>
+  );
+}
+
+const facts = (b: BoxEntry) => {
+  const { minPlayers, maxPlayers, minutes } = b.meta;
+  const size = range([minPlayers, maxPlayers]);
+  return `${size} ${maxPlayers === 1 ? 'player' : 'players'} · ${range(minutes)} min`;
+};
+
+function Caption({ id }: { id: string }) {
+  const [lead, strong] = CAPTIONS[id] ?? ['', ''];
+  return (
+    <>
+      {lead && `${lead} `}
+      <b>{strong}</b>
+    </>
+  );
+}
+
+/** One shelf: its heading, then covers that swipe or turn with the arrows. */
+function Rack({ shelf, boxes, visitor }: { shelf: Shelf; boxes: BoxEntry[]; visitor: boolean }) {
+  const lane = useRef<HTMLUListElement>(null);
+  const [ends, setEnds] = useState({ back: false, on: false });
+  const ids = boxes.map((b) => b.meta.id).join();
+
+  // Whether there's more to either side, for the arrows and the fade at the edge.
+  useEffect(() => {
+    const el = lane.current!;
+    const check = () => {
+      const rest = el.scrollWidth - el.clientWidth;
+      const next = { back: el.scrollLeft > 4, on: el.scrollLeft < rest - 4 };
+      setEnds((was) => (was.back === next.back && was.on === next.on ? was : next));
+    };
+    const size = new ResizeObserver(check);
+    size.observe(el);
+    el.addEventListener('scroll', check, { passive: true });
+    return () => {
+      size.disconnect();
+      el.removeEventListener('scroll', check);
+    };
+  }, [ids]);
+
+  function turn(by: 1 | -1) {
+    const el = lane.current!;
+    const items = el.querySelectorAll('li');
+    const step = items.length > 1 ? items[1]!.offsetLeft - items[0]!.offsetLeft : el.clientWidth;
+    // A full screenful, but always whole covers.
+    const count = Math.max(1, Math.floor((el.clientWidth + 4) / step));
+    el.scrollBy({ left: by * step * count, behavior: reduceMotion() ? 'auto' : 'smooth' });
+  }
+
+  return (
+    <section className="cab-rack" aria-labelledby={`shelf-${shelf.id}`}>
+      <header>
+        <Crest id={shelf.id} />
+        <h3 id={`shelf-${shelf.id}`}>{shelf.title}</h3>
+        <span className="cab-rule">{visitor && <Visitor />}</span>
+        {(ends.back || ends.on) && (
+          <div className="cab-pair">
+            <button
+              type="button"
+              aria-label={`Back along ${shelf.title}`}
+              disabled={!ends.back}
+              onClick={() => turn(-1)}
+            >
+              <Arrow />
             </button>
-          </p>
-        ) : (
-          <div className="shelves" ref={wrap}>
-            {shelves.map((s) => (
-              <section
-                key={s.kind}
-                id={`shelf-${s.kind}`}
-                data-kind={s.kind}
-                className={labelSpan(s.games.length) === COLS ? 'shelf shelf--band' : 'shelf'}
-                style={
-                  {
-                    '--tint': `var(--${s.tint})`,
-                    '--label-span': labelSpan(s.games.length),
-                  } as React.CSSProperties
-                }
-                aria-labelledby={`shelf-${s.kind}-title`}
-              >
-                <header className="shelf__label">
-                  <span className="shelf__shield" aria-hidden="true">
-                    <Glyph id={s.glyph} size={30} />
-                  </span>
-                  <div className="shelf__titles">
-                    <h3 id={`shelf-${s.kind}-title`} className="jd-display">
-                      {s.title}
-                    </h3>
-                    <p>{s.line}</p>
-                  </div>
-                  <p className="shelf__count">{countOf(s.games.length)}</p>
-                  {/* the kind's emblem again, large and faint, where a wide label has room */}
-                  <span className="shelf__mark" aria-hidden="true">
-                    <Glyph id={s.glyph} size={200} />
-                  </span>
-                </header>
-                {/* role: the row is display: contents on wide screens, which can drop list semantics */}
-                <ul className="shelf__row" role="list">
-                  {s.games.map((e, i) => (
-                    <li key={e.meta.id} style={{ '--i': i } as React.CSSProperties}>
-                      <Cover entry={e} players={filters.players} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-            <DrawBox pool={pool} />
+            <button
+              type="button"
+              aria-label={`More of ${shelf.title}`}
+              disabled={!ends.on}
+              onClick={() => turn(1)}
+            >
+              <Arrow />
+            </button>
           </div>
         )}
+      </header>
+      <div className="cab-view" data-back={ends.back} data-on={ends.on}>
+        <ul className="cab-lane" role="list" ref={lane}>
+          {boxes.map((b) => (
+            <li key={b.meta.id}>
+              <Link
+                href={`/games/${b.meta.id}`}
+                className="cab-game"
+                aria-label={`${b.meta.name}, ${facts(b)}`}
+                draggable={false}
+              >
+                <Framed box={b} />
+                <span className="cab-legend">
+                  <span>
+                    <Caption id={b.meta.id} />
+                  </span>
+                  <small>{facts(b)}</small>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="cab-ledge" aria-hidden="true" />
+      </div>
+    </section>
+  );
+}
+
+/** A cover in its linework frame. */
+function Framed({ box: b, eager }: { box: BoxEntry; eager?: boolean }) {
+  return (
+    <span className="cab-box">
+      <svg viewBox="0 0 244 244" aria-hidden="true">
+        {[0, 90, 180, 270].map((turn) => (
+          <g key={turn} transform={`rotate(${turn} 122 122)`}>
+            <path d="M2 122V20H8V8H20V2H122M6 63V24H12V12H24V6H63" />
+            <path className="cab-stud" d="M3 0L6 3 3 6 0 3Z" />
+          </g>
+        ))}
+      </svg>
+      {b.art.cover && (
+        <CoverArt
+          cover={b.art.cover}
+          eager={eager}
+          sizes="(max-width: 740px) 44vw, (max-width: 1100px) 24vw, 260px"
+        />
+      )}
+    </span>
+  );
+}
+
+/** Draws a game that fits the group, flicking past a few on the way. */
+function Surprise({
+  open,
+  onClose,
+  pool,
+}: {
+  open: boolean;
+  onClose: () => void;
+  pool: BoxEntry[];
+}) {
+  return (
+    <Sheet open={open} onClose={onClose} title="Play this one" className="cab-draw">
+      <Draw pool={pool} />
+    </Sheet>
+  );
+}
+
+function Draw({ pool }: { pool: BoxEntry[] }) {
+  const pick = (not?: BoxEntry) => {
+    const others = pool.length > 1 ? pool.filter((b) => b !== not) : pool;
+    return others[Math.floor(Math.random() * others.length)];
+  };
+  const [drawn, setDrawn] = useState(() => pick());
+  const [left, setLeft] = useState(() => (reduceMotion() ? 0 : 7));
+  useEffect(() => {
+    if (!left) return;
+    // Each flick is a little slower than the last, so the draw settles.
+    const t = setTimeout(
+      () => {
+        setDrawn((was) => pick(was));
+        setLeft(left - 1);
+      },
+      70 + (7 - left) * 28,
+    );
+    return () => clearTimeout(t);
+  });
+  if (!drawn) return <p>No game fits that many players.</p>;
+  return (
+    <>
+      <div className="cab-draw__box" data-settled={!left} key={drawn.meta.id}>
+        <Framed box={drawn} eager />
+      </div>
+      <div className="cab-draw__text" aria-live="polite" aria-busy={left > 0}>
+        <b className="jd-display">{drawn.meta.name}</b>
+        <p>{drawn.meta.tagline}</p>
+        <small>{facts(drawn)}</small>
+      </div>
+      <div className="cab-draw__go">
+        <Link href={`/games/${drawn.meta.id}`} className="jd-plaque jd-plaque--go">
+          See the game
+        </Link>
+        <Plaque onClick={() => setLeft(reduceMotion() ? 1 : 7)} disabled={left > 0}>
+          Draw again
+        </Plaque>
       </div>
     </>
   );
 }
 
-function Cover({ entry: e, players }: { entry: BoxEntry; players: number | null }) {
+function Arrow() {
   return (
-    <GameCover
-      name={e.meta.name}
-      art={e.art}
-      players={[e.meta.minPlayers, e.meta.maxPlayers]}
-      minutes={e.meta.minutes}
-      tagline={e.meta.tagline}
-      unfit={players ? unfitReason(e.meta, players) : null}
-      href={`/games/${e.meta.id}`}
-      link={Link}
-    />
+    <svg viewBox="0 0 36 22" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M2 11 5 8.8 8 9.8 24 9.8 20 3.6 34 11 20 18.4 24 12.2 8 12.2 5 13.2Z"
+      />
+    </svg>
   );
 }
 
-/**
- * A face-down box at the end of the shelves: tap it and it shuffles, then turns over a game
- * that fits the filters. Draw again for another.
- */
-function DrawBox({ pool }: { pool: BoxEntry[] }) {
-  const [drawn, setDrawn] = useState<BoxEntry | null>(null);
-  const [shuffling, setShuffling] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  // A drawn game the filters have since ruled out goes back face down.
-  const current = drawn && pool.includes(drawn) ? drawn : null;
-  if (pool.length === 0) return null;
-
-  function draw() {
-    // Never the same game twice running, unless it's the only one.
-    const others = pool.length > 1 ? pool.filter((e) => e !== current) : pool;
-    const next = others[Math.floor(Math.random() * others.length)]!;
-    if (reduceMotion()) return setDrawn(next);
-    setShuffling(true);
-    setDrawn(null);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      setShuffling(false);
-      setDrawn(next);
-    }, 650);
-  }
-
+function Die() {
   return (
-    <section className="shelf-draw" aria-labelledby="shelf-draw-title">
-      <div className="shelf-draw__box">
-        {current ? (
-          <div className="shelf-draw__face" key={current.meta.id}>
-            <Cover entry={current} players={null} />
-          </div>
-        ) : (
-          <button
-            type="button"
-            className={`shelf-draw__back${shuffling ? ' is-shuffling' : ''}`}
-            onClick={draw}
-            disabled={shuffling}
-          >
-            <span className="shelf-draw__mark jd-field-lozengy" aria-hidden="true">
-              <span>
-                <BirdMark weight={2.6} />
-              </span>
-            </span>
-            <span className="shelf-draw__label">{shuffling ? 'Shuffling…' : 'Draw a game'}</span>
-          </button>
-        )}
-      </div>
-      <div className="shelf-draw__text">
-        <h3 id="shelf-draw-title" className="jd-display">
-          Can&rsquo;t choose?
-        </h3>
-        <p>Let the deck decide. It only deals games that fit your filters.</p>
-        {current && (
-          <button type="button" className="jd-plaque jd-plaque--small" onClick={draw}>
-            Draw again
-          </button>
-        )}
-      </div>
-    </section>
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="currentColor" />
+      {[7, 17].flatMap((x) => [7, 17].map((y) => <circle key={`${x}${y}`} cx={x} cy={y} r="2" />))}
+      <circle cx="12" cy="12" r="2" />
+    </svg>
+  );
+}
+
+/** Each shelf's engraved emblem. */
+const CRESTS: Record<Shelf['id'], ReactNode> = {
+  two: (
+    <path d="M4 37h35M2 40h39M6 33h14l-2-3q-4-5-3-9l2-2-2-2a6 6 0 1 0-6 0l-2 2 2 2q1 4-3 9l-2 3ZM9 21h6M8 18h8M6 30h12M24 33h15v-3q-4-2-4-9l4-4V8h-4v5h-2V8h-4v5h-2V8h-4v9l4 4q0 7-3 9ZM27 21h8M24 17h14M24 30h15M11 24l-1 4M30 23l-1 5" />
+  ),
+  party: (
+    <>
+      <g transform="rotate(-14 16 23)">
+        <path className="cab-solid" d="M2 8Q12 13 24 8v13Q22 33 13 35Q3 32 2 20Z" />
+        <path d="M6 17l5 2q-4 3-5-2Zm14 0-5 2q4 3 5-2ZM8 29q4-7 9-1" />
+      </g>
+      <g transform="rotate(19 28 24)">
+        <path className="cab-solid" d="M17 12Q29 17 41 12v11Q41 36 29 39Q17 35 17 23Z" />
+        <path d="M21 22q3-4 6 0q-3 2-6 0ZM32 22q3-4 6 0q-3 2-6 0ZM23 28q6 3 12 0Q29 38 23 28Z" />
+      </g>
+    </>
+  ),
+  cards: (
+    <>
+      <g transform="rotate(-13 16 24)">
+        <path className="cab-solid" d="M5 9h19v28H5Z" />
+        <path d="M8 12h13v22H8ZM8 23h13M14.5 12v22M8 12l13 22M21 12 8 34" />
+      </g>
+      <g transform="rotate(11 29 24)">
+        <path className="cab-solid" d="M19 8h20v30H19Z" />
+        <path d="M29 15q-8 7-8 11a4 4 0 0 0 7 2l-2 5h6l-2-5a4 4 0 0 0 7-2q0-4-8-11ZM22 11v3M36 32v3" />
+      </g>
+    </>
+  ),
+  boards: (
+    <>
+      <path d="M22 3 39 12.5V31.5L22 41 5 31.5V12.5ZM22 7.5 35 14.800V29.200L22 36.5 9 29.200V14.800Z" />
+      <path d="M16 30V20l6-5 6 5v10ZM20 30v-5h4v5M14 21.5l8-6.800 8 6.800M12 30h20" />
+    </>
+  ),
+  quick: (
+    <>
+      <path d="M11 4h22M11 40h22M13 4v5q0 6 7 13-7 7-7 13v5M31 4v5q0 6-7 13 7 7 7 13v5M9 7h26M9 37h26" />
+      <path d="M16.5 13h11M19 17h6M22 21v9M17 35q1-5 5-5t5 5ZM22 24v.1" />
+    </>
+  ),
+};
+
+function Crest({ id }: { id: Shelf['id'] }) {
+  return (
+    <svg className="cab-crest" viewBox="0 0 44 44" aria-hidden="true">
+      {CRESTS[id]}
+    </svg>
+  );
+}
+
+/** A jackdaw that wanders along one shelf's rule, stops, and looks things over. */
+function Visitor() {
+  return (
+    <span className="cab-visitor" aria-hidden="true">
+      <svg viewBox="0 0 112 72" fill="#17191e" strokeLinecap="round" strokeLinejoin="round">
+        <g fill="none" stroke="var(--leg)" strokeWidth="3.1">
+          <path className="cab-step cab-rear" d="M68 45l-1 8 10 15 8 1m-8-1-6 2m6-2 5 2" />
+          <path className="cab-step cab-front" d="M54 46l-6 9 3 13 9 1m-9-1-6 2m6-2 5 2" />
+        </g>
+        <g stroke="var(--rim)" strokeWidth="1.6">
+          <path d="M43 34L3 55l5 1-4 3 11-1 30-9" />
+          <path d="M24 46Q31 36 46 26Q55 20 68 17L86 22C86 36 77 47 68 50L65 54 59 50 50 53 49 50Q39 50 24 46Z" />
+        </g>
+        <path fill="#637181" d="M7 55l29-13L16 54l20-8-22 10Z" />
+        <path fill="#363c47" d="M45 45q15 11 29-5-13 7-29 5" />
+        <g className="cab-nod">
+          <path
+            stroke="var(--rim)"
+            strokeWidth="1.6"
+            d="M61 21C67 15 68 5 80 5Q91 4 96 14Q104 15 110 20L96 20L89 24 86 30 84 28 82 33"
+          />
+          <path d="M62 22L74 12 90 19 83 33 66 35Z" />
+          <path
+            fill="#b4b7b3"
+            d="M59 21Q66 17 70 10L77 7 73 11 79 9Q70 18 80 26L75 24 78 30 69 26 73 31 58 23Z"
+          />
+          <path fill="#656e7a" d="M61 22l9-7-4 6 8-8-5 10 5-4-1 6Z" />
+          <path fill="#51565a" d="M94 14L108 19 94 17Z" />
+          <path stroke="#9ba6b1" strokeWidth="1.1" d="M94 18l13 1M80 8q7-2 12 4" />
+          <circle cx="87" cy="15" r="3.35" fill="#d6e9f0" />
+          <circle cx="87.4" cy="15" r="1.6" />
+        </g>
+        <path
+          stroke="#11151a"
+          strokeWidth="2"
+          fill="#2b3441"
+          d="M15 49C28 40 51 18 64 24Q75 30 64 38Q53 45 15 49Z"
+        />
+        <path fill="#72839a" d="M19 47L51 29Q61 21 67 28L59 27 63 29 51 30 57 31Z" />
+        <path fill="#11151a" d="M59 31L22 47Q63 42 70 32L58 36 64 31Z" />
+        <path fill="none" stroke="#8695a7" strokeWidth="1.6" d="M30 44l20-9m-11 7 17-7m-7 5 11-4" />
+        <path stroke="#d2d2c8" strokeWidth="1.15" fill="none" d="M67 43l7-5m-3 5 5-4" />
+      </svg>
+    </span>
   );
 }

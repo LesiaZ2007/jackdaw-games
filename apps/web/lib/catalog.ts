@@ -16,6 +16,9 @@ import { crosswordUi } from '@jackdaw/game-crossword/ui';
 import { unoUi } from '@jackdaw/game-uno/ui';
 import { pokerUi } from '@jackdaw/game-poker/ui';
 import { riskUi } from '@jackdaw/game-risk/ui';
+import { durakUi } from '@jackdaw/game-durak/ui';
+import { eightsUi } from '@jackdaw/game-eights/ui';
+import { heartsUi } from '@jackdaw/game-hearts/ui';
 import { rpsUi } from '@jackdaw/game-rps/ui';
 import { secretHitlerUi } from '@jackdaw/game-secret-hitler/ui';
 import { wavelengthUi } from '@jackdaw/game-wavelength/ui';
@@ -25,6 +28,9 @@ import { fandangoUi } from '@jackdaw/game-fandango/ui';
 import { fictionaryUi } from '@jackdaw/game-fictionary/ui';
 import { solitaireUi } from '@jackdaw/game-solitaire/ui';
 import { mazeUi } from '@jackdaw/game-maze/ui';
+import { inklingUi } from '@jackdaw/game-inkling/ui';
+import { foursUi } from '@jackdaw/game-fours/ui';
+import { scarecrowUi } from '@jackdaw/game-scarecrow/ui';
 import type { GameAbout, GameArt, GameUi } from '@jackdaw/ui';
 import { boxArt, kindOrder } from './games-lite';
 import { games } from './registry';
@@ -66,6 +72,9 @@ export const gameUis: Record<string, GameUi> = {
   uno: unoUi,
   poker: pokerUi,
   risk: riskUi,
+  durak: durakUi,
+  eights: eightsUi,
+  hearts: heartsUi,
   rps: rpsUi,
   'secret-hitler': secretHitlerUi,
   wavelength: wavelengthUi,
@@ -75,6 +84,9 @@ export const gameUis: Record<string, GameUi> = {
   fictionary: fictionaryUi,
   solitaire: solitaireUi,
   maze: mazeUi,
+  inkling: inklingUi,
+  fours: foursUi,
+  scarecrow: scarecrowUi,
 };
 
 export { CATEGORY_LABEL, COMPLEXITY_LABEL, KINDS, unfitReason, type Kind } from './games-lite';
@@ -83,12 +95,12 @@ export { CATEGORY_LABEL, COMPLEXITY_LABEL, KINDS, unfitReason, type Kind } from 
 export const catalog: CatalogEntry[] = [
   ...Object.values(games).flatMap((g) => {
     const ui = gameUis[g.meta.id];
-    const art = ui && boxArt(ui.art, g.meta.category);
+    const art = ui && boxArt(ui.art, g.meta);
     return ui ? [{ meta: g.meta, art: art!, about: ui.about, playable: true, ui }] : [];
   }),
   ...upcoming
     .filter((u) => !games[u.meta.id])
-    .map((u) => ({ ...u, art: boxArt(u.art, u.meta.category), playable: false })),
+    .map((u) => ({ ...u, art: boxArt(u.art, u.meta), playable: false })),
 ].sort(
   (a, b) =>
     Number(b.playable) - Number(a.playable) ||

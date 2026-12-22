@@ -1,0 +1,532 @@
+/*
+ * Scarecrow: black type on black rules across a mustard field, as on the box. In the dark the field
+ * is at dusk. All the game's colors are in this block.
+ */
+.scw {
+  --scw-field: #e6ad30;
+  --scw-ink: #17130f;
+  --scw-soft: #17130f38;
+  --scw-crow: none;
+  --ink: var(--scw-ink);
+  --ink-2: #4a3710;
+  --rule: #17130f40;
+  color: var(--scw-ink);
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .scw {
+    --scw-field: #55280f;
+    --scw-ink: #f2bc45;
+    --scw-soft: #f2bc4540;
+    --ink-2: #dba95a;
+    --rule: #f2bc4540;
+  }
+}
+:root[data-theme='dark'] .scw {
+  --scw-field: #55280f;
+  --scw-ink: #f2bc45;
+  --scw-soft: #f2bc4540;
+  --ink-2: #dba95a;
+  --rule: #f2bc4540;
+}
+.scw--phone,
+.scw-tv,
+.scw-reveal {
+  background: var(--scw-field);
+}
+
+/* ── Type and crows ────────────────────────────────────────────────────── */
+.scw-letter {
+  display: block;
+  height: var(--h);
+  width: min(var(--w), calc(var(--h) * var(--a) * 1.15));
+  fill: var(--scw-ink);
+}
+.scw-crow {
+  display: block;
+  width: calc(var(--crow) * 0.99);
+  height: var(--crow);
+  background: url('/games/scarecrow/crow.webp') center bottom / contain no-repeat;
+  flex: none;
+}
+.scw-crow.is-flipped {
+  scale: -1 1;
+}
+
+/* ── The page ──────────────────────────────────────────────────────────── */
+.scw--phone {
+  container: scw / size;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.scw-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto auto auto / minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 0 max(8px, env(safe-area-inset-bottom));
+}
+.scw-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 0 16px;
+  font: 700 19px/1.2 var(--font-body);
+  white-space: nowrap;
+}
+.scw-head b {
+  font-weight: 800;
+}
+.scw-head time {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.scw .jr-call {
+  color: inherit;
+}
+.scw-stage {
+  container-type: size;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  margin: 0 14px;
+}
+
+/* ── The phrase ────────────────────────────────────────────────────────── */
+.scw-phrase {
+  /* long words get tall, narrow type, as a poster would set them */
+  --col: min(calc(100cqw / var(--wide)), calc(100cqh / var(--lines) / 1.42), 150px);
+  --h: min(calc(var(--col) * 1.5), calc(100cqh / var(--lines) / 1.5), 170px);
+  --w: calc(var(--col) * 0.84);
+  display: grid;
+  gap: calc(var(--h) * 0.24);
+}
+.scw-line {
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--col) * 0.6);
+}
+.scw-word {
+  display: flex;
+}
+.scw-place {
+  position: relative;
+  width: var(--col);
+  height: calc(var(--h) + var(--col) * 0.22);
+  display: grid;
+  justify-items: center;
+  align-items: start;
+}
+.scw-place::after {
+  content: '';
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 0;
+  height: max(3px, calc(var(--col) * 0.07));
+  background: var(--scw-ink);
+}
+.scw-stage .scw-letter {
+  animation: scw-stand 360ms cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+  transform-origin: 50% 100%;
+}
+@keyframes scw-stand {
+  from {
+    transform: translateY(12%) scaleY(0);
+  }
+}
+/* Lost: a crow comes down on every place that was never filled */
+.scw-place > .scw-crow {
+  --crow: max(calc(var(--col) * 1.2), calc(var(--h) * 0.92));
+  position: absolute;
+  bottom: calc(var(--col) * -0.02);
+  z-index: 1;
+  animation: scw-land 620ms cubic-bezier(0.3, 0.9, 0.4, 1) backwards;
+  animation-delay: calc(750ms + var(--i) * 110ms);
+}
+/* Found: the letters take a bow, one after another */
+.is-won .scw-letter {
+  animation: scw-hop 520ms var(--ease-out) backwards;
+  animation-delay: calc(420ms + var(--i) * 55ms);
+}
+@keyframes scw-hop {
+  40% {
+    transform: translateY(-16%);
+  }
+}
+
+/* ── The fence ─────────────────────────────────────────────────────────── */
+.scw-fence {
+  --crow: min(17cqw, 13.5cqh, 116px);
+  position: relative;
+  display: flex;
+  justify-content: space-evenly;
+  height: calc(var(--crow) * 1.04);
+  padding: 0 6px;
+}
+/* the wire, sagging a little */
+.scw-fence::after {
+  content: '';
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  bottom: 0;
+  height: 3px;
+  background: var(--scw-ink);
+}
+.scw-fence > span {
+  width: 0;
+  display: grid;
+  justify-content: center;
+  align-items: end;
+  margin-bottom: 1px;
+}
+.scw-fence .scw-crow {
+  animation: scw-land 620ms cubic-bezier(0.3, 0.9, 0.4, 1) backwards;
+}
+@keyframes scw-land {
+  from {
+    transform: translate(52vw, -58vh) rotate(-24deg) scale(1.5);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  74% {
+    transform: translateY(5%) rotate(5deg);
+  }
+  86% {
+    transform: translateY(-7%) rotate(-2deg);
+  }
+}
+.is-won .scw-crow {
+  animation: scw-scatter 900ms cubic-bezier(0.5, 0, 0.8, 0.5) forwards;
+  animation-delay: calc(260ms + var(--i) * 70ms);
+}
+@keyframes scw-scatter {
+  12% {
+    transform: translateY(6%) scaleY(0.92);
+  }
+  to {
+    transform: translate(calc((var(--i) - 3) * 14vw), -82vh) rotate(calc((var(--i) - 3) * 9deg))
+      scale(0.7);
+    opacity: 0;
+  }
+}
+.is-lost .scw-crow {
+  animation: scw-hopoff 460ms cubic-bezier(0.5, 0, 0.8, 0.4) forwards;
+  animation-delay: calc(460ms + var(--i) * 60ms);
+}
+@keyframes scw-hopoff {
+  to {
+    transform: translateY(-46vh) scale(1.25);
+    opacity: 0;
+  }
+}
+
+/* ── The letters ───────────────────────────────────────────────────────── */
+.scw-keys {
+  display: grid;
+  padding: 0 4px;
+  touch-action: manipulation;
+}
+.scw-keys > div {
+  display: flex;
+  justify-content: center;
+}
+.scw-key {
+  --h: 27px;
+  --w: 31px;
+  appearance: none;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 64px;
+  height: 49px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.scw-key .scw-letter {
+  transition:
+    transform 130ms var(--ease-out),
+    opacity 240ms;
+}
+.scw-key:not(:disabled):active .scw-letter,
+.scw-key.is-sent .scw-letter {
+  transform: translateY(-26%) scale(1.22);
+}
+.scw-key:disabled {
+  cursor: default;
+}
+/* Used: a letter that's in the phrase leaves its rule behind, a wrong one fades out */
+.scw-key.is-hit .scw-letter {
+  opacity: 0;
+}
+.scw-key.is-hit::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 9px;
+  height: 4px;
+  background: var(--scw-ink);
+}
+.scw-key.is-miss .scw-letter {
+  opacity: 0.17;
+}
+.scw-key:focus-visible {
+  outline: 3px solid var(--scw-ink);
+  outline-offset: -4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .scw-key:not(:disabled):hover .scw-letter {
+    transform: scale(1.14);
+  }
+}
+.scw-said {
+  margin: 0;
+  padding: 4px 16px;
+  list-style: none;
+  font: 700 18px/1.4 var(--font-body);
+}
+.scw-said b {
+  display: inline-block;
+  font-weight: 800;
+}
+.scw-said b::first-letter,
+.scw-reveal b::first-letter {
+  text-transform: uppercase;
+}
+.scw-said span {
+  margin-left: 8px;
+}
+.scw-side {
+  padding: 0 8px;
+  max-height: 122px;
+  overflow: hidden auto;
+}
+.scw-count {
+  --crow: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Everyone's fields ─────────────────────────────────────────────────── */
+.scw-fields {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr));
+  gap: calc(3.5 * var(--u)) calc(7 * var(--u));
+}
+.scw-field {
+  container-type: size;
+  min-width: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+.scw-field header {
+  display: flex;
+  align-items: center;
+  gap: calc(1.4 * var(--u));
+  font: 700 calc(2.8 * var(--u)) / 1.1 var(--font-body);
+}
+.scw-field header b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(3.6 * var(--u));
+}
+.scw-field header strong {
+  font: 800 calc(6 * var(--u)) / 1 var(--font-plaque);
+}
+.scw-field__who {
+  position: relative;
+  display: grid;
+}
+.scw-field__phrase {
+  --s: min(calc(92cqw / var(--wide) / 1.18), calc(44cqh / var(--lines) / 1.7), calc(9 * var(--u)));
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: calc(var(--s) * 0.5);
+}
+.scw-field__phrase > div {
+  display: flex;
+  gap: var(--s);
+}
+.scw-field__phrase span {
+  display: flex;
+  gap: calc(var(--s) * 0.18);
+}
+.scw-field__phrase i {
+  position: relative;
+  width: var(--s);
+  height: calc(var(--s) * 1.24);
+  border-bottom: calc(var(--s) * 0.13) solid var(--scw-ink);
+}
+.scw-field__phrase i.is-on::before {
+  content: '';
+  position: absolute;
+  inset: 0 6% 12%;
+  background: var(--scw-ink);
+  transform-origin: 50% 100%;
+  animation: scw-stand 360ms cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+.scw-field .scw-fence {
+  --crow: min(15cqw, 32cqh);
+}
+.scw-watch {
+  --u: 5px;
+  gap: 12px;
+  padding: 10px 0;
+}
+.scw-watch .scw-fields {
+  grid-template: none / minmax(0, 1fr);
+  grid-auto-rows: minmax(150px, 1fr);
+  overflow: hidden auto;
+  padding: 0 16px;
+}
+
+/* ── TV ────────────────────────────────────────────────────────────────── */
+.scw-tv {
+  --u: var(--vh, 1vh);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--u));
+  padding: calc(4 * var(--u)) calc(6 * var(--u)) calc(4 * var(--u));
+  overflow: hidden;
+}
+.scw-tv__head {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(4 * var(--u));
+  font-size: calc(4 * var(--u));
+}
+.scw-tv__head > b {
+  margin-left: auto;
+  font: 800 calc(9 * var(--u)) / 0.86 var(--font-plaque);
+  font-variant-numeric: tabular-nums;
+}
+.scw-reveal .scw-phrase,
+.scw-title {
+  --h: calc(var(--col) * 0.92);
+}
+.scw-title {
+  --col: calc(9.4 * var(--u));
+  --h: calc(var(--col) * 0.92);
+  --w: calc(var(--col) * 0.84);
+  display: flex;
+}
+.scw-title .scw-crow,
+.scw-title .scw-letter {
+  animation: none;
+}
+
+/* ── Results ───────────────────────────────────────────────────────────── */
+.scw-reveal {
+  --s: 1px;
+  margin: 0;
+  padding: calc(18 * var(--s));
+  list-style: none;
+  display: grid;
+  gap: calc(24 * var(--s));
+}
+.scw-reveal--tv {
+  --s: calc(0.16 * var(--vh, 1vh));
+}
+.scw-reveal li {
+  container-type: inline-size;
+  display: grid;
+  gap: calc(12 * var(--s));
+}
+.scw-reveal .scw-phrase {
+  --col: min(calc(100cqw / var(--wide)), calc(44 * var(--s)));
+  justify-content: start;
+}
+.scw-reveal .scw-line {
+  justify-content: flex-start;
+}
+.scw-reveal__who {
+  --crow: calc(22 * var(--s));
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(8 * var(--s)) calc(16 * var(--s));
+  font: 800 calc(18 * var(--s)) var(--font-body);
+}
+.scw-reveal__who > span {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(5 * var(--s));
+}
+
+@container scw (min-width: 760px) {
+  .scw-main {
+    grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr) minmax(260px, 340px);
+    gap: 16px 44px;
+    padding: 18px 28px 20px;
+  }
+  .scw-main.is-solo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scw-head {
+    padding: 0;
+    font-size: 22px;
+  }
+  .scw-main > :not(.scw-side) {
+    grid-column: 1;
+  }
+  .scw-key {
+    --h: 32px;
+    --w: 44px;
+    height: 52px;
+  }
+  .scw-side {
+    grid-column: 2;
+    grid-row: 1 / 6;
+    align-self: center;
+    max-height: 100%;
+    padding: 0;
+  }
+  .scw-side .jr-lanes {
+    --lane: 58px;
+  }
+}
+@container scw (max-height: 600px) {
+  .scw-key {
+    height: 44px;
+  }
+  .scw-side {
+    max-height: 41px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scw *,
+  .scw *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  .is-won .scw-crow,
+  .is-lost .scw-crow {
+    visibility: hidden;
+  }
+}

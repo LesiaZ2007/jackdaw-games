@@ -230,6 +230,27 @@ export const GLYPHS: Record<string, ReactNode> = {
       <circle cx="32" cy="46" r="3" />
     </g>
   ),
+  /** A block of metal type, its letter cut in relief (Inkling). */
+  letter: (
+    <g {...stroke(3.4)}>
+      <path d="M12 8h32v36H12zM44 8l8 8v36H20l-8-8M44 44l8 8" />
+      <path d="M20 36l8-20 8 20M23 29h10" />
+    </g>
+  ),
+  /** A crow on a wire (Scarecrow). */
+  crow: (
+    <g {...stroke(3.4)}>
+      <path d="M8 18l10-3c2-5 11-6 14 1 2 6 8 9 14 15l9 11-13-4c-8 3-17 1-20-6-2-5-2-9-4-13z" />
+      <path d="M29 39l-3 13M36 40l1 12M6 53h52M23 17h.1" />
+    </g>
+  ),
+  /** A chest of four drawers, one pulled out (Four of a Kind). */
+  drawers: (
+    <g {...stroke(3.4)}>
+      <path d="M10 8h44v44H10zM10 30h44M32 8v22M14 52v5M50 52v5" />
+      <path d="M36 33h14v13H36zM18 38h8M18 19h6M40 19h6M40 40h6" />
+    </g>
+  ),
   /** A quill pen writing a line, its feather cut in barbs (Fictionary). */
   quill: (
     <g {...stroke(3.4)}>
@@ -255,6 +276,25 @@ export const GLYPHS: Record<string, ReactNode> = {
       <path d="M18 36c4-6 10-9 14-9s10 3 14 9c-4 6-10 9-14 9s-10-3-14-9z" />
       <circle cx="32" cy="36" r="3.2" fill="currentColor" />
       <path d="M8 58h48" />
+    </g>
+  ),
+  hearts: (
+    <g {...stroke(3)}>
+      <path d="M31 53C16 42 5 33 5 22a14 14 0 0 1 26-7 14 14 0 0 1 26 7C57 33 46 42 31 53Z" />
+      <path d="M32 20a12 12 0 1 0 10 17A15 15 0 0 1 32 20Z" />
+    </g>
+  ),
+  durak: (
+    <g {...stroke(3)}>
+      <path d="M32 57V33M32 51Q8 50 6 33Q26 32 32 51Q38 32 58 33Q56 50 32 51ZM32 33Q13 33 10 9L24 19L32 5L40 19L54 9Q51 33 32 33Z" />
+      <circle cx="32" cy="25" r="4" />
+    </g>
+  ),
+  eights: (
+    <g {...stroke(3)}>
+      <path d="M15 6H49V58H15ZM5 24V40M59 24V40" />
+      <circle cx="32" cy="23" r="8" />
+      <circle cx="32" cy="40" r="9" />
     </g>
   ),
   /** A column of cards fanned down, an ace beside it (Solitaire). */

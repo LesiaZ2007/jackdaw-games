@@ -15,6 +15,9 @@ import { crossword } from '@jackdaw/game-crossword';
 import { uno } from '@jackdaw/game-uno';
 import { poker } from '@jackdaw/game-poker';
 import { risk } from '@jackdaw/game-risk';
+import { durak } from '@jackdaw/game-durak';
+import { eights } from '@jackdaw/game-eights';
+import { hearts } from '@jackdaw/game-hearts';
 import { rps } from '@jackdaw/game-rps';
 import { secretHitler } from '@jackdaw/game-secret-hitler';
 import { wavelength } from '@jackdaw/game-wavelength';
@@ -25,6 +28,9 @@ import { fictionary } from '@jackdaw/game-fictionary';
 import { solitaire } from '@jackdaw/game-solitaire';
 import { cambio } from '@jackdaw/game-cambio';
 import { maze } from '@jackdaw/game-maze';
+import { inkling } from '@jackdaw/game-inkling';
+import { fours } from '@jackdaw/game-fours';
+import { scarecrow } from '@jackdaw/game-scarecrow';
 
 /**
  * The one place games are registered. The room runtime runs these modules, and the catalog
@@ -48,6 +54,9 @@ export const games: GameRegistry = {
   [uno.meta.id]: uno,
   [poker.meta.id]: poker,
   [risk.meta.id]: risk,
+  [durak.meta.id]: durak,
+  [eights.meta.id]: eights,
+  [hearts.meta.id]: hearts,
   [rps.meta.id]: rps,
   [secretHitler.meta.id]: secretHitler,
   [wavelength.meta.id]: wavelength,
@@ -58,4 +67,7 @@ export const games: GameRegistry = {
   [solitaire.meta.id]: solitaire,
   [cambio.meta.id]: cambio,
   [maze.meta.id]: maze,
+  [inkling.meta.id]: inkling,
+  [fours.meta.id]: fours,
+  [scarecrow.meta.id]: scarecrow,
 };

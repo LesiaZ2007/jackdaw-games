@@ -195,6 +195,7 @@
   align-items: center;
 }
 .cat-detail__what {
+  container-type: inline-size;
   display: grid;
   gap: var(--space-2);
   min-width: 0;
@@ -204,9 +205,8 @@
 }
 .cat-detail__name {
   margin: 0;
-  font-size: clamp(36px, 4.4vw, 62px);
+  font-size: min(clamp(36px, 4.4vw, 62px), 100cqw / (var(--word, 8) * 0.52));
   line-height: 0.95;
-  overflow-wrap: anywhere;
 }
 .cat-detail__like {
   font-size: 19px;

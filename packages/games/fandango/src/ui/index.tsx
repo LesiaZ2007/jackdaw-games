@@ -23,11 +23,11 @@ export const fandangoUi: GameUi = {
       'After Tango, the daily puzzle on LinkedIn, itself a cousin of the binary puzzles known as Takuzu. The puzzles here are Jackdaw’s own.',
     pictures: [
       {
-        src: '/games/fandango/game-phone.png',
+        src: '/games/fandango/phone.webp',
         alt: 'Fandango on a phone: a 6×6 board part filled with woodcut suns and moons, = and × signs between some squares, Undo and Clear, and each racer’s sun on its way to the moon.',
       },
       {
-        src: '/games/fandango/desktop.png',
+        src: '/games/fandango/desktop.webp',
         alt: 'Fandango on a laptop: the board on the left part filled, each racer’s track from sun to moon beside it, and table talk on the right.',
         desktop: true,
       },

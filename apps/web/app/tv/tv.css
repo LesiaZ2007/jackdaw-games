@@ -126,9 +126,11 @@ html:has(.tv-viewport--scroll)::-webkit-scrollbar {
 }
 .tv-next__game h2 {
   margin: 0 0 14px;
-  font-size: 76px;
+  font-size: min(76px, 100cqw / (var(--word, 8) * 0.52));
   line-height: 0.95;
-  overflow-wrap: anywhere;
+}
+.tv-next__game > div:last-child {
+  container-type: inline-size;
 }
 .tv-next__like {
   margin: 0;

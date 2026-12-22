@@ -31,17 +31,12 @@ export const mazeUi: GameUi = {
     ],
     pictures: [
       {
-        src: '/games/maze/game-phone.png',
-        alt: 'Pac Man on a phone: lives and the maze number, your score card across the top, and a printed maze with pellets, four ghosts and a red chomper.',
+        src: '/games/maze/phone.webp',
+        alt: 'Pac Man on a phone: lives and the maze number, your score, and a clipped hedge maze with pellets and ghosts.',
       },
       {
-        src: '/games/maze/desktop.png',
-        alt: 'Pac Man on a laptop: one score card per player above a big shared maze, with computer chompers named after birds eating pellets while ghosts roam.',
-        desktop: true,
-      },
-      {
-        src: '/games/maze/tv.png',
-        alt: 'Pac Man on a TV: a score card for each of four players and the clock above one shared maze, each chomper labeled with its name.',
+        src: '/games/maze/desktop.webp',
+        alt: 'Pac Man on a laptop: a large hedge maze seen from above, with ghosts leaving their pen and the chomper eating pellets.',
         desktop: true,
       },
     ],

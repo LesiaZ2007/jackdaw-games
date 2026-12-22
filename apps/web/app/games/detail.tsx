@@ -1,5 +1,6 @@
 'use client';
 
+import { fitName } from '@/lib/fit-name';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -33,7 +34,11 @@ export function GameDetail({
       <header className="cat-detail__head">
         <Framed box={{ meta, art }} eager />
         <div className="cat-detail__what">
-          <Heading id={`game-${meta.id}`} className="jd-display cat-detail__name">
+          <Heading
+            id={`game-${meta.id}`}
+            className="jd-display cat-detail__name"
+            style={fitName(meta.name)}
+          >
             {meta.name}
           </Heading>
           <p className="cat-detail__like">

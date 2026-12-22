@@ -23,12 +23,12 @@ export const kingsUi: GameUi = {
       'After Queens, the daily puzzle on LinkedIn, itself a cousin of the Star Battle puzzles. The puzzles here are Jackdaw’s own.',
     pictures: [
       {
-        src: '/games/kings/game-phone.png',
-        alt: 'Kings on a phone: the puzzle on a ribbon and the clock on a shield, an 8×8 board of hatched heraldic regions, Undo, Clear and Auto-cross, and each racer’s row of crowns.',
+        src: '/games/kings/phone.webp',
+        alt: 'Kings on a phone: a castle beside the puzzle and clock, an 8×8 board of woven regions, Undo, Clear and Auto-cross, and each racer’s row of crowns.',
       },
       {
-        src: '/games/kings/desktop.png',
-        alt: 'Kings on a laptop: the board of hatched regions on the left, the tools and each racer’s crowns beside it, and table talk on the right.',
+        src: '/games/kings/desktop.webp',
+        alt: 'Kings on a laptop: the board of woven regions, the tools and each racer’s crowns beside it, and table talk on the right.',
         desktop: true,
       },
     ],

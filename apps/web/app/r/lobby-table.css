@@ -208,6 +208,7 @@
   view-transition-name: lob-cover;
 }
 .lob-game__what {
+  container-type: inline-size;
   grid-area: what;
   display: grid;
   justify-items: start;
@@ -219,9 +220,9 @@
 }
 .lob-game h2 {
   margin: 0;
-  font-size: clamp(38px, 4.4vw, 62px);
+  /* the longest word always fits on one line */
+  font-size: min(clamp(38px, 4.4vw, 62px), 100cqw / (var(--word, 8) * 0.52));
   line-height: 0.95;
-  overflow-wrap: anywhere;
 }
 .lob-game__like {
   font-size: 20px;
@@ -503,7 +504,7 @@
     font-size: 17px;
   }
   .lob-game h2 {
-    font-size: clamp(30px, 9.4vw, 44px);
+    font-size: min(clamp(30px, 9.4vw, 44px), 100cqw / (var(--word, 8) * 0.52));
   }
 }
 

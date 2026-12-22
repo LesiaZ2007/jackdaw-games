@@ -1,27 +1,100 @@
-/* Hearts is played on the face of the moon: J. B. Homann and J. G. Doppelmayr's engraving of 1707. */
+/* Hearts: solar engraving on pale paper in daylight, lunar map in darkness. */
 .hmoon {
+  --hmoon-surround: #eff3ee;
+  --hmoon-text: #1a374d;
+  --hmoon-surface: #f3e3bb;
+  --hmoon-card: #ffffff;
+  --hmoon-ink: #1c344a;
+  --hmoon-accent: #a02e45;
+  --hmoon-trim: #1c344a;
+  --hmoon-btn-bg: #a02e45;
+  --hmoon-btn-fg: #ffffff;
+  --hmoon-btn-ring: #1c344a;
+  --hmoon-label-bg: #1c344a;
+  --hmoon-label-fg: #ffffff;
+  --hmoon-disc: url('/games/hearts/sun.webp');
+  --hmoon-phase-bg: url('/games/hearts/sun-small.webp');
+  --hmoon-phase-mask: #1c344a;
+  --hmoon-phase-mask-opacity: 0.78;
+  --hmoon-stars-opacity: 0;
+  --hmoon-orbit-opacity: 0.42;
+  --hmoon-show-sun: inline;
+  --hmoon-show-moon: none;
+
   --jdck-title: var(--ff-fell), var(--font-body);
-  --jdck-ground: #151a33;
-  --jdck-type: #f7e6cd;
-  --jdck-accent: #ff9f8c;
-  --jdck-sky: #1b2142;
-  --jdck-stars: #f0c9a6;
-  --jdck-ink: #1f1d38;
-  --jdck-paper: #fff3e0;
-  --jdck-red: #b01e3c;
-  --jdck-back: #1b2142;
-  --jdck-trim: #ba8970;
+  --jdck-ground: var(--hmoon-surround);
+  --jdck-type: var(--hmoon-text);
+  --jdck-accent: var(--hmoon-accent);
+  --jdck-sky: var(--hmoon-surface);
+  --jdck-stars: var(--hmoon-text);
+  --jdck-ink: var(--hmoon-ink);
+  --jdck-paper: var(--hmoon-card);
+  --jdck-red: #a02e45;
+  --jdck-back: var(--hmoon-surface);
+  --jdck-trim: var(--hmoon-trim);
 }
-.hmoon[data-look='dark'] {
-  --jdck-ground: #0b0e20;
-  --jdck-sky: #12162f;
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .hmoon {
+    --hmoon-surround: #11162d;
+    --hmoon-text: #f0e7db;
+    --hmoon-surface: #222b48;
+    --hmoon-card: #ece7dc;
+    --hmoon-ink: #20213a;
+    --hmoon-accent: #f1a2a5;
+    --hmoon-trim: #ba8970;
+    --hmoon-btn-bg: #a02e45;
+    --hmoon-btn-fg: #ffffff;
+    --hmoon-btn-ring: #ece7dc;
+    --hmoon-label-bg: #20213a;
+    --hmoon-label-fg: #f0e7db;
+    --hmoon-disc: url('/games/hearts/moon.webp');
+    --hmoon-phase-bg: url('/games/hearts/moon-small.webp');
+    --hmoon-phase-mask: #11162d;
+    --hmoon-phase-mask-opacity: 0.86;
+    --hmoon-stars-opacity: 0.62;
+    --hmoon-orbit-opacity: 0.55;
+    --hmoon-show-sun: none;
+    --hmoon-show-moon: inline;
+  }
 }
+
+:root[data-theme='dark'] .hmoon {
+  --hmoon-surround: #11162d;
+  --hmoon-text: #f0e7db;
+  --hmoon-surface: #222b48;
+  --hmoon-card: #ece7dc;
+  --hmoon-ink: #20213a;
+  --hmoon-accent: #f1a2a5;
+  --hmoon-trim: #ba8970;
+  --hmoon-btn-bg: #a02e45;
+  --hmoon-btn-fg: #ffffff;
+  --hmoon-btn-ring: #ece7dc;
+  --hmoon-label-bg: #20213a;
+  --hmoon-label-fg: #f0e7db;
+  --hmoon-disc: url('/games/hearts/moon.webp');
+  --hmoon-phase-bg: url('/games/hearts/moon-small.webp');
+  --hmoon-phase-mask: #11162d;
+  --hmoon-phase-mask-opacity: 0.86;
+  --hmoon-stars-opacity: 0.62;
+  --hmoon-orbit-opacity: 0.55;
+  --hmoon-show-sun: none;
+  --hmoon-show-moon: inline;
+}
+
+.hmoon-back-sun {
+  display: var(--hmoon-show-sun);
+}
+.hmoon-back-moon {
+  display: var(--hmoon-show-moon);
+}
+
 .hmoon-stars {
   position: absolute;
   width: 100%;
   height: 100%;
   color: var(--jdck-stars);
-  opacity: 0.62;
+  opacity: var(--hmoon-stars-opacity);
 }
 .hmoon-moon,
 .hmoon-orbit {
@@ -34,7 +107,7 @@
   border-radius: 50%;
 }
 .hmoon-moon {
-  background: url('/games/hearts/moon.webp') center / 100% 100%;
+  background: var(--hmoon-disc) center / 100% 100% no-repeat;
   animation: hmoon-rise 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .hmoon-orbit {
@@ -42,7 +115,7 @@
   border: 1.5px solid var(--jdck-stars);
   outline: 1px dotted var(--jdck-stars);
   outline-offset: 0.5cqh;
-  opacity: 0.55;
+  opacity: var(--hmoon-orbit-opacity);
 }
 @keyframes hmoon-rise {
   from {
@@ -50,6 +123,7 @@
     opacity: 0;
   }
 }
+
 .hmoon > header span,
 .hmoon .jdck-seats,
 .hmoon .jdck-event,
@@ -59,14 +133,6 @@
 }
 .hmoon > header span {
   font-size: 1.12em;
-}
-@container game (max-width: 560px) {
-  .hmoon .jdck-seats {
-    padding: 0;
-  }
-  .hmoon .jdck-seats span {
-    font-size: 0.95em;
-  }
 }
 .hmoon .jdck-seats {
   padding: 0 min(4%, 3em);
@@ -85,6 +151,15 @@
   color: var(--jdck-accent);
   font-size: 0.75em;
 }
+@container game (max-width: 560px) {
+  .hmoon .jdck-seats {
+    padding: 0;
+  }
+  .hmoon .jdck-seats span {
+    font-size: 0.95em;
+  }
+}
+
 .hmoon-phase {
   position: relative;
   display: block;
@@ -92,7 +167,7 @@
   aspect-ratio: 1;
   margin-bottom: 0.2em;
   border-radius: 50%;
-  background: url('/games/hearts/moon-small.webp') center / 100% 100%;
+  background: var(--hmoon-phase-bg) center / 100% 100% no-repeat;
   box-shadow: 0 0 0 1.5px var(--jdck-stars);
 }
 .hmoon-phase svg {
@@ -101,14 +176,20 @@
   overflow: visible;
 }
 .hmoon-phase path {
-  fill: var(--jdck-ground);
-  opacity: 0.86;
+  fill: var(--hmoon-phase-mask);
+  opacity: var(--hmoon-phase-mask-opacity);
 }
 .hmoon [data-active='true'] .hmoon-phase {
   box-shadow:
     0 0 0 3px var(--jdck-ground),
     0 0 0 5px var(--jdck-accent);
 }
+.hmoon-phase[data-full='true'] {
+  box-shadow:
+    0 0 0 2px var(--jdck-ground),
+    0 0 0 4px var(--jdck-accent);
+}
+
 .hmoon-envelope {
   display: flex;
   width: min(62%, 130cqh);
@@ -118,6 +199,11 @@
 .hmoon-envelope .jdck-card {
   width: min(30%, 40cqh);
 }
+.hmoon .jdck-card {
+  box-shadow:
+    0 0 0 1px var(--jdck-ink),
+    0 2px 0 color-mix(in srgb, var(--jdck-ink) 35%, transparent);
+}
 .hmoon .jdck-trick > span {
   width: min(22%, 52cqh);
 }
@@ -126,33 +212,127 @@
   max-width: 100%;
   margin: 0.45em auto 0;
   padding: 0.1em 0.5em;
-  background: var(--jdck-ink);
-  color: var(--jdck-type);
+  background: var(--hmoon-label-bg);
+  color: var(--hmoon-label-fg);
 }
 .hmoon .jdck-event {
   justify-self: center;
   max-width: 96%;
   padding: 0.3em 0.9em;
-  background: var(--jdck-ink);
-  color: var(--jdck-type);
+  background: var(--hmoon-label-bg);
+  color: var(--hmoon-label-fg);
   font-size: 1.15em;
 }
 .hmoon .jdck-actions > span {
   padding: 0.3em 0.9em;
-  background: var(--jdck-ink);
+  background: var(--hmoon-label-bg);
+  color: var(--hmoon-label-fg);
 }
 .hmoon .jdck-actions button,
 .hmoon .jdck-hand > button {
-  background: var(--jdck-red);
-  color: var(--jdck-paper);
-  box-shadow: 0 0 0 2px var(--jdck-paper);
+  min-height: 44px;
+  min-width: 44px;
+  background: var(--hmoon-btn-bg);
+  color: var(--hmoon-btn-fg);
+  box-shadow: 0 0 0 2px var(--hmoon-btn-ring);
   font: 400 1.35em/1 var(--jdck-title);
   padding: 0 1em;
 }
+.hmoon .jdck-actions button:active:not(:disabled),
+.hmoon .jdck-hand > button:active:not(:disabled) {
+  transform: translateY(2px);
+}
 .hmoon .jdck-actions button:disabled {
   opacity: 1;
-  background: var(--jdck-ink);
+  background: var(--hmoon-label-bg);
+  color: var(--hmoon-label-fg);
+}
+.hmoon .jdck-actions button:focus-visible,
+.hmoon .jdck-choice:focus-visible {
+  outline: 3px solid var(--jdck-accent);
+  outline-offset: 2px;
 }
 .hmoon.jdck-tv .jdck-trick > span {
   width: min(15%, 50cqh);
+}
+
+/* Match ledger shown at the end of a game */
+.hmoon-reveal {
+  background: var(--hmoon-surround);
+  color: var(--hmoon-text);
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--hmoon-text) 35%, transparent);
+  font-family: var(--ff-fell), var(--font-body);
+}
+.hmoon-ledger {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+}
+.hmoon-ledger th,
+.hmoon-ledger td {
+  padding: 6px 8px;
+  text-align: right;
+  border-bottom: 1px solid color-mix(in srgb, var(--hmoon-text) 22%, transparent);
+}
+.hmoon-ledger th:first-child,
+.hmoon-ledger td:first-child {
+  text-align: left;
+}
+.hmoon-ledger thead th {
+  font-weight: 400;
+  border-bottom: 2px solid var(--hmoon-text);
+}
+.hmoon-ledger tbody tr.is-low td {
+  border-top: 3px double var(--hmoon-text);
+  border-bottom: 3px double var(--hmoon-text);
+  font-weight: 700;
+}
+.hmoon-ledger-total {
+  font-family: var(--font-code);
+  font-weight: 800;
+  font-size: 1.15em;
+}
+.hmoon-moon-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 1px 6px;
+  font: 700 0.72em/1.2 var(--font-body);
+  background: var(--hmoon-btn-bg);
+  color: var(--hmoon-btn-fg);
+  border-radius: 99px;
+}
+.hmoon-reveal--tv {
+  padding: 20px 24px;
+}
+.hmoon-reveal--tv .hmoon-ledger {
+  font-size: clamp(20px, 2.2vh, 28px);
+}
+.hmoon-reveal--tv .hmoon-ledger th,
+.hmoon-reveal--tv .hmoon-ledger td {
+  padding: 10px 14px;
+}
+@media (max-width: 480px) {
+  .hmoon-reveal {
+    padding: 8px;
+  }
+  .hmoon-ledger {
+    font-size: 14px;
+  }
+  .hmoon-ledger th,
+  .hmoon-ledger td {
+    padding: 5px 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hmoon *,
+  .hmoon *::before,
+  .hmoon *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

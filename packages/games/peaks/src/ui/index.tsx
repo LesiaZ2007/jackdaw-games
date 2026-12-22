@@ -5,7 +5,7 @@ import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
 import { TvScreen, WatchScreen } from './tv';
 
-/** Three Peaks: rock slabs in the light of one day. It uses Jackdaw's lobby. */
+/** Three Peaks: ink-wash mountains over blank silk. It uses Jackdaw's lobby. */
 export const peaksUi: GameUi = {
   art: { band: 'azure', field: 'semee', glyph: 'summit' },
   about: {

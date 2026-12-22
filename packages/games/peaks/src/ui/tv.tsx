@@ -13,8 +13,8 @@ import {
 } from '@jackdaw/ui';
 import { boardOf, finished, plural, pointsOf, ranking, tookOf } from '@jackdaw/race';
 import { columnsFor, LastCall, place, useTick } from '@jackdaw/race/ui';
-import type { PeaksTableView } from '../rules';
-import { Mountains, Sky } from './scene';
+import { left, type PeaksTableView } from '../rules';
+import { Mountains, Sky, SummitSeals } from './scene';
 import './peaks.css';
 
 /** Everyone's day side by side, each at its own hour. */
@@ -43,6 +43,8 @@ function Views({
           <article key={id} className="tpk-view">
             <Sky hour={hour} hours={t.hours} dark={dark}>
               <Mountains gone={gone} hour={hour} hours={t.hours} />
+              {gone === (1 << 28) - 1 && <SummitSeals small />}
+              {dark && <span className="tpk-reveal-count">{plural(left({ gone }), 'card')} left</span>}
             </Sky>
             <footer>
               <span className="tpk-view__who">

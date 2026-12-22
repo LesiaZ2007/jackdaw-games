@@ -1,22 +1,89 @@
 'use client';
 import { useState } from 'react';
 import type { GameUi, ScreenPlayer } from '@jackdaw/ui';
+import type { RecapEvent } from '@jackdaw/engine';
 import type { View, Table as Board, Action } from '../rules';
 import './eights.css';
-import { leaders, suits, short, marks, names, type Code } from '@jackdaw/cards';
+import { leaders, suits, short, marks, names, type Code, type Scores } from '@jackdaw/cards';
 import { Hand, Card, Pile, Table, playerName } from '@jackdaw/cards/ui';
 import { Country, Train } from './scenery';
+
 const back = (
-  <g fill="none" stroke="var(--jdck-paper)" strokeWidth="2.5">
-    {[18, 23, 28, 33].map((r) => (
+  <g fill="none" stroke="var(--o8-paper)" strokeWidth="2.5">
+    {[18, 24, 30].map((r) => (
       <g key={r}>
         <circle cx="50" cy="40" r={r} />
         <circle cx="50" cy="100" r={r} />
       </g>
     ))}
-    <path d="M16 70H84" stroke="var(--octo8-sun)" strokeWidth="7" />
+    <path d="M16 70H84" stroke="var(--o8-accent)" strokeWidth="6" />
   </g>
 );
+
+function parseHeld(text: string): { id: string; held: number }[] {
+  const out: { id: string; held: number }[] = [];
+  for (const m of text.matchAll(/\{([^}]+)\} held (\d+)/g)) {
+    out.push({ id: m[1]!, held: Number(m[2]) });
+  }
+  return out;
+}
+
+function Tickets({
+  scores,
+  history,
+  recap,
+  players,
+  me,
+  tv,
+}: {
+  scores: Scores;
+  history: Scores[];
+  recap: RecapEvent[];
+  players: ScreenPlayer[];
+  me?: string | null;
+  tv?: boolean;
+}) {
+  const ids = Object.keys(scores).sort((a, b) => scores[b]! - scores[a]!);
+  const name = (id: string) => playerName(players, id, me ?? undefined);
+  return (
+    <div className={`octo8 octo8-reveal${tv ? ' octo8-reveal--tv' : ''}`}>
+      <ol className="octo8-ticket-list" aria-label="Hand tickets">
+        {history.map((hand, i) => {
+          const winners = leaders(hand);
+          const gain = hand[winners[0]!] ?? 0;
+          const held = parseHeld(recap[i]?.text ?? '');
+          return (
+            <li key={i} className="octo8-ticket is-winner">
+              <div className="octo8-ticket-head">
+                <span>
+                  Hand {i + 1} · {winners.map(name).join(', ')}
+                </span>
+                <b>+{gain} pts</b>
+              </div>
+              {held.length > 0 && (
+                <div className="octo8-ticket-items">
+                  {held.map((item) => (
+                    <span key={item.id}>
+                      {name(item.id)}: {item.held}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <div className="octo8-platform-totals" aria-label="Match totals">
+        {ids.map((id) => (
+          <span key={id}>
+            {name(id)}: {scores[id]}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Screen({
   t,
   v,
@@ -43,6 +110,7 @@ function Screen({
   const name = (id: string) => playerName(players, id, me);
   const winners = t.last ? leaders(t.last) : [];
   const draw = () => send?.({ type: 'draw' });
+  const isMatch = t.options.match !== 'Single hand';
   return (
     <Table
       theme={'octo8 octo8-' + t.called + (t.ids.length > 5 ? ' octo8-long' : '')}
@@ -56,7 +124,7 @@ function Screen({
         <>
           <strong>Crazy Eights</strong>
           <span>Hand {Math.max(1, t.completed + Number(!t.paused))}</span>
-          {t.options.match !== 'Single hand' && <span>To 100</span>}
+          {isMatch && <span>To 100</span>}
         </>
       }
       seats={
@@ -65,7 +133,7 @@ function Screen({
           players={players}
           me={me}
           counts={t.counts}
-          scores={t.options.match === 'Single hand' ? undefined : t.scores}
+          scores={isMatch ? t.scores : undefined}
           turn={t.paused ? undefined : t.turn}
           step={t.step}
         />
@@ -75,7 +143,12 @@ function Screen({
         count: t.completed,
         winners,
         title: t.event,
-        detail: 'Hand ' + t.completed + ' · ' + (t.last?.[winners[0]!] ?? 0) + ' points',
+        detail:
+          'Hand ' +
+          t.completed +
+          ' · Ticket punched for +' +
+          (t.last?.[winners[0]!] ?? 0) +
+          ' pts',
       }}
       actions={
         eight ? (
@@ -125,21 +198,36 @@ function Screen({
         )
       }
     >
-      <div className="octo8-platform">
-        <button aria-label="Draw from stock" onClick={draw} disabled={!v?.draw}>
-          <Pile count={t.stock} />
-          <b>{t.stock} left</b>
-        </button>
-        <div>
-          <Card card={t.top} from={t.by ?? 'stock'} />
-          <b data-red={'hd'.includes(t.called)}>
-            {marks[t.called]} {names[t.called]}
-          </b>
+      <div className="octo8-platform-wrap">
+        <div className="octo8-platform">
+          <button aria-label="Draw from stock" onClick={draw} disabled={!v?.draw}>
+            <Pile count={t.stock} />
+            <b>{t.stock} left</b>
+          </button>
+          <div>
+            <Card card={t.top} from={t.by ?? 'stock'} />
+            <b className="octo8-plate" data-red={'hd'.includes(t.called)}>
+              <span className="octo8-pip" aria-hidden="true">
+                {marks[t.called]}
+              </span>
+              <span>{names[t.called]}</span>
+            </b>
+          </div>
         </div>
+        {isMatch && (
+          <div className="octo8-totals" aria-label="Match totals">
+            {t.ids.map((id) => (
+              <span key={id}>
+                {name(id)} {t.scores[id]}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
     </Table>
   );
 }
+
 export const eightsUi: GameUi = {
   art: { field: 'bendy', glyph: 'eights', band: 'azure' },
   fit: true,
@@ -148,6 +236,30 @@ export const eightsUi: GameUi = {
     <Screen t={tableView} me={me} players={players} v={view} send={sendAction} />
   ),
   TvScreen: ({ tableView, players }) => <Screen t={tableView} players={players} />,
+  Reveal: ({ result, players, me }) => {
+    const rv = result.reveal as { scores: Scores; history: Scores[] };
+    return (
+      <Tickets
+        scores={rv.scores}
+        history={rv.history}
+        recap={result.recap ?? []}
+        players={players}
+        me={me}
+      />
+    );
+  },
+  TvReveal: ({ result, players }) => {
+    const rv = result.reveal as { scores: Scores; history: Scores[] };
+    return (
+      <Tickets
+        scores={rv.scores}
+        history={rv.history}
+        recap={result.recap ?? []}
+        players={players}
+        tv
+      />
+    );
+  },
   about: {
     description:
       'Shed your hand by matching rank or suit. An eight changes the suit for the next player.',

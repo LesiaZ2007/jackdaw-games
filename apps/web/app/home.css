@@ -1,0 +1,467 @@
+/*
+ * The front page: a gray sheet with a jackdaw standing on its own name, a card to start or join,
+ * and a hand of covers dealt below. Class names are prefixed `cab-` (the games cabinet).
+ */
+.cab {
+  --wide: clamp(1240px, 76vw, 1560px);
+  overflow-x: clip;
+}
+.cab-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cab-welcome {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
+  width: min(100% - 2 * var(--gutter), var(--wide));
+  min-height: 100svh;
+  margin-inline: auto;
+}
+
+/* The top line */
+.cab-top {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 30px);
+  min-height: 74px;
+  padding-top: env(safe-area-inset-top, 0px);
+  border-bottom: 1px solid var(--rule);
+}
+.cab-top__mark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  min-height: var(--tap);
+  color: inherit;
+  text-decoration: none;
+  font-size: 32px;
+  line-height: 1;
+}
+.cab-top nav {
+  display: flex;
+  gap: clamp(2px, 1vw, 12px);
+}
+.cab-top nav a {
+  display: grid;
+  place-items: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding-inline: 6px;
+  font: 700 18px var(--font-body);
+  color: inherit;
+  text-decoration: none;
+}
+.cab-top nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.cab-top .cab-top__look {
+  background: none;
+  border-color: transparent;
+}
+.cab a:focus-visible,
+.cab button:focus-visible,
+.cab select:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
+
+/* Tracks, printed one step at a time */
+.cab-trail {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  bottom: 4%;
+  width: 32%;
+  height: 24%;
+  overflow: visible;
+  pointer-events: none;
+}
+.cab-trail path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.43;
+  animation: cab-print 9s ease infinite;
+}
+.cab-trail:nth-of-type(2) {
+  left: auto;
+  right: 1%;
+  bottom: 2%;
+  width: 27%;
+  rotate: 155deg;
+}
+.cab-trail:nth-of-type(3) {
+  left: 19%;
+  top: 74px;
+  bottom: auto;
+  width: 36%;
+  height: 13%;
+  rotate: -9deg;
+}
+@keyframes cab-print {
+  0%,
+  81%,
+  100% {
+    opacity: 0.06;
+  }
+  4%,
+  65% {
+    opacity: 0.65;
+  }
+}
+
+/* The jackdaw on its name: three layers, so the bird can shift its weight over still feet */
+.cab-hero {
+  display: grid;
+  grid-template-columns: 1.33fr 1fr;
+  align-items: center;
+  gap: 5%;
+  padding-block: clamp(16px, 4svh, 60px);
+}
+.cab-brand {
+  position: relative;
+  aspect-ratio: 1344 / 722;
+}
+.cab-art {
+  position: absolute;
+  inset: 0;
+  background: center / 100% 100% no-repeat;
+}
+.cab-art--letters {
+  background-image: url('/home/letters.webp');
+}
+.cab-art--bird {
+  background-image: url('/home/bird.webp');
+  transform-origin: 54% 44.5%;
+  animation: cab-ruffle 6s infinite;
+}
+.cab-art--feet {
+  background-image: url('/home/feet.webp');
+  pointer-events: none;
+}
+[data-theme='dark'] .cab-art--letters {
+  background-image: url('/home/letters-dark.webp');
+}
+[data-theme='dark'] .cab-art--bird {
+  background-image: url('/home/bird-dark.webp');
+}
+[data-theme='dark'] .cab-art--feet {
+  background-image: url('/home/feet-dark.webp');
+}
+.cab-brand:hover .cab-art--bird {
+  animation: cab-preen 0.68s ease-in-out;
+}
+@keyframes cab-ruffle {
+  0%,
+  52%,
+  74%,
+  100% {
+    transform: none;
+  }
+  59%,
+  69% {
+    transform: skewX(-2.2deg) scaleY(0.97);
+  }
+  64% {
+    transform: skewX(1.4deg) scaleY(1.015);
+  }
+}
+@keyframes cab-preen {
+  0%,
+  100% {
+    transform: none;
+  }
+  36% {
+    transform: skewX(-3.2deg) scaleY(0.95);
+  }
+  68% {
+    transform: skewX(2deg) scaleY(1.02);
+  }
+}
+.cab-glint {
+  position: absolute;
+  top: 29%;
+  left: 87.5%;
+  width: 4%;
+  aspect-ratio: 1;
+  background: #eb8e21;
+  clip-path: polygon(50% 0, 59% 42%, 100% 50%, 59% 58%, 50% 100%, 41% 58%, 0 50%, 41% 42%);
+  animation: cab-glint 3s ease infinite;
+}
+.cab-glint:last-child {
+  left: 24.3%;
+  top: 14.5%;
+  animation-delay: -1.4s;
+}
+@keyframes cab-glint {
+  0%,
+  50%,
+  100% {
+    transform: scale(0);
+  }
+  75% {
+    transform: scale(1.6) rotate(90deg);
+  }
+}
+
+/* The card to start or join */
+.cab .cab-card {
+  justify-self: end;
+  width: 100%;
+  max-width: clamp(510px, 31vw, 600px);
+  padding: clamp(26px, 3.2vw, 50px);
+}
+.cab-orn {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  fill: var(--ink);
+}
+.cab-orn + .cab-orn {
+  inset: auto 12px 12px auto;
+}
+.cab-card .jd-label {
+  font-size: 17px;
+  color: var(--ink);
+}
+.cab-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 20px;
+}
+.cab-who .jd-avatar-btn {
+  flex: none;
+}
+.cab-who .jd-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  background: color-mix(in srgb, var(--table) 30%, var(--paper));
+  border-width: 1.5px;
+}
+.cab-card > .jd-plaque {
+  width: 100%;
+}
+.cab-card .jd-or {
+  margin-block: 20px 14px;
+}
+.cab-join {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.cab-error {
+  margin: 14px 0 0;
+  font-weight: 700;
+  color: var(--danger);
+}
+
+/* Five covers, dealt out */
+.cab-more {
+  appearance: none;
+  justify-self: center;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 8px 18px max(20px, env(safe-area-inset-bottom, 0px));
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.cab-more__label {
+  font: 800 17px/1.1 var(--font-plaque);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.cab-more__label span {
+  font: 700 1.25em/0.8 var(--font-body);
+}
+.cab-fan {
+  --card: min(clamp(64px, 13.5svh, 132px), 17.5vw);
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  height: calc(var(--card) * 1.12);
+}
+.cab-fan > span {
+  flex: none;
+  width: var(--card);
+  height: var(--card);
+  margin-inline: calc(var(--card) * -0.045);
+  border: 1.5px solid #17181a;
+  box-shadow: 0 2px 0 #17181a;
+  transform-origin: 50% 130%;
+  transform: rotate(calc(var(--k) * 8deg));
+  transition: transform 0.28s var(--ease-out);
+  animation: cab-deal 5s ease infinite;
+  animation-delay: calc(var(--k) * 0.17s);
+}
+.cab-more:hover .cab-fan > span {
+  transform: rotate(calc(var(--k) * 11deg)) translateY(-5px);
+}
+@keyframes cab-deal {
+  0%,
+  36%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: 0 -9%;
+  }
+}
+
+/* The token picker's sheet */
+.home-token {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.home-token .jd-token {
+  --ring-bg: var(--paper);
+}
+.home-token p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+@media (max-width: 960px) and (min-width: 741px) {
+  .cab-hero {
+    grid-template-columns: 1.1fr 1fr;
+    gap: 3%;
+  }
+  .cab .cab-card {
+    padding: 28px 22px;
+  }
+}
+@media (max-width: 740px) {
+  .cab-top {
+    min-height: 56px;
+    gap: 6px;
+  }
+  .cab-top__mark .jd-display {
+    display: none;
+  }
+  .cab-top nav a {
+    font-size: 17px;
+  }
+  .cab-orn {
+    top: 9px;
+    left: 9px;
+    width: 12px;
+    height: 12px;
+  }
+  .cab-orn + .cab-orn {
+    inset: auto 9px 9px auto;
+  }
+  .cab-hero {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: center;
+    gap: clamp(10px, 2.4svh, 24px);
+    padding-block: 10px;
+  }
+  .cab-brand {
+    width: min(100%, 49svh, 435px);
+  }
+  .cab .cab-card {
+    justify-self: center;
+    padding: 24px 22px 26px;
+  }
+  .cab-who {
+    margin: 6px 0 14px;
+  }
+  .cab-who .jd-input {
+    min-height: 48px;
+  }
+  .cab-card .jd-or {
+    margin-block: 14px 10px;
+  }
+  .cab-join {
+    gap: 8px;
+  }
+  .cab-trail {
+    width: 31%;
+    height: 14%;
+    bottom: 0;
+    left: -5%;
+  }
+  .cab-trail:nth-of-type(3) {
+    top: 60px;
+  }
+  .cab-fan {
+    --card: min(clamp(48px, 9svh, 84px), 17.5vw);
+  }
+  .cab-more {
+    gap: 10px;
+    padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  }
+  .cab-more__label {
+    font-size: 15px;
+  }
+}
+/* An upright tablet stacks the welcome like a phone, at its own scale */
+@media (min-width: 741px) and (max-width: 1000px) and (orientation: portrait) {
+  .cab-hero {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: center;
+    gap: 4svh;
+  }
+  .cab-brand {
+    width: min(100%, 60svh, 680px);
+  }
+  .cab .cab-card {
+    justify-self: center;
+    max-width: 560px;
+    padding: 40px 44px;
+  }
+}
+/* Short screens: the welcome still fits, so the fan goes first, then the bird shrinks */
+@media (max-height: 720px) and (max-width: 740px) {
+  .cab-fan {
+    display: none;
+  }
+  .cab-brand {
+    width: 42svh;
+  }
+  .cab-more {
+    min-height: var(--tap);
+    align-content: center;
+  }
+}
+@media (max-height: 720px) and (min-width: 741px) {
+  .cab-hero {
+    padding-block: 10px;
+  }
+  .cab .cab-card {
+    padding: 22px 30px;
+  }
+  .cab-fan {
+    --card: 11svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cab-trail path,
+  .cab .cab-art--bird,
+  .cab-fan > span {
+    animation: none;
+    transition: none;
+  }
+  .cab-glint {
+    display: none;
+  }
+}

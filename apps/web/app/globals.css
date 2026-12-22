@@ -24,257 +24,31 @@ a {
   }
 }
 
-/* Home */
-.home-fan {
-  position: relative;
-  height: 120px;
+/* The front page, the full list and the game pages share a cooler gray sheet. */
+:root:has(.cab, .cat, .cat-page) {
+  --table: #c9cacc;
+  --table-2: #bcbdbf;
+  --paper: #e8e8e6;
+  --ink: #1f2022;
+  --ink-2: #48494c;
+  --rule: #87888a;
+  --vert: #22624f;
+  --frame: #696a6b;
+  --lines: #795521;
+  --wash: rgba(229, 229, 227, 0.5);
 }
-.home-fan__lid {
-  position: absolute;
-  left: 50%;
-  top: 6px;
-  width: 74px;
-  height: 98px;
-  margin-left: -37px;
-  display: grid;
-  place-items: center;
-  color: var(--on-fill);
-  background-color: var(--band);
-  background-image: var(--field);
-  border: 2px solid var(--ink);
-  transform: translateX(var(--x)) rotate(var(--r));
-  transform-origin: 50% 140%;
-  box-shadow: 0 8px 12px -6px var(--shadow);
+:root[data-theme='dark']:has(.cab, .cat, .cat-page) {
+  --table: #242526;
+  --table-2: #1c1d1e;
+  --paper: #333436;
+  --ink: #f2f1ed;
+  --ink-2: #d0d0d1;
+  --rule: #78797c;
+  --vert: #2b6f59;
+  --frame: #9d9da0;
+  --lines: #cfb47f;
+  --wash: rgba(255, 255, 255, 0.04);
 }
-.home-fan__lid::after {
-  content: '';
-  position: absolute;
-  inset: 4px;
-  border: 1px solid color-mix(in srgb, var(--on-fill) 55%, transparent);
-}
-
-/*
- * The welcome fills the first screen on every device (2026-11-10: "first page on pc and mobile
- * is still the full screen lobby joining… then you scroll down to see the games"): the title
- * card and the start card as a pair with the fan of boxes, centered, and an arrow at the foot
- * that says the games are below.
- */
-.home-screen {
-  position: relative;
-  min-height: 100svh;
-  display: grid;
-  align-items: center;
-}
-.home-hero {
-  display: grid;
-  grid-template-areas: 'title' 'fan' 'start';
-  gap: var(--space-3);
-  width: 100%;
-  max-width: 1400px;
-  margin-inline: auto;
-  /* room at the foot for the "the games are below" arrow */
-  padding: var(--space-4) var(--gutter) calc(var(--space-4) + 76px);
-}
-/* Phones: keep the whole welcome on one screen. */
-@media (max-width: 599.98px) {
-  .home-title .jd-mark {
-    width: 84px;
-    height: 84px;
-  }
-  .home-hero .home-title {
-    padding-block: var(--space-4);
-  }
-  .home-title__line {
-    display: none;
-  }
-  .home-hero .home-fan {
-    height: 84px;
-  }
-  .home-hero .home-fan__lid {
-    width: 56px;
-    height: 74px;
-    margin-left: -28px;
-  }
-  .home-hero .home-fan__lid svg {
-    width: 28px;
-    height: 28px;
-  }
-  .home-hero .home-start {
-    padding-block: var(--space-4);
-  }
-  /* the arrow at the foot already points at the games */
-  .home-hero .home-nav__browse {
-    display: none;
-  }
-}
-/* A short phone screen: the fan gives way before anything you tap does. */
-@media (max-width: 599.98px) and (max-height: 700px) {
-  .home-hero .home-fan {
-    display: none;
-  }
-}
-.home-title {
-  grid-area: title;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 4px;
-  padding: var(--space-5) var(--space-5) var(--space-5);
-  text-align: center;
-}
-.home-title__name {
-  margin-top: 6px;
-  font-size: var(--step-5);
-  line-height: 0.86;
-}
-.home-title__sub {
-  margin: var(--space-4) 0 0;
-  font-size: 15px;
-  line-height: 1.2;
-  letter-spacing: 0.1em;
-}
-.home-title__line {
-  max-width: 30ch;
-  margin: var(--space-2) 0 0;
-  color: var(--ink-2);
-}
-.home-fan {
-  grid-area: fan;
-}
-.home-start {
-  grid-area: start;
-  display: grid;
-  align-content: center;
-  gap: var(--space-3);
-  min-width: 0;
-  padding: var(--space-5) var(--space-4);
-}
-.home-start > * {
-  width: 100%;
-  max-width: 480px;
-  justify-self: center;
-}
-.home-error {
-  margin: 0;
-  color: var(--danger);
-  font-weight: 700;
-}
-.home-who {
-  display: grid;
-  gap: 6px;
-}
-/* the token sits level with the name field itself, not with the label above it */
-.home-who__row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-.home-who__row .jd-avatar-btn {
-  margin-left: -6px;
-}
-.home-join {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.home-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 2px var(--space-5);
-  margin-top: var(--space-2);
-}
-.home-nav__browse {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.home-nav__browse svg {
-  width: 18px;
-  height: 18px;
-}
-.home-token {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-.home-token .jd-token {
-  --ring-bg: var(--paper);
-}
-.home-token p {
-  margin: 0;
-  color: var(--ink-2);
-}
-@media (min-width: 600px) and (max-width: 959.98px) {
-  .home-hero {
-    max-width: 560px;
-  }
-}
-@media (min-width: 960px) {
-  .home-hero {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    grid-template-areas:
-      'title start'
-      'fan fan';
-    column-gap: var(--shelf-gap, 28px);
-    row-gap: var(--space-4);
-    padding: var(--space-6) var(--gutter) calc(var(--space-5) + 76px);
-  }
-  .home-start {
-    padding: var(--space-6) var(--space-5);
-  }
-  .home-nav {
-    justify-content: space-between;
-  }
-}
-@media (min-width: 1240px) {
-  .home-hero {
-    padding-inline: var(--space-6);
-  }
-}
-
-/* The games on the home page: one grid with the filters on top */
-.home-shelves {
-  display: grid;
-  gap: var(--space-6);
-  padding: var(--space-6) 0 var(--space-7);
-  border-top: 2px solid var(--ink);
-  background: var(--table-2);
-}
-.home-shelves__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  width: 100%;
-  max-width: 1400px;
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-.home-shelves__head h2 {
-  font-size: var(--step-4);
-}
-.home-games {
-  display: grid;
-  gap: var(--space-3);
-  width: 100%;
-  max-width: 1400px;
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-.home-games .cat-filters {
-  grid-area: auto;
-  padding: 0;
-}
-@media (min-width: 1240px) {
-  .home-games,
-  .home-shelves__head {
-    padding-inline: var(--space-6);
-  }
-}
-
 /* Add to Home Screen steps (iPhone and iPad), in the install sheet. */
 .install-steps {
   display: grid;
@@ -313,95 +87,6 @@ a {
 .look-choice__opt:focus-visible {
   outline: 3px solid var(--or);
   outline-offset: 2px;
-}
-
-/* "the games are below": a printed ring with a chevron, bobbing at the foot of the welcome */
-.home-more {
-  appearance: none;
-  position: absolute;
-  left: 50%;
-  bottom: max(var(--space-4), env(safe-area-inset-bottom, 0px));
-  z-index: 3;
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  cursor: pointer;
-  translate: -50% 0;
-  transition:
-    opacity 240ms,
-    visibility 240ms;
-}
-.home-more.is-gone {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-.home-more__label {
-  padding: 3px 8px;
-  background: var(--paper);
-  border: 1.5px solid var(--ink);
-  font: 800 14px/1 var(--font-plaque);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  white-space: nowrap;
-}
-.home-more__ring {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  box-shadow:
-    inset 0 0 0 3px var(--paper),
-    inset 0 0 0 4.5px var(--ink);
-  animation: home-more-bob 2.2s var(--ease-out) infinite;
-}
-.home-more__ring svg {
-  width: 24px;
-  height: 24px;
-}
-.home-more:focus-visible .home-more__ring {
-  outline: 3px solid var(--or);
-  outline-offset: 2px;
-}
-@media (hover: hover) {
-  .home-more:hover .home-more__ring {
-    background: color-mix(in srgb, var(--paper) 84%, var(--or));
-  }
-}
-@keyframes home-more-bob {
-  0%,
-  60%,
-  100% {
-    translate: 0 0;
-  }
-  30% {
-    translate: 0 6px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-more__ring {
-    animation: none;
-  }
-  .home-more {
-    transition: none;
-  }
-}
-
-/* The day/dark button in the top corner of the home page */
-.home-corner {
-  position: absolute;
-  top: max(var(--space-3), env(safe-area-inset-top, 0px));
-  right: var(--gutter);
-  z-index: 2;
 }
 
 /* Not found and error screens */

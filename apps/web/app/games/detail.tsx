@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import type { GameCategory } from '@jackdaw/engine';
-import { Glyph, Plaque, range } from '@jackdaw/ui';
+import { CoverArt, Glyph, Plaque, range } from '@jackdaw/ui';
 import { COMPLEXITY_LABEL, type CatalogEntry } from '@/lib/catalog';
 import { isDemoGame } from '../demo/demo-engine';
 import { rememberedAvatar, rememberedName, rememberName } from '@/lib/identity';
@@ -43,9 +43,15 @@ export function GameDetail({
         style={{ '--band': `var(--${art.band})` } as React.CSSProperties}
       >
         {back && <div className="cat-detail__back">{back}</div>}
-        <span className="cat-detail__dev">
-          <Glyph id={art.glyph} />
-        </span>
+        {art.cover ? (
+          <span className="cat-detail__cover">
+            <CoverArt cover={art.cover} sizes="240px" eager />
+          </span>
+        ) : (
+          <span className="cat-detail__dev">
+            <Glyph id={art.glyph} />
+          </span>
+        )}
       </div>
       <div className="cat-detail__body">
         <div>

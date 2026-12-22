@@ -1,504 +1,723 @@
-/*
- * The home page's game shelves (shelves.tsx): a contents line that sticks to the top, then one
- * shelf per kind, always in the same order. Wide screens give each shelf a row of six: its
- * label, then its boxes. Narrower ones put the label on top and swipe the boxes sideways.
- */
-.shelves {
-  --shelf-gap: 28px;
-  display: grid;
-  gap: var(--space-6);
-}
-
-/* ── Contents line ───────────────────────────────────────────────────────── */
-.shelf-index {
-  position: sticky;
-  top: 0;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  margin: 0 0 var(--space-2);
-  background: var(--paper);
-  border-block: 2px solid var(--ink);
-  box-shadow:
-    0 3px 0 -1px var(--paper),
-    0 4px 0 0 var(--ink);
-}
-.shelf-index ol {
-  flex: 1;
-  min-width: 0;
-  list-style: none;
-  margin: 0;
-  padding: 0 var(--space-2);
-  display: flex;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.shelf-index ol::-webkit-scrollbar {
-  display: none;
-}
-.shelf-index li + li {
-  border-left: 1px solid var(--rule);
-}
-.shelf-index button {
+/* The games cabinet: covers in linework frames on thin ledges. Tokens are in home.css. */
+.cab-games {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--tap);
-  padding: 0 var(--space-4);
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: 800 15px var(--font-plaque);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-  cursor: pointer;
+  isolation: isolate;
+  display: grid;
+  gap: clamp(18px, 3.4svh, 34px);
+  min-height: 100svh;
+  align-content: start;
+  padding: clamp(20px, 4.5svh, 48px) max(var(--gutter), (100% - var(--wide)) / 2) 28px;
+  border-top: 4px double var(--rule);
 }
-.shelf-index button::before {
-  content: '';
-  width: 10px;
-  height: 10px;
-  background: var(--tint);
-  border: 1.5px solid var(--ink);
-  transform: rotate(45deg);
-  transition: transform 260ms var(--ease-out);
-}
-/* the shelf in view: a bar in its color under the name, and the diamond turned square */
-.shelf-index button::after {
+.cab-games::before {
   content: '';
   position: absolute;
-  left: var(--space-3);
-  right: var(--space-3);
-  bottom: 5px;
-  height: 4px;
-  background: var(--tint);
-  transform: scaleX(0);
-  transition: transform 260ms var(--ease-out);
-}
-.shelf-index button[aria-current]::after {
-  transform: scaleX(1);
-}
-.shelf-index button[aria-current]::before {
-  transform: rotate(0deg) scale(1.15);
-}
-.shelf-index button span {
-  color: var(--ink-2);
-  font-weight: 700;
-}
-.shelf-index button:focus-visible {
-  outline: 3px solid var(--or);
-  outline-offset: -3px;
-}
-.shelf-index__count {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0 var(--space-4);
-  border-left: 2px solid var(--ink);
-  min-height: var(--tap);
-  font: 700 14px var(--font-plaque);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink-2);
-  white-space: nowrap;
-}
-.shelf-index__count .jd-link {
-  min-height: var(--tap);
-  font: 700 15px var(--font-body);
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-/* ── One shelf ───────────────────────────────────────────────────────────── */
-.shelf {
-  display: grid;
-  gap: var(--space-4);
-  min-width: 0;
-  scroll-margin-top: calc(var(--tap) + var(--space-5));
-}
-/* The ledge the boxes stand on. */
-.shelf::after {
-  content: '';
-  height: 10px;
-  margin-top: calc(-1 * var(--space-2));
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  box-shadow: 0 5px 0 -1px var(--rule);
+  inset: 0;
+  z-index: -1;
+  background: url('/home/wallpaper.svg') 50% 0 / 490px auto;
+  opacity: 0.084;
   pointer-events: none;
 }
-
-/* The label: the kind's shield, its name and how many games it holds. */
-.shelf__label {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
-  padding-bottom: var(--space-3);
-  border-bottom: 5px double var(--tint);
+[data-theme='dark'] .cab-games::before {
+  filter: invert(1);
+  opacity: 0.092;
 }
-.shelf__shield {
+
+/* The top row */
+.cab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.cab-bar h2 {
+  margin: 0 18px 0 0;
+  font-size: clamp(36px, 4vw, 54px);
+  line-height: 1;
+}
+.cab-switch {
+  display: flex;
+}
+.cab-switch button,
+.cab-seats,
+.cab-surprise {
+  appearance: none;
+  min-height: var(--tap);
+  padding: 6px 15px;
+  font: 700 17px var(--font-body);
+  color: var(--ink);
+  background: var(--wash);
+  border: 1px solid var(--frame);
+  border-radius: 0;
+  cursor: pointer;
+}
+.cab-switch button + button {
+  margin-left: -1px;
+}
+.cab-switch [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--table);
+}
+.cab-seats {
+  padding-right: 36px;
+  background: var(--paper)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23888' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    right 9px center / 18px no-repeat;
+}
+.cab-seats option {
+  color: var(--ink);
+  background: var(--paper);
+}
+.cab-surprise {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: auto;
+}
+.cab-surprise svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.8;
+  transition: rotate 0.45s var(--ease-out);
+}
+.cab-surprise rect,
+.cab-surprise circle {
+  stroke-width: inherit;
+}
+
+/* One shelf */
+.cab-shelves {
+  display: grid;
+  gap: clamp(20px, 4svh, 46px);
+}
+.cab-rack {
+  min-width: 0;
+  position: relative;
+}
+.cab-rack > header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cab-rack h3 {
+  margin: 0;
+  font: 800 clamp(20px, 2.1vw, 31px) / 1.1 var(--font-plaque);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.cab-crest {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.cab-solid {
+  fill: var(--table);
+}
+.cab-rule {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  margin-inline: 9px;
+  border-block: 1px solid var(--frame);
+}
+.cab-rule::before,
+.cab-rule::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  translate: 0 -50%;
+  rotate: 45deg;
+  background: var(--frame);
+}
+.cab-rule::before {
+  left: -5px;
+}
+.cab-rule::after {
+  right: -5px;
+}
+
+/* A pair of arrows in one clipped-corner frame */
+.cab-pair {
+  --cut: polygon(
+    7px 0,
+    calc(100% - 7px) 0,
+    100% 7px,
+    100% calc(100% - 7px),
+    calc(100% - 7px) 100%,
+    7px 100%,
+    0 calc(100% - 7px),
+    0 7px
+  );
+  position: relative;
+  flex: none;
+  display: flex;
+  padding: 1px;
+  background: var(--frame);
+  clip-path: var(--cut);
+}
+.cab-pair::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  background: var(--table);
+  clip-path: var(--cut);
+}
+.cab-pair::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  translate: -50% -50%;
+  rotate: 45deg;
+  background: var(--frame);
+  pointer-events: none;
+}
+.cab-pair button {
+  appearance: none;
+  position: relative;
   display: grid;
   place-items: center;
   width: 48px;
-  height: 54px;
-  padding-bottom: 8px;
-  color: var(--on-fill);
-  background: var(--tint);
-  border: 2px solid var(--ink);
-  clip-path: polygon(0 0, 100% 0, 100% 58%, 50% 100%, 0 58%);
-}
-.shelf__titles {
-  min-width: 0;
-}
-.shelf__titles h3 {
-  font-size: var(--step-2);
-}
-.shelf__titles p {
-  margin: 4px 0 0;
-  color: var(--ink-2);
-  font-size: var(--step--1);
-}
-.shelf__mark {
-  display: none;
-}
-.shelf__count {
-  margin: 0;
-  font: 700 15px var(--font-plaque);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink-2);
-  white-space: nowrap;
-}
-
-.shelf__row {
-  min-width: 0;
-  list-style: none;
-  margin: 0;
-  /* room for the covers' box edges */
-  padding: 4px 8px 10px 0;
-  display: grid;
-  grid-auto-flow: column;
-  gap: var(--shelf-gap);
-}
-.shelf__row li {
-  min-width: 0;
-}
-
-/* Boxes rise onto a shelf the first time it comes into view. */
-.shelves.is-armed .shelf__row > li,
-.shelves.is-armed .shelf-draw__box {
-  transition:
-    opacity 420ms ease,
-    transform 560ms var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 70ms);
-}
-.shelves.is-armed .shelf:not(.is-in) .shelf__row li,
-.shelves.is-armed .shelf-draw:not(.is-in) .shelf-draw__box {
-  opacity: 0;
-  transform: translateY(28px) rotate(-1.5deg);
-}
-
-/* ── Draw a game ─────────────────────────────────────────────────────────── */
-.shelf-draw {
-  --band: var(--sable);
-  --i: 1;
-  display: grid;
-  grid-template-columns: min(30%, 250px) 1fr;
-  align-items: center;
-  gap: var(--shelf-gap);
-  min-width: 0;
-}
-.shelf-draw__text {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-2);
-  min-width: 0;
-}
-.shelf-draw__text h3 {
-  font-size: var(--step-2);
-}
-.shelf-draw__text p {
-  margin: 0;
-  max-width: 34ch;
-  color: var(--ink-2);
-}
-.shelf-draw__text .jd-plaque {
-  margin-top: var(--space-2);
-}
-.shelf-draw__box {
-  position: relative;
-  display: flex;
-  padding: 4px 8px 24px 0;
-}
-.shelf-draw__box::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 10px;
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  box-shadow: 0 5px 0 -1px var(--rule);
-}
-.shelf-draw__face {
-  flex: 1;
-  display: flex;
-  animation: shelf-turn 480ms var(--ease-out);
-}
-.shelf-draw__back {
-  --edge: 7px;
-  flex: 1;
-  display: grid;
-  grid-template-rows: 1fr auto;
-  min-height: 220px;
+  height: 42px;
   padding: 0;
-  color: var(--on-fill);
-  font: inherit;
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  box-shadow:
-    1px 1px 0 0 var(--ink),
-    var(--edge) var(--edge) 0 -1px color-mix(in srgb, var(--band) 62%, var(--shade-base)),
-    var(--edge) var(--edge) 0 1px var(--ink);
+  color: var(--ink);
+  background: none;
+  border: 0;
   cursor: pointer;
   transition:
-    transform 200ms var(--ease-out),
-    box-shadow 200ms var(--ease-out);
+    background-color 0.18s,
+    color 0.18s;
 }
-.shelf-draw__mark {
-  display: grid;
-  place-items: center;
-  padding: var(--space-4);
-  background-color: var(--band);
-  background-image: var(--field);
-  border-bottom: 2px solid var(--ink);
+.cab-pair svg {
+  width: 31px;
 }
-/* the bird in a roundel, like the emblem on a game's lid */
-.shelf-draw__mark > span {
-  display: grid;
-  place-items: center;
-  width: min(68%, 120px);
+.cab-pair button:first-child svg {
+  transform: scaleX(-1);
+}
+.cab-pair button:disabled {
+  cursor: default;
+}
+.cab-pair button:disabled svg {
+  opacity: 0.32;
+}
+.cab .cab-pair button:focus-visible {
+  outline-offset: -5px;
+}
+
+/* The covers, side by side. The next one always shows its edge. */
+.cab-view {
+  --gap: 18px;
+  --shown: 6;
+  --peek: 0.18;
+  --rise: 20px;
+  --size: calc((100cqw - var(--shown) * var(--gap)) / (var(--shown) + var(--peek)));
+  position: relative;
+  container-type: inline-size;
+}
+.cab-lane {
+  display: flex;
+  gap: var(--gap);
+  margin: 0;
+  padding: var(--rise) 0 4px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.cab-lane::-webkit-scrollbar {
+  display: none;
+}
+.cab-view[data-on='true'] .cab-lane {
+  mask-image: linear-gradient(to right, #000 96%, transparent);
+}
+.cab-lane li {
+  flex: 0 0 var(--size);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.cab-game {
+  position: relative;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.cab-box {
+  position: relative;
+  display: block;
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--band);
-  border: 3px solid var(--on-fill);
-  box-shadow:
-    0 0 0 4px var(--band),
-    0 0 0 5px var(--on-fill);
 }
-.shelf-draw__mark .jd-mark {
-  width: 70%;
-  height: 70%;
-  color: var(--on-fill);
+.cab-box > svg {
+  position: absolute;
+  inset: -3%;
+  width: 106%;
+  height: 106%;
+  fill: none;
+  stroke: var(--lines);
+  stroke-width: 1.35;
 }
-.shelf-draw__label {
-  padding: 10px 12px 12px;
-  color: var(--ink);
-  font: 800 17px var(--font-plaque);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  text-align: left;
+.cab-stud {
+  fill: var(--lines);
+  stroke: none;
 }
-@media (hover: hover) and (pointer: fine) {
-  .shelf-draw__back:not(:disabled):hover {
-    transform: translate(-2px, -3px) rotate(-1deg);
-    --edge: 10px;
+.cab-box .jd-coverart {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+.cab-game .cab-box {
+  transition: transform 0.31s cubic-bezier(0.19, 0.87, 0.35, 1.12);
+}
+.cab .cab-game:focus-visible {
+  outline-offset: -2px;
+}
+/* The ledge the covers stand on */
+.cab-ledge {
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--rise) + var(--size));
+  inset-inline: 0;
+  height: 10px;
+  border-block: 1px solid #747578;
+  background: linear-gradient(
+    #b1b2b3,
+    #e6e5e1 32%,
+    #747578 38%,
+    #b1b2b3 44% 70%,
+    #e6e5e1 74%,
+    #b1b2b3 92%
+  );
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.07);
+  pointer-events: none;
+}
+[data-theme='dark'] .cab-ledge {
+  border-color: #121314;
+  background: linear-gradient(
+    #3b3c3f,
+    #777775 32%,
+    #121314 38%,
+    #3b3c3f 44% 70%,
+    #777775 74%,
+    #3b3c3f 92%
+  );
+}
+.cab-legend {
+  display: grid;
+  gap: 5px;
+  justify-items: center;
+  margin-top: 22px;
+  text-align: center;
+  font: 400 clamp(15px, 1.25vw, 19px) / 1.1 var(--font-body);
+}
+.cab-legend b {
+  font-weight: 700;
+}
+.cab-legend small {
+  font: 500 clamp(13px, 1.05vw, 16px) / 1.1 var(--font-body);
+  color: var(--ink-2);
+}
+
+/* The visiting jackdaw */
+.cab-visitor {
+  --rim: #17191e;
+  --leg: #1f2126;
+  position: absolute;
+  bottom: 2px;
+  left: 25%;
+  width: 61px;
+  pointer-events: none;
+  animation:
+    cab-stroll 34s ease-in-out infinite,
+    cab-hop 34s ease-in-out infinite;
+}
+[data-theme='dark'] .cab-visitor {
+  --rim: #e6e3da;
+  --leg: #deddd5;
+}
+.cab-visitor svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.cab-nod {
+  transform-origin: 74px 24px;
+  animation: cab-inspect 34s ease-in-out infinite;
+}
+.cab-step {
+  animation: cab-walk 34s linear infinite;
+}
+.cab-front {
+  transform-origin: 52px 49px;
+}
+.cab-rear {
+  transform-origin: 68px 49px;
+  animation-direction: normal;
+  animation-delay: -0.34s;
+}
+@keyframes cab-stroll {
+  0%,
+  4% {
+    left: 25%;
+  }
+  14%,
+  25% {
+    left: 45%;
+  }
+  27%,
+  46% {
+    left: 58%;
+    scale: 1 1;
+  }
+  47%,
+  52% {
+    left: 58%;
+    scale: -1 1;
+  }
+  62%,
+  73% {
+    left: 38%;
+    scale: -1 1;
+  }
+  75%,
+  94% {
+    left: 25%;
+    scale: -1 1;
+  }
+  95%,
+  100% {
+    left: 25%;
+    scale: 1 1;
   }
 }
-.shelf-draw__back:focus-visible {
-  outline: 3px solid var(--or);
-  outline-offset: 4px;
-}
-.shelf-draw__back.is-shuffling {
-  cursor: progress;
-  animation: shelf-shuffle 650ms ease-in-out;
-}
-@keyframes shelf-shuffle {
+@keyframes cab-hop {
   0%,
+  25%,
+  27%,
+  73%,
+  75%,
+  100% {
+    translate: 0 0;
+  }
+  26%,
+  74% {
+    translate: 0 -12px;
+  }
+}
+@keyframes cab-inspect {
+  0%,
+  15%,
+  23%,
+  39%,
+  44%,
+  63%,
+  72%,
   100% {
     transform: none;
   }
-  20% {
-    transform: translateX(-8px) rotate(-4deg);
+  17%,
+  20%,
+  65%,
+  69% {
+    transform: translate(0, 2px) rotate(33deg);
   }
-  40% {
-    transform: translateX(8px) rotate(4deg);
+  18.5%,
+  67% {
+    transform: rotate(20deg);
   }
+  42% {
+    transform: rotate(-9deg);
+  }
+}
+@keyframes cab-walk {
+  0%,
+  4%,
+  14%,
+  52%,
+  62%,
+  100% {
+    rotate: 0deg;
+  }
+  5%,
+  7%,
+  9%,
+  11%,
+  13%,
+  53%,
+  55%,
+  57%,
+  59%,
+  61% {
+    rotate: 17deg;
+  }
+  6%,
+  8%,
+  10%,
+  12%,
+  54%,
+  56%,
+  58%,
   60% {
-    transform: translateX(-6px) rotate(-3deg);
-  }
-  80% {
-    transform: translateX(4px) rotate(2deg);
+    rotate: -17deg;
   }
 }
-@keyframes shelf-turn {
+
+/* The index */
+.cab-find {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 4px double var(--frame);
+}
+.cab-find .jd-input {
+  width: min(450px, 65%);
+  background: var(--paper);
+  border-width: 1.5px;
+}
+.cab-find span {
+  margin-left: auto;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cab-index ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  column-gap: 34px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cab-entry {
+  display: grid;
+  grid-template: 'art name size' auto 'art line line' auto / 60px 1fr auto;
+  align-items: center;
+  gap: 2px 14px;
+  padding: 9px 4px;
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
+}
+.cab-entry__art {
+  grid-area: art;
+  width: 60px;
+  height: 60px;
+  outline: 1px solid rgba(0, 0, 0, 0.5);
+}
+.cab-entry > b {
+  align-self: end;
+  font: 700 21px/1.1 var(--font-body);
+}
+.cab-entry__line {
+  grid-area: line;
+  align-self: start;
+  color: var(--ink-2);
+}
+.cab-entry__line b {
+  font-weight: 500;
+}
+.cab-entry small {
+  align-self: end;
+  font: 500 15px/1.2 var(--font-body);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.cab-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 24px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+.cab-foot .jd-link {
+  font-size: 17px;
+}
+
+/* Surprise me */
+.cab-draw .jd-sheet__body {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+}
+.cab-draw__box {
+  width: min(280px, 38svh);
+  padding: 6px;
+  animation: cab-flick 0.16s ease-out;
+}
+.cab-draw__box[data-settled='true'] {
+  animation: cab-land 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+@keyframes cab-flick {
   from {
-    transform: perspective(700px) rotateY(80deg);
-    opacity: 0.3;
+    transform: translateX(26px) rotate(3deg);
+    opacity: 0.4;
   }
-  to {
-    transform: none;
-    opacity: 1;
+}
+@keyframes cab-land {
+  from {
+    transform: scale(1.08) rotate(-2.5deg);
   }
+}
+.cab-draw__text {
+  min-height: 6.6em;
+}
+.cab-draw__text[aria-busy='true'] {
+  opacity: 0.35;
+}
+.cab-draw__text .jd-display {
+  font-size: 34px;
+  line-height: 1.1;
+}
+.cab-draw__text p {
+  margin: 4px 0;
+}
+.cab-draw__go {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
 }
 
-/* ── Wide: each shelf a row of six, its label first ──────────────────────── */
-@media (min-width: 1200px) {
-  .shelf,
-  .shelf-draw {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: var(--shelf-gap);
+@media (hover: hover) and (pointer: fine) {
+  .cab-game:hover .cab-box {
+    transform: translateY(-6px) scale(1.045);
   }
-  .shelf::after {
-    grid-column: 1 / -1;
-    margin-top: calc(-1 * var(--space-3));
+  .cab-surprise:hover,
+  .cab-pair button:enabled:hover {
+    background: var(--ink);
+    color: var(--table);
   }
-  /* the boxes sit in the shelf's own columns, beside the label */
-  .shelf__row {
-    display: contents;
+  .cab-surprise:hover svg {
+    rotate: 90deg;
   }
-  .shelf__row > li {
-    /* room for the cover's box edge, as the row's padding gives on narrower screens */
-    padding: 4px 8px 10px 0;
-  }
-  /* A printed divider card: the kind's color down its spine, its shield, name and count. */
-  .shelf__label {
-    grid-column: span var(--label-span);
-    grid-template-columns: minmax(0, 1fr);
-    align-content: space-between;
-    align-items: start;
-    gap: var(--space-4);
-    margin: 4px 0 10px;
-    padding: var(--space-5) var(--space-4) var(--space-4) calc(var(--space-4) + 14px);
-    background: var(--paper);
-    border: 2px solid var(--ink);
-    box-shadow:
-      inset 12px 0 0 var(--tint),
-      inset 14px 0 0 var(--ink);
-    position: relative;
-    overflow: hidden;
-    container-type: inline-size;
-  }
-  .shelf__label > * {
-    position: relative;
-    z-index: 1;
-  }
-  .shelf__shield {
-    width: 60px;
-    height: 68px;
-  }
-  .shelf__shield svg {
-    width: 36px;
-    height: 36px;
-  }
-  .shelf__titles h3 {
-    font-size: clamp(1.7rem, 9cqi, 3rem);
-    overflow-wrap: break-word;
-  }
-  @container (min-width: 280px) {
-    .shelf:not(.shelf--band) .shelf__mark {
-      display: block;
-      position: absolute;
-      z-index: 0;
-      top: 50%;
-      right: 4%;
-      height: 74%;
-      aspect-ratio: 1;
-      translate: 0 -50%;
-      color: var(--tint);
-      opacity: 0.16;
-    }
-    .shelf__mark svg {
-      width: 100%;
-      height: 100%;
-    }
-  }
-  .shelf__titles p {
-    margin-top: var(--space-2);
-  }
-  .shelf__count {
-    padding-top: var(--space-3);
-    border-top: 5px double var(--tint);
-  }
-  /* a kind that fills its rows gets its label as a band across the top instead */
-  .shelf--band .shelf__label {
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    padding-block: var(--space-3);
-    margin-bottom: 0;
-  }
-  .shelf--band .shelf__count {
-    padding-top: 0;
-    border-top: 0;
-  }
-  .shelf-draw__box {
-    grid-column: 1;
-  }
-  .shelf-draw__text {
-    grid-column: 2 / span 3;
+  .cab-entry:hover {
+    background: var(--wash);
   }
 }
-
-/* ── Narrower: the boxes swipe sideways ──────────────────────────────────── */
-@media (max-width: 1199.98px) {
-  .shelf__row {
-    grid-auto-columns: min(30%, 250px);
-    margin-inline: calc(-1 * var(--gutter));
-    padding-inline: var(--gutter);
-    scroll-padding-inline: var(--gutter);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-  .shelf__row::-webkit-scrollbar {
-    display: none;
-  }
-  .shelf__row li {
-    scroll-snap-align: start;
+@media (max-width: 1100px) {
+  .cab-view {
+    --shown: 4;
+    --peek: 0.22;
+    --gap: 16px;
   }
 }
-@media (max-width: 719.98px) {
-  .shelves {
-    --shelf-gap: var(--space-4);
+@media (max-width: 740px) {
+  .cab-view {
+    --shown: 2;
+    --peek: 0.14;
+    --gap: 14px;
+    --rise: 14px;
   }
-  .shelf__row {
-    grid-auto-columns: 44%;
+  .cab-bar {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px;
   }
-  .shelf-draw {
-    grid-template-columns: 44% 1fr;
+  .cab-bar h2 {
+    margin: 0;
   }
-  .shelf__row .jd-cover__name,
-  .shelf-draw .jd-cover__name {
-    font-size: 1.3rem;
+  .cab-surprise {
+    padding-inline: 11px;
   }
-  .shelf__row .jd-cover__tag,
-  .shelf-draw .jd-cover__tag {
-    display: none;
+  .cab-switch button,
+  .cab-seats,
+  .cab-surprise {
+    font-size: 16px;
   }
-  .shelf__shield {
-    width: 42px;
-    height: 48px;
+  .cab-switch button {
+    padding-inline: 11px;
   }
-  /* the count earns its room on a phone only when there's a filter to clear */
-  .shelf-index__count:not(.is-filtered) {
-    display: none;
+  .cab-seats {
+    min-width: 0;
+  }
+  .cab-rack > header {
+    gap: 7px;
+  }
+  .cab-crest {
+    width: 30px;
+    height: 30px;
+  }
+  .cab-rule {
+    margin-inline: 4px;
+  }
+  .cab-pair button {
+    width: 44px;
+  }
+  .cab-pair svg {
+    width: 26px;
+  }
+  .cab-ledge {
+    height: 8px;
+  }
+  .cab-legend {
+    margin-top: 18px;
+    font-size: 15px;
+  }
+  .cab-visitor {
+    width: min(40px, 62%);
+    animation-name: cab-stroll-short, cab-hop;
+  }
+  .cab-games::before {
+    background-size: 350px auto;
   }
 }
-
+@keyframes cab-stroll-short {
+  0%,
+  4% {
+    left: 0%;
+  }
+  14%,
+  25% {
+    left: 19%;
+  }
+  27%,
+  46% {
+    left: 36%;
+    scale: 1 1;
+  }
+  47%,
+  52% {
+    left: 36%;
+    scale: -1 1;
+  }
+  62%,
+  73% {
+    left: 17%;
+    scale: -1 1;
+  }
+  75%,
+  94% {
+    left: 0%;
+    scale: -1 1;
+  }
+  95%,
+  100% {
+    left: 0%;
+    scale: 1 1;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .shelf-draw__face,
-  .shelf-draw__back.is-shuffling {
-    animation: none;
+  .cab-visitor,
+  .cab-visitor *,
+  .cab-draw__box {
+    animation: none !important;
   }
-  .shelf-index button::before,
-  .shelf-index button::after,
-  .shelf-draw__back {
+  .cab-game .cab-box,
+  .cab-surprise svg {
     transition: none;
   }
 }

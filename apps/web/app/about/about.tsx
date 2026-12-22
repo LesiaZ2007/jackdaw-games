@@ -42,6 +42,12 @@ export function About() {
             under the SIL Open Font License.
           </li>
           <li>
+            <b>Prints on the covers:</b> Homann and Doppelmayr’s map of the moon, 1707 (Hearts); Jan
+            Davidsz. de Heem’s <i>Vase of Flowers</i>, about 1660, from the National Gallery of Art,
+            Washington (Durak); a king of hearts from the 1500s, from the Petit Palais, Paris
+            (Poker); and John Speed’s world map of 1626 (Risk). All are in the public domain.
+          </li>
+          <li>
             <b>Player crests:</b> drawn for Avalon and carried over, so your crest matches in both.
           </li>
         </ul>

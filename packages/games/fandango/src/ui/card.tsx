@@ -6,7 +6,7 @@ import { PlayerReaction, Token, useMoment, type ScreenPlayer } from '@jackdaw/ui
 import { since, type FandangoTableView } from '../rules';
 import { clock } from '../time';
 import { Board, PairMark } from './board';
-import { place } from './race';
+import { Path, place } from './race';
 
 /** How the cards are laid out for this many players: as few rows as fit a 16:9 screen. */
 export function columnsFor(n: number): number {
@@ -106,14 +106,12 @@ export function PlayerCard({
 
       <footer className="fd-card__foot">
         {!done && (
-          <span
-            className="fd-meter"
-            role="img"
-            aria-label={`${drawn} of ${open} squares filled`}
-            style={{ '--done': drawn / open } as CSSProperties}
-          >
-            <span />
-          </span>
+          <Path
+            progress={(solved + drawn / open) / t.count}
+            count={t.count}
+            done={false}
+            label={`${solved} of ${t.count} solved, ${drawn} of ${open} squares filled`}
+          />
         )}
         <span className="fd-card__count">
           {done ? 'Done' : `Puzzle ${solved + 1} of ${t.count}`}

@@ -79,14 +79,16 @@ following the site's choice (`data-look`). Light pairs cool pearl surround (`#DB
 The marks are the game's original woodcut sun (gold, twelve rays) and blue crescent with three
 stars, outlined in ink, drawn as SVG in `board.tsx`. They sit centered at 78% of cell height inside a muted Persian illuminated
 border of repeating rosette-and-leaf ornament in navy, madder, muted gold and cream with corner
-pieces (at most 12 px on phones, narrower on the sky track). Fixed clues sit on slightly recessed
+pieces (at most 12 px on phones). Fixed clues sit on slightly recessed
 stock with a diamond corner tack. Equals and crosses rest on clear rectangular bridges between
 cells. Pure letter headings use `--ff-fell`; all numbers, clocks, and puzzle counts use
 `--font-body` with lining tabular numerals. Marks that break a rule show a terracotta cross-hatch
 and border; a full wrong board says why.
 
-Undo and Clear sit under the board on a phone and beside it on a laptop. With 3 or more players on
-a phone, the race uses a compact two-column grid so up to 6 fit without cutting off. On the TV,
-neighboring racer name plates alternate above and below the arc. The TV, spectating and the
+Undo and Clear sit under the board on a phone and beside it on a laptop. Each racer's row holds
+their progress: a small sun on a straight track, one notch per puzzle, on its way to a moon. There
+is no shared track, so nobody overlaps. With more than six players a phone shows three columns of
+names with a slim line for progress, which keeps the board large. The TV puts the same track at the
+foot of each player's card. The TV, spectating and the
 results show progress bars, tie-aware standings with winner gaps in the margin, and solved boards
 with balanced counts.

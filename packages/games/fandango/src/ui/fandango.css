@@ -32,8 +32,6 @@
   --fd-madder: #8c4437;
   --fd-gold: #a98e54;
   --fd-cream: #e8e0d0;
-  --fd-sky-ground: 24%;
-  --fd-sky-rise: 48%;
   --fd-btn-bg: #242440;
   --fd-btn-fg: #edeaf0;
   --fd-btn-border: #242440;
@@ -534,10 +532,12 @@
 .fd-lane {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: 'tok name time';
+  grid-template-areas:
+    'tok name time'
+    'tok path path';
   align-items: center;
-  column-gap: 5px;
-  padding: 2px 6px;
+  column-gap: 7px;
+  padding: 3px 6px;
   background: var(--fd-card);
   border: 1px solid var(--fd-rule);
   color: var(--fd-text);
@@ -573,172 +573,96 @@
   color: var(--fd-win-ink);
 }
 
-/* ── The sky track: narrower illuminated border around dawn-to-dusk arc ── */
-.fd-sky {
-  --sky-base: var(--fd-sky-ground);
-  --sky-amp: var(--fd-sky-rise);
-  --sky-body: 24px;
-  --sky-tok: 24px;
+/* ── Progress: a sun on a straight track to the moon ───────────────────── */
+.fd-path {
+  --d: 18px;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--d) * 0.7);
+  min-width: 0;
+  height: var(--d);
+}
+.fd-path__track {
   position: relative;
+  flex: 1;
+  height: calc(var(--d) * 0.34);
+  margin-left: calc(var(--d) * 0.5);
+  background: var(--fd-given);
+  box-shadow: 0 0 0 1px var(--fd-rule-strong);
+}
+.fd-path__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--fd-sun);
+  transform: scaleX(var(--p));
+  transform-origin: 0 50%;
+  transition: transform 600ms var(--ease-out);
+}
+.fd-path.is-done .fd-path__fill {
+  background: var(--fd-win);
+}
+.fd-path__track i {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--fd-text);
+}
+.fd-path__sun {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--p) * 100%);
+  width: var(--d);
+  height: var(--d);
+  transform: translate(-50%, -50%);
+  transition: left 600ms var(--ease-out);
+}
+.fd-path__moon {
   flex: none;
-  height: 58px;
-  padding: 5px;
-  background: var(--fd-navy) var(--fd-band-svg) center / 16px 16px repeat;
-  border: 1.5px solid var(--fd-ink);
-  box-sizing: border-box;
-  color: var(--fd-ink);
+  width: var(--d);
+  height: var(--d);
 }
-.fd-sky::before {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  background: var(--fd-paper);
-  border: 1px solid var(--fd-gold);
+.fd-lane > .fd-path {
+  grid-area: path;
 }
-.fd-sky__art {
-  position: absolute;
-  inset: 5px;
-  width: calc(100% - 10px);
-  height: calc(100% - 10px);
-  overflow: visible;
+.fd-card__foot > .fd-path {
+  flex: 1;
 }
-.fd-sky__art path {
-  fill: none;
-  stroke: var(--fd-ink);
-  stroke-width: 1.3;
-  vector-effect: non-scaling-stroke;
+.fd-card--tv .fd-path {
+  --d: 32px;
 }
-.fd-sky__arc {
-  stroke-dasharray: 2 4;
-  opacity: 0.7;
-}
-.fd-sky__horizon {
-  stroke-width: 1.5;
-}
-.fd-sky__ticks {
-  stroke-width: 1.2;
-  opacity: 0.65;
-}
-.fd-sky__sun,
-.fd-sky__moon {
-  position: absolute;
-  bottom: calc(5px + var(--sky-base));
-  width: var(--sky-body);
-  height: var(--sky-body);
-  transform: translate(-50%, 0);
-  z-index: 1;
-}
-.fd-sky__sun {
-  left: 7%;
-}
-.fd-sky__moon {
-  left: 93%;
-}
-.fd-sky__sun > .fd-mark,
-.fd-sky__moon > .fd-mark {
-  width: 100%;
-  height: 100%;
-}
-.fd-sky__tok {
-  position: absolute;
-  z-index: 2;
-  display: grid;
-  justify-items: center;
-  transform: translate(-50%, 50%);
-  transition:
-    left 600ms var(--ease-out),
-    bottom 600ms var(--ease-out);
-}
-.fd-sky__tok.is-me {
-  z-index: 4;
-}
-.fd-sky__tok.is-done {
-  z-index: 3;
-}
-.fd-sky__face {
-  position: relative;
-  display: inline-flex;
-  border-radius: 50%;
-}
-.fd-sky__tok.is-me .fd-sky__face {
-  outline: 2.5px solid var(--fd-accent);
-  outline-offset: 1px;
-}
-.fd-sky__check {
-  position: absolute;
-  right: -5px;
-  top: -5px;
-  width: 14px;
-  height: 14px;
-}
-.fd-sky__check circle {
-  fill: var(--fd-win);
-  stroke: var(--fd-paper);
-  stroke-width: 1.4;
-}
-.fd-sky__check path {
-  fill: none;
-  stroke: var(--fd-paper);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.fd-sky__name {
-  position: absolute;
-  top: 100%;
-  margin-top: 4px;
-  max-width: 210px;
-  padding: 1px 10px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  background: var(--fd-paper);
-  border: 2px solid var(--fd-ink);
-  color: var(--fd-ink);
-  font: 700 24px/1.2 var(--fd-label);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-/* Alternate plate sides above/below so neighboring racers on TV never overlap. */
-.fd-sky__tok[data-plate='above'] .fd-sky__name {
-  top: auto;
-  bottom: 100%;
-  margin-top: 0;
-  margin-bottom: 5px;
-}
-.fd-sky--tv {
-  --sky-body: 56px;
-  --sky-base: 32%;
-  --sky-amp: 34%;
-  height: clamp(168px, calc(20 * var(--vh, 1vh)), 220px);
-  padding: 8px;
-  background-size: 20px 20px;
-  border-width: 2px;
-}
-.fd-sky--tv::before {
-  inset: 8px;
-}
-.fd-sky--tv .fd-sky__art {
-  inset: 8px;
-  width: calc(100% - 16px);
-  height: calc(100% - 16px);
-}
-.fd-sky--tv .fd-sky__art path {
-  stroke-width: 2.2;
-}
-.fd-sky--tv .fd-sky__sun,
-.fd-sky--tv .fd-sky__moon {
-  bottom: calc(8px + var(--sky-base));
-}
-.fd-sky--tv .fd-sky__check {
-  width: 26px;
-  height: 26px;
-  right: -8px;
-  top: -8px;
-}
-.fd-sky--tv .fd-sky__tok.is-me .fd-sky__face {
-  outline-width: 4px;
-  outline-offset: 2px;
+
+/* A big table on a phone: the track is a slim line along the row's foot, so the board stays large */
+@container game (max-width: 759px) {
+  .fd-race.is-many {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fd-race.is-many .fd-lane__time {
+    display: none;
+  }
+  .fd-race.is-many .fd-lane {
+    position: relative;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'tok name';
+    padding-bottom: 6px;
+  }
+  .fd-race.is-many .fd-path {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+  }
+  .fd-race.is-many .fd-path__track {
+    height: 4px;
+    margin: 0;
+    box-shadow: none;
+  }
+  .fd-race.is-many .fd-path__sun,
+  .fd-race.is-many .fd-path__moon {
+    display: none;
+  }
 }
 
 /* ── Laptop (1440x900): board sized by height, side aligned top to bottom ─ */
@@ -762,24 +686,14 @@
     grid-column: 1;
     grid-row: 1 / 3;
   }
-  .fd-main > .fd-sky {
+  .fd-main > .fd-path {
+    --d: 30px;
     grid-column: 2;
     grid-row: 1;
-    height: 180px;
-    padding: 8px;
-    --sky-body: 40px;
-  }
-  .fd-main > .fd-sky::before {
-    inset: 8px;
-  }
-  .fd-main > .fd-sky .fd-sky__art {
-    inset: 8px;
-    width: calc(100% - 16px);
-    height: calc(100% - 16px);
   }
   .fd-main > .fd-side {
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 1 / 3;
     justify-content: space-between;
     gap: 14px;
   }
@@ -801,9 +715,22 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
   }
+  .fd-main.is-solo > .fd-path + .fd-stage + .fd-side {
+    grid-row: 2;
+  }
   .fd-lane {
-    padding: 6px 10px;
-    column-gap: 10px;
+    padding: 8px 12px;
+    column-gap: 12px;
+    row-gap: 4px;
+  }
+  .fd-lane .fd-path {
+    --d: 26px;
+  }
+  .fd-side > .fd-race.is-many {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fd-race.is-many .fd-path {
+    --d: 20px;
   }
   .fd-lane__name,
   .fd-lane__time {
@@ -953,22 +880,6 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
-.fd-meter {
-  position: relative;
-  flex: 1;
-  max-width: 180px;
-  height: 8px;
-  border: 1px solid var(--fd-rule-strong);
-  background: var(--fd-paper);
-}
-.fd-meter > span {
-  position: absolute;
-  inset: 0;
-  background: var(--fd-accent);
-  transform: scaleX(var(--done));
-  transform-origin: left;
-  transition: transform 300ms var(--ease-out);
-}
 
 /* Each solve stamps the card cleanly, like an inked margin seal. */
 .fd-stamp {
@@ -1076,9 +987,6 @@
   .fd-spectate .fd-card__count {
     font-size: 14px;
   }
-  .fd-spectate .fd-meter {
-    height: 10px;
-  }
   .fd-spectate .fd-stamp {
     padding: 8px 20px;
     border-width: 3px;
@@ -1115,7 +1023,7 @@
   height: 100%;
   min-height: 0;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: calc(1.3 * var(--vh, 1vh));
   padding: calc(1.4 * var(--vh, 1vh)) 44px calc(1.8 * var(--vh, 1vh));
   box-sizing: border-box;
@@ -1230,11 +1138,6 @@
 .fd-card--tv .fd-card__count {
   font-size: 24px;
 }
-.fd-card--tv .fd-meter {
-  max-width: none;
-  height: 14px;
-  border-width: 1.5px;
-}
 .fd-card--tv .fd-stamp {
   padding: 10px 26px;
   border-width: 4px;
@@ -1252,7 +1155,7 @@
   container-type: size;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-areas: 'board head' 'board .' 'board foot';
+  grid-template-areas: 'board head' 'board .' 'foot foot';
   gap: 8px 12px;
   padding: 8px;
 }
@@ -1286,8 +1189,8 @@
 }
 .fd-tv__cards.is-crowded .fd-card__board {
   grid-area: board;
-  width: min(calc(100cqh - 16px), 54cqw);
-  height: calc(100cqh - 16px);
+  width: min(calc(100cqh - 56px), 58cqw);
+  height: calc(100cqh - 56px);
 }
 .fd-tv__cards.is-crowded .fd-card__foot {
   grid-area: foot;
@@ -1582,9 +1485,6 @@
   padding: calc(1.5 * var(--vh, 1vh)) 44px;
   box-sizing: border-box;
 }
-.fd-tv-end > .fd-sky {
-  height: clamp(140px, calc(18 * var(--vh, 1vh)), 200px);
-}
 .fd-tv-end__fact {
   margin: 0;
   display: flex;
@@ -1695,11 +1595,13 @@
     animation: none;
   }
   .fd-board,
-  .fd-sky__tok,
-  .fd-meter > span {
-    transition: none;
-  }
   .fd-stamp {
     animation-name: fd-stamp-still;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fd-path__fill,
+  .fd-path__sun {
+    transition: none;
   }
 }

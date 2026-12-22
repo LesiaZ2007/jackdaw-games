@@ -9,32 +9,61 @@ import {
   AvatarPicker,
   BirdMark,
   CodeInput,
-  Glyph,
-  Icon,
+  CoverArt,
   Lid,
   Plaque,
   Sheet,
   Token,
 } from '@jackdaw/ui';
-import { boxes, KINDS } from '@/lib/games-lite';
 import { rememberAvatar, rememberedAvatar, rememberedName, rememberName } from '@/lib/identity';
 import { createLobby } from '@/lib/use-lobby';
 import { InstallButton } from './pwa';
 import { GameShelves } from './shelves';
 import { ThemeButton } from './theme-toggle';
+import './home.css';
 
 const FALLBACK_AVATAR: Avatar = { crest: 'raven', tint: 'slate' };
 
-/** Whether the page has been scrolled at all, so the "more below" arrow can bow out. */
-function useScrolled(): boolean {
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const check = () => setScrolled(window.scrollY > 48);
-    check();
-    window.addEventListener('scroll', check, { passive: true });
-    return () => window.removeEventListener('scroll', check);
-  }, []);
-  return scrolled;
+/** The covers dealt out under the welcome, over a link down to the games. */
+const FAN = ['maze', 'fictionary', 'wordhoard', 'crossword', 'backgammon'];
+
+/** A jackdaw's prints, one after another. Three trails cross the welcome. */
+const PRINTS = [
+  [0, 68, 122],
+  [41, 110, 116],
+  [82, 104, 101],
+  [123, 125, 82],
+  [164, 93, 66],
+  [205, 91, 58],
+  [246, 49, 62],
+  [287, 54, 76],
+  [328, 31, 95],
+  [369, 61, 112],
+  [410, 61, 121],
+  [451, 104, 119],
+];
+function Trail() {
+  return (
+    <svg className="cab-trail" viewBox="0 0 500 160" aria-hidden="true">
+      {PRINTS.map(([x, y, turn], i) => (
+        <path
+          key={x}
+          transform={`translate(${x} ${y}) rotate(${turn})`}
+          d="M0 12V-13M-10-7 0 4 10-7"
+          style={{ animationDelay: `${i / 4}s` }}
+        />
+      ))}
+    </svg>
+  );
+}
+
+/** The four-way ornament in the corners of the welcome card. */
+function Ornament() {
+  return (
+    <svg className="cab-orn" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M10 0l3 4-2 1v4h4l1-2 4 3-4 3-1-2h-4v4l2 1-3 4-3-4 2-1v-4H5l-1 2-4-3 4-3 1 2h4V5L7 4Z" />
+    </svg>
+  );
 }
 
 export function Home() {
@@ -83,123 +112,125 @@ export function Home() {
     router.push(`/r/${code}`);
   }
 
-  function browse() {
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.getElementById('games')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-  }
-
-  const scrolled = useScrolled();
-  // One box of each kind, in the shelves' order, so the fan shows every color once.
-  const fan = KINDS.flatMap((k) => boxes.find((e) => e.meta.category === k.kind) ?? []);
+  const glide = (): ScrollBehavior =>
+    matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  const browse = () =>
+    document.getElementById('games')?.scrollIntoView({ behavior: glide(), block: 'start' });
+  const toTop = () => window.scrollTo({ top: 0, behavior: glide() });
 
   return (
     <>
-      <main className="home">
+      <main className="cab">
         {/* The welcome fills the first screen on every device; the games are a scroll below. */}
-        <div className="home-screen">
-          <ThemeButton className="home-corner" />
-          <div className="home-hero">
-            <Lid className="home-title">
-              <BirdMark width={132} height={132} weight={2.2} />
-              <h1 className="jd-display home-title__name">Jackdaw</h1>
-              <p className="jd-label home-title__sub">A compendium of games for 2 to 15</p>
-              <p className="home-title__line">
-                Everyone plays on their own phone. Put the table on a TV if you have one.
-              </p>
-            </Lid>
+        <div className="cab-welcome">
+          <header className="cab-top">
+            <Link href="/" className="cab-top__mark" aria-label="Jackdaw">
+              <BirdMark width={40} height={40} weight={3} />
+              <span className="jd-display" aria-hidden="true">
+                Jackdaw
+              </span>
+            </Link>
+            <nav aria-label="Main">
+              <Link href="/games">Games</Link>
+              <Link href="/demo">Sample room</Link>
+              <Link href="/tv" aria-label="Show a lobby on a TV">
+                TV
+              </Link>
+            </nav>
+            <ThemeButton className="cab-top__look" />
+          </header>
 
-            <div className="home-fan" aria-hidden="true">
-              {fan.map((g, i) => (
-                <span
-                  key={g.meta.id}
-                  className={`home-fan__lid jd-field-${g.art.field}`}
-                  style={
-                    {
-                      '--band': `var(--${g.art.band})`,
-                      '--x': `calc(${i - (fan.length - 1) / 2} * min(62px, 15.5vw))`,
-                      '--r': `${(i - (fan.length - 1) / 2) * 7.5}deg`,
-                    } as React.CSSProperties
-                  }
-                >
-                  <Glyph id={g.art.glyph} size={36} />
-                </span>
+          <Trail />
+          <Trail />
+          <Trail />
+
+          <div className="cab-hero">
+            <div className="cab-brand">
+              <h1 className="cab-sr">Jackdaw</h1>
+              <p className="cab-sr">A compendium of games for 2 to 15 players</p>
+              {['letters', 'bird', 'feet'].map((layer) => (
+                <span key={layer} className={`cab-art cab-art--${layer}`} aria-hidden="true" />
               ))}
+              <i className="cab-glint" aria-hidden="true" />
+              <i className="cab-glint" aria-hidden="true" />
             </div>
 
-            <Lid className="home-start" corners={false} aria-label="Start playing">
-              <div className="home-who">
-                <label className="jd-label" htmlFor="home-name">
-                  Your name
-                </label>
-                <div className="home-who__row">
-                  <AvatarButton avatar={avatar} size={48} onClick={() => setPicking(true)} />
-                  <input
-                    id="home-name"
-                    className="jd-input"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    maxLength={20}
-                    placeholder="e.g. Jackdaw"
-                    autoComplete="nickname"
-                    onKeyDown={(e) => e.key === 'Enter' && create()}
-                  />
-                </div>
+            <Lid className="cab-card" corners={false} aria-label="Start playing">
+              <Ornament />
+              <Ornament />
+              <label className="jd-label" htmlFor="home-name">
+                Your name
+              </label>
+              <div className="cab-who">
+                <AvatarButton avatar={avatar} size={52} onClick={() => setPicking(true)} />
+                <input
+                  id="home-name"
+                  className="jd-input"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={20}
+                  placeholder="Enter your name"
+                  autoComplete="nickname"
+                  onKeyDown={(e) => e.key === 'Enter' && create()}
+                />
               </div>
               <Plaque go onClick={create} disabled={busy}>
-                {busy ? 'Opening a lobby…' : 'Create a lobby'}
+                {busy ? (
+                  'Opening a lobby…'
+                ) : (
+                  <>
+                    Create a lobby <span aria-hidden="true">→</span>
+                  </>
+                )}
               </Plaque>
-              <div className="jd-or">or join one</div>
-              <div className="home-join">
+              <div className="jd-or">or join with a code</div>
+              <div className="cab-join">
                 <CodeInput
                   value={code}
                   onChange={setCode}
                   onEnter={join}
-                  size="min(66px, 13.5vw)"
+                  size="min(62px, 13.5vw)"
                 />
                 <Plaque small onClick={join}>
                   Join
                 </Plaque>
               </div>
               {error && (
-                <p role="alert" className="home-error">
+                <p role="alert" className="cab-error">
                   {error}
                 </p>
               )}
-              <nav className="home-nav" aria-label="More">
-                <button type="button" className="jd-link home-nav__browse" onClick={browse}>
-                  Browse the games
-                  <Icon.down />
-                </button>
-                <Link href="/demo" className="jd-link">
-                  Try a solo demo
-                </Link>
-                <Link href="/tv" className="jd-link">
-                  Show a lobby on a TV
-                </Link>
-                <InstallButton />
-              </nav>
             </Lid>
           </div>
 
-          {/* The games are below the fold: say so until the page moves. */}
-          <button
-            type="button"
-            className={scrolled ? 'home-more is-gone' : 'home-more'}
-            onClick={browse}
-            aria-label="Scroll down to the games"
-            tabIndex={scrolled ? -1 : 0}
-          >
-            <span className="home-more__label" aria-hidden="true">
-              The games
+          <button type="button" className="cab-more" onClick={browse}>
+            <span className="cab-fan" aria-hidden="true">
+              {FAN.map((id, i) => (
+                <span key={id} style={{ '--k': i - 2 } as React.CSSProperties}>
+                  <CoverArt cover={`/covers/${id}`} sizes="150px" eager />
+                </span>
+              ))}
             </span>
-            <span className="home-more__ring" aria-hidden="true">
-              <Icon.down />
+            <span className="cab-more__label">
+              Browse the games <span aria-hidden="true">↓</span>
             </span>
           </button>
         </div>
 
-        <section id="games" className="home-shelves" aria-labelledby="home-shelves-title">
+        <section id="games" className="cab-games" aria-labelledby="home-shelves-title">
           <GameShelves />
+          <footer className="cab-foot">
+            <InstallButton />
+            <Link href="/games" className="jd-link">
+              Every game, with filters
+            </Link>
+            <Link href="/about" className="jd-link">
+              About and art credits
+            </Link>
+            <button type="button" className="jd-link" onClick={toTop}>
+              Back to top ↑
+            </button>
+          </footer>
         </section>
       </main>
 

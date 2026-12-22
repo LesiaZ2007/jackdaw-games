@@ -36,6 +36,32 @@ export interface GameCoverProps {
   className?: string;
 }
 
+/** A game's printed cover. Decorative: whatever holds it says the name. */
+export function CoverArt({
+  cover,
+  sizes = '220px',
+  eager,
+}: {
+  cover: string;
+  sizes?: string;
+  eager?: boolean;
+}) {
+  return (
+    <img
+      className="jd-coverart"
+      src={`${cover}.webp`}
+      srcSet={`${cover}-small.webp 280w, ${cover}.webp 640w`}
+      sizes={sizes}
+      alt=""
+      width={640}
+      height={640}
+      loading={eager ? undefined : 'lazy'}
+      decoding="async"
+      draggable={false}
+    />
+  );
+}
+
 /**
  * A game as a boxed set: the lid printed with the game's heraldic field and emblem, the name on a
  * paper plate, and the box side showing its depth. Used for every list of games.
@@ -65,14 +91,22 @@ export function GameCover({
   const style = { '--band': `var(--${art.band})` } as CSSProperties;
   const inner = (
     <>
-      <span className={`jd-cover__lid jd-field-${art.field}`}>
-        {kind && <span className="jd-cover__kind">{kind}</span>}
-        <span className="jd-cover__dev">
-          <Glyph id={art.glyph} />
-        </span>
+      <span
+        className={cx('jd-cover__lid', art.cover ? 'jd-cover__lid--art' : `jd-field-${art.field}`)}
+      >
+        {/* a printed cover has its own lettering up there, so the kind goes on the plate */}
+        {kind && !art.cover && <span className="jd-cover__kind">{kind}</span>}
+        {art.cover ? (
+          <CoverArt cover={art.cover} />
+        ) : (
+          <span className="jd-cover__dev">
+            <Glyph id={art.glyph} />
+          </span>
+        )}
         {soon && <span className="jd-cover__sash">Coming soon</span>}
       </span>
       <span className="jd-cover__plate">
+        {kind && art.cover && <span className="jd-cover__sort">{kind}</span>}
         <span className="jd-cover__name">{name}</span>
         {unfit ? (
           <span className="jd-cover__why">{unfit}</span>
@@ -125,11 +159,11 @@ export function GameCover({
 export function GameTile({ art, size = 56 }: { art: GameArt; size?: number }) {
   return (
     <span
-      className={`jd-tile jd-field-${art.field}`}
+      className={art.cover ? 'jd-tile' : `jd-tile jd-field-${art.field}`}
       style={{ '--band': `var(--${art.band})`, '--s': `${size}px` } as CSSProperties}
       aria-hidden="true"
     >
-      <Glyph id={art.glyph} />
+      {art.cover ? <CoverArt cover={art.cover} sizes={`${size}px`} /> : <Glyph id={art.glyph} />}
     </span>
   );
 }

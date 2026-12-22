@@ -81,12 +81,12 @@ export { CATEGORY_LABEL, COMPLEXITY_LABEL, KINDS, unfitReason, type Kind } from 
 export const catalog: CatalogEntry[] = [
   ...Object.values(games).flatMap((g) => {
     const ui = gameUis[g.meta.id];
-    const art = ui && boxArt(ui.art, g.meta.category);
+    const art = ui && boxArt(ui.art, g.meta);
     return ui ? [{ meta: g.meta, art: art!, about: ui.about, playable: true, ui }] : [];
   }),
   ...upcoming
     .filter((u) => !games[u.meta.id])
-    .map((u) => ({ ...u, art: boxArt(u.art, u.meta.category), playable: false })),
+    .map((u) => ({ ...u, art: boxArt(u.art, u.meta), playable: false })),
 ].sort(
   (a, b) =>
     Number(b.playable) - Number(a.playable) ||

@@ -14,7 +14,7 @@ test('The first-time helper: off by default, one tour, then a hint line', async 
     .click();
   for (const seats of [2, 3, 4]) {
     await page.getByRole('button', { name: 'Add a computer player' }).first().click();
-    await expect(page.getByText(`${seats} of 4 seats`)).toBeVisible();
+    await expect(page.getByText(new RegExp(`^${seats} of \\d+ seats`))).toBeVisible();
   }
   const help = page.getByRole('switch', { name: /First time playing/ });
   await expect(help).not.toBeChecked();

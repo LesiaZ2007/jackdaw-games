@@ -80,6 +80,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const [turn] = useMoment(v.cabinet && v.cabinet.miss ? v.board * 10 + v.cabinet.turns : -1);
   useEffect(() => {
     if (turn === null || turn < 0) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the server's answer starts the shake
     setStuck(true);
     setNote(v.cabinet?.miss?.near ? 'One away' : 'Not a set');
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per new wrong try

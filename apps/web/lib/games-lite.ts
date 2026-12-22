@@ -225,6 +225,7 @@ export const SHELVES: Shelf[] = [
     title: 'Two can play',
     games: [
       'wordhoard',
+      'inkling',
       'maze',
       'battleship',
       'zap',
@@ -252,6 +253,6 @@ export const SHELVES: Shelf[] = [
   {
     id: 'quick',
     title: 'Quick ones',
-    games: ['fandango', 'zap', 'kings', 'maze', 'rps', 'crossword'],
+    games: ['inkling', 'fours', 'fandango', 'zap', 'kings', 'maze', 'rps', 'crossword'],
   },
 ];

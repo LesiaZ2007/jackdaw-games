@@ -95,14 +95,14 @@ test('Minesweeper opens squares, flags one and never opens a flagged one', async
   const before = await covered.count();
   const square = page.locator('.snd-cell.is-land').first();
   const cell = page.locator(`[data-cell="${await square.getAttribute('data-cell')}"]`);
-  await page.getByRole('button', { name: /^Mark/ }).click();
+  await page.getByRole('button', { name: /^Flag/ }).click();
   await cell.click();
-  await expect(cell).toHaveAccessibleName(/: marked$/);
+  await expect(cell).toHaveAccessibleName(/: flagged$/);
   await page.getByRole('button', { name: 'Open', exact: true }).click();
   await cell.click();
   await expect(cell).toHaveAccessibleName(/: covered$/);
   await cell.click();
   // Water or a mine: either way it's no longer covered.
-  await expect(cell).not.toHaveAccessibleName(/: (covered|marked)$/);
+  await expect(cell).not.toHaveAccessibleName(/: (covered|flagged)$/);
   expect(await covered.count()).toBeLessThan(before);
 });

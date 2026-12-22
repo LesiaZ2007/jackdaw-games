@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Scarecrow: guess the phrase letter by letter before the crows settle",
+  "description": "Hangman: guess the phrase letter by letter before the crows settle",
   "exports": {
     ".": "./src/index.ts",
     "./meta": "./src/meta.ts",

@@ -29,7 +29,7 @@ import {
 import { meta } from './meta';
 
 /**
- * Soundings: open every square of water without touching a mine. A number counts the mines around
+ * Minesweeper: open every square of water without touching a mine. A number counts the mines around
  * it. Everyone gets the same charts in the same order, and each has one square open to begin with
  * and never needs a guess. The third mine sinks you. The mines stay on the server; marks are the
  * player's own business and never leave their phone.

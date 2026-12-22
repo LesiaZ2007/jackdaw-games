@@ -1,4 +1,5 @@
 'use client';
+import { helper } from './helper';
 import { useState } from 'react';
 import type { GameUi, ScreenPlayer } from '@jackdaw/ui';
 import type { View, Table as Board, Action } from '../rules';
@@ -324,6 +325,7 @@ export const heartsUi: GameUi = {
       'Take all 26 to shoot the moon. Lowest score wins when someone reaches the target.',
     ],
   },
+  helper,
   optionHelp: {
     moon: 'Shooting the moon adds 26 to every rival or subtracts 26 from your score.',
     target: 'Stop when anyone reaches this score.',

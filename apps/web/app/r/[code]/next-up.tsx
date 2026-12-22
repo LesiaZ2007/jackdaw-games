@@ -7,6 +7,7 @@ import { fitName } from '@/lib/fit-name';
 import { optionsSummary } from '@/lib/lobby-view';
 import { games } from '@/lib/registry';
 import { Caption, Framed } from '../../shelves';
+import { HelperSwitch } from './helper';
 import { OptionsPanel } from './options-panel';
 
 /**
@@ -90,6 +91,7 @@ export function NextUp({
             groups={entry.ui?.optionGroups}
           />
         )}
+        {!games[meta.id]?.linked && <HelperSwitch gameId={meta.id} />}
         <details className="lob-how">
           <summary>How a round goes</summary>
           <ol>

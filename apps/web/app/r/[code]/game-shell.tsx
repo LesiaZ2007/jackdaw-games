@@ -6,6 +6,7 @@ import type { LobbyChat, ScreenPlayer } from '@jackdaw/ui';
 import { catalogEntry } from '@/lib/catalog';
 import { serverClock as clock } from '@/lib/clock';
 import { livePassFor } from '@/lib/live-pass';
+import { Helper } from './helper';
 import { TvWindow } from '../../tv/[code]/tv-stage';
 
 /**
@@ -98,28 +99,40 @@ export function GameShell({
 
   const Screen = ui.PlayerScreen;
   return (
-    <div
-      className={
-        ui.fullBleed
-          ? 'game-shell game-shell--bleed'
-          : ui.fit
-            ? `game-shell game-shell--fit${ui.edge ? ' game-shell--edge' : ''}`
-            : 'game-shell'
-      }
-    >
-      <Screen
+    <>
+      <Helper
+        gameId={entry.meta.id}
+        name={entry.meta.name}
+        ui={ui}
         view={s.view}
         tableView={s.tableView}
         me={s.me!}
-        players={players}
-        sendAction={sendAction}
-        now={clock}
-        reactions={s.reactions}
-        chat={ui.fullBleed ? chat : undefined}
-        hostId={s.hostId}
-        displays={s.displays}
-        livePass={livePassFor(s.code, false)}
+        waitingOn={s.waitingOn ?? []}
+        nameOf={(id) => players.find((p) => p.id === id)?.name ?? 'someone'}
       />
-    </div>
+      <div
+        className={
+          ui.fullBleed
+            ? 'game-shell game-shell--bleed'
+            : ui.fit
+              ? `game-shell game-shell--fit${ui.edge ? ' game-shell--edge' : ''}`
+              : 'game-shell'
+        }
+      >
+        <Screen
+          view={s.view}
+          tableView={s.tableView}
+          me={s.me!}
+          players={players}
+          sendAction={sendAction}
+          now={clock}
+          reactions={s.reactions}
+          chat={ui.fullBleed ? chat : undefined}
+          hostId={s.hostId}
+          displays={s.displays}
+          livePass={livePassFor(s.code, false)}
+        />
+      </div>
+    </>
   );
 }

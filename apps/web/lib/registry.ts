@@ -4,6 +4,8 @@ import { backgammon } from '@jackdaw/game-backgammon';
 import { chess } from '@jackdaw/game-chess';
 import { go } from '@jackdaw/game-go';
 import { mancala } from '@jackdaw/game-mancala';
+import { snakes } from '@jackdaw/game-snakes';
+import { stars } from '@jackdaw/game-stars';
 import { sudoku } from '@jackdaw/game-sudoku';
 import { ultimate } from '@jackdaw/game-ultimate';
 import { reversi } from '@jackdaw/game-reversi';
@@ -51,6 +53,8 @@ export const games: GameRegistry = {
   [go.meta.id]: go,
   [reversi.meta.id]: reversi,
   [mancala.meta.id]: mancala,
+  [snakes.meta.id]: snakes,
+  [stars.meta.id]: stars,
   [ultimate.meta.id]: ultimate,
   [sudoku.meta.id]: sudoku,
   [fourrow.meta.id]: fourrow,

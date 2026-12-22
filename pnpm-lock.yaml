@@ -131,12 +131,18 @@ importers:
       '@jackdaw/game-secret-hitler':
         specifier: workspace:*
         version: link:../../packages/games/secret-hitler
+      '@jackdaw/game-snakes':
+        specifier: workspace:*
+        version: link:../../packages/games/snakes
       '@jackdaw/game-solitaire':
         specifier: workspace:*
         version: link:../../packages/games/solitaire
       '@jackdaw/game-soundings':
         specifier: workspace:*
         version: link:../../packages/games/soundings
+      '@jackdaw/game-stars':
+        specifier: workspace:*
+        version: link:../../packages/games/stars
       '@jackdaw/game-sudoku':
         specifier: workspace:*
         version: link:../../packages/games/sudoku
@@ -867,6 +873,25 @@ importers:
         specifier: 19.3.0
         version: 19.3.0
 
+  packages/games/snakes:
+    dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
   packages/games/solitaire:
     dependencies:
       '@jackdaw/engine':
@@ -894,6 +919,25 @@ importers:
       '@jackdaw/race':
         specifier: workspace:*
         version: link:../../race
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
+  packages/games/stars:
+    dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
       '@jackdaw/ui':
         specifier: workspace:*
         version: link:../../ui

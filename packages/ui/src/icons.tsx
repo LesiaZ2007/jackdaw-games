@@ -454,6 +454,22 @@ export const GLYPHS: Record<string, ReactNode> = {
       <circle cx="48" cy="20" r="5" />
     </g>
   ),
+  /** A bamboo ladder alongside a winding cobra (Snakes and Ladders). */
+  ladder: (
+    <g {...stroke(3.4)}>
+      <path d="M18 10v44M36 10v44" />
+      <path d="M18 18h18M18 27h18M18 36h18M18 45h18" />
+      <path d="M49 12c-5 2-6 8 0 11s6 9 0 12-5 9 1 13 0 5-2 6" />
+      <circle cx="48" cy="12" r="2.2" fill="currentColor" />
+    </g>
+  ),
+  /** A six-pointed star with a center socket (Chinese Checkers). */
+  star: (
+    <g {...stroke(3.4)}>
+      <path d="M32 6l7.5 13H54l-7.5 13L54 45H39.5L32 58l-7.5-13H10l7.5-13L10 19h14.5z" />
+      <circle cx="32" cy="32" r="4" fill="currentColor" />
+    </g>
+  ),
 };
 
 export function Glyph({ id, size }: { id: string; size?: number | string }) {

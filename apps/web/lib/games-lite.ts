@@ -4,6 +4,8 @@ import { meta as backgammon } from '@jackdaw/game-backgammon/meta';
 import { meta as chess } from '@jackdaw/game-chess/meta';
 import { meta as go } from '@jackdaw/game-go/meta';
 import { meta as mancala } from '@jackdaw/game-mancala/meta';
+import { meta as snakes } from '@jackdaw/game-snakes/meta';
+import { meta as stars } from '@jackdaw/game-stars/meta';
 import { meta as sudoku } from '@jackdaw/game-sudoku/meta';
 import { meta as ultimate } from '@jackdaw/game-ultimate/meta';
 import { meta as reversi } from '@jackdaw/game-reversi/meta';
@@ -146,6 +148,8 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   go: ['', 'Surround and capture'],
   reversi: ['Plays like', 'Othello'],
   mancala: ['', 'Sow, land, capture'],
+  snakes: ['', 'Climb high, mind the fall'],
+  stars: ['', 'Hop across the star'],
   ultimate: ['', 'Nine boards in one'],
   sudoku: ['', 'Race over the bridge'],
   fourrow: ['Plays like', 'Connect Four'],
@@ -206,6 +210,8 @@ const BOXES: [GameMeta, Field, string][] = [
   [go, 'fretty', 'stones'],
   [reversi, 'semee', 'eclipse'],
   [mancala, 'semee', 'pits'],
+  [snakes, 'checky', 'ladder'],
+  [stars, 'lozengy', 'star'],
   [ultimate, 'fretty', 'nine'],
   [sudoku, 'lozengy', 'digits'],
   [fourrow, 'paly', 'rack'],
@@ -311,6 +317,8 @@ export const SHELVES: Shelf[] = [
       'catan',
       'reversi',
       'mancala',
+      'snakes',
+      'stars',
       'ultimate',
       'risk',
       'go',

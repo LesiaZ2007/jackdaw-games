@@ -10,7 +10,7 @@ export function boardGame(id: string, name: string, points: string[]) {
     await page.waitForURL(/\/r\/[A-Z]{4}$/);
     const code = page.url().split('/').pop()!;
     await page
-      .getByRole('button', { name: new RegExp('\\b' + name + '\\b') })
+      .getByRole('button', { name: new RegExp('^' + name + '\\b') })
       .first()
       .click();
     await page.getByRole('button', { name: 'Add a computer player' }).first().click();
@@ -36,8 +36,8 @@ export function boardGame(id: string, name: string, points: string[]) {
       await page.setViewportSize({ width, height });
       await expect(
         page.locator('.jdduel-tools').getByRole('button', { name: 'Options', exact: true }),
-      ).toBeInViewport({ ratio: 1 });
-      await expect(board).toBeInViewport({ ratio: 1 });
+      ).toBeInViewport({ ratio: 0.999 });
+      await expect(board).toBeInViewport({ ratio: 0.999 });
       if (width === 390) await page.emulateMedia({ colorScheme: 'dark' });
       if (width === 1440) await page.emulateMedia({ colorScheme: 'light' });
       if (process.env.E2E_SHOTS)

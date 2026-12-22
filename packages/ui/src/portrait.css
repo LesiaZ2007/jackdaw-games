@@ -1,10 +1,11 @@
-/* An animal's portrait, cut from the shared sheet: 5 across, 3 down. */
+/* An animal's portrait, cut from the shared sheet: 5 across, 4 down. */
 .jd-portrait {
   display: block;
   width: 100%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: url('/tokens/animals.webp') calc(var(--col) * 25%) calc(var(--row) * 50%) / 500% 300%;
+  background: url('/tokens/badges.webp') calc(var(--col) * 25%) calc(var(--row) * 100% / 3) / 500%
+    400%;
 }
 /* A player's token: the portrait in a rim of their own color, which is how games tell them apart. */
 .jd-token > .jd-portrait {

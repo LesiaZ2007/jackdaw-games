@@ -1,6 +1,6 @@
 'use client';
 
-import { useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
+import { useMoment, useTheme, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import { listNames, roundWinners } from '../outcome';
 import { beats, type RoundResult, type RpsTableView } from '../rules';
 import { flipped, revealing, useRevealBeat } from './beat';
@@ -16,6 +16,7 @@ import './tv.css';
  */
 export const TvScreen: GameUi['TvScreen'] = ({ tableView, players, reactions }) => {
   const view = tableView as RpsTableView;
+  const look = useTheme();
   const byId = new Map((players as ScreenPlayer[]).map((p) => [p.id, p] as const));
   const name = (id: string) => byId.get(id)?.name ?? 'Left the lobby';
   const waiting = view.players.length - view.picked.length;
@@ -38,9 +39,9 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, players, reactions }) 
         : `Waiting on ${waiting} ${waiting === 1 ? 'player' : 'players'}`;
 
   return (
-    <div className="rps-tv">
+    <div className="rps-tv" data-look={look}>
       <header className="rps-tv__head">
-        <h2 className="rps-tv__round jd-display">
+        <h2 className="rps-tv__round">
           {finished ? 'Final round done' : `Round ${view.round} of ${view.rounds}`}
         </h2>
         <p className="rps-tv__status">{status}</p>
@@ -57,7 +58,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, players, reactions }) 
       </section>
 
       <section className="rps-tv__board" aria-label="Scores">
-        <h2 className="rps-tv__heading jd-display">Scores</h2>
+        <h2 className="rps-tv__heading">Scores</h2>
         <ScorePad
           table={view}
           players={players as ScreenPlayer[]}

@@ -1,68 +1,158 @@
+/* Hearts is played on the face of the moon: J. B. Homann and J. G. Doppelmayr's engraving of 1707. */
 .hmoon {
-  --jdck-ground: #f0e3d5;
-  --jdck-type: #342034;
-  --jdck-accent: #88233f;
-  --jdck-sky: #242b45;
-  --jdck-stars: #f4caba;
-  --jdck-ink: #24213a;
-  --jdck-paper: #fff4e6;
-  --jdck-red: #a01f42;
-  --jdck-back: var(--jdck-sky);
+  --jdck-title: var(--ff-fell), var(--font-body);
+  --jdck-ground: #151a33;
+  --jdck-type: #f7e6cd;
+  --jdck-accent: #ff9f8c;
+  --jdck-sky: #1b2142;
+  --jdck-stars: #f0c9a6;
+  --jdck-ink: #1f1d38;
+  --jdck-paper: #fff3e0;
+  --jdck-red: #b01e3c;
+  --jdck-back: #1b2142;
   --jdck-trim: #ba8970;
 }
 .hmoon[data-look='dark'] {
-  --jdck-ground: #2e222e;
-  --jdck-type: #f6e3d6;
-  --jdck-accent: #ffa4aa;
-  --jdck-sky: #151a30;
-  --jdck-stars: #dcb4ad;
+  --jdck-ground: #0b0e20;
+  --jdck-sky: #12162f;
 }
-.hmoon > header {
-  border-bottom: 4px double var(--jdck-accent);
-}
-.hmoon > header strong {
-  font-family: var(--font-display);
-  color: var(--jdck-accent);
-}
-.hmoon .jdck-field {
-  background: var(--jdck-sky);
-  color: var(--jdck-stars);
-  outline: 1px solid currentColor;
-  outline-offset: -5px;
-}
-.hmoon-chart {
+.hmoon-stars {
   position: absolute;
   width: 100%;
-  height: 95%;
-  opacity: 0.74;
-  pointer-events: none;
+  height: 100%;
+  color: var(--jdck-stars);
+  opacity: 0.62;
+}
+.hmoon-moon,
+.hmoon-orbit {
+  position: absolute;
+  left: 50%;
+  top: 23%;
+  width: min(146cqw, 118cqh);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+}
+.hmoon-moon {
+  background: url('/games/hearts/moon.webp') center / 100% 100%;
+  animation: hmoon-rise 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hmoon-orbit {
+  scale: 1.05;
+  border: 1.5px solid var(--jdck-stars);
+  outline: 1px dotted var(--jdck-stars);
+  outline-offset: 0.5cqh;
+  opacity: 0.55;
+}
+@keyframes hmoon-rise {
+  from {
+    transform: translateY(16%);
+    opacity: 0;
+  }
+}
+.hmoon > header span,
+.hmoon .jdck-seats,
+.hmoon .jdck-event,
+.hmoon .jdck-trick b {
+  font-family: var(--ff-fell), var(--font-body);
+  font-weight: 400;
+}
+.hmoon > header span {
+  font-size: 1.12em;
+}
+@container game (max-width: 560px) {
+  .hmoon .jdck-seats {
+    padding: 0;
+  }
+  .hmoon .jdck-seats span {
+    font-size: 0.95em;
+  }
+}
+.hmoon .jdck-seats {
+  padding: 0 min(4%, 3em);
+}
+.hmoon .jdck-seats > div {
+  transform: translateY(calc(var(--at) * var(--at) * 0.9em));
+  transition: color 0.3s;
+}
+.hmoon .jdck-seats span {
+  font-size: 1.12em;
+}
+.hmoon .jdck-seats b {
+  font: 700 1.3em/1 var(--font-code);
+}
+.hmoon .jdck-seats small {
+  color: var(--jdck-accent);
+  font-size: 0.75em;
+}
+.hmoon-phase {
+  position: relative;
+  display: block;
+  width: 3.1em;
+  aspect-ratio: 1;
+  margin-bottom: 0.2em;
+  border-radius: 50%;
+  background: url('/games/hearts/moon-small.webp') center / 100% 100%;
+  box-shadow: 0 0 0 1.5px var(--jdck-stars);
+}
+.hmoon-phase svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.hmoon-phase path {
+  fill: var(--jdck-ground);
+  opacity: 0.86;
+}
+.hmoon [data-active='true'] .hmoon-phase {
+  box-shadow:
+    0 0 0 3px var(--jdck-ground),
+    0 0 0 5px var(--jdck-accent);
 }
 .hmoon-envelope {
   display: flex;
-  width: min(54%, 120cqh);
+  width: min(62%, 130cqh);
   gap: 8%;
   justify-content: center;
 }
 .hmoon-envelope .jdck-card {
-  width: 30%;
+  width: min(30%, 40cqh);
 }
-.hmoon .jdck-event {
-  background: var(--jdck-accent);
-  color: var(--jdck-ground);
-  font-family: var(--font-code);
-}
-.hmoon .jdck-trick {
-  padding: 0 3%;
+.hmoon .jdck-trick > span {
+  width: min(22%, 52cqh);
 }
 .hmoon .jdck-trick b {
-  background: var(--jdck-sky);
+  width: max-content;
+  max-width: 100%;
+  margin: 0.45em auto 0;
+  padding: 0.1em 0.5em;
+  background: var(--jdck-ink);
+  color: var(--jdck-type);
 }
-.hmoon .jdck-seats {
-  font-family: var(--font-code);
+.hmoon .jdck-event {
+  justify-self: center;
+  max-width: 96%;
+  padding: 0.3em 0.9em;
+  background: var(--jdck-ink);
+  color: var(--jdck-type);
+  font-size: 1.15em;
 }
-.hmoon .jdck-actions button {
-  border: 4px double var(--jdck-ground);
+.hmoon .jdck-actions > span {
+  padding: 0.3em 0.9em;
+  background: var(--jdck-ink);
 }
-.hmoon .jdck-actions {
-  letter-spacing: 0.03em;
+.hmoon .jdck-actions button,
+.hmoon .jdck-hand > button {
+  background: var(--jdck-red);
+  color: var(--jdck-paper);
+  box-shadow: 0 0 0 2px var(--jdck-paper);
+  font: 400 1.35em/1 var(--jdck-title);
+  padding: 0 1em;
+}
+.hmoon .jdck-actions button:disabled {
+  opacity: 1;
+  background: var(--jdck-ink);
+}
+.hmoon.jdck-tv .jdck-trick > span {
+  width: min(15%, 50cqh);
 }

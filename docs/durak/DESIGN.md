@@ -1,6 +1,6 @@
 # Durak
 
-A Ukrainian painted wooden tray with Petrykivka-inspired flowers, berries and long brush leaves. Paired cards lie on a linen center between the painted sprays, with the trump peeking out from the talon.
+The table is Jan Davidsz. de Heem's Vase of Flowers (about 1660, National Gallery of Art, CC0), run to the edges of the screen. Attacks and covers lie against its black ground, your hand rests on its wooden ledge, and the card backs are a detail of its tulips. The painting is blended onto the page's own black, so no edge shows at any size. Lettering is Ruslan Display.
 
 Deal six each from 36 or 52. With six players and 36 cards the last dealt card sets trump. Lowest trump attacks first, or the first seat if no trump was dealt. Beat each attack with a higher card of its suit or a trump over a plain suit. Before covering, optional transfer adds a matching rank and passes the entire attack clockwise to someone with room.
 

@@ -1,6 +1,6 @@
 'use client';
 import { useMoment, useTheme, VerdictMoment, Tally, type ScreenPlayer } from '@jackdaw/ui';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { DeckSkin, type Skin } from './card';
 import { useTravel } from './travel';
 import type { Scores } from '..';
@@ -8,12 +8,16 @@ import type { Scores } from '..';
 export function playerName(players: ScreenPlayer[], id: string, me?: string) {
   return me === id ? 'You' : (players.find((p) => p.id === id)?.name ?? 'Away');
 }
+/** A seat's name: bots drop their title, since a phone has room for one word a seat. */
+export const seatName = (players: ScreenPlayer[], id: string, me?: string) =>
+  playerName(players, id, me).replace(/^Bot /, '');
 export function Scoresheet({
   ids,
   players,
   me,
   values,
   detail,
+  mark,
   waiting,
 }: {
   ids: string[];
@@ -21,21 +25,22 @@ export function Scoresheet({
   me?: string;
   values: Scores;
   detail?: (id: string) => ReactNode;
+  /** A picture above the name, such as Hearts' moon. */
+  mark?: (id: string) => ReactNode;
   waiting: string[];
 }) {
   return (
     <div className="jdck-seats">
-      {ids.map((id) => (
+      {ids.map((id, i) => (
         <div
           key={id}
           data-piece={id}
           data-count={id === me ? undefined : values[id]}
           data-active={waiting.includes(id)}
+          style={{ '--at': ids.length > 1 ? (2 * i) / (ids.length - 1) - 1 : 0 } as CSSProperties}
         >
-          <span>
-            {waiting.includes(id) && '› '}
-            {playerName(players, id, me)}
-          </span>
+          {mark?.(id)}
+          <span>{seatName(players, id, me)}</span>
           <b>
             <Tally value={values[id]!} />
             {detail?.(id)}
@@ -49,6 +54,7 @@ export function Table({
   theme,
   tv,
   skin,
+  scene,
   revision,
   collect,
   header,
@@ -64,6 +70,8 @@ export function Table({
   theme: string;
   tv?: boolean;
   skin: Skin;
+  /** The picture behind everything, drawn to the edges. */
+  scene: ReactNode;
   revision: string;
   collect?: string;
   header: ReactNode;
@@ -84,6 +92,9 @@ export function Table({
   return (
     <DeckSkin.Provider value={skin}>
       <div ref={root} className={'jdck ' + theme + (tv ? ' jdck-tv' : '')} data-look={useTheme()}>
+        <div className="jdck-scene" aria-hidden="true">
+          {scene}
+        </div>
         <header>{header}</header>
         {seats}
         <section className="jdck-field" data-drop="table">

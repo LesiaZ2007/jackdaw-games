@@ -46,7 +46,7 @@ for (const game of ['Hearts', 'Durak', 'Crazy Eights']) {
       await choices.first().dragTo(page.locator('.jdck-field'));
       await expect(page.locator('.jdck-choice[aria-pressed=true]')).toHaveCount(1);
       for (let i = 1; i < 3; i++) await choices.nth(i).click();
-      await page.getByRole('button', { name: /Pass 3 of 3/ }).click();
+      await page.getByRole('button', { name: /Pass them/ }).click();
       await expect(page.locator('.jdck-event')).not.toHaveText(/Pass three/);
     } else {
       const action = page.locator('.jdck-actions button:enabled');

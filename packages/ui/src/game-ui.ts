@@ -135,6 +135,8 @@ export interface GameUi {
    * in a flex column); it is a size container named `game` for container queries.
    */
   fit?: boolean;
+  /** With `fit`: the scene runs to the edges of the column, with no gutter around it. */
+  edge?: boolean;
   /**
    * A real-time game polls this often while it runs, in ms, instead of the usual 1.5s, so everyone's
    * progress on a watching phone or the TV keeps up. Keep it at 600 or more: polls are rate limited.

@@ -1,6 +1,15 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
-import { Alegreya_Sans, Big_Shoulders, Germania_One, Grenze, Montserrat } from 'next/font/google';
+import {
+  Alegreya_Sans,
+  Big_Shoulders,
+  Germania_One,
+  Grenze,
+  IM_Fell_Double_Pica,
+  Montserrat,
+  Ruslan_Display,
+  Staatliches,
+} from 'next/font/google';
 import '@jackdaw/ui/tokens.css';
 import '@jackdaw/ui/kit.css';
 import './globals.css';
@@ -21,6 +30,27 @@ const body = Alegreya_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '700', '800'],
   variable: '--ff-body',
+});
+
+// Lettering for single games, loaded only where it's used.
+const fell = IM_Fell_Double_Pica({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--ff-fell',
+  preload: false,
+});
+const ruslan = Ruslan_Display({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--ff-ruslan',
+  preload: false,
+});
+const station = Staatliches({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--ff-station',
+  preload: false,
 });
 
 // Secret Hitler's own fonts, as on secret-hitler.online (loaded only where they're used).
@@ -84,7 +114,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${display.variable} ${code.variable} ${plaque.variable} ${body.variable} ${shoHeader.variable} ${shoText.variable}`}
+      className={`${display.variable} ${code.variable} ${plaque.variable} ${body.variable} ${shoHeader.variable} ${shoText.variable} ${fell.variable} ${ruslan.variable} ${station.variable}`}
       suppressHydrationWarning
     >
       <head>

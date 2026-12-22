@@ -27,34 +27,38 @@ const back = (
     <path d="M0 -59V-38M-8 -50H8M0 38V59M-8 50H8" stroke="currentColor" strokeWidth="2" />
   </g>
 );
-function Sky() {
+/** Engraved stars and orbits behind the moon. */
+function Heavens() {
   return (
-    <svg className="hmoon-chart" viewBox="0 0 520 260" aria-hidden="true">
-      <g transform="translate(260 130)" fill="none" stroke="currentColor">
-        {[64, 86, 108, 114].map((r) => (
-          <circle key={r} r={r} strokeDasharray={r === 108 ? '1 4' : undefined} />
-        ))}
-        {[-17, 17].map((a) => (
-          <ellipse key={a} rx="228" ry="57" transform={'rotate(' + a + ')'} />
-        ))}
-        {[0, 90, 180, 270].map((a) => (
-          <g key={a} transform={'rotate(' + a + ')'}>
-            <path d="M0 -124L5 -102H-5Z" fill="currentColor" />
-            <circle cy="-86" r="4" fill="currentColor" />
-          </g>
-        ))}
-        <g transform="scale(1.45)">
-          <Moon />
-        </g>
-        {Array.from({ length: 38 }, (_, i) => (
-          <path
-            key={i}
-            transform={`translate(${((i * 137) % 491) - 245} ${((i * i * 13) % 227) - 113}) scale(${i % 3 ? 0.5 : 1})`}
-            d="M0 -5V5M-4 0H4"
-          />
-        ))}
-      </g>
-    </svg>
+    <>
+      <svg className="hmoon-stars" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
+        {Array.from({ length: 90 }, (_, i) => {
+          const size = i % 11 === 0 ? 1.7 : i % 4 === 0 ? 0.9 : 0.45;
+          return (
+            <path
+              key={i}
+              transform={`translate(${(i * 233.7) % 600} ${(i * i * 17.3 + i * 71) % 600}) scale(${size})`}
+              d="M0-6Q.6-.6 6 0Q.6.6 0 6Q-.6.6-6 0Q-.6-.6 0-6"
+              fill="currentColor"
+            />
+          );
+        })}
+      </svg>
+      <div className="hmoon-orbit" />
+      <div className="hmoon-moon" />
+    </>
+  );
+}
+/** A player's points this hand as a phase of the moon: none is new, all 26 is full. */
+function Phase({ points }: { points: number }) {
+  const lit = Math.min(1, points / 26);
+  const bulge = Math.abs(1 - 2 * lit);
+  return (
+    <i className="hmoon-phase" data-full={points >= 26}>
+      <svg viewBox="-1 -1 2 2">
+        {lit < 1 && <path d={`M0-1A1 1 0 0 0 0 1A${bulge} 1 0 0 ${lit < 0.5 ? 0 : 1} 0-1`} />}
+      </svg>
+    </i>
   );
 }
 function Screen({
@@ -91,6 +95,7 @@ function Screen({
     <Table
       theme="hmoon"
       skin={{ back }}
+      scene={<Heavens />}
       tv={!me}
       me={me}
       players={players}
@@ -102,7 +107,7 @@ function Screen({
           <span>
             Hand {t.completed + Number(!t.done)} · to {t.target}
           </span>
-          <span>{t.broken ? 'Hearts open' : 'Hearts closed'}</span>
+          <span>{t.broken ? '♥ open' : '♥ closed'}</span>
         </>
       }
       seats={
@@ -112,7 +117,8 @@ function Screen({
           me={me}
           waiting={t.waiting}
           values={t.scores}
-          detail={(id) => (t.done ? null : ' +' + t.taken[id])}
+          mark={(id) => <Phase points={t.done ? 0 : t.taken[id]!} />}
+          detail={(id) => (!t.done && t.taken[id] ? <small> +{t.taken[id]}</small> : null)}
         />
       }
       event={event}
@@ -130,7 +136,7 @@ function Screen({
             disabled={chosen.length !== 3}
             onClick={() => send?.({ type: 'pass', cards: chosen })}
           >
-            Pass {chosen.length} of 3 {t.direction}
+            {chosen.length < 3 ? chosen.length + ' of 3 chosen' : 'Pass them ' + t.direction}
           </button>
         ) : (
           <span>
@@ -167,7 +173,6 @@ function Screen({
         )
       }
     >
-      <Sky />
       {pass ? (
         <div className="hmoon-envelope">
           {[0, 1, 2].map((i) => (
@@ -183,6 +188,7 @@ function Screen({
 export const heartsUi: GameUi = {
   art: { field: 'semee', glyph: 'hearts', band: 'azure' },
   fit: true,
+  edge: true,
   PlayerScreen: ({ view, tableView, me, players, sendAction }) => (
     <Screen t={tableView} me={me} players={players} v={view} send={sendAction} />
   ),

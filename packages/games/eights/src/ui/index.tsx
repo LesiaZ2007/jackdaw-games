@@ -4,47 +4,8 @@ import type { GameUi, ScreenPlayer } from '@jackdaw/ui';
 import type { View, Table as Board, Action } from '../rules';
 import './eights.css';
 import { leaders, suits, short, marks, names, type Code } from '@jackdaw/cards';
-import { Hand, Card, Pile, Scoresheet, Table, playerName } from '@jackdaw/cards/ui';
-function Express() {
-  return (
-    <svg
-      className="octo8-print"
-      viewBox="0 0 600 180"
-      preserveAspectRatio="xMidYMax slice"
-      aria-hidden="true"
-    >
-      <circle cx="465" cy="64" r="49" fill="var(--octo8-sun)" />
-      <path
-        fill="var(--octo8-hill)"
-        d="M0 113L98 18L134 58L157 37L267 119L353 53L400 93L454 46L494 82L534 32L600 110V180H0"
-      />
-      <path
-        fill="var(--jdck-paper)"
-        d="M57 58L98 18L134 58L98 37L103 51L86 41ZM492 84L534 32L578 85L538 54L521 66L528 50Z"
-      />
-      <path fill="var(--octo8-rail)" d="M0 66Q75 72 118 109T291 128L437 114L600 58V180H0" />
-      <g fill="var(--jdck-paper)">
-        <path d="M0 114H113V145H0ZM117 114H233V145H117ZM237 114H349V145H237ZM353 114H435Q459 114 474 141L473 145H353Z" />
-        <path d="M490 144H600V146H490ZM16 155H560V157H16Z" />
-      </g>
-      <g fill="var(--jdck-ink)">
-        {Array.from({ length: 23 }, (_, i) => (
-          <rect key={i} x={5 + i * 19.5} y="119" width="13" height="9" rx="2" />
-        ))}
-        <path d="M435 118Q455 118 463 132H441Z" />
-      </g>
-      <path d="M0 134H462L472 141H0Z" fill="var(--jdck-red)" />
-      {[0, 117, 237, 353].map((x) => (
-        <g key={x} transform={'translate(' + x + ' 145)'} fill="var(--jdck-ink)">
-          <circle cx="16" r="7" />
-          <circle cx="31" r="7" />
-          <circle cx="87" r="7" />
-          <circle cx="102" r="7" />
-        </g>
-      ))}
-    </svg>
-  );
-}
+import { Hand, Card, Pile, Table, playerName } from '@jackdaw/cards/ui';
+import { Country, Train } from './scenery';
 const back = (
   <g fill="none" stroke="var(--jdck-paper)" strokeWidth="2.5">
     {[18, 23, 28, 33].map((r) => (
@@ -84,29 +45,29 @@ function Screen({
   const draw = () => send?.({ type: 'draw' });
   return (
     <Table
-      theme="octo8"
+      theme={'octo8 octo8-' + t.called}
       tv={!me}
       me={me}
       players={players}
       skin={{ back }}
+      scene={<Country />}
       revision={JSON.stringify([t.completed, t.counts, t.top])}
       header={
         <>
           <strong>Crazy Eights</strong>
-          <span>
-            {t.step === 1 ? '→' : '←'} Hand {Math.max(1, t.completed + Number(!t.paused))}
-          </span>
+          <span>Hand {Math.max(1, t.completed + Number(!t.paused))}</span>
           {t.options.match !== 'Single hand' && <span>To 100</span>}
         </>
       }
       seats={
-        <Scoresheet
-          players={players}
+        <Train
           ids={t.ids}
+          players={players}
           me={me}
-          waiting={t.paused ? [] : [t.turn]}
-          values={t.counts}
-          detail={(id) => (t.options.match === 'Single hand' ? '' : ' / ' + t.scores[id])}
+          counts={t.counts}
+          scores={t.options.match === 'Single hand' ? undefined : t.scores}
+          turn={t.paused ? undefined : t.turn}
+          step={t.step}
         />
       }
       event={t.event + (t.debt ? ' · Draw ' + t.debt : '')}
@@ -123,6 +84,7 @@ function Screen({
               <button
                 key={s}
                 className="octo8-call"
+                data-red={'hd'.includes(s)}
                 aria-label={'Call ' + names[s]}
                 onClick={() => {
                   call(undefined);
@@ -163,7 +125,6 @@ function Screen({
         )
       }
     >
-      <Express />
       <div className="octo8-platform">
         <button aria-label="Draw from stock" onClick={draw} disabled={!v?.draw}>
           <Pile count={t.stock} />
@@ -171,7 +132,7 @@ function Screen({
         </button>
         <div>
           <Card card={t.top} from={t.by ?? 'stock'} />
-          <b>
+          <b data-red={'hd'.includes(t.called)}>
             {marks[t.called]} {names[t.called]}
           </b>
         </div>
@@ -182,6 +143,7 @@ function Screen({
 export const eightsUi: GameUi = {
   art: { field: 'bendy', glyph: 'eights', band: 'azure' },
   fit: true,
+  edge: true,
   PlayerScreen: ({ view, tableView, me, players, sendAction }) => (
     <Screen t={tableView} me={me} players={players} v={view} send={sendAction} />
   ),

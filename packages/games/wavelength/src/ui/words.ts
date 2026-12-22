@@ -44,7 +44,10 @@ export function statusLine(t: WavelengthTableView, name: Name): string {
 
 /** "Bullseye!", "3 points", "Missed". */
 export function pointsLine(r: RoundResult): string {
-  return r.points === 4 ? 'Bullseye!' : r.points ? `${r.points} points` : 'Missed';
+  if (r.points === 4) return 'Bullseye! +4';
+  if (r.points) return `${r.points} points`;
+  const gap = Math.abs(r.guess - r.target);
+  return `Missed · ${Number(gap.toFixed(1))} ${r.guess < r.target ? 'left' : 'right'} of center`;
 }
 
 /** This player's result for the round just revealed, for the moment over the screen. */

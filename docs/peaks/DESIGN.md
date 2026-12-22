@@ -1,4 +1,4 @@
-# Three Peaks
+# TriPeaks
 
 TriPeaks, played against the daylight.
 

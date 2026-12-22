@@ -61,6 +61,11 @@ function Views({
                       : `${plural(t.hours - 1 - hour, 'hour')} left`}
                 </small>
               </span>
+              {!done && (
+                <span className="tpk-view__hours">
+                  {t.hours - 1 - hour}h left
+                </span>
+              )}
               <strong>{pointsOf(t.run, id) + (done ? 0 : points)}</strong>
             </footer>
           </article>

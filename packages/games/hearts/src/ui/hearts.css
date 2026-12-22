@@ -13,9 +13,12 @@
   --hmoon-label-bg: #1c344a;
   --hmoon-label-fg: #ffffff;
   --hmoon-disc: url('/games/hearts/sun.webp');
-  --hmoon-phase-bg: url('/games/hearts/sun-small.webp');
+  --hmoon-phase-bg: #eff3ee;
   --hmoon-phase-mask: #1c344a;
   --hmoon-phase-mask-opacity: 0.78;
+  --hmoon-phase-light: inline;
+  --hmoon-phase-dark: none;
+  --hmoon-back-ink: #eff3ee;
   --hmoon-stars-opacity: 0;
   --hmoon-orbit-opacity: 0.42;
   --hmoon-show-sun: inline;
@@ -30,7 +33,7 @@
   --jdck-ink: var(--hmoon-ink);
   --jdck-paper: var(--hmoon-card);
   --jdck-red: #a02e45;
-  --jdck-back: var(--hmoon-surface);
+  --jdck-back: #1c344a;
   --jdck-trim: var(--hmoon-trim);
 }
 
@@ -52,10 +55,14 @@
     --hmoon-phase-bg: url('/games/hearts/moon-small.webp');
     --hmoon-phase-mask: #11162d;
     --hmoon-phase-mask-opacity: 0.86;
+    --hmoon-phase-light: none;
+    --hmoon-phase-dark: inline;
+    --hmoon-back-ink: #f0e7db;
     --hmoon-stars-opacity: 0.62;
     --hmoon-orbit-opacity: 0.55;
     --hmoon-show-sun: none;
     --hmoon-show-moon: inline;
+    --jdck-back: var(--hmoon-surface);
   }
 }
 
@@ -76,10 +83,14 @@
   --hmoon-phase-bg: url('/games/hearts/moon-small.webp');
   --hmoon-phase-mask: #11162d;
   --hmoon-phase-mask-opacity: 0.86;
+  --hmoon-phase-light: none;
+  --hmoon-phase-dark: inline;
+  --hmoon-back-ink: #f0e7db;
   --hmoon-stars-opacity: 0.62;
   --hmoon-orbit-opacity: 0.55;
   --hmoon-show-sun: none;
   --hmoon-show-moon: inline;
+  --jdck-back: var(--hmoon-surface);
 }
 
 .hmoon-back-sun {
@@ -175,7 +186,12 @@
   inset: 0;
   overflow: visible;
 }
-.hmoon-phase path {
+.hmoon-phase-light {
+  display: var(--hmoon-phase-light);
+  fill: var(--hmoon-ink);
+}
+.hmoon-phase-dark {
+  display: var(--hmoon-phase-dark);
   fill: var(--hmoon-phase-mask);
   opacity: var(--hmoon-phase-mask-opacity);
 }

@@ -36,7 +36,7 @@ function SunMark() {
 }
 const back = (
   <g transform="translate(50 70)">
-    <g className="hmoon-back-sun" color="var(--hmoon-text)">
+    <g className="hmoon-back-sun" color="var(--hmoon-back-ink)">
       <SunMark />
     </g>
     <g className="hmoon-back-moon" color="var(--jdck-stars)">
@@ -71,10 +71,23 @@ function Heavens() {
 function Phase({ points }: { points: number }) {
   const lit = Math.min(1, points / 26);
   const bulge = Math.abs(1 - 2 * lit);
+  const angle = lit * Math.PI * 2;
+  const x = Math.sin(angle).toFixed(4);
+  const y = (-Math.cos(angle)).toFixed(4);
+  const large = lit > 0.5 ? 1 : 0;
   return (
     <i className="hmoon-phase" data-full={points >= 26}>
       <svg viewBox="-1 -1 2 2">
-        {lit < 1 && <path d={`M0-1A1 1 0 0 0 0 1A${bulge} 1 0 0 ${lit < 0.5 ? 0 : 1} 0-1`} />}
+        <g className="hmoon-phase-light">
+          {lit >= 1 ? (
+            <circle r="1" />
+          ) : (
+            lit > 0 && <path d={`M0 0V-1A1 1 0 ${large} 1 ${x} ${y}Z`} />
+          )}
+        </g>
+        <g className="hmoon-phase-dark">
+          {lit < 1 && <path d={`M0-1A1 1 0 0 0 0 1A${bulge} 1 0 0 ${lit < 0.5 ? 0 : 1} 0-1`} />}
+        </g>
       </svg>
     </i>
   );

@@ -34,7 +34,7 @@ export function Board({
   const numbers = new Map(view.clues.map((c) => [c.cells[0], c.number]));
   return (
     <div
-      className="cw-board"
+      className={view.width > 13 ? 'cw-board cw-dense' : 'cw-board'}
       role="group"
       aria-label="Crossword grid"
       style={{ '--cw-columns': view.width } as CSSProperties}

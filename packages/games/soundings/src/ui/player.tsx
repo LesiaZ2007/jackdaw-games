@@ -281,14 +281,16 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     <div className="snd snd--phone">
       <div className={`snd-main${solo ? ' is-solo' : ''}`}>
         <header className="snd-head">
-          <span className="snd-lives" role="img" aria-label={`Lives: ${lives} of ${HULLS}`}>
-            <span className="snd-lives__label">Lives</span>
-            <span className="snd-hulls">
-              {Array.from({ length: HULLS }, (_, i) => (
-                <Ship key={i} sunk={i >= lives} />
-              ))}
+          {!doneAll && (
+            <span className="snd-lives" role="img" aria-label={`Lives: ${lives} of ${HULLS}`}>
+              <span className="snd-lives__label">Lives</span>
+              <span className="snd-hulls">
+                {Array.from({ length: HULLS }, (_, i) => (
+                  <Ship key={i} sunk={i >= lives} />
+                ))}
+              </span>
             </span>
-          </span>
+          )}
           <span className="snd-left" aria-label={`${left} mines left`}>
             <Flag />
             <b>{left}</b>

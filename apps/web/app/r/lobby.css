@@ -78,6 +78,18 @@
     zoom: 0.8;
   }
 }
+/* Small older phones (320px) */
+@media (max-width: 349px) {
+  .lobby-bar:has(.lobby-bar__end) {
+    gap: 4px;
+  }
+  .lobby-bar:has(.lobby-bar__end) .lobby-bar__code {
+    zoom: 0.68;
+  }
+  .lobby-bar:has(.lobby-bar__end) .lobby-bar__actions {
+    gap: 2px;
+  }
+}
 @media (min-width: 768px) {
   .lobby-bar__actions .lobby-bar__end {
     display: inline-flex;

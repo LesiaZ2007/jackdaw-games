@@ -3,6 +3,13 @@ import { meta as avalon } from '@jackdaw/game-avalon/meta';
 import { meta as backgammon } from '@jackdaw/game-backgammon/meta';
 import { meta as chess } from '@jackdaw/game-chess/meta';
 import { meta as go } from '@jackdaw/game-go/meta';
+import { meta as mancala } from '@jackdaw/game-mancala/meta';
+import { meta as snakes } from '@jackdaw/game-snakes/meta';
+import { meta as stars } from '@jackdaw/game-stars/meta';
+import { meta as sudoku } from '@jackdaw/game-sudoku/meta';
+import { meta as dominoes } from '@jackdaw/game-dominoes/meta';
+import { meta as yacht } from '@jackdaw/game-yacht/meta';
+import { meta as ultimate } from '@jackdaw/game-ultimate/meta';
 import { meta as reversi } from '@jackdaw/game-reversi/meta';
 import { meta as fourrow } from '@jackdaw/game-fourrow/meta';
 import { meta as battleship } from '@jackdaw/game-battleship/meta';
@@ -142,6 +149,13 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   chess: ['', 'Checkmate'],
   go: ['', 'Surround and capture'],
   reversi: ['Plays like', 'Othello'],
+  mancala: ['', 'Sow, land, capture'],
+  snakes: ['', 'Climb high, mind the fall'],
+  stars: ['', 'Hop across the star'],
+  ultimate: ['', 'Nine boards in one'],
+  yacht: ['Plays like', 'Yahtzee'],
+  dominoes: ['', 'Match the ends'],
+  sudoku: ['', 'Race over the bridge'],
   fourrow: ['Plays like', 'Connect Four'],
   inkling: ['Plays like', 'Wordle'],
   kings: ['Plays like', 'LinkedIn’s Queens'],
@@ -199,6 +213,13 @@ const BOXES: [GameMeta, Field, string][] = [
   [chess, 'checky', 'aviary'],
   [go, 'fretty', 'stones'],
   [reversi, 'semee', 'eclipse'],
+  [mancala, 'semee', 'pits'],
+  [snakes, 'checky', 'ladder'],
+  [stars, 'lozengy', 'star'],
+  [ultimate, 'fretty', 'nine'],
+  [yacht, 'wavy', 'cutter'],
+  [dominoes, 'lozengy', 'domino'],
+  [sudoku, 'lozengy', 'digits'],
   [fourrow, 'paly', 'rack'],
   [battleship, 'fretty', 'ship'],
   [cambio, 'wavy', 'peek'],
@@ -261,6 +282,9 @@ export const SHELVES: Shelf[] = [
       'chess',
       'inkling',
       'reversi',
+      'mancala',
+      'dominoes',
+      'ultimate',
       'maze',
       'battleship',
       'zap',
@@ -299,6 +323,10 @@ export const SHELVES: Shelf[] = [
       'chess',
       'catan',
       'reversi',
+      'mancala',
+      'snakes',
+      'stars',
+      'ultimate',
       'risk',
       'go',
       'backgammon',
@@ -314,6 +342,8 @@ export const SHELVES: Shelf[] = [
     games: [
       'soundings',
       'keystone',
+      'sudoku',
+      'yacht',
       'peaks',
       'whereabouts',
       'inkling',

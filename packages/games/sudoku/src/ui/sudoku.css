@@ -1,0 +1,541 @@
+/*
+ * Sudoku: an Edo landscape print. The grid is ruled on smooth washi, printed clues are heavy and
+ * your own digits lighter over a short tick. The bridge above is the race.
+ */
+.sdkbr {
+  --sdk-ground: #dadfe0;
+  --sdk-text: #1f3349;
+  --sdk-paper: #eef0ec;
+  --sdk-clue: #1d3b57;
+  --sdk-mine: #3d6f92;
+  --sdk-red: #914332;
+  --sdk-tint: #c9d5da;
+  --sdk-near: #e0e6e5;
+  --sdk-on: #eef0ec;
+  --sdk-art: url('/games/sudoku/bridge.webp');
+  --ink: var(--sdk-text);
+  --ink-2: color-mix(in srgb, var(--sdk-text) 80%, var(--sdk-ground));
+  --rule: color-mix(in srgb, var(--sdk-text) 26%, transparent);
+  --danger: var(--sdk-red);
+  --sdk-num: var(--ff-shippori), var(--font-body), serif;
+  color: var(--sdk-text);
+  font-family: var(--font-body);
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .sdkbr {
+    --sdk-ground: #182633;
+    --sdk-text: #e0e7ea;
+    --sdk-paper: #253b50;
+    --sdk-clue: #eef4f6;
+    --sdk-mine: #9ccbe2;
+    --sdk-red: #f2a585;
+    --sdk-tint: #41627d;
+    --sdk-near: #2d475f;
+    --sdk-on: #182633;
+    --sdk-art: url('/games/sudoku/bridge-night.webp');
+  }
+}
+:root[data-theme='dark'] .sdkbr {
+  --sdk-ground: #182633;
+  --sdk-text: #e0e7ea;
+  --sdk-paper: #253b50;
+  --sdk-clue: #eef4f6;
+  --sdk-mine: #9ccbe2;
+  --sdk-red: #f2a585;
+  --sdk-tint: #41627d;
+  --sdk-near: #2d475f;
+  --sdk-on: #182633;
+  --sdk-art: url('/games/sudoku/bridge-night.webp');
+}
+
+.sdkbr--play,
+.sdkbr-watch {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--sdk-ground);
+}
+
+/* ── The bridge ─────────────────────────────────────────────────────── */
+.sdkbr-bridge {
+  position: relative;
+  flex: none;
+  width: 100%;
+  background: var(--sdk-ground) var(--sdk-art) 0 var(--slide) / 100% auto no-repeat;
+  border-bottom: 2px solid var(--sdk-clue);
+}
+.sdkbr-walker {
+  position: absolute;
+  translate: -50% -88%;
+  transition:
+    left 900ms var(--ease-out),
+    top 900ms var(--ease-out);
+}
+.sdkbr-walker.is-me {
+  scale: 1.18;
+  transform-origin: 50% 100%;
+}
+
+.sdkbr-head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px 4px;
+  font-size: 15px;
+}
+.sdkbr-head strong {
+  font: 700 19px/1.1 var(--sdk-num);
+}
+.sdkbr-head time {
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* ── The grid ───────────────────────────────────────────────────────── */
+.sdkbr-desk {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 8px max(6px, env(safe-area-inset-bottom));
+}
+.sdkbr-fit {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.sdkbr-grid {
+  --cell: calc(min(100cqw, 100cqh) / var(--n));
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+  background: var(--sdk-paper);
+  border: 2.5px solid var(--sdk-clue);
+}
+.sdkbr-sq {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--sdk-mine);
+  font: 500 calc(var(--cell) * 0.62) / 1 var(--sdk-num);
+  font-variant-numeric: lining-nums;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sdkbr-sq.is-top {
+  box-shadow: 0 -2px 0 var(--sdk-clue);
+}
+.sdkbr-sq.is-left {
+  box-shadow: -2px 0 0 var(--sdk-clue);
+}
+.sdkbr-sq.is-top.is-left {
+  box-shadow:
+    0 -2px 0 var(--sdk-clue),
+    -2px 0 0 var(--sdk-clue);
+}
+.sdkbr-sq b {
+  position: relative;
+  font-weight: inherit;
+  translate: 0 -3%;
+}
+.sdkbr-sq.is-clue {
+  color: var(--sdk-clue);
+  font-weight: 800;
+}
+/* the tick under a digit of your own */
+.sdkbr-sq:not(.is-clue) b::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -9%;
+  width: 0.5em;
+  height: max(1.5px, 0.05em);
+  translate: -50% 0;
+  background: currentColor;
+  opacity: 0.65;
+}
+.sdkbr-sq.is-near {
+  background: var(--sdk-near);
+}
+.sdkbr-sq.is-same {
+  background: var(--sdk-tint);
+}
+.sdkbr-sq.is-at {
+  background: var(--sdk-tint);
+  outline: 2.5px solid var(--sdk-clue);
+  outline-offset: -2.5px;
+  z-index: 2;
+}
+.sdkbr-sq.is-bad {
+  color: var(--sdk-red);
+}
+.sdkbr-sq.is-bad::before {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border: 1.5px solid currentColor;
+}
+.sdkbr-sq.is-hint b::after {
+  width: 0.36em;
+  height: 0.12em;
+}
+.sdkbr-sq:focus-visible {
+  outline: 3px solid var(--sdk-red);
+  outline-offset: -3px;
+  z-index: 3;
+}
+.sdkbr-notes {
+  position: absolute;
+  inset: 6%;
+}
+.sdkbr-notes i {
+  position: absolute;
+  left: calc(mod(var(--d), 3) * 33.3%);
+  top: calc(round(down, var(--d) / 3) * 33.3%);
+  width: 33.3%;
+  height: 33.3%;
+  display: grid;
+  place-items: center;
+  font: 700 max(9.5px, calc(var(--cell) * 0.27)) / 1 var(--font-body);
+  font-style: normal;
+  font-variant-numeric: lining-nums;
+  color: var(--ink-2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sdkbr--play .sdkbr-sq:not(.is-clue) b {
+    animation: sdkbr-press 170ms var(--ease-out);
+  }
+  @keyframes sdkbr-press {
+    from {
+      scale: 1.35;
+      opacity: 0.2;
+    }
+  }
+}
+
+/* ── Digits and tools ───────────────────────────────────────────────── */
+.sdkbr-tools {
+  flex: none;
+  display: grid;
+  gap: 6px;
+}
+.sdkbr-pad,
+.sdkbr-acts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+}
+.sdkbr-tools button {
+  appearance: none;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--sdk-clue);
+  border-radius: 0;
+  background: var(--sdk-paper);
+  color: var(--sdk-clue);
+  font: 700 15px/1 var(--font-body);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sdkbr-pad button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: 54px;
+}
+.sdkbr-pad b {
+  font: 700 25px/1 var(--sdk-num);
+}
+.sdkbr-pad small {
+  height: 12px;
+  font-size: 12px;
+  font-variant-numeric: lining-nums;
+  color: var(--ink-2);
+}
+.sdkbr-pad .is-spent b {
+  opacity: 0.35;
+}
+.sdkbr-tools button[aria-pressed='true'] {
+  background: var(--sdk-clue);
+  color: var(--sdk-on);
+}
+.sdkbr-tools button:disabled {
+  border-color: var(--rule);
+  color: var(--ink-2);
+  cursor: default;
+}
+.sdkbr-acts button:disabled {
+  opacity: 0.6;
+}
+.sdkbr-tools button:focus-visible {
+  outline: 3px solid var(--sdk-red);
+  outline-offset: 1px;
+}
+.sdkbr-say {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  color: var(--sdk-red);
+}
+.sdkbr-say:empty {
+  display: none;
+}
+.sdkbr-left {
+  font-size: 13px;
+  color: var(--ink-2);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+/* On a phone the bridge already shows the race. */
+.sdkbr-side {
+  display: none;
+}
+
+@container game (min-width: 720px) {
+  .sdkbr--play {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    column-gap: 24px;
+    padding: 16px 20px 16px 16px;
+  }
+  .sdkbr--play .sdkbr-bridge {
+    grid-area: 1 / 2;
+    border: 2px solid var(--sdk-clue);
+  }
+  .sdkbr--play .sdkbr-head {
+    grid-area: 2 / 2;
+    padding: 12px 2px;
+    font-size: 19px;
+  }
+  .sdkbr--play .sdkbr-head strong {
+    font-size: 26px;
+  }
+  .sdkbr--play .sdkbr-desk {
+    display: contents;
+  }
+  .sdkbr--play .sdkbr-fit {
+    grid-area: 1 / 1 / -1 / 1;
+  }
+  .sdkbr--play .sdkbr-tools {
+    grid-area: 3 / 2;
+  }
+  .sdkbr--play .sdkbr-pad {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .sdkbr--play .sdkbr-pad button {
+    height: clamp(46px, 8.5cqh, 66px);
+  }
+  .sdkbr--play .sdkbr-side {
+    display: block;
+    grid-area: 4 / 2;
+    min-height: 0;
+    margin-top: 12px;
+    overflow: hidden auto;
+    border-top: 2px solid var(--sdk-clue);
+  }
+}
+
+/* ── TV and watching ────────────────────────────────────────────────── */
+.sdkbr-sheets {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+}
+.sdkbr-sheets article {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.sdkbr-mini {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  aspect-ratio: 1;
+  background: var(--sdk-paper);
+  border: 2px solid var(--sdk-clue);
+}
+.sdkbr-mini i {
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  transition: background-color 500ms;
+}
+.sdkbr-mini i.is-top {
+  border-top: 2px solid var(--sdk-clue);
+}
+.sdkbr-mini i.is-left {
+  border-left: 2px solid var(--sdk-clue);
+}
+.sdkbr-mini .is-clue {
+  background: var(--sdk-tint);
+}
+.sdkbr-mini .is-in {
+  background: var(--sdk-mine);
+}
+.sdkbr-sheets footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+}
+.sdkbr-sheets footer > span:last-child {
+  min-width: 0;
+  display: grid;
+}
+.sdkbr-sheets b,
+.sdkbr-sheets small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sdkbr-sheets small {
+  color: var(--ink-2);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.sdkbr-tv {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--sdk-ground);
+}
+.sdkbr-tv__scene {
+  position: relative;
+  flex: none;
+}
+.sdkbr-tv__clock {
+  position: absolute;
+  top: calc(1.6 * var(--vh, 1vh));
+  left: 50%;
+  translate: -50% 0;
+  text-align: center;
+  font-size: calc(3 * var(--vh, 1vh));
+}
+.sdkbr-tv__clock time {
+  font: 700 calc(7 * var(--vh, 1vh)) / 1 var(--sdk-num);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.sdkbr-tv .sdkbr-sheets {
+  flex: 1;
+  min-height: 0;
+  gap: calc(2 * var(--vh, 1vh));
+  padding: calc(2.4 * var(--vh, 1vh)) calc(3 * var(--vh, 1vh)) calc(2 * var(--vh, 1vh));
+}
+.sdkbr-tv article {
+  gap: calc(1.4 * var(--vh, 1vh));
+  justify-content: center;
+}
+.sdkbr-tv .sdkbr-mini {
+  width: min(100%, calc(37 * var(--vh, 1vh)));
+}
+.sdkbr-tv .sdkbr-sheets b {
+  font-size: calc(3 * var(--vh, 1vh));
+  line-height: 1.15;
+}
+.sdkbr-tv .sdkbr-sheets small {
+  font-size: calc(2.5 * var(--vh, 1vh));
+}
+.sdkbr-watch .sdkbr-sheets {
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 14px;
+  padding: 14px;
+  overflow: auto;
+}
+.sdkbr-watch .sdkbr-mini {
+  width: min(100%, 260px);
+}
+.sdkbr-watch article {
+  gap: 6px;
+}
+
+/* ── Results ────────────────────────────────────────────────────────── */
+.sdkbr-solved {
+  list-style: none;
+  margin: 0;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 18px;
+  background: var(--sdk-ground);
+}
+.sdkbr-solved > li {
+  container-type: inline-size;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.sdkbr-solved h3 {
+  margin: 0;
+  font: 700 19px/1.1 var(--sdk-num);
+}
+.sdkbr-solved .sdkbr-grid {
+  --cell: calc(min(100cqw, 340px) / var(--n));
+  width: min(100cqw, 340px);
+  margin: 0 auto;
+}
+.sdkbr-solved .sdkbr-sq {
+  cursor: default;
+}
+.sdkbr-solved ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sdkbr-solved ul li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 2px;
+  border-bottom: 1px solid var(--rule);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.sdkbr-solved--tv {
+  height: 100%;
+  grid-template-columns: repeat(min(var(--many), 2), minmax(0, 1fr));
+  align-content: center;
+  padding: calc(2 * var(--vh, 1vh));
+}
+.sdkbr-solved--tv h3 {
+  font-size: calc(3 * var(--vh, 1vh));
+}
+.sdkbr-solved--tv .sdkbr-grid {
+  --cell: calc(min(100cqw, 40 * var(--vh, 1vh)) / var(--n));
+  width: min(100cqw, calc(40 * var(--vh, 1vh)));
+}
+.sdkbr-solved--tv ul li {
+  font-size: calc(2.5 * var(--vh, 1vh));
+}
+@media (prefers-reduced-motion: reduce) {
+  .sdkbr-walker,
+  .sdkbr-mini i {
+    transition: none;
+  }
+}

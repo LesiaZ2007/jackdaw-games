@@ -1,0 +1,605 @@
+/*
+ * Soundings: a printed sea chart. Buff land, two blues for the shallows, white for deep water, black
+ * soundings, and magenta for anything added by hand. In the dark it is the bridge at night. All the
+ * game's colors are in this block.
+ */
+.snd {
+  --snd-paper: #fbf8ee;
+  --snd-land: #ecd08c;
+  --snd-land-2: #c39a45;
+  --snd-shallow: #8cc6df;
+  --snd-shoal: #cfe8ef;
+  --snd-deep: #fbf8ee;
+  --snd-line: #3d87a8;
+  --snd-ink: #16222e;
+  --snd-mark: #b3146b;
+  --snd-green: #0d6650;
+  --snd-blue: #0f4c86;
+  --ink: var(--snd-ink);
+  --ink-2: #43525c;
+  --rule: #16222e33;
+  --type: var(--ff-jost, 'Jost'), 'Futura', var(--font-body);
+  color: var(--snd-ink);
+  font-family: var(--type);
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .snd {
+    --snd-paper: #0b141b;
+    --snd-land: #57491f;
+    --snd-land-2: #8b7638;
+    --snd-shallow: #17465c;
+    --snd-shoal: #112f40;
+    --snd-deep: #0b1c28;
+    --snd-line: #3a7f9c;
+    --snd-ink: #ece4cd;
+    --snd-mark: #ff7dbb;
+    --snd-green: #7fd6b4;
+    --snd-blue: #9bcdf2;
+    --ink-2: #a9b3b0;
+    --rule: #ece4cd33;
+  }
+}
+:root[data-theme='dark'] .snd {
+  --snd-paper: #0b141b;
+  --snd-land: #57491f;
+  --snd-land-2: #8b7638;
+  --snd-shallow: #17465c;
+  --snd-shoal: #112f40;
+  --snd-deep: #0b1c28;
+  --snd-line: #3a7f9c;
+  --snd-ink: #ece4cd;
+  --snd-mark: #ff7dbb;
+  --snd-green: #7fd6b4;
+  --snd-blue: #9bcdf2;
+  --ink-2: #a9b3b0;
+  --rule: #ece4cd33;
+}
+.snd--phone,
+.snd-tv,
+.snd-reveal {
+  background: var(--snd-paper);
+}
+
+/* ── The page ──────────────────────────────────────────────────────────── */
+.snd--phone {
+  container: snd / size;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.snd-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.snd-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  font: 600 18px/1.2 var(--type);
+  white-space: nowrap;
+}
+.snd-head time {
+  margin-left: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.snd .jr-call {
+  color: inherit;
+}
+.snd-hulls {
+  --ship: 34px;
+  display: inline-flex;
+  gap: 5px;
+}
+.snd-ship {
+  width: var(--ship);
+  height: auto;
+  aspect-ratio: 40 / 16;
+  fill: var(--snd-ink);
+  transition:
+    transform 700ms var(--ease-out),
+    opacity 700ms;
+}
+.snd-ship__deck {
+  fill: var(--snd-paper);
+}
+.snd-ship.is-sunk {
+  transform: rotate(-24deg) scale(0.8);
+  opacity: 0.22;
+}
+
+/* ── The sheet ─────────────────────────────────────────────────────────── */
+.snd-sheet {
+  container-type: size;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+/* The black and white scale around every chart, a bar to a square */
+.snd-frame {
+  --bar: 7px;
+  position: relative;
+  padding: var(--bar);
+  background:
+    repeating-linear-gradient(90deg, var(--snd-ink) 0 var(--c), transparent 0 calc(2 * var(--c)))
+      var(--bar) 0 / calc(100% - 2 * var(--bar)) var(--bar) no-repeat,
+    repeating-linear-gradient(90deg, var(--snd-ink) 0 var(--c), transparent 0 calc(2 * var(--c)))
+      var(--bar) 100% / calc(100% - 2 * var(--bar)) var(--bar) no-repeat,
+    repeating-linear-gradient(var(--snd-ink) 0 var(--c), transparent 0 calc(2 * var(--c))) 0
+      var(--bar) / var(--bar) calc(100% - 2 * var(--bar)) no-repeat,
+    repeating-linear-gradient(var(--snd-ink) 0 var(--c), transparent 0 calc(2 * var(--c))) 100%
+      var(--bar) / var(--bar) calc(100% - 2 * var(--bar)) no-repeat;
+  box-shadow: inset 0 0 0 1.5px var(--snd-ink);
+}
+.snd-sheet .snd-frame {
+  --c: min(calc((100cqw - 16px) / var(--w)), calc((100cqh - 14px) / var(--h)));
+}
+.snd-chart {
+  position: relative;
+  width: calc(var(--c) * var(--cols));
+  height: calc(var(--c) * var(--rows));
+  overflow: hidden;
+  background: var(--snd-deep);
+  outline: 1.5px solid var(--snd-ink);
+}
+.snd-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.snd-line,
+.snd-shoal,
+.snd-shallow {
+  fill: none;
+  stroke-linejoin: round;
+}
+.snd-line {
+  stroke: var(--snd-line);
+}
+.snd-shoal {
+  stroke: var(--snd-shoal);
+}
+.snd-shallow {
+  stroke: var(--snd-shallow);
+}
+.snd-land {
+  fill: var(--snd-land);
+  stroke: var(--snd-ink);
+  stroke-width: 0.045;
+}
+.snd-headland .snd-land {
+  stroke-width: 0.09;
+}
+.snd-rose {
+  fill: none;
+  stroke: var(--snd-mark);
+  stroke-width: 0.03;
+  opacity: 0.36;
+}
+.snd-rose path {
+  fill: var(--snd-mark);
+}
+.snd-wash {
+  fill: var(--snd-land);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: snd-ebb 420ms cubic-bezier(0.5, 0, 0.5, 1) both;
+}
+@keyframes snd-ebb {
+  to {
+    transform: scale(0);
+  }
+}
+
+/* ── Squares ───────────────────────────────────────────────────────────── */
+.snd-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr));
+  touch-action: manipulation;
+}
+.snd-cell {
+  appearance: none;
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+span.snd-cell {
+  cursor: default;
+}
+/* Uncharted: a small cross at the corners of the grid, as on a survey sheet */
+.snd-cell.is-land::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--c) * 0.41);
+  background:
+    linear-gradient(var(--snd-land-2) 0 0) center / 100% 1.5px no-repeat,
+    linear-gradient(var(--snd-land-2) 0 0) center / 1.5px 100% no-repeat;
+  transition: transform 160ms var(--ease-out);
+}
+.snd-cell.is-land:has(.snd-danger)::before {
+  content: none;
+}
+.snd-cell.is-waiting::before {
+  transform: scale(0);
+}
+.snd-cell:focus-visible {
+  outline: 3px solid var(--snd-mark);
+  outline-offset: -3px;
+  border-radius: 6px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .snd-cell.is-land:hover::before {
+    transform: scale(2.2);
+  }
+}
+.snd-num {
+  font: 700 calc(var(--c) * 0.56) / 1 var(--type);
+  animation: snd-in 240ms var(--ease-out) backwards;
+  animation-delay: calc(var(--wait, 0ms) + 200ms);
+}
+.snd-num.is-1 {
+  color: var(--snd-blue);
+}
+.snd-num.is-2 {
+  color: var(--snd-green);
+}
+.snd-num.is-3 {
+  color: var(--snd-mark);
+}
+@keyframes snd-in {
+  from {
+    opacity: 0;
+    transform: translateY(20%);
+  }
+}
+.snd-danger {
+  width: calc(var(--c) * 0.74);
+  height: calc(var(--c) * 0.74);
+  fill: none;
+  stroke: var(--snd-mark);
+  stroke-width: 2.6;
+}
+.snd-danger circle {
+  stroke-dasharray: 0.01 4.922;
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+.snd-cell .snd-danger {
+  animation: snd-ring 260ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+@keyframes snd-ring {
+  from {
+    transform: scale(1.7) rotate(40deg);
+    opacity: 0;
+  }
+}
+.snd-mine {
+  width: calc(var(--c) * 0.7);
+  height: calc(var(--c) * 0.7);
+  fill: var(--snd-ink);
+}
+.snd-cell .snd-mine {
+  animation: snd-in 300ms var(--ease-out) backwards;
+}
+.snd-cell.is-hit .snd-mine {
+  fill: var(--snd-mark);
+}
+/* Rings run out over the water from a mine that went off */
+.snd-cell.is-hit::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  width: calc(var(--c) * 1.1);
+  height: calc(var(--c) * 1.1);
+  border: calc(var(--c) * 0.12) solid var(--snd-mark);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: snd-blast 900ms var(--ease-out);
+}
+@keyframes snd-blast {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  to {
+    transform: scale(5);
+    opacity: 0;
+  }
+}
+
+/* ── Tools ─────────────────────────────────────────────────────────────── */
+.snd-tools {
+  --c: 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 10px 12px;
+  border: 1.5px solid var(--snd-ink);
+}
+.snd-tools button {
+  appearance: none;
+  min-height: 50px;
+  border: 0;
+  background: none;
+  color: var(--snd-ink);
+  font: 700 19px/1 var(--type);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.snd-tools button[aria-pressed='true'] {
+  background: var(--snd-ink);
+  color: var(--snd-paper);
+}
+.snd-tools button:last-child[aria-pressed='true'] {
+  background: var(--snd-mark);
+}
+.snd-tools button[aria-pressed='true'] .snd-danger {
+  stroke: currentColor;
+}
+.snd-tools.is-over {
+  visibility: hidden;
+}
+.snd-tools b {
+  min-width: 1.4em;
+  font-variant-numeric: tabular-nums;
+}
+.snd-tools button:focus-visible {
+  outline: 3px solid var(--snd-mark);
+  outline-offset: 2px;
+}
+.snd-side {
+  padding: 0 8px 6px;
+  max-height: 84px;
+  overflow: hidden auto;
+}
+.snd-pct {
+  --c: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.snd-pct > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* ── Everyone's channels ───────────────────────────────────────────────── */
+.snd-channels {
+  height: 100%;
+  display: grid;
+  grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr));
+  gap: 1.5px;
+  background: var(--snd-ink);
+  outline: 1.5px solid var(--snd-ink);
+}
+.snd-channel {
+  container-type: size;
+  position: relative;
+  overflow: hidden;
+  background: var(--snd-deep);
+}
+/* The shore starts just past the name and ends just short of the points */
+.snd-headland,
+.snd-channel > .snd-ship,
+.snd-course {
+  --x: calc(20cqw + 52cqw * var(--at));
+  position: absolute;
+  transition:
+    left 900ms var(--ease-out),
+    width 900ms var(--ease-out);
+}
+.snd-headland {
+  left: var(--x);
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.snd-channel > .snd-ship {
+  --ship: min(calc(9 * var(--u)), 46cqh);
+  left: calc(var(--x) - var(--ship) * 1.02);
+  bottom: 20%;
+}
+.snd-course {
+  left: 0;
+  bottom: calc(20% + min(calc(9 * var(--u)), 46cqh) * 0.2 - 2px);
+  width: calc(var(--x) - min(calc(9 * var(--u)), 46cqh) * 1.1);
+  border-top: 4px dotted var(--snd-mark);
+}
+.snd-channel header,
+.snd-channel footer {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: calc(1.4 * var(--u));
+  font: 600 calc(3 * var(--u)) / 1.1 var(--type);
+}
+.snd-channel header {
+  left: calc(2 * var(--u));
+  top: 10%;
+}
+.snd-channel header b {
+  font-size: calc(3.8 * var(--u));
+  font-weight: 700;
+}
+.snd-channel__who {
+  position: relative;
+  display: grid;
+}
+.snd-channel footer {
+  --ship: calc(4 * var(--u));
+  right: calc(2.4 * var(--u));
+  inset-block: 0;
+  gap: calc(2.4 * var(--u));
+}
+.snd-channel footer .snd-ship__deck {
+  fill: var(--snd-land);
+}
+.snd-channel strong {
+  min-width: 1.2em;
+  text-align: right;
+  font: 800 calc(7 * var(--u)) / 1 var(--type);
+}
+
+.snd-watch {
+  --u: 5px;
+}
+.snd-watch .snd-frame,
+.snd-tv .snd-frame {
+  --c: calc(8 * var(--u));
+  flex: 1;
+  min-height: 0;
+}
+.snd-watch .snd-channel footer > span:first-child {
+  display: none;
+}
+
+/* ── TV ────────────────────────────────────────────────────────────────── */
+.snd-tv {
+  --u: var(--vh, 1vh);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--u));
+  padding: calc(2.4 * var(--u)) calc(3 * var(--u)) calc(3 * var(--u));
+  overflow: hidden;
+}
+.snd-tv .snd-frame {
+  --bar: calc(1.2 * var(--u));
+}
+.snd-tv__head {
+  display: flex;
+  align-items: baseline;
+  gap: calc(4 * var(--u));
+  font: 700 calc(4 * var(--u)) / 1 var(--type);
+}
+.snd-tv__head b,
+.snd-tv__head time {
+  font-size: calc(8 * var(--u));
+  font-weight: 800;
+}
+.snd-tv__head time {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Results ───────────────────────────────────────────────────────────── */
+.snd-reveal {
+  --s: 1px;
+  margin: 0;
+  padding: calc(16 * var(--s));
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(22 * var(--s));
+}
+.snd-reveal--tv {
+  --s: calc(0.14 * var(--vh, 1vh));
+}
+.snd-reveal li {
+  display: grid;
+  gap: calc(10 * var(--s));
+  justify-items: center;
+}
+.snd-reveal .snd-frame {
+  --c: calc(26 * var(--s));
+  --bar: calc(5 * var(--s));
+}
+.snd-reveal .snd-num {
+  animation: none;
+}
+.snd-reveal__who {
+  max-width: calc(260 * var(--s));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(6 * var(--s)) calc(14 * var(--s));
+  font: 700 calc(16 * var(--s)) var(--type);
+}
+.snd-reveal__who > span {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(5 * var(--s));
+}
+
+@container snd (min-width: 760px) and (orientation: landscape) {
+  .snd-main {
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(260px, 330px);
+    gap: 0 28px;
+    padding: 6px 24px 14px;
+  }
+  .snd-main.is-solo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .snd-main > * {
+    grid-column: 1;
+  }
+  .snd-head {
+    padding-inline: 0;
+    font-size: 21px;
+  }
+  .snd-tools {
+    width: min(420px, 100%);
+    margin: 14px auto 0;
+  }
+  .snd-side {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    align-self: center;
+    max-height: 100%;
+    padding: 0;
+  }
+  .snd-side .jr-lanes {
+    --lane: 58px;
+  }
+}
+@container snd (max-height: 600px) {
+  .snd-side {
+    max-height: 41px;
+  }
+  .snd-tools {
+    margin-block: 6px;
+  }
+  .snd-tools button {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snd *,
+  .snd *::before,
+  .snd *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}

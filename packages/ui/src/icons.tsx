@@ -237,6 +237,14 @@ export const GLYPHS: Record<string, ReactNode> = {
       <path d="M20 36l8-20 8 20M23 29h10" />
     </g>
   ),
+  /** The chart's mark for danger, off a coast (Soundings). */
+  sounding: (
+    <g {...stroke(3.4)}>
+      <circle cx="39" cy="25" r="15" strokeDasharray="4.4 5" />
+      <path d="M32 25h14M39 18v14" />
+      <path d="M6 30c7 1 5 9 12 11s7 9 15 9 12 5 24 5" />
+    </g>
+  ),
   /** A crow on a wire (Scarecrow). */
   crow: (
     <g {...stroke(3.4)}>

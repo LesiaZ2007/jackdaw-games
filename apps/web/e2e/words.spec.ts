@@ -86,3 +86,23 @@ test('Four of a Kind picks, shuffles and counts a wrong four', async ({ page }) 
     page.locator('.fok-block.is-found').first().or(page.getByLabel('3 of 4 mistakes left')),
   ).toBeVisible();
 });
+
+test('Soundings opens water, marks a square and never opens a marked one', async ({ page }) => {
+  await open(page, 'Soundings');
+  const covered = page.getByRole('button', { name: /: covered$/ });
+  await expect(covered.first()).toBeVisible();
+  await fits(page, '.snd-cell, .snd-tools button', SIZES);
+  const before = await covered.count();
+  const square = page.locator('.snd-cell.is-land').first();
+  const cell = page.locator(`[data-cell="${await square.getAttribute('data-cell')}"]`);
+  await page.getByRole('button', { name: /^Mark/ }).click();
+  await cell.click();
+  await expect(cell).toHaveAccessibleName(/: marked$/);
+  await page.getByRole('button', { name: 'Open', exact: true }).click();
+  await cell.click();
+  await expect(cell).toHaveAccessibleName(/: covered$/);
+  await cell.click();
+  // Water or a mine: either way it's no longer covered.
+  await expect(cell).not.toHaveAccessibleName(/: (covered|marked)$/);
+  expect(await covered.count()).toBeLessThan(before);
+});

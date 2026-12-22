@@ -1,6 +1,10 @@
 import type { GameCategory, GameMeta } from '@jackdaw/engine';
 import { meta as avalon } from '@jackdaw/game-avalon/meta';
 import { meta as backgammon } from '@jackdaw/game-backgammon/meta';
+import { meta as chess } from '@jackdaw/game-chess/meta';
+import { meta as go } from '@jackdaw/game-go/meta';
+import { meta as reversi } from '@jackdaw/game-reversi/meta';
+import { meta as fourrow } from '@jackdaw/game-fourrow/meta';
 import { meta as battleship } from '@jackdaw/game-battleship/meta';
 import { meta as cambio } from '@jackdaw/game-cambio/meta';
 import { meta as catan } from '@jackdaw/game-catan/meta';
@@ -131,6 +135,10 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   fictionary: ['', 'Bluff your friends'],
   fours: ['Plays like', 'Connections'],
   hearts: ['', 'Shoot the moon'],
+  chess: ['', 'Checkmate'],
+  go: ['', 'Surround and capture'],
+  reversi: ['Plays like', 'Othello'],
+  fourrow: ['Plays like', 'Connect Four'],
   inkling: ['Plays like', 'Wordle'],
   kings: ['Plays like', 'LinkedIn’s Queens'],
   mafia: ['Includes', 'Werewolf'],
@@ -174,6 +182,10 @@ export interface BoxEntry {
 const BOXES: [GameMeta, Field, string][] = [
   [avalon, 'wavy', 'avalon'],
   [backgammon, 'paly', 'tables'],
+  [chess, 'checky', 'aviary'],
+  [go, 'fretty', 'stones'],
+  [reversi, 'semee', 'eclipse'],
+  [fourrow, 'paly', 'rack'],
   [battleship, 'fretty', 'ship'],
   [cambio, 'wavy', 'peek'],
   [catan, 'semee', 'hexes'],
@@ -228,7 +240,9 @@ export const SHELVES: Shelf[] = [
     title: 'Two can play',
     games: [
       'wordhoard',
+      'chess',
       'inkling',
+      'reversi',
       'maze',
       'battleship',
       'zap',
@@ -236,6 +250,8 @@ export const SHELVES: Shelf[] = [
       'backgammon',
       'cambio',
       'eights',
+      'fourrow',
+      'go',
     ],
   },
   {
@@ -260,7 +276,18 @@ export const SHELVES: Shelf[] = [
   {
     id: 'boards',
     title: 'Board games',
-    games: ['catan', 'risk', 'backgammon', 'monopoly', 'wordhoard', 'battleship'],
+    games: [
+      'chess',
+      'catan',
+      'reversi',
+      'risk',
+      'go',
+      'backgammon',
+      'fourrow',
+      'monopoly',
+      'wordhoard',
+      'battleship',
+    ],
   },
   {
     id: 'quick',

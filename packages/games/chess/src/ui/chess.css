@@ -1,0 +1,143 @@
+/*
+ * Chess: a tiled floor. The squares run past the board to every edge of the screen, and taken
+ * pieces stand on them. All the game's colors are in this block.
+ */
+.rookery {
+  --lettering: var(--ff-fell, 'IM Fell Double Pica'), Georgia, serif;
+  --bone: #fff4dc;
+  --ebony: #1d1413;
+  --face: #f0dfc0;
+  --tile: #b8452c;
+  --floor: #6e2419;
+  --floor-tile: #64201a;
+  --ground: var(--floor);
+  --type: #fff0d6;
+  --button: #fff0d6;
+  --button-ink: #64201a;
+  --mark: #ffc53a;
+  --rim: #5a1d15;
+}
+.rookery[data-look='dark'] {
+  --bone: #efdfc0;
+  --face: #cdb893;
+  --tile: #8c301f;
+  --floor: #2f110e;
+  --floor-tile: #280e0c;
+  --type: #f0dcbc;
+  --button: #f0dcbc;
+  --button-ink: #2f110e;
+}
+.rookery .jdduel-grid {
+  box-shadow: 0 0 0 max(2px, 0.5cqw) var(--ebony);
+}
+/* The floor: sixteen squares more on every side, in step with the board. */
+.rookery .jdduel-grid::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -200cqw;
+  background: conic-gradient(
+      var(--floor) 25%,
+      var(--floor-tile) 0 50%,
+      var(--floor) 0 75%,
+      var(--floor-tile) 0
+    )
+    0 0 / 25cqw 25cqw;
+}
+.rookery .jdduel-grid::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: conic-gradient(var(--tile) 25%, var(--face) 0 50%, var(--tile) 0 75%, var(--face) 0) 0
+    0 / 25% 25%;
+}
+.rookery :is(.jdduel-piece, .jdduel-hand) svg {
+  width: 88%;
+  height: 88%;
+}
+.rookery .jdduel-tools svg {
+  height: 38px;
+  display: block;
+  margin: auto;
+}
+.rookery .jdduel-cell[data-trace]::after {
+  z-index: 0;
+  inset: 0;
+  border: 0;
+  background: var(--mark);
+  opacity: 0.55;
+}
+.rookery .jdduel-cell[data-trace] .jdduel-piece {
+  z-index: 1;
+}
+.rookery .jdduel-cell[data-focus='true']::after {
+  z-index: 0;
+  inset: 0;
+  border: 0;
+  opacity: 1;
+  background: var(--mark);
+}
+.rookery .jdduel-cell[data-focus='true'] .jdduel-piece {
+  z-index: 1;
+}
+.rookery-dot {
+  position: absolute;
+  background: var(--mark);
+  border: max(1px, 0.3cqw) solid var(--ebony);
+  width: 30%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.rookery-check {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font: 800 4cqw/1 var(--lettering);
+  color: var(--ebony);
+  background: var(--mark);
+  padding: 0.1em 0.35em;
+}
+.rookery-tray {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  overflow: hidden;
+}
+.rookery-tray svg {
+  flex: 0 1 26px;
+  min-width: 9px;
+  height: 30px;
+  overflow: visible;
+}
+.rookery-book {
+  display: none;
+}
+@container duel (min-aspect-ratio: 1.1) {
+  .rookery .jdduel-latest {
+    display: none;
+  }
+  .rookery .jdduel-mark {
+    width: 4em;
+    height: 4em;
+  }
+  .rookery-tray {
+    flex: 1 0 100%;
+    height: 3.2em;
+  }
+  .rookery-tray svg {
+    flex-basis: 2.9em;
+    height: 3.2em;
+  }
+  .rookery-book {
+    display: block;
+    max-height: 22cqh;
+    overflow: auto;
+    scrollbar-width: none;
+    font: 700 1.1em/1.5 var(--font-body);
+  }
+  .rookery-book div {
+    display: grid;
+    grid-template-columns: 2.4em 1fr 1fr;
+  }
+}

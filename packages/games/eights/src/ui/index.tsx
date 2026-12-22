@@ -151,6 +151,17 @@ export const eightsUi: GameUi = {
   about: {
     description:
       'Shed your hand by matching rank or suit. An eight changes the suit for the next player.',
+    pictures: [
+      {
+        src: '/games/eights/phone.webp',
+        alt: 'Crazy Eights on a phone: the deck and the card to match over a desert railway, a carriage for each player, and your hand below.',
+      },
+      {
+        src: '/games/eights/desktop.webp',
+        alt: 'Crazy Eights on a laptop: the deck and the card to match over a desert railway, a carriage for each player, and your hand below.',
+        desktop: true,
+      },
+    ],
     steps: [
       'Deal seven each for two players or five each for more. Match the top card or play an eight and call a suit.',
       'With no match, draw as the table agreed. Play if possible. Stack twos if enabled or take the debt and lose your turn.',

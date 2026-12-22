@@ -1,6 +1,10 @@
 import type { GameMeta } from '@jackdaw/engine';
 import { avalonUi } from '@jackdaw/game-avalon/ui';
 import { backgammonUi } from '@jackdaw/game-backgammon/ui';
+import { chessUi } from '@jackdaw/game-chess/ui';
+import { goUi } from '@jackdaw/game-go/ui';
+import { reversiUi } from '@jackdaw/game-reversi/ui';
+import { fourrowUi } from '@jackdaw/game-fourrow/ui';
 import { battleshipUi } from '@jackdaw/game-battleship/ui';
 import { monopolyUi } from '@jackdaw/game-monopoly/ui';
 import { catanUi } from '@jackdaw/game-catan/ui';
@@ -53,6 +57,10 @@ export interface CatalogEntry {
 export const gameUis: Record<string, GameUi> = {
   avalon: avalonUi,
   backgammon: backgammonUi,
+  chess: chessUi,
+  go: goUi,
+  reversi: reversiUi,
+  fourrow: fourrowUi,
   battleship: battleshipUi,
   monopoly: monopolyUi,
   catan: catanUi,

@@ -1,0 +1,336 @@
+/*
+ * The table every duel shares: the board as large as it can be, and the two sides beside it or
+ * above and below. The scene around it belongs to each game's own stylesheet, which sets --ground,
+ * --type, --lettering, --button and --button-ink.
+ */
+.jdduel {
+  container: duel / size;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  width: 100%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--type);
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+.jdduel * {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.jdduel p {
+  margin: 0;
+}
+.jdduel-table {
+  --edge: 14px;
+  height: 100%;
+  display: grid;
+  grid-template:
+    'far' auto
+    'board' minmax(0, calc(100cqw / var(--shape)))
+    'near' auto
+    'mid' auto / minmax(0, 1fr);
+  align-content: space-evenly;
+  font: 700 17px/1.15 var(--font-body);
+}
+.jdduel-stage {
+  grid-area: board;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  min-width: 0;
+}
+.jdduel-frame {
+  width: min(100cqw, calc(100cqh * var(--cols) / var(--rows)));
+  aspect-ratio: var(--cols) / var(--rows);
+  container-type: size;
+  position: relative;
+}
+/* The lines and squares fill the frame. Each game draws its own ground. */
+.jdduel-grid {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  touch-action: none;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: repeat(var(--rows), 1fr);
+}
+.jdduel-grid > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.jdduel-cell {
+  border: 0;
+  color: inherit;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+  padding: 0;
+  appearance: none;
+  outline-offset: -3px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.jdduel-cell:focus-visible {
+  outline: 3px solid var(--mark);
+  z-index: 5;
+}
+.jdduel-piece,
+.jdduel-hand {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: transform 0.16s ease;
+}
+.jdduel-cell:active .jdduel-piece {
+  transform: scale(0.94);
+}
+.jdduel-hand {
+  z-index: 9;
+  width: calc(100% / var(--cols));
+  height: calc(100% / var(--rows));
+  transition: none;
+  filter: drop-shadow(0 0.2em 0.1em var(--shadow));
+}
+.jdduel-cell[data-lift='true'] .jdduel-piece {
+  opacity: 0.25;
+}
+.jdduel-cell[data-trace]::after,
+.jdduel-cell[data-focus='true']::after {
+  z-index: 3;
+  content: '';
+  position: absolute;
+  inset: 3%;
+  border: max(2px, 0.36cqw) solid var(--mark);
+  pointer-events: none;
+}
+.jdduel-cell[data-trace='from']::after {
+  border-style: dashed;
+}
+.jdduel-cell[data-focus='true']::after {
+  inset: 0;
+  border-style: double;
+  border-width: max(4px, 0.6cqw);
+}
+.jdduel-travel {
+  animation: jdduel-move 0.3s cubic-bezier(0.18, 0.7, 0.2, 1);
+  z-index: 2;
+}
+@keyframes jdduel-move {
+  from {
+    transform: translate(var(--dx), var(--dy)) scale(1.05);
+  }
+}
+/* Coordinates sit inside the outer squares. */
+.jdduel-rank,
+.jdduel-file {
+  position: absolute;
+  color: var(--rim);
+  font: 700 max(9px, calc(20cqw / var(--cols))) / 1 var(--lettering);
+  pointer-events: none;
+}
+.jdduel-rank {
+  left: 5%;
+  top: 5%;
+}
+.jdduel-file {
+  right: 6%;
+  bottom: 4%;
+}
+.jdduel-lens {
+  position: absolute;
+  top: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+.jdduel-seat {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 6px var(--edge);
+}
+.jdduel-seat[data-place='far'] {
+  grid-area: far;
+}
+.jdduel-seat[data-place='near'] {
+  grid-area: near;
+}
+.jdduel-mark {
+  flex: none;
+  width: 2.1em;
+  height: 2.1em;
+  display: grid;
+  place-items: center;
+}
+.jdduel-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.jdduel-seat[data-turn='true'] .jdduel-mark {
+  animation: jdduel-ready 0.45s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+@keyframes jdduel-ready {
+  from {
+    transform: translateY(18%) scale(0.86);
+  }
+}
+.jdduel-who {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.jdduel-who b {
+  font: 800 1.3em/1.05 var(--lettering);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  justify-self: start;
+  max-width: 100%;
+  padding-bottom: 0.1em;
+  border-bottom: 0.16em solid transparent;
+}
+.jdduel-seat[data-turn='true'] .jdduel-who b {
+  border-color: currentColor;
+}
+.jdduel-who small {
+  font: 700 0.9em/1.2 var(--font-body);
+}
+.jdduel-score,
+.jdduel-clock b {
+  flex: none;
+  font: 800 2em/1 var(--lettering);
+  font-variant-numeric: tabular-nums;
+}
+.jdduel-mid {
+  grid-area: mid;
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  padding: 4px var(--edge) 10px;
+}
+.jdduel-note {
+  font: 800 1.35em/1.05 var(--lettering);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jdduel-latest {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.jdduel-tools {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 46px;
+}
+.jdduel-tools > span {
+  flex: 1.4;
+}
+.jdduel-tools button {
+  flex: 1;
+  min-width: 44px;
+  min-height: 46px;
+  padding: 0 0.3em;
+  font: 800 1em/1.05 var(--lettering);
+  color: var(--type);
+  background: none;
+  border: 2px solid currentColor;
+  border-radius: 0;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.jdduel-tools button:first-child:not(:only-child):enabled {
+  background: var(--button);
+  border-color: var(--button);
+  color: var(--button-ink);
+}
+.jdduel-tools button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.jdduel-tools button:active {
+  transform: translateY(2px);
+}
+.jdduel-tools button:focus-visible {
+  outline: 3px solid var(--mark);
+  outline-offset: 2px;
+}
+@container duel (max-height: 560px) and (max-aspect-ratio: 1.1) {
+  .jdduel-seat {
+    padding-block: 3px;
+  }
+  .jdduel-latest {
+    display: none;
+  }
+}
+/* Beside the board: a laptop, a tablet on its side, the TV. */
+@container duel (min-aspect-ratio: 1.1) {
+  .jdduel-table {
+    --edge: clamp(14px, 2.4cqw, 60px);
+    grid-template:
+      'board far' auto
+      'board mid' minmax(0, 1fr)
+      'board near' auto / min(calc(100cqh * var(--shape)), 66cqw) minmax(0, 1fr);
+    align-content: stretch;
+    font-size: clamp(15px, min(2.7cqh, 1.9cqw), 60px);
+  }
+  .jdduel-seat {
+    flex-wrap: wrap;
+    padding-block: var(--edge);
+  }
+  .jdduel-mid {
+    align-content: center;
+    gap: 0.5em;
+    padding-block: 0;
+  }
+  .jdduel-who b {
+    font-size: 1.5em;
+  }
+  .jdduel-note {
+    font-size: 1.9em;
+    white-space: normal;
+  }
+  .jdduel-latest {
+    font-size: 1.1em;
+    white-space: normal;
+  }
+  .jdduel-score,
+  .jdduel-clock b {
+    font-size: 2.4em;
+  }
+  .jdduel-tools {
+    flex-wrap: wrap;
+    max-width: 24em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jdduel *,
+  .jdduel *::before,
+  .jdduel *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

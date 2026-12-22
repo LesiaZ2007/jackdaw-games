@@ -56,6 +56,9 @@ importers:
       '@jackdaw/game-catan':
         specifier: workspace:*
         version: link:../../packages/games/catan
+      '@jackdaw/game-chess':
+        specifier: workspace:*
+        version: link:../../packages/games/chess
       '@jackdaw/game-codenames':
         specifier: workspace:*
         version: link:../../packages/games/codenames
@@ -74,9 +77,15 @@ importers:
       '@jackdaw/game-fictionary':
         specifier: workspace:*
         version: link:../../packages/games/fictionary
+      '@jackdaw/game-fourrow':
+        specifier: workspace:*
+        version: link:../../packages/games/fourrow
       '@jackdaw/game-fours':
         specifier: workspace:*
         version: link:../../packages/games/fours
+      '@jackdaw/game-go':
+        specifier: workspace:*
+        version: link:../../packages/games/go
       '@jackdaw/game-hearts':
         specifier: workspace:*
         version: link:../../packages/games/hearts
@@ -98,6 +107,9 @@ importers:
       '@jackdaw/game-poker':
         specifier: workspace:*
         version: link:../../packages/games/poker
+      '@jackdaw/game-reversi':
+        specifier: workspace:*
+        version: link:../../packages/games/reversi
       '@jackdaw/game-risk':
         specifier: workspace:*
         version: link:../../packages/games/risk
@@ -174,6 +186,25 @@ importers:
       wrangler:
         specifier: 4.167.0
         version: 4.167.0(@types/node@26.6.5)(vitest@5.0.4(@types/node@26.6.5)(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(yaml@2.9.1)))
+
+  packages/boards:
+    dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
 
   packages/cards:
     dependencies:
@@ -278,6 +309,28 @@ importers:
 
   packages/games/catan:
     dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
+  packages/games/chess:
+    dependencies:
+      '@jackdaw/boards':
+        specifier: workspace:*
+        version: link:../../boards
       '@jackdaw/engine':
         specifier: workspace:*
         version: link:../../engine
@@ -415,6 +468,28 @@ importers:
         specifier: 19.3.0
         version: 19.3.0
 
+  packages/games/fourrow:
+    dependencies:
+      '@jackdaw/boards':
+        specifier: workspace:*
+        version: link:../../boards
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
   packages/games/fours:
     dependencies:
       '@jackdaw/engine':
@@ -423,6 +498,28 @@ importers:
       '@jackdaw/race':
         specifier: workspace:*
         version: link:../../race
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
+  packages/games/go:
+    dependencies:
+      '@jackdaw/boards':
+        specifier: workspace:*
+        version: link:../../boards
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
       '@jackdaw/ui':
         specifier: workspace:*
         version: link:../../ui
@@ -562,6 +659,28 @@ importers:
 
   packages/games/poker:
     dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
+  packages/games/reversi:
+    dependencies:
+      '@jackdaw/boards':
+        specifier: workspace:*
+        version: link:../../boards
       '@jackdaw/engine':
         specifier: workspace:*
         version: link:../../engine

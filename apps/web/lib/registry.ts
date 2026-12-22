@@ -1,6 +1,10 @@
 import type { GameRegistry } from '@jackdaw/engine';
 import { avalon } from '@jackdaw/game-avalon';
 import { backgammon } from '@jackdaw/game-backgammon';
+import { chess } from '@jackdaw/game-chess';
+import { go } from '@jackdaw/game-go';
+import { reversi } from '@jackdaw/game-reversi';
+import { fourrow } from '@jackdaw/game-fourrow';
 import { battleship } from '@jackdaw/game-battleship';
 import { monopoly } from '@jackdaw/game-monopoly';
 import { catan } from '@jackdaw/game-catan';
@@ -36,6 +40,10 @@ import { scarecrow } from '@jackdaw/game-scarecrow';
 export const games: GameRegistry = {
   [avalon.meta.id]: avalon,
   [backgammon.meta.id]: backgammon,
+  [chess.meta.id]: chess,
+  [go.meta.id]: go,
+  [reversi.meta.id]: reversi,
+  [fourrow.meta.id]: fourrow,
   [battleship.meta.id]: battleship,
   [monopoly.meta.id]: monopoly,
   [catan.meta.id]: catan,

@@ -11,6 +11,17 @@ export const inklingUi: GameUi = {
   about: {
     description:
       'There is a hidden word, and you get six guesses. Every guess is printed back to you with the letters marked, so each one narrows it down. Play alone, or race the table through the same words.',
+    pictures: [
+      {
+        src: '/games/inkling/phone.webp',
+        alt: 'Inkling on a phone: guesses printed in wood type, red and blue where letters are right, with the keys below.',
+      },
+      {
+        src: '/games/inkling/desktop.webp',
+        alt: 'Inkling on a laptop: guesses printed in wood type, red and blue where letters are right, with the keys below.',
+        desktop: true,
+      },
+    ],
     steps: [
       'The host picks 4, 5 or 6 letters and how many words to play.',
       'Type a word and press Print.',

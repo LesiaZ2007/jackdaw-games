@@ -194,6 +194,17 @@ export const heartsUi: GameUi = {
   about: {
     description:
       'Keep your score low. Each heart costs one point and the queen of spades costs 13.',
+    pictures: [
+      {
+        src: '/games/hearts/phone.webp',
+        alt: 'Hearts on a phone: the trick lying on an old map of the moon, the players around it, and your hand below.',
+      },
+      {
+        src: '/games/hearts/desktop.webp',
+        alt: 'Hearts on a laptop: the trick lying on an old map of the moon, the players around it, and your hand below.',
+        desktop: true,
+      },
+    ],
     steps: [
       'Pass three cards left, right, across, then keep your hand on every fourth deal.',
       'Lead with the two of clubs. Follow suit if you can. Avoid points on the first trick if possible.',

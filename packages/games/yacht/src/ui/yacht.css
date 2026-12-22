@@ -153,6 +153,7 @@
   padding: 0 2px;
   border: 0;
   border-bottom: 3px solid transparent;
+  overflow: hidden;
   border-radius: 0;
   background: none;
   color: inherit;
@@ -166,6 +167,13 @@
 }
 .ychsl-crew .is-up {
   border-bottom-color: var(--yc-red);
+}
+
+/* Six or more: the score goes under the badge */
+.ychsl-crew:has(:nth-child(6)) button {
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
 }
 
 /* ── The log ────────────────────────────────────────────────────────── */

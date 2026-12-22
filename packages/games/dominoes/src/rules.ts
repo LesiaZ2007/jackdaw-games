@@ -184,6 +184,10 @@ const table = ({ hands, yard, ...s }: DominoState): DominoTable => ({
   counts: Object.fromEntries(s.ids.map((id) => [id, hands[id]!.length])),
 });
 
+/** Points made in a hand that hasn't been written down. */
+export const unlogged = (s: Pick<DominoState, 'log' | 'scores'>): boolean =>
+  s.scores.some((n, i) => n !== (s.log.at(-1)?.scores[i] ?? 0));
+
 function result(s: DominoState): GameResult | null {
   if (!s.log.length && !s.fives.length) return null;
   const top = Math.max(...s.scores);
@@ -234,7 +238,12 @@ function result(s: DominoState): GameResult | null {
   const race = raceStory({
     series: s.ids.map((playerId) => ({
       playerId,
-      points: [0, ...s.log.map((h) => h.scores[sideOf(s, playerId)]!)],
+      points: [
+        0,
+        ...s.log.map((h) => h.scores[sideOf(s, playerId)]!),
+        // A count can win the game with the hand still going.
+        ...(unlogged(s) ? [s.scores[sideOf(s, playerId)]!] : []),
+      ],
     })),
     winners,
     step: 'hand',

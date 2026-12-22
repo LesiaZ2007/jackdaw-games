@@ -106,7 +106,7 @@ export function bestKeep(card: Card, dice: number[], left: number): number[] | n
 
 /** What a beginner keeps: the most of a kind, or a run that's nearly there. */
 function plainKeep(card: Card, dice: number[], rng: Rng): number[] | null {
-  if (bestBox(card, dice).gain > 2) return null;
+  if (bestBox(card, dice).gain > 2 || new Set(dice).size === 1) return null;
   const faces = [...new Set(dice)].sort();
   const straight = card.small === undefined || card.large === undefined;
   if (straight && faces.length === 4 && rng.next() < 0.5) return faces;

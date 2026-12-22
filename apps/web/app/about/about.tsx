@@ -99,8 +99,8 @@ export function About() {
             (Poker); and John Speed’s world map of 1626 (Risk). All are in the public domain.
           </li>
           <li>
-            <b>Player tokens:</b> fifteen animals drawn for Jackdaw. Each has its own crest in
-            Avalon.
+            <b>Player tokens:</b> twenty animals drawn for Jackdaw, five of them birds. Each has a
+            crest in Avalon.
           </li>
         </ul>
       </section>

@@ -19,7 +19,7 @@ function YachtMoment({
   me?: string;
   tv?: boolean;
 }) {
-  const yachts = v.log.filter((e) => e.points >= 50 && e.box === 'yacht');
+  const yachts = v.log.filter((e) => new Set(e.dice).size === 1);
   const [fresh, dismiss] = useMoment(yachts.length);
   const e = fresh ? yachts[fresh - 1] : undefined;
   if (!e) return null;

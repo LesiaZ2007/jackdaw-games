@@ -1,6 +1,6 @@
 import { createRng, GameError, type BotLevel } from '@jackdaw/engine';
 import { describe, expect, it } from 'vitest';
-import { bestKeep } from './bot';
+import { bestKeep, decide } from './bot';
 import { over, total, yacht, type YachtOptions, type YachtState } from './rules';
 import { BOXES, openBoxes, totalOf, UPPER, worth, type Card } from './score';
 
@@ -162,4 +162,9 @@ it('ends early on the score so far', () => {
   const s = score(withDice(start(2), 'a', [6, 6, 6, 1, 1]), 'a', 'sixes');
   expect(yacht.partialResult!(s)!.winners).toEqual(['a']);
   expect(UPPER).toHaveLength(6);
+});
+
+it('a beginner never holds all five to roll again', () => {
+  const card: Card = { ones: 3, three: 0, four: 0, house: 0, yacht: 0, chance: 12 };
+  expect(decide(card, [1, 1, 1, 1, 1], 2, 'easy', createRng(1))).toHaveProperty('box');
 });

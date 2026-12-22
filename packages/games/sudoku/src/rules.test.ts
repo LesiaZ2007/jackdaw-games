@@ -146,3 +146,11 @@ it('bots cross on their own, the better ones sooner', () => {
   expect(hard).toBeLessThan(time('easy'));
   expect(hard).toBeGreaterThan(60_000);
 });
+
+it('a hint on a solved grid is refused, not a crash', () => {
+  const s = start(['a'], {}, 7);
+  const grid = s.puzzles[0]!.answer;
+  expect(() =>
+    sudoku.applyAction(s, 'a', { type: 'hint', board: 0, grid }, createRng(1), 1000),
+  ).toThrow('Every square is right.');
+});

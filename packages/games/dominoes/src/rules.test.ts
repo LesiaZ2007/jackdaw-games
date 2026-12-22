@@ -250,3 +250,11 @@ describe('whole games', () => {
     expect(won).toBeGreaterThan(36);
   });
 });
+
+it('a game won on a count mid-hand shows those points in the chart', () => {
+  const { s, res } = Array.from({ length: 40 }, (_, seed) =>
+    simulate(2, { rules: 'fives' }, ['hard', 'hard'], seed + 1),
+  ).find(({ s }) => (s.log.at(-1)?.scores ?? []).join() !== s.scores.join())!;
+  const line = res.story!.charts![0]!.series.find((x) => x.playerId === res.winners[0])!;
+  expect(line.points.at(-1)).toBe(Math.max(...s.scores));
+});

@@ -1,0 +1,691 @@
+/*
+ * Pyramid: Egyptian New Kingdom faience tiles and carved limestone (~1300 BC).
+ * Glazed turquoise and lapis inlay, lotus tile backs, NO gold, NO cartoon Egypt.
+ * Unique prefix: pyrmd-.
+ */
+.pyrmd {
+  --py-surround: #c4c3b9;
+  --py-surface: #d6d4ca;
+  --py-text: #1f2730;
+  --py-text-2: #434d58;
+  --py-faience: #2a6e78;
+  --py-faience-hi: #398691;
+  --py-faience-on: #eef2f0;
+  --py-lapis: #213a5e;
+  --py-held: #b6bcb8;
+  --py-card: #ecebe4;
+  --py-card-ink: #222933;
+  --py-card-red: #8a3a33;
+  --py-rule: color-mix(in srgb, #1f2730 24%, transparent);
+  --py-relief-opacity: 0.42;
+  --py-relief-filter: saturate(0.75) contrast(0.95);
+  --py-relief-blend: multiply;
+
+  /* Shared component aliases */
+  --ink: var(--py-text);
+  --ink-2: var(--py-text-2);
+  --rule: var(--py-rule);
+
+  color: var(--py-text);
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .pyrmd {
+    --py-surround: #131d2c;
+    --py-surface: #1b293e;
+    --py-text: #dde2dc;
+    --py-text-2: #9eb0be;
+    --py-faience: #69b2bc;
+    --py-faience-hi: #8ac9d1;
+    --py-faience-on: #131d2c;
+    --py-lapis: #b8cedb;
+    --py-held: #384f68;
+    --py-card: #d9dcd4;
+    --py-card-ink: #1c2430;
+    --py-card-red: #8a3a33;
+    --py-rule: color-mix(in srgb, #dde2dc 22%, transparent);
+    --py-relief-opacity: 0.16;
+    --py-relief-filter: invert(0.85) hue-rotate(180deg) saturate(0.35);
+    --py-relief-blend: screen;
+  }
+}
+
+:root[data-theme='dark'] .pyrmd {
+  --py-surround: #131d2c;
+  --py-surface: #1b293e;
+  --py-text: #dde2dc;
+  --py-text-2: #9eb0be;
+  --py-faience: #69b2bc;
+  --py-faience-hi: #8ac9d1;
+  --py-faience-on: #131d2c;
+  --py-lapis: #b8cedb;
+  --py-held: #384f68;
+  --py-card: #d9dcd4;
+  --py-card-ink: #1c2430;
+  --py-card-red: #8a3a33;
+  --py-rule: color-mix(in srgb, #dde2dc 22%, transparent);
+  --py-relief-opacity: 0.16;
+  --py-relief-filter: invert(0.85) hue-rotate(180deg) saturate(0.35);
+  --py-relief-blend: screen;
+}
+
+.pyrmd--play,
+.pyrmd-watch {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--py-surround);
+}
+
+/* ── Main limestone field ───────────────────────────────────────────── */
+.pyrmd-main {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  container-type: size;
+  background: var(--py-surface);
+  isolation: isolate;
+  overflow: hidden;
+  border-bottom: 3px solid var(--py-faience);
+}
+.pyrmd-main::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('/games/pyramid/relief.webp') center / cover no-repeat;
+  opacity: var(--py-relief-opacity);
+  filter: var(--py-relief-filter);
+  mix-blend-mode: var(--py-relief-blend);
+  pointer-events: none;
+}
+/* Subtle faience lotus border strip along the top edge */
+.pyrmd-main::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: url('/games/pyramid/tile.webp') repeat-x center / 24px 24px;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.pyrmd-head {
+  grid-row: 1;
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 12px 2px;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.pyrmd-score {
+  font: 800 22px/1 var(--font-body);
+}
+.pyrmd-head__info {
+  color: var(--py-text-2);
+  font-weight: 600;
+}
+.pyrmd-time {
+  margin-left: auto;
+  font-weight: 600;
+}
+.pyrmd .jr-call {
+  color: inherit;
+}
+
+.pyrmd-status {
+  grid-row: 2;
+  position: relative;
+  z-index: 5;
+  margin: 2px 10px 0;
+  padding: 3px 8px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--py-text);
+  background: color-mix(in srgb, var(--py-surround) 88%, transparent);
+  border: 1px solid var(--py-rule);
+}
+.pyrmd-status.is-need {
+  border-color: var(--py-faience);
+  color: var(--py-faience);
+}
+.pyrmd-status.is-win {
+  background: var(--py-faience);
+  border-color: var(--py-faience);
+  color: var(--py-faience-on);
+}
+.pyrmd-status.is-over {
+  border-color: var(--py-card-red);
+  color: var(--py-card-red);
+}
+
+/* ── Pyramid cards layout ───────────────────────────────────────────── */
+.pyrmd-field {
+  grid-row: 3;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  --w: min(max(40px, calc((100cqw - 8px) / 7)), calc((100cqh - 14px) / 5.4), 76px);
+  --h: calc(var(--w) * 1.38);
+  --step: min(calc(var(--h) * 0.45), calc((100cqh - var(--h) - 10px) / 6));
+  --gap: 2px;
+}
+
+.pyrmd-card {
+  appearance: none;
+  position: absolute;
+  left: calc(50% + (var(--x) - 3) * var(--w) - (var(--w) - var(--gap)) / 2);
+  top: calc(6px + var(--row) * var(--step));
+  width: calc(var(--w) - var(--gap));
+  min-width: 40px;
+  height: var(--h);
+  padding: 0;
+  border: 1px solid var(--py-rule);
+  border-radius: 3px;
+  background: var(--py-held);
+  color: var(--py-card-ink);
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    transform 150ms ease-out,
+    opacity 180ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+.pyrmd-card.is-held .pyrmd-face {
+  opacity: 0.72;
+}
+.pyrmd-card.is-free {
+  background: var(--py-card);
+  border: 1.5px solid var(--py-card-ink);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--py-card-ink) 40%, transparent);
+  cursor: pointer;
+}
+.pyrmd-card.is-free .pyrmd-face {
+  opacity: 1;
+}
+.pyrmd-card.is-picked {
+  transform: translateY(-7px);
+  border: 2px solid var(--py-faience);
+  box-shadow:
+    0 0 0 1px var(--py-faience),
+    0 5px 0 var(--py-faience);
+}
+.pyrmd-card.is-match {
+  border: 2px solid var(--py-lapis);
+  box-shadow: 0 3px 0 var(--py-lapis);
+}
+.pyrmd-card.is-hint {
+  outline: 3px solid var(--py-faience-hi);
+  outline-offset: -1px;
+}
+.pyrmd-card.is-gone {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-14px) scale(0.88);
+}
+.pyrmd-card:focus-visible {
+  outline: 2.5px solid var(--py-faience);
+  outline-offset: 1px;
+}
+.pyrmd-card.is-no-0 {
+  animation: pyrmd-no-a 240ms;
+}
+.pyrmd-card.is-no-1 {
+  animation: pyrmd-no-b 240ms;
+}
+
+/* ── Plain card face (corner rank + one big suit) ───────────────────── */
+.pyrmd-face {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--py-card-ink);
+}
+.pyrmd-face.is-red {
+  color: var(--py-card-red);
+}
+.pyrmd-face b {
+  position: absolute;
+  left: 8%;
+  top: 4%;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font: 800 clamp(14px, calc(var(--w, 48px) * 0.32), 24px) / 1 var(--font-body);
+}
+.pyrmd-face small {
+  font-size: 0.72em;
+  line-height: 1;
+}
+.pyrmd-face__pip {
+  position: absolute;
+  right: 8%;
+  bottom: 7%;
+  width: 52%;
+  display: block;
+}
+.pyrmd-face__pip svg {
+  display: block;
+  width: 100%;
+}
+
+/* Faience lotus tile card back */
+.pyrmd-back {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background: url('/games/pyramid/tile.webp') center / cover no-repeat;
+  border: 2px solid var(--py-card);
+  box-shadow: inset 0 0 0 1px var(--py-faience);
+}
+
+/* ── Bottom dock: stock, waste, solo tools ──────────────────────────── */
+.pyrmd-dock {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px max(8px, env(safe-area-inset-bottom));
+  background: var(--py-surround);
+  border-top: 1px solid var(--py-rule);
+}
+.pyrmd-piles {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pyrmd-pile {
+  --w: 52px;
+  appearance: none;
+  position: relative;
+  width: 52px;
+  height: 72px;
+  padding: 0;
+  border: 1.5px solid var(--py-card-ink);
+  border-radius: 3px;
+  background: var(--py-card);
+  color: var(--py-text);
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    transform 140ms ease-out,
+    border-color 140ms ease;
+}
+.pyrmd-pile:not(:disabled) {
+  cursor: pointer;
+}
+.pyrmd-pile.is-picked {
+  transform: translateY(-6px);
+  border: 2px solid var(--py-faience);
+  box-shadow: 0 4px 0 var(--py-faience);
+}
+.pyrmd-pile.is-match {
+  border: 2px solid var(--py-lapis);
+  box-shadow: 0 3px 0 var(--py-lapis);
+}
+.pyrmd-pile.is-hint {
+  outline: 3px solid var(--py-faience-hi);
+  outline-offset: 1px;
+}
+.pyrmd-pile.is-recycle {
+  border-color: var(--py-faience);
+  color: var(--py-faience);
+}
+.pyrmd-empty {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--py-text-2);
+}
+.pyrmd-empty.is-turn {
+  color: var(--py-faience);
+}
+.pyrmd-pile__meta {
+  position: absolute;
+  left: 50%;
+  bottom: -16px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--py-text-2);
+}
+.pyrmd-pile__meta b {
+  color: var(--py-text);
+}
+.pyrmd-dock {
+  padding-bottom: max(22px, calc(16px + env(safe-area-inset-bottom)));
+}
+
+.pyrmd-tools {
+  display: flex;
+  gap: 6px;
+}
+.pyrmd-btn {
+  appearance: none;
+  height: 44px;
+  min-width: 68px;
+  padding: 0 12px;
+  border: 1.5px solid var(--py-lapis);
+  border-radius: 2px;
+  background: var(--py-surface);
+  color: var(--py-text);
+  font: 700 14px/1 var(--font-body);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pyrmd-btn:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.pyrmd-btn:focus-visible {
+  outline: 2.5px solid var(--py-faience);
+  outline-offset: 1px;
+}
+
+.pyrmd-side {
+  flex: none;
+  max-height: 22%;
+  overflow: hidden auto;
+  padding: 0 6px env(safe-area-inset-bottom);
+  background: var(--py-surface);
+  border-top: 1px solid var(--py-rule);
+}
+.pyrmd-left {
+  font-weight: 600;
+}
+
+/* ── Small phones (320x600) ─────────────────────────────────────────── */
+@media (max-height: 620px) {
+  .pyrmd-head {
+    padding: 7px 8px 1px;
+    font-size: 12px;
+  }
+  .pyrmd-score {
+    font-size: 18px;
+  }
+  .pyrmd-status {
+    margin: 1px 6px 0;
+    padding: 2px 6px;
+    font-size: 12px;
+  }
+  .pyrmd-pile {
+    --w: 46px;
+    width: 46px;
+    height: 62px;
+  }
+  .pyrmd-dock {
+    padding: 5px 8px max(18px, calc(14px + env(safe-area-inset-bottom)));
+  }
+  .pyrmd-btn {
+    height: 40px;
+    min-width: 60px;
+    padding: 0 10px;
+  }
+}
+
+/* ── Laptop / desktop (1440x900) ────────────────────────────────────── */
+@container game (min-width: 760px) {
+  .pyrmd-head {
+    padding: 12px 20px 4px;
+    font-size: 16px;
+  }
+  .pyrmd-score {
+    font-size: 28px;
+  }
+  .pyrmd-status {
+    justify-self: center;
+    min-width: 320px;
+    padding: 5px 14px;
+    font-size: 15px;
+  }
+  .pyrmd-dock {
+    justify-content: center;
+    gap: 28px;
+    padding: 10px 20px 28px;
+  }
+  .pyrmd-pile {
+    --w: 66px;
+    width: 66px;
+    height: 92px;
+  }
+  .pyrmd-pile__meta {
+    font-size: 13px;
+    bottom: -19px;
+  }
+  .pyrmd-btn {
+    height: 48px;
+    min-width: 96px;
+    font-size: 16px;
+  }
+}
+
+/* ── Mini pyramid (TV, Watch, Reveal) ───────────────────────────────── */
+.pyrmd-mini {
+  width: 86%;
+  height: 76%;
+  display: block;
+  margin: auto;
+}
+.pyrmd-mini rect {
+  fill: var(--py-held);
+  stroke: var(--py-rule);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.pyrmd-mini rect.is-free {
+  fill: var(--py-card);
+  stroke: var(--py-faience);
+  stroke-width: 1.5px;
+}
+.pyrmd-mini rect.is-gone {
+  opacity: 0.1;
+}
+
+/* ── TV & Watch ─────────────────────────────────────────────────────── */
+.pyrmd-tv {
+  --u: calc(min(var(--vh, 1vh) * 100, var(--vw, 1vw) * 56.25) / 100);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  background: var(--py-surround);
+}
+.pyrmd-views {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+  grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr));
+}
+.pyrmd-view {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid var(--py-rule);
+  background: var(--py-surface);
+}
+.pyrmd-view.is-won {
+  border-color: var(--py-faience);
+}
+.pyrmd-view__scene {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+}
+.pyrmd-view__badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 7px;
+  background: var(--py-surround);
+  border: 1px solid var(--py-rule);
+  font-size: calc(2.2 * var(--u));
+  font-weight: 700;
+}
+.pyrmd-view footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--py-surround);
+  border-top: 1px solid var(--py-rule);
+}
+.pyrmd-view__who {
+  position: relative;
+  flex: none;
+}
+.pyrmd-view__name {
+  flex: 1;
+  min-width: 0;
+}
+.pyrmd-view__name b,
+.pyrmd-view__name small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pyrmd-view strong {
+  font-size: 1.6em;
+  font-weight: 800;
+}
+.pyrmd-tv .pyrmd-view footer {
+  font-size: calc(2.4 * var(--u));
+}
+.pyrmd-tv__call {
+  position: absolute;
+  top: calc(2 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: calc(2.8 * var(--u));
+}
+.pyrmd-tv__call .jr-call {
+  margin: 0;
+  padding: 0.3em 0.8em;
+  background: var(--py-surround);
+  color: var(--py-text);
+  border: 1.5px solid var(--py-faience);
+}
+.pyrmd-watch .pyrmd-views {
+  grid-template: none;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-auto-rows: minmax(150px, 1fr);
+  overflow: hidden auto;
+}
+.pyrmd-watch .pyrmd-view__badge {
+  font-size: 12px;
+}
+
+/* ── Reveal ─────────────────────────────────────────────────────────── */
+.pyrmd-reveal {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.pyrmd-reveal h3 {
+  margin: 0 0 6px;
+  font: 800 20px/1 var(--font-body);
+}
+.pyrmd-reveal li > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 6px;
+}
+.pyrmd-reveal figure {
+  margin: 0;
+  border: 1px solid var(--py-rule);
+  background: var(--py-surface);
+}
+.pyrmd-reveal__scene {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+}
+.pyrmd-reveal__scene.is-won {
+  border-bottom: 2px solid var(--py-faience);
+}
+.pyrmd-reveal__count {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  padding: 2px 5px;
+  background: var(--py-surround);
+  border: 1px solid var(--py-rule);
+  font-size: 11px;
+  font-weight: 700;
+}
+.pyrmd-reveal figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  background: var(--py-surround);
+  border-top: 1px solid var(--py-rule);
+}
+.pyrmd-reveal figcaption b {
+  font: 800 20px/1 var(--font-body);
+}
+.pyrmd-reveal--tv li > div {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+}
+
+@keyframes pyrmd-no-a {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+@keyframes pyrmd-no-b {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pyrmd *,
+  .pyrmd *::before,
+  .pyrmd *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

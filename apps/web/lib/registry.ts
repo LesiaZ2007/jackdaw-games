@@ -45,6 +45,8 @@ import { soundings } from '@jackdaw/game-soundings';
 import { whereabouts } from '@jackdaw/game-whereabouts';
 import { keystone } from '@jackdaw/game-keystone';
 import { peaks } from '@jackdaw/game-peaks';
+import { gofish } from '@jackdaw/game-gofish';
+import { pyramid } from '@jackdaw/game-pyramid';
 
 /**
  * The one place games are registered. The room runtime runs these modules, and the catalog
@@ -98,4 +100,6 @@ export const games: GameRegistry = {
   [whereabouts.meta.id]: whereabouts,
   [keystone.meta.id]: keystone,
   [peaks.meta.id]: peaks,
+  [gofish.meta.id]: gofish,
+  [pyramid.meta.id]: pyramid,
 };

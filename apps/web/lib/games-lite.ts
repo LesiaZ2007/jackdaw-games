@@ -45,6 +45,8 @@ import { meta as soundings } from '@jackdaw/game-soundings/meta';
 import { meta as whereabouts } from '@jackdaw/game-whereabouts/meta';
 import { meta as keystone } from '@jackdaw/game-keystone/meta';
 import { meta as peaks } from '@jackdaw/game-peaks/meta';
+import { meta as gofish } from '@jackdaw/game-gofish/meta';
+import { meta as pyramid } from '@jackdaw/game-pyramid/meta';
 import type { Field, GameArt, Heraldic } from '@jackdaw/ui';
 
 /**
@@ -148,6 +150,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   fandango: ['Plays like', 'LinkedIn’s Tango'],
   fictionary: ['', 'Bluff your friends'],
   fours: ['Plays like', 'Connections'],
+  gofish: ['', 'Ask or go fish'],
   hearts: ['', 'Shoot the moon'],
   chess: ['', 'Checkmate'],
   go: ['', 'Surround and capture'],
@@ -170,6 +173,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   monopoly: ['', 'Buy up the town'],
   peaks: ['', 'Clear all three peaks'],
   poker: ['', 'Texas Hold’em'],
+  pyramid: ['', 'Pair to thirteen'],
   risk: ['', 'Take over the world'],
   rps: ['', 'Everyone at once'],
   'secret-hitler': ['', 'Pass laws, trust no one'],
@@ -260,6 +264,8 @@ const BOXES: [GameMeta, Field, string][] = [
   [whereabouts, 'semee', 'route'],
   [peaks, 'semee', 'summit'],
   [keystone, 'semee', 'arch'],
+  [gofish, 'wavy', 'gyotaku'],
+  [pyramid, 'lozengy', 'pyramid'],
 ];
 
 /** Every playable game's box, by kind and then by name: the order of the full catalog. */
@@ -303,6 +309,7 @@ export const SHELVES: Shelf[] = [
       'eights',
       'fourrow',
       'go',
+      'gofish',
     ],
   },
   {
@@ -329,6 +336,8 @@ export const SHELVES: Shelf[] = [
       'blackjack',
       'uno',
       'peaks',
+      'pyramid',
+      'gofish',
       'durak',
       'eights',
       'solitaire',
@@ -366,6 +375,7 @@ export const SHELVES: Shelf[] = [
       'pairs',
       'trapcat',
       'peaks',
+      'pyramid',
       'whereabouts',
       'inkling',
       'fours',

@@ -321,6 +321,23 @@ export const GLYPHS: Record<string, ReactNode> = {
       <circle cx="50" cy="14" r="5" />
     </g>
   ),
+  /** A fish printed in profile with a small seal square (Go Fish). */
+  gyotaku: (
+    <g {...stroke(3.2)}>
+      <path d="M8 32c8-12 24-16 36-8l12-10v36L44 40c-12 8-28 4-36-8z" />
+      <path d="M22 24c4 5 4 11 0 16M30 22c3 6 3 14 0 20" />
+      <circle cx="17" cy="30" r="2" fill="currentColor" stroke="none" />
+      <rect x="46" y="46" width="10" height="10" fill="currentColor" stroke="none" />
+    </g>
+  ),
+  /** A stepped limestone pyramid with a lotus line below (Pyramid). */
+  pyramid: (
+    <g {...stroke(3.2)}>
+      <path d="M32 8L6 52h52L32 8z" />
+      <path d="M21 26h22M14 39h36M32 8v44" />
+      <path d="M8 58h48" />
+    </g>
+  ),
   /** A stone arch with its keystone (Keystone). */
   arch: (
     <g {...stroke(3.4)}>

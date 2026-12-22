@@ -15,7 +15,7 @@ import {
   type LookStyle,
 } from './look';
 import { neon } from './neon';
-import { printed } from './printed';
+import { isDarkTheme, printed } from './printed';
 
 export type { Look };
 
@@ -88,7 +88,8 @@ function drawWalls(
   const T = o.tile;
   const w = layout.w * T;
   const h = layout.h * T;
-  const key = `${layout.id}|${layout.w}x${layout.h}|${st.id}|${T}|${o.dpr}|${flash ? 1 : 0}`;
+  const theme = st.id === 'Printed' && isDarkTheme() ? '|dark' : '';
+  const key = `${layout.id}|${layout.w}x${layout.h}|${st.id}${theme}|${T}|${o.dpr}|${flash ? 1 : 0}`;
   let layer = wallCache.layers.get(key);
   if (!layer) {
     const made = (o.makeLayer ?? defaultLayer)(Math.ceil(w * o.dpr), Math.ceil(h * o.dpr));

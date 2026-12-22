@@ -1013,3 +1013,280 @@ button.mz-row__btn:focus-visible {
     animation: none;
   }
 }
+
+/* ── Printed (default look): French formal garden parterre ─────────────────
+   Scoped strictly to the default Printed look so Neon, Classic and Cabinet
+   remain unchanged. Follows light and dark mode via data-theme-mode. */
+.mz[data-maze-look='Printed'] {
+  --mz-surround: #d5decf;
+  --mz-text: #24352c;
+  --mz-muted: #4b5f52;
+  --mz-surface: #e1e6d8;
+  --mz-curb: #cbd2c3;
+  --mz-card: #edf0e6;
+  --mz-mark: #254737;
+  --mz-accent: #873b2c;
+  --mz-rule: rgba(37, 71, 55, 0.28);
+  --mz-rule-strong: rgba(37, 71, 55, 0.6);
+  background: var(--mz-surround);
+  color: var(--mz-text);
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.mz[data-maze-look='Printed'][data-theme-mode='dark'] {
+  --mz-surround: #182a24;
+  --mz-text: #e0ebde;
+  --mz-muted: #a6baa7;
+  --mz-surface: #2b4239;
+  --mz-curb: #1e332b;
+  --mz-card: #20352d;
+  --mz-mark: #d3e1ba;
+  --mz-accent: #f1a085;
+  --mz-rule: rgba(211, 225, 186, 0.25);
+  --mz-rule-strong: rgba(211, 225, 186, 0.56);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .mz[data-maze-look='Printed']:not([data-theme-mode='light']) {
+    --mz-surround: #182a24;
+    --mz-text: #e0ebde;
+    --mz-muted: #a6baa7;
+    --mz-surface: #2b4239;
+    --mz-curb: #1e332b;
+    --mz-card: #20352d;
+    --mz-mark: #d3e1ba;
+    --mz-accent: #f1a085;
+    --mz-rule: rgba(211, 225, 186, 0.25);
+    --mz-rule-strong: rgba(211, 225, 186, 0.56);
+  }
+}
+
+.mz[data-maze-look='Printed'] .mz-chip,
+.mz[data-maze-look='Printed'] .mz-card {
+  background: var(--mz-card);
+  color: var(--mz-text);
+  border-color: var(--mz-rule-strong);
+  border-radius: 0;
+}
+.mz[data-maze-look='Printed'] .mz-card.is-you {
+  border-color: var(--mz-accent);
+  border-width: 2px;
+}
+.mz[data-maze-look='Printed'] .mz-card__name,
+.mz[data-maze-look='Printed'] .mz-chip {
+  color: var(--mz-muted);
+}
+.mz[data-maze-look='Printed'] .mz-card.is-you .mz-card__name,
+.mz[data-maze-look='Printed'] .mz-chip__time,
+.mz[data-maze-look='Printed'] .mz-card__score {
+  color: var(--mz-text);
+}
+.mz[data-maze-look='Printed'] .mz-card__score,
+.mz[data-maze-look='Printed'] .mz-mini__score {
+  font-family: var(--font-plaque);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.03em;
+}
+.mz[data-maze-look='Printed'] .mz-card__dot {
+  border-color: var(--mz-mark);
+}
+.mz[data-maze-look='Printed'] .mz-sound.jd-plaque {
+  border-radius: 0;
+  border-color: var(--mz-mark);
+  background: var(--mz-card);
+  color: var(--mz-text);
+  min-height: 44px;
+}
+.mz[data-maze-look='Printed'] .mz-sound.jd-plaque:focus-visible {
+  outline: 3px solid var(--mz-accent);
+  outline-offset: 2px;
+}
+
+/* Quiet stone curb frame around the maze with minimal corner parterre motifs. */
+.mz[data-maze-look='Printed'] .mz-screen {
+  background: var(--mz-curb);
+  border: 1.5px solid var(--mz-mark);
+  box-shadow: none;
+  padding: 2px;
+  box-sizing: border-box;
+}
+.mz[data-maze-look='Printed'] .mz-screen > .mz-canvas {
+  background: var(--mz-surface);
+}
+@media (max-width: 759px) {
+  .mz.mz-player[data-maze-look='Printed'] {
+    padding: 4px 4px 6px;
+    gap: 5px;
+  }
+}
+
+/* On wider screens and TV, show a quiet limestone curb with subtle corner parterre ticks. */
+@media (min-width: 760px) {
+  .mz[data-maze-look='Printed'] .mz-screen {
+    position: relative;
+    padding: 10px;
+    border: 2px solid var(--mz-mark);
+    background: var(--mz-curb);
+  }
+  .mz[data-maze-look='Printed'] .mz-screen::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 1px solid var(--mz-rule-strong);
+    pointer-events: none;
+  }
+  .mz[data-maze-look='Printed'] .mz-screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--mz-mark), var(--mz-mark)) 0 0 / 12px 12px no-repeat,
+      linear-gradient(var(--mz-mark), var(--mz-mark)) 100% 0 / 12px 12px no-repeat,
+      linear-gradient(var(--mz-mark), var(--mz-mark)) 0 100% / 12px 12px no-repeat,
+      linear-gradient(var(--mz-mark), var(--mz-mark)) 100% 100% / 12px 12px no-repeat;
+    opacity: 0.72;
+  }
+  .mz[data-maze-look='Printed'] .mz-screen > .mz-canvas {
+    position: relative;
+    z-index: 1;
+    outline: 1.5px solid var(--mz-mark);
+  }
+}
+
+.mz[data-maze-look='Printed'] .mz-tv .mz-mini__cap,
+.mz-tv[data-maze-look='Printed'] .mz-mini__cap {
+  font-size: 24px;
+  height: 34px;
+  color: var(--mz-text);
+}
+.mz-tv[data-maze-look='Printed'] .mz-mini__maze {
+  color: var(--mz-muted);
+  font-size: 24px;
+}
+.mz-tv[data-maze-look='Printed'] .mz-mini__score {
+  font-size: 28px;
+}
+.mz-tv[data-maze-look='Printed'] .mz-cards.is-tv .mz-card__name,
+.mz-tv[data-maze-look='Printed'] .mz-cards.is-tv .mz-chip {
+  font-size: 24px;
+}
+.mz-tv[data-maze-look='Printed'] .mz-cards.is-tv .mz-card__power {
+  font-size: 24px;
+}
+.mz-tv[data-maze-look='Printed'] .mz-cards.is-tv .mz-card__score {
+  font-size: 40px;
+}
+.mz-tv[data-maze-look='Printed'] .mz-cards.is-tv .mz-chip__time {
+  font-size: 36px;
+}
+.mz-tv[data-maze-look='Printed'] .mz-tvcount {
+  color: var(--mz-mark);
+}
+
+/* Panels (Start, Cleared, End, Results) framed as a garden plan key. */
+.mz[data-maze-look='Printed'] .mz-lid {
+  background: var(--mz-card);
+  color: var(--mz-text);
+  border: 2px solid var(--mz-mark);
+  outline: 1px solid var(--mz-rule-strong);
+  outline-offset: 4px;
+  border-radius: 0;
+}
+.mz[data-maze-look='Printed'] .mz-results {
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--mz-surround) 82%, transparent),
+      color-mix(in srgb, var(--mz-surround) 82%, transparent)
+    ),
+    url('/games/maze/parterre.webp') center / cover no-repeat;
+}
+.mz[data-maze-look='Printed'] .mz-lid__title {
+  font-family: var(--ff-fell), Georgia, serif;
+  font-weight: 400;
+  color: var(--mz-text);
+}
+.mz[data-maze-look='Printed'] .mz-kicker,
+.mz[data-maze-look='Printed'] .mz-lid__p,
+.mz[data-maze-look='Printed'] .mz-keys {
+  color: var(--mz-muted);
+}
+.mz[data-maze-look='Printed'] .mz-best {
+  color: var(--mz-accent);
+}
+.mz-scorepair {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 28px;
+  margin: 10px 0 4px;
+}
+.mz-scorepair__item {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.mz-scorepair__lbl {
+  font: 700 13px/1 var(--font-plaque);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mz-muted, var(--ink-2));
+}
+.mz-scorepair .mz-big {
+  margin: 0;
+}
+.mz-big--best {
+  font-size: 40px;
+  opacity: 0.85;
+}
+.mz[data-maze-look='Printed'] .mz-rank li {
+  border-bottom-color: var(--mz-rule);
+  color: var(--mz-text);
+}
+.mz[data-maze-look='Printed'] .mz-rank li:first-child .mz-rank__n::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 4px;
+  background: var(--mz-accent);
+  transform: rotate(45deg);
+  vertical-align: middle;
+}
+.mz[data-maze-look='Printed'] .mz-rank li.is-you {
+  color: var(--mz-accent);
+}
+.mz[data-maze-look='Printed'] .mz-btns .jd-plaque {
+  border-radius: 0;
+  min-height: 44px;
+}
+.mz[data-maze-look='Printed'] .mz-results .mz-stats {
+  color: var(--mz-text);
+}
+.mz[data-maze-look='Printed'] .mz-results .mz-stats thead th {
+  color: var(--mz-muted);
+  border-bottom-color: var(--mz-rule-strong);
+}
+
+/* Quiet stone curb surround on the Printed lobby preview only. */
+.mz-lobby[data-look='Printed'] .mz-lobby__screen,
+.mz-tvlobby[data-look='Printed'] .mz-tvlobby__stage {
+  border-color: #254737;
+  padding: 10px;
+  background: #cbd2c3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .mz-lobby[data-look='Printed'] .mz-lobby__screen,
+  :root:not([data-theme='light']) .mz-tvlobby[data-look='Printed'] .mz-tvlobby__stage {
+    border-color: #d3e1ba;
+    background-color: #1e332b;
+  }
+}
+:root[data-theme='dark'] .mz-lobby[data-look='Printed'] .mz-lobby__screen,
+:root[data-theme='dark'] .mz-tvlobby[data-look='Printed'] .mz-tvlobby__stage {
+  border-color: #d3e1ba;
+  background-color: #1e332b;
+}

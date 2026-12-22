@@ -4,7 +4,7 @@ test('the code chits on the home page take typing, and Join opens that lobby', a
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   // Click where the chits are drawn, as a person would (real hit-testing), then type.
-  const box = (await page.locator('.home-join .jd-chits').boundingBox())!;
+  const box = (await page.locator('.cab-join .jd-chits').boundingBox())!;
   await page.mouse.click(box.x + box.width * 0.3, box.y + box.height / 2);
   await page.keyboard.type('abcd');
   await expect(page.getByLabel('Lobby code')).toHaveValue('ABCD');
@@ -25,10 +25,13 @@ test('the token on the home page opens the crest and color picker and remembers 
   const saved = await page.evaluate(() => localStorage.getItem('jackdaw:avatar'));
   expect(JSON.parse(saved!)).toEqual({ crest: 'owl', tint: 'ochre' });
   await page.reload();
-  await page.getByRole('button', { name: 'Change your crest and color' }).click();
-  await expect(
-    page.getByRole('dialog', { name: 'Your token' }).getByRole('button', { name: 'Owl' }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  // A click before the page is ready does nothing, so try until the sheet is open.
+  await expect(async () => {
+    if (!(await sheet.isVisible()))
+      await page.getByRole('button', { name: 'Change your crest and color' }).click();
+    await expect(sheet).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect(sheet.getByRole('button', { name: 'Owl' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('Browse the games scrolls down to the shelves, which turn, search and fit a group', async ({

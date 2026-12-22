@@ -6,8 +6,8 @@ A beginner-friendly four-player simplified Hong Kong Mahjong game set on a schol
 
 ## Palette & Materials
 
-- **Light theme:** pale celadon silk brocade (`#c6d0c4` / `#d3dcd1`) with a quiet woven cloud pattern, framed in walnut fretwork (`#4a3728` / `#322419`).
-- **Dark theme:** near-black lacquer (`#0e1315` / `#151c1f`) with fine muted mother-of-pearl inlay of plum branches and stylized clouds, framed in ebony-walnut with a hairline pearl border (`#6d8489`).
+- **Light theme:** pale celadon silk brocade (`#c6d0c4` / `#d3dcd1`) with a quiet woven lattice-and-cloud pattern, framed in walnut fretwork (`#4a3728` / `#322419`).
+- **Dark theme:** near-black lacquer (`#0e1315` / `#151c1f`) with fine muted mother-of-pearl inlay in the same lattice, framed in ebony-walnut with a hairline pearl border (`#6d8489`).
 - **Tiles:** bone face (`#e8e5da` light / `#dad6c9` dark) with a jade-grey bamboo back edge showing below and to the right (`#4d6b5d` / `#354c41`).
 - **Accents:** muted vermilion seal (`#8e3b2e`) reserved for the Win button, active turn mark, and newest raised discard; muted jade (`#2f5e4f`) for coach suggestions and worthwhile claims.
 - No gradients, no glows, no pill buttons, no italics.
@@ -64,7 +64,7 @@ The public `TableView` and `waitingOn()` never expose:
 - other players' hands
 - the wall tile order (only remaining count and front/tail draw counts)
 - concealed kongs' tile kinds or ids (only owner sees them in `myMelds` until the hand ends)
-- who is eligible to claim a discard or who has already answered during a claim window (`waitingOn` returns all three non-discarder seats for the whole window; `seq` does not bump until the window resolves)
+- who is eligible to claim a discard or who has already answered during a claim window (`waitingOn` names nobody while a discard can be claimed, so phones that can't claim don't sound an alert; `seq` does not bump until the window resolves)
 
 When nobody at all can claim a discard, the claim window is skipped immediately.
 
@@ -74,13 +74,19 @@ Pure functions in `src/coach.ts`:
 
 - `shanten`, `usefulTiles`, `analyzeDiscards`, `explainDiscard`, `suggestDiscardTile`
 - `evaluateClaim` (plain description + worth-it judgment)
-- `groupHandForDisplay` (Sets / Almost / Loose)
+- `groupHandForDisplay` (each Three, Run, Pair and Almost on its own, then Loose)
 - `findWinDecompositions`, `isWinningHand`
 
 The platform renders `helper` (goal, 5-step tour with `at` selectors, and `now(view, me)`). Claim buttons, grouped hand labels, the large "Mahjong! You win" button, and the end-of-hand set-by-set points breakdown are always visible; a compact **Suggest** button toggles marking the recommended discard tile on request.
 
+## The table
+
+`src/ui/table.tsx` draws the whole table as one SVG, so nothing can overlap at any size: a fretwork frame (the edge of whoever is to move is inlaid red), hands face down along each edge with open sets beside them, the wall two tiles high shrinking from both ends, discards in rows on each player's side, and the newest discard large in the middle.
+
+A win can only be called self-drawn right after drawing. Taking a tile for a set and then holding a finished hand doesn't count until the next draw.
+
 ## Layouts
 
-- **Phones (320×600 and 375×667, `fit: true`, `edge: true`):** zero scrolling, compact square wall table on top, actions/claims in the middle, two rows of 7 large tiles (≥ 44px wide at 375px, ≥ 40px wide at 320px, corner numbers ≥ 11px).
-- **Laptops (≥ 1024px):** square lacquer table on the left, seats and controls on the right, full 14-tile hand in a single bottom row.
-- **TV (1920×1080, 1440×900, 960×540):** `var(--vh, 1vh)` units, large central table with shrinking walls, face-down hands along all four edges, face-up exposed melds.
+- **Phones (320x600 and 375x667):** rivals, table, choices, then two rows of at most seven tiles (42px wide at 320, 46px and up from 360). Choices open upward over the table's near edge, so nothing else moves.
+- **Laptops (1024px and up):** the table on the left, rivals and choices on the right, the hand in one row.
+- **TV:** the table fills the height, with two players on each side.

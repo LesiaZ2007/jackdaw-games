@@ -479,7 +479,7 @@ function finishHandWithOutcome(
     history,
     recap: [...s.recap, recapLine],
     claim: null,
-    handEndDeadline: matchOver ? null : now + 25_000,
+    handEndDeadline: matchOver ? null : now + 60_000,
     seq: s.seq + 1,
   };
 }
@@ -522,7 +522,7 @@ function advanceTurnDraw(
         hands: handsCopy,
         melds: meldsCopy,
         deltas,
-        reason: 'The wall ran out — draw. Dealer stays.',
+        reason: 'The wall ran out, so nobody wins.',
       },
       true,
       now,
@@ -720,7 +720,7 @@ function resolveClaimWindow(s: MahjongState, now: number): MahjongState {
   if (bestAns.claim === 'win') {
     const note =
       claim.kind === 'rob'
-        ? 'Robbed an added four of a kind.'
+        ? 'Won with the tile meant for someone’s four of a kind.'
         : 'Won on the final discard after the wall emptied.';
     return completeWin(
       s,
@@ -917,8 +917,8 @@ function buildResult(s: MahjongState): GameResult {
   const summary =
     s.history.length === 1 && last
       ? last.draw
-        ? 'The hand ended in a draw.'
-        : `{${last.winner}} won with ${last.points} point${last.points === 1 ? '' : 's'}.`
+        ? 'The wall ran out before anyone finished a hand.'
+        : `The winning hand scored ${last.points} point${last.points === 1 ? '' : 's'}.`
       : winners.length === 1
         ? `{${winners[0]}} won with ${signed(topScore)}.`
         : `Tied at ${signed(topScore)}.`;
@@ -1023,7 +1023,7 @@ function getPlayerView(s: MahjongState, playerId: string): MahjongPlayerView {
   let canAddedKongs: TileKind[] = [];
   if (isMyTurn) {
     const counts = countsFromTiles(myHand);
-    canSelfWin = isWinningHand(counts, myMelds.length);
+    canSelfWin = s.justDrawn !== null && isWinningHand(counts, myMelds.length);
     canConcealedKongs = availableConcealedKongs(myHand, canDraw);
     canAddedKongs = availableAddedKongs(myHand, myMelds, canDraw);
   }
@@ -1173,11 +1173,12 @@ export const mahjong: GameModule<
     const hand = s.hands[playerId]!;
 
     if (action.type === 'selfWin') {
+      // A set just taken from a discard isn't a self-drawn win: that win was a claim.
       const counts = countsFromTiles(hand);
-      if (!isWinningHand(counts, s.melds[playerId]!.length)) {
+      if (s.justDrawn === null || !isWinningHand(counts, s.melds[playerId]!.length)) {
         throw new GameError('NOT_A_WIN', 'Your hand is not a winning hand yet.');
       }
-      const winTile = s.justDrawn ?? hand.at(-1)!;
+      const winTile = s.justDrawn;
       const isLast = s.drawnLastTile || s.drawnFromTail;
       const note = s.drawnFromTail
         ? 'Won on a bonus replacement tile.'
@@ -1319,13 +1320,10 @@ export const mahjong: GameModule<
     return s;
   },
 
-  // STRICT: During a claim window, return ALL 3 non-discarder seats regardless of who
-  // can claim or who already answered — never leak eligibility!
+  // While a discard can be claimed this names nobody: saying who could claim it would give away
+  // their hand, and naming everyone would sound an alert on phones that can't.
   waitingOn(s) {
-    if (s.phase === 'over') return [];
-    if (s.phase === 'claim' && s.claim) {
-      return s.ids.filter((id) => id !== s.claim!.from);
-    }
+    if (s.phase === 'over' || s.phase === 'claim') return [];
     if (s.phase === 'handEnd') return [...s.ids];
     return [s.ids[s.turnSeat]!];
   },
@@ -1334,7 +1332,7 @@ export const mahjong: GameModule<
     if (!prev) return [];
     if (next.history.length > prev.history.length) {
       const h = next.history.at(-1)!;
-      if (h.draw) return [`Hand ${h.handNumber} ended in a draw — the wall is empty.`];
+      if (h.draw) return [`Hand ${h.handNumber} ended in a draw. The wall is empty.`];
       return [
         h.selfDrawn
           ? `{${h.winner}} called Mahjong (self-drawn) for ${h.points} point${h.points === 1 ? '' : 's'}!`

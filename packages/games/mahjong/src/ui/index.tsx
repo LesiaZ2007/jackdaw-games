@@ -4,19 +4,18 @@ import type { GameUi } from '@jackdaw/ui';
 import { coachLine } from './coach-text';
 import { PlayerScreen, Reveal, TvReveal, TvScreen, WatchScreen } from './screens';
 
-/** Mahjong: beginner-friendly four-player simplified Hong Kong style on an inlaid lacquer table. */
+/** Mahjong: simplified Hong Kong rules, taught as you play, on an inlaid lacquer table. */
 export const mahjongUi: GameUi = {
   art: { band: 'vert', field: 'fretty', glyph: 'mjtile' },
   about: {
     description:
-      'Plays like Hong Kong Mahjong, taught in plain words as you go. Four players draw and discard from a square wall of 136 tiles, aiming to build four sets (three or four of a kind, or a run of three in one suit) and a pair — or seven pairs, or thirteen orphans. No minimum points are required to win.',
+      'The real four-player game, made for people who have never played. Draw a tile, throw one away, and be first to turn your hand into four sets and a pair. It sorts your tiles, says what each choice makes, and explains the points at the end.',
     steps: [
-      'Each player holds 13 tiles; East starts with 14. On your turn, draw one tile and throw one away.',
-      'Your hand groups itself into finished sets, almost-sets, and loose tiles so patterns stand out immediately.',
-      'When someone throws away a tile you need, you can claim it to win, make a three or four of a kind (Pung or Kong), or make a run (Chow) from the player right before you.',
-      'Wins come first, then three or four of a kind, then runs. Tap Suggest anytime to mark a recommended discard.',
-      'No minimum points to win: plain hands win too. Each scoring pattern doubles the base payment up to a cap of 6 points.',
-      'Win off a discard and the discarder pays double while the others pay single; self-draw and all three others pay double. Scores stay zero-sum.',
+      'Everyone has 13 tiles. On your turn you draw one and throw one away.',
+      'A set is three of the same tile, or a run like 4-5-6 in one suit. You need four sets and a pair.',
+      'If someone throws away a tile that finishes a set, you can take it. Runs can only be taken from the player before you.',
+      'A tile can also be taken to win, and winning comes before anything else.',
+      'Rarer hands score more. If someone throws you the winning tile, they pay double.',
     ],
     credit:
       'Simplified Hong Kong style Mahjong. Tile artwork from the public-domain (CC0) riichi-mahjong-tiles set by FluffyStuff.',
@@ -30,44 +29,41 @@ export const mahjongUi: GameUi = {
     ],
   },
   helper: {
-    goal: 'Build four sets (three or four of a kind, or a run of three in one suit) and a pair to call Mahjong first.',
+    goal: 'Be first to turn your tiles into four sets and a pair.',
     steps: [
       {
-        text: 'The square wall shrinks as tiles are drawn. Each player’s discards lie inside on their side, with the newest tile raised.',
-        at: '.mjong-table',
-      },
-      {
-        text: 'Your tiles sort themselves into finished sets, almost-sets, and loose tiles. Tap a tile once to lift it, and again to throw it away.',
+        text: 'These are your tiles, sorted for you. A set is three of the same, or a run like 4-5-6 in one suit.',
         at: '.mjong-hand',
       },
       {
-        text: 'When you can claim a discard or declare a win, clear buttons appear here with plain advice on whether it helps.',
+        text: 'On your turn you get a new tile. Tap one you don’t need, then throw it away.',
+        at: '.mjong-hand',
+      },
+      {
+        text: 'Whatever was thrown away last shows in the middle. The wall around it is what’s left to draw.',
+        at: '.mjong-table-wrap',
+      },
+      {
+        text: 'If you can use that tile, buttons appear here. Each one says what it makes and if it’s a good idea.',
         at: '.mjong-actions',
       },
-      {
-        text: 'Tap Suggest to highlight one recommended tile to throw away whenever it is your turn.',
-        at: '.mjong-suggest-btn',
-      },
-      {
-        text: 'Other players’ winds, scores, tile counts, and open sets appear here.',
-        at: '.mjong-seats',
-      },
+      { text: 'Not sure what to throw? Suggest marks one and says why.', at: '.mjong-suggest-btn' },
     ],
     now: (view, me) => coachLine(view, me),
   },
   optionHelp: {
     length: {
-      one: 'A quick single hand.',
-      east: 'Play until all four players have dealt and lost the deal once.',
+      one: 'One quick hand.',
+      east: 'Everyone gets a turn as dealer. Highest score wins.',
     },
     claimSeconds: {
-      '8': '8 s to claim or pass on a discard.',
-      '15': '15 s to claim or pass on a discard (default).',
-      '0': 'No time limit for claiming discards.',
+      '8': '8 seconds to take a thrown tile.',
+      '15': '15 seconds to take a thrown tile.',
+      '0': 'Wait for everyone to decide.',
     },
     westernNumbers: {
-      on: 'Shows small corner numbers and letters (E, S, W, N, R, G, W) on every tile.',
-      off: 'Shows the traditional tile faces with no corner labels.',
+      on: 'A small number or letter in each corner.',
+      off: 'Traditional tiles only.',
     },
   },
   fit: true,

@@ -16,16 +16,9 @@ import type {
   MahjongReveal,
   MahjongTableView,
 } from '../rules';
-import { tileKind, tileName, WIND_SHORT } from '../tiles';
-import {
-  HandSummaryPanel,
-  MeldRow,
-  MjTile,
-  MjTileBack,
-  nameOf,
-  signed,
-  SquareTable,
-} from './parts';
+import { tileKind, tileName, WIND_NAMES, WIND_SHORT } from '../tiles';
+import { HandSummaryPanel, MeldRow, MjTile, nameOf, signed } from './parts';
+import { Table } from './table';
 import './mahjong.css';
 
 function HandMoment({
@@ -44,12 +37,12 @@ function HandMoment({
   if (!last) return null;
   const outcome = last.draw ? 'draw' : me ? (last.winner === me ? 'win' : 'loss') : 'reveal';
   const title = last.draw
-    ? 'Wall empty — draw'
+    ? 'Nobody wins'
     : last.winner === me
       ? 'Mahjong! You win'
       : `${nameOf(players, last.winner!, me)} wins`;
   const detail = last.draw
-    ? 'Dealer stays for the next hand.'
+    ? 'The wall ran out.'
     : `${last.points} point${last.points === 1 ? '' : 's'} · ${last.reason}`;
   return (
     <VerdictMoment
@@ -65,30 +58,41 @@ function HandMoment({
   );
 }
 
-/** Build ordered flat entries for the hand, keeping group boundaries and labels. */
-interface FlatHandEntry {
-  tile: number;
-  groupKind: 'sets' | 'almost' | 'loose';
-  showTag: boolean;
-  tagLabel: string;
-  isSplit: boolean;
-}
+type Group = ReturnType<typeof groupHandForDisplay>[number] & { bare?: boolean };
 
-function flattenGroupedHand(tiles: readonly number[]): FlatHandEntry[] {
-  const groups = groupHandForDisplay(tiles);
-  const out: FlatHandEntry[] = [];
-  groups.forEach((g, gi) => {
-    g.tiles.forEach((tile, ti) => {
-      out.push({
-        tile,
-        groupKind: g.kind,
-        showTag: ti === 0,
-        tagLabel: g.label,
-        isSplit: gi > 0 && ti === 0,
-      });
-    });
-  });
-  return out;
+/** The hand in two rows of at most seven, keeping each set together wherever it fits. */
+function handRows(tiles: readonly number[]): [Group[], Group[]] {
+  const units: Group[] = groupHandForDisplay(tiles).flatMap((g): Group[] =>
+    g.kind === 'loose' ? g.tiles.map((t, i) => ({ ...g, tiles: [t], bare: i > 0 })) : [g],
+  );
+  const rows: [Group[], Group[]] = [[], []];
+  let room = 7;
+  let left = 7;
+  for (const u of units) {
+    if (u.tiles.length <= room) {
+      rows[0].push(u);
+      room -= u.tiles.length;
+    } else {
+      rows[1].push(u);
+      left -= u.tiles.length;
+    }
+  }
+  // A hand of awkward sizes: split it down the middle instead.
+  if (left < 0) {
+    const flat = units.flatMap((u) =>
+      u.tiles.map((t, i) => ({ ...u, tiles: [t], bare: u.bare || i > 0 })),
+    );
+    return [flat.slice(0, 7), flat.slice(7)];
+  }
+  for (const row of rows) {
+    let seen = false;
+    for (const u of row)
+      if (u.kind === 'loose') {
+        u.bare = seen;
+        seen = true;
+      }
+  }
+  return rows;
 }
 
 export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...props }) => {
@@ -132,11 +136,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
     }
   };
 
-  const entries = flattenGroupedHand(v.hand);
-  // Two rows of 7 on phones (CSS switches .mjong-hand__rows to single row on laptops).
-  const splitAt = entries.length <= 7 ? entries.length : Math.ceil(entries.length / 2);
-  const row1 = entries.slice(0, splitAt);
-  const row2 = entries.slice(splitAt);
+  const [row1, row2] = handRows(v.hand);
 
   // Opponent seats in counter-clockwise order after me.
   const opponents = [1, 2, 3].map((offset) => (mySeat + offset) % 4);
@@ -159,34 +159,40 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
         }))
       : [];
 
-  const renderHandRow = (row: FlatHandEntry[]) => (
+  const renderHandRow = (row: Group[], melds: boolean) => (
     <div className="mjong-hand__row">
-      {row.map((entry, idx) => {
-        const k = tileKind(entry.tile);
-        const isSuggested = suggestOn && isMyTurn && bestDiscard !== null && k === bestDiscard.kind;
-        const isSel = activeSelected === entry.tile;
-        return (
-          <div
-            key={entry.tile}
-            className={`mjong-hand__cell${entry.isSplit && idx > 0 ? ' is-split' : ''}`}
-          >
-            <span className={`mjong-hand__tag is-${entry.groupKind}`}>
-              {entry.showTag ? entry.tagLabel : ''}
-            </span>
-            <MjTile
-              kind={k}
-              showCorner={showCorner}
-              size="hand"
-              selected={isSel}
-              suggested={isSuggested}
-              justDrawn={isMyTurn && v.justDrawn === entry.tile}
-              disabled={!isMyTurn || busy}
-              ariaLabel={`${tileName(k)}${isSel ? ' (tap again to discard)' : ''}${isSuggested ? ' (suggested discard)' : ''}`}
-              onClick={() => handleTileTap(entry.tile)}
-            />
+      {row.map((g) => (
+        <div key={g.tiles[0]} className={`mjong-unit is-${g.kind}${g.bare ? ' is-bare' : ''}`}>
+          <span className="mjong-unit__tag">{g.bare ? '' : g.label}</span>
+          <div className="mjong-unit__tiles">
+            {g.tiles.map((tile) => {
+              const k = tileKind(tile);
+              const isSel = activeSelected === tile;
+              const isSuggested = suggestOn && isMyTurn && bestDiscard?.kind === k;
+              const isNew = isMyTurn && v.justDrawn === tile;
+              return (
+                <MjTile
+                  key={tile}
+                  kind={k}
+                  showCorner={showCorner}
+                  size="hand"
+                  selected={isSel}
+                  suggested={isSuggested}
+                  justDrawn={isNew}
+                  disabled={!isMyTurn || busy}
+                  ariaLabel={`${tileName(k)}${isNew ? ', just drawn' : ''}${isSel ? ', tap again to throw it away' : ''}${isSuggested ? ', suggested' : ''}`}
+                  onClick={() => handleTileTap(tile)}
+                />
+              );
+            })}
           </div>
-        );
-      })}
+        </div>
+      ))}
+      {melds && v.myMelds.length > 0 && (
+        <div className="mjong-hand__mine" aria-label="Sets you have shown">
+          <MeldRow melds={v.myMelds} showCorner={showCorner} size="xs" revealConcealed />
+        </div>
+      )}
     </div>
   );
 
@@ -211,21 +217,18 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
     if (claimOpen && v.claim) {
       const discardName = tileName(tileKind(v.claim.tile));
       if (v.myClaimAnswered) {
-        return (
-          <p className="mjong-actions__line is-muted">
-            Answer sent. Waiting for the claim window to close.
-          </p>
-        );
+        return <p className="mjong-actions__line is-muted">Waiting for the others to decide.</p>;
       }
       if (claimAdviceList.length === 0) {
-        return <p className="mjong-actions__line is-muted">Someone may claim the {discardName}.</p>;
+        return <p className="mjong-actions__line is-muted">Someone may want the {discardName}.</p>;
       }
       const hasWin = claimAdviceList.some((x) => x.opt.kind === 'win');
       return (
-        <>
+        <div className="mjong-claim">
           <p className="mjong-actions__line">
             <strong>{nameOf(players, v.claim.from, me)}</strong>{' '}
-            {v.claim.kind === 'rob' ? 'added' : 'discarded'} the <strong>{discardName}</strong>.
+            {v.claim.kind === 'rob' ? 'is adding' : 'threw away'} the <strong>{discardName}</strong>
+            .
           </p>
           <div className="mjong-actions__row">
             {claimAdviceList.map(({ opt, advice }, i) => (
@@ -252,10 +255,10 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
               disabled={busy}
               onClick={() => void send({ type: 'pass', seq: v.seq })}
             >
-              {hasWin ? 'Skip win' : 'Pass'}
+              {hasWin ? 'Don’t win yet' : 'Pass'}
             </button>
           </div>
-        </>
+        </div>
       );
     }
 
@@ -309,14 +312,14 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
             ) : (
               <p className="mjong-actions__line">
                 {bestDiscard
-                  ? `${tilesAwayPhrase(bestDiscard.shantenAfter)} Tap a tile twice to throw it away.`
-                  : 'Your turn — tap a tile to pick it.'}
+                  ? `${tilesAwayPhrase(bestDiscard.shantenAfter)} Tap a tile to throw away.`
+                  : 'Tap a tile to pick it.'}
               </p>
             )}
           </div>
           {suggestOn && bestDiscard && activeSelected === null && (
             <p className="mjong-actions__line is-muted">
-              Suggested: {tileName(bestDiscard.kind)} ({bestDiscard.reason}).
+              Try the {tileName(bestDiscard.kind)}: {bestDiscard.reason}.
             </p>
           )}
         </>
@@ -352,7 +355,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
 
       <div className="mjong-stage">
         <div className="mjong-table-wrap">
-          <SquareTable v={v} players={players} bottomSeat={mySeat} showCorner={showCorner} />
+          <Table v={v} players={players} bottom={mySeat} own />
         </div>
       </div>
 
@@ -394,16 +397,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
       </aside>
 
       <section className="mjong-hand" aria-label="Your tiles">
-        {v.myMelds.length > 0 && (
-          <div className="mjong-hand__my-melds">
-            <span>Melds:</span>
-            <MeldRow melds={v.myMelds} showCorner={showCorner} size="xs" revealConcealed />
-          </div>
-        )}
-        <div className="mjong-hand__rows">
-          {renderHandRow(row1)}
-          {row2.length > 0 && renderHandRow(row2)}
-        </div>
+        {renderHandRow(row1, row2.length === 0)}
+        {row2.length > 0 && renderHandRow(row2, true)}
       </section>
 
       {v.phase === 'handEnd' && v.lastHand && (
@@ -438,27 +433,22 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, ...props }) => {
   const players = props.players as ScreenPlayer[];
   const showCorner = v.options.westernNumbers !== 'off';
 
-  const renderTvSeat = (seat: number, pos: 'top' | 'right' | 'bottom' | 'left') => {
+  const card = (seat: number) => {
     const id = v.ids[seat]!;
     const p = players.find((x) => x.id === id);
-    const isTurn = v.phase === 'play' && v.turn === id;
-    const wind = WIND_SHORT[(seat - v.dealerSeat + 4) % 4];
-    const count = v.handCounts[id] ?? 0;
     const melds = v.melds[id] ?? [];
-    const vertical = pos === 'left' || pos === 'right';
     return (
-      <div className={`mjong-tv__seat mjong-tv__seat--${pos}`}>
-        <div className={`mjong-tv__badge${isTurn ? ' is-turn' : ''}`}>
-          {p && <Token avatar={p.avatar} size={36} away={p.online === false} />}
-          <span>{nameOf(players, id)}</span>
-          <strong>{wind}</strong>
-          <span>{signed(v.scores[id] ?? 0)}</span>
-        </div>
-        <div className={`mjong-tv__backs${vertical ? ' is-vert' : ''}`} aria-hidden="true">
-          {Array.from({ length: count }, (_, i) => (
-            <MjTileBack key={i} size="tv" vertical={!vertical} />
-          ))}
-        </div>
+      <div
+        key={id}
+        className={`mjong-tv__seat${v.phase === 'play' && v.turn === id ? ' is-turn' : ''}`}
+      >
+        {p && <Token avatar={p.avatar} size={72} away={p.online === false} />}
+        <strong className="mjong-tv__name">{nameOf(players, id)}</strong>
+        <span>
+          {WIND_NAMES[(seat - v.dealerSeat + 4) % 4]}
+          {seat === v.dealerSeat && ', dealer'}
+        </span>
+        <b className="mjong-tv__score">{signed(v.scores[id] ?? 0)}</b>
         {melds.length > 0 && <MeldRow melds={melds} showCorner={showCorner} size="tv" />}
       </div>
     );
@@ -466,13 +456,9 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, ...props }) => {
 
   return (
     <div className="mjong mjong-tv">
-      {renderTvSeat(2, 'top')}
-      {renderTvSeat(3, 'left')}
-      <div className="mjong-tv__board">
-        <SquareTable v={v} players={players} bottomSeat={0} showCorner={showCorner} tv />
-      </div>
-      {renderTvSeat(1, 'right')}
-      {renderTvSeat(0, 'bottom')}
+      <div className="mjong-tv__side">{[2, 3].map(card)}</div>
+      <Table v={v} players={players} bottom={0} />
+      <div className="mjong-tv__side">{[1, 0].map(card)}</div>
       <HandMoment v={v} players={players} tv />
     </div>
   );
@@ -481,7 +467,6 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, ...props }) => {
 export const WatchScreen: GameUi['WatchScreen'] = ({ tableView, ...props }) => {
   const v = tableView as MahjongTableView;
   const players = props.players as ScreenPlayer[];
-  const showCorner = v.options.westernNumbers !== 'off';
 
   return (
     <div className="mjong mjong-watch">
@@ -506,7 +491,7 @@ export const WatchScreen: GameUi['WatchScreen'] = ({ tableView, ...props }) => {
         })}
       </div>
       <div className="mjong-watch__board">
-        <SquareTable v={v} players={players} bottomSeat={0} showCorner={showCorner} compact />
+        <Table v={v} players={players} bottom={0} />
       </div>
     </div>
   );

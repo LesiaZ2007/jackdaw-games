@@ -404,8 +404,8 @@ export function shanten(concealedCounts: readonly number[], meldCount: number): 
 
 /** Plain phrase for how close a hand is to winning. */
 export function tilesAwayPhrase(sh: number): string {
-  if (sh <= -1) return 'Winning hand!';
-  if (sh === 0) return 'Ready! One tile away from winning.';
+  if (sh <= -1) return 'You have won.';
+  if (sh === 0) return 'Ready. One right tile wins.';
   const away = sh + 1;
   if (away === 2) return 'Two tiles away.';
   if (away === 3) return 'Three tiles away.';
@@ -469,7 +469,7 @@ export function explainDiscard(
     return `leaves you ready, waiting on ${waits}`;
   }
   if (copiesLeft === 0 && isHonor(kind)) {
-    return 'it is a lone wind or dragon with no match';
+    return 'it only works in threes, and you have one';
   }
   if (copiesLeft === 0 && isTerminal(kind) && !hasNeighbor) {
     return 'nothing in your hand goes with it';
@@ -478,14 +478,14 @@ export function explainDiscard(
     return 'nothing in your hand goes with it';
   }
   if (copiesLeft === 1) {
-    return 'breaks a pair only because the rest fits better';
+    return 'the rest of your hand needs that pair least';
   }
   if (copiesLeft >= 2) {
-    return 'you already have copies and this keeps your shapes open';
+    return 'you have a spare one';
   }
   const totalOut = useful.reduce((sum, u) => sum + u.remaining, 0);
   if (totalOut > 0) {
-    return `keeps ${totalOut} helpful tile${totalOut === 1 ? '' : 's'} live`;
+    return `${totalOut} tile${totalOut === 1 ? '' : 's'} can still help the rest of your hand`;
   }
   return 'it fits least with your other tiles';
 }
@@ -558,7 +558,7 @@ export function evaluateClaim(
     return {
       worthIt: true,
       label: 'Mahjong! You win',
-      reason: 'Completes your winning hand right now!',
+      reason: 'This tile finishes your hand.',
     };
   }
 
@@ -574,8 +574,8 @@ export function evaluateClaim(
       worthIt,
       label: `Take it: four of a kind of ${tileLabel} (Kong)`,
       reason: worthIt
-        ? 'Worth it: locks a four of a kind and draws a bonus tile.'
-        : 'Optional: opens your hand without moving you closer.',
+        ? 'Good idea. You also draw an extra tile.'
+        : 'It won’t bring you closer to winning.',
     };
   }
 
@@ -588,8 +588,8 @@ export function evaluateClaim(
       worthIt,
       label: `Take it: three of a kind of ${tileLabel} (Pung)`,
       reason: worthIt
-        ? 'Worth it: moves you closer to winning.'
-        : 'Skip or be careful: opens your hand without getting closer.',
+        ? 'Good idea. It brings you closer to winning.'
+        : 'Better to pass. It won’t bring you closer.',
     };
   }
 
@@ -605,8 +605,8 @@ export function evaluateClaim(
     worthIt,
     label: `Take it: makes ${runLabel(seq)} (Chow)`,
     reason: worthIt
-      ? 'Worth it: completes a run and moves you closer.'
-      : 'Skip: your hand is just as close without opening it.',
+      ? 'Good idea. It brings you closer to winning.'
+      : 'Better to pass. It won’t bring you closer.',
   };
 }
 
@@ -659,16 +659,14 @@ export function groupHandForDisplay(tiles: readonly TileId[]): HandGroupDisplay[
     return sortTiles(picked);
   };
 
-  const sets: TileId[] = [];
-  const almost: TileId[] = [];
-  const loose: TileId[] = [];
+  const groups: HandGroupDisplay[] = [];
 
   // 1. Finished three-of-a-kinds (and fours)
   for (let k = 0; k < NUM_KINDS; k++) {
     const count = pool.filter((t) => tileKind(t) === k).length;
     if (count >= 3) {
       const taken = takeByKinds(new Array<TileKind>(3).fill(k));
-      if (taken) sets.push(...taken);
+      if (taken) groups.push({ kind: 'sets', label: 'Three', tiles: taken });
     }
   }
 
@@ -681,7 +679,7 @@ export function groupHandForDisplay(tiles: readonly TileId[]): HandGroupDisplay[
       const k3 = suitKind(s as Suit, r + 2);
       const taken = takeByKinds([k1, k2, k3]);
       if (taken) {
-        sets.push(...taken);
+        groups.push({ kind: 'sets', label: 'Run', tiles: taken });
       } else {
         r++;
       }
@@ -693,7 +691,7 @@ export function groupHandForDisplay(tiles: readonly TileId[]): HandGroupDisplay[
     const count = pool.filter((t) => tileKind(t) === k).length;
     if (count >= 2) {
       const taken = takeByKinds([k, k]);
-      if (taken) almost.push(...taken);
+      if (taken) groups.push({ kind: 'almost', label: 'Pair', tiles: taken });
     }
   }
 
@@ -702,7 +700,7 @@ export function groupHandForDisplay(tiles: readonly TileId[]): HandGroupDisplay[
     let r = 1;
     while (r <= 8) {
       const taken = takeByKinds([suitKind(s as Suit, r), suitKind(s as Suit, r + 1)]);
-      if (taken) almost.push(...taken);
+      if (taken) groups.push({ kind: 'almost', label: 'Almost', tiles: taken });
       else r++;
     }
   }
@@ -710,18 +708,13 @@ export function groupHandForDisplay(tiles: readonly TileId[]): HandGroupDisplay[
     let r = 1;
     while (r <= 7) {
       const taken = takeByKinds([suitKind(s as Suit, r), suitKind(s as Suit, r + 2)]);
-      if (taken) almost.push(...taken);
+      if (taken) groups.push({ kind: 'almost', label: 'Almost', tiles: taken });
       else r++;
     }
   }
 
   // 5. Remaining loose tiles
-  loose.push(...sortTiles(pool));
-
-  const groups: HandGroupDisplay[] = [];
-  if (sets.length > 0) groups.push({ kind: 'sets', label: 'Sets', tiles: sets });
-  if (almost.length > 0) groups.push({ kind: 'almost', label: 'Almost', tiles: almost });
-  if (loose.length > 0) groups.push({ kind: 'loose', label: 'Loose', tiles: loose });
+  if (pool.length > 0) groups.push({ kind: 'loose', label: 'Loose', tiles: sortTiles(pool) });
   return groups;
 }
 

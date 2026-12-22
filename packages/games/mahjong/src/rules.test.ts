@@ -443,8 +443,8 @@ describe('Claims, priority, hidden info leaks & refusal', () => {
     expect(mahjong.getPlayerView(claimed, 'p1').melds.p0![0]!.kinds).toEqual([]);
     expect(mahjong.getPlayerView(claimed, 'p0').myMelds[0]!.kinds).toEqual([33, 33, 33, 33]);
 
-    // waitingOn MUST return ALL 3 non-discarder seats (never just p1 & p2!)
-    expect(mahjong.waitingOn!(claimed).sort()).toEqual(['p1', 'p2', 'p3']);
+    // waitingOn names nobody, so it can't say who could claim
+    expect(mahjong.waitingOn!(claimed)).toEqual([]);
 
     // p3 (cannot claim) is refused cleanly
     expect(() =>
@@ -477,7 +477,7 @@ describe('Claims, priority, hidden info leaks & refusal', () => {
     );
     expect(afterP1.phase).toBe('claim');
     expect(afterP1.seq).toBe(claimed.seq);
-    expect(mahjong.waitingOn!(afterP1).sort()).toEqual(['p1', 'p2', 'p3']);
+    expect(mahjong.waitingOn!(afterP1)).toEqual([]);
     expect(JSON.stringify(mahjong.getTableView(afterP1))).toBe(tvJson);
 
     // Duplicate answer by p1 is refused cleanly

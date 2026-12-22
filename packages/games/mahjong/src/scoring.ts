@@ -64,7 +64,7 @@ function scoreOneDecomposition(
     });
   } else {
     if (decomp.form === 'seven-pairs') {
-      lines.push({ label: 'Seven pairs', points: 4, note: 'Seven pairs, no open sets.' });
+      lines.push({ label: 'Seven pairs', points: 4, note: 'Seven pairs instead of four sets.' });
     }
 
     // Suit checks
@@ -91,7 +91,7 @@ function scoreOneDecomposition(
         lines.push({
           label: 'All threes',
           points: 3,
-          note: 'Four three-of-a-kinds (or fours) and a pair.',
+          note: 'Every set is three or four of a kind.',
         });
       }
 
@@ -123,7 +123,7 @@ function scoreOneDecomposition(
       lines.push({
         label: 'All concealed',
         points: 1,
-        note: 'No open sets taken from discards.',
+        note: 'No tiles taken from anyone.',
       });
     }
 
@@ -151,7 +151,7 @@ function scoreOneDecomposition(
     lines.push({
       label: 'Plain hand',
       points: 0,
-      note: 'No minimum points required to win.',
+      note: 'A finished hand always wins.',
     });
   }
 

@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from 'react';
 import { Token, type ScreenPlayer } from '@jackdaw/ui';
-import type { HandResultSummary, MahjongTableView } from '../rules';
+import type { HandResultSummary } from '../rules';
 import {
   isDragon,
   isWind,
@@ -10,11 +10,7 @@ import {
   tileKind,
   tileName,
   tileSpriteCell,
-  TOTAL_TILES,
-  WIND_NAMES,
-  WIND_SHORT,
   type MeldData,
-  type TileId,
   type TileKind,
 } from '../tiles';
 
@@ -197,162 +193,6 @@ export function MeldRow({
   );
 }
 
-/**
- * Compute how many of the 17 double-stacks remain on each of the 4 walls.
- * Total 136 tiles = 68 stacks (17 per side: 0=bottom, 1=right, 2=top, 3=left).
- * Front draws consume clockwise starting from side 0; tail draws consume the opposite end.
- */
-function wallSideStacks(frontDrawn: number, tailDrawn: number): [number, number, number, number] {
-  const perSide = 17;
-  const totalStacks = TOTAL_TILES / 2; // 68
-  const frontStacks = Math.floor(frontDrawn / 2);
-  const tailStacks = Math.floor(tailDrawn / 2);
-  const start = frontStacks; // inclusive
-  const end = totalStacks - tailStacks; // exclusive
-  const out: [number, number, number, number] = [0, 0, 0, 0];
-  for (let s = 0; s < 4; s++) {
-    const lo = Math.max(start, s * perSide);
-    const hi = Math.min(end, (s + 1) * perSide);
-    out[s] = Math.max(0, hi - lo);
-  }
-  return out;
-}
-
-/** A single side of the shrinking wall. */
-function WallStrip({
-  side,
-  stacks,
-  showStartOffset,
-}: {
-  side: 'bottom' | 'right' | 'top' | 'left';
-  stacks: number;
-  showStartOffset: number;
-}) {
-  const total = 17;
-  return (
-    <div className={`mjong-wall mjong-wall--${side}`} aria-hidden="true">
-      {Array.from({ length: total }, (_, i) => {
-        const present = i >= showStartOffset && i < showStartOffset + stacks;
-        return <span key={i} className={`mjong-wall__stack${present ? '' : ' is-gone'}`} />;
-      })}
-    </div>
-  );
-}
-
-/**
- * Return the per-side missing offset from index 0 so the wall visually shrinks from both ends.
- */
-function wallSideBounds(
-  frontDrawn: number,
-  tailDrawn: number,
-): { offset: number; stacks: number }[] {
-  const perSide = 17;
-  const totalStacks = TOTAL_TILES / 2;
-  const start = Math.floor(frontDrawn / 2);
-  const end = totalStacks - Math.floor(tailDrawn / 2);
-  return [0, 1, 2, 3].map((s) => {
-    const sStart = s * perSide;
-    const sEnd = sStart + perSide;
-    const lo = Math.max(start, sStart);
-    const hi = Math.min(end, sEnd);
-    const stacks = Math.max(0, hi - lo);
-    return { offset: stacks > 0 ? lo - sStart : 0, stacks };
-  });
-}
-
-/**
- * The central inlaid lacquer table:
- * - Four shrinking walls form the square around the center.
- * - Each seat's discards lie in neat 6-tile rows on their side inside the square,
- *   with the very newest discard raised.
- * - Center medallion displays the round wind, hand number, remaining wall count,
- *   and a neutral claim indicator when a claim window is open (never reveals who).
- */
-export function SquareTable({
-  v,
-  players,
-  bottomSeat,
-  showCorner,
-  compact = false,
-  tv = false,
-}: {
-  v: MahjongTableView;
-  players: readonly ScreenPlayer[];
-  bottomSeat: number;
-  showCorner: boolean;
-  compact?: boolean;
-  tv?: boolean;
-}) {
-  // Seat order relative to viewer (counter-clockwise: bottom -> right -> top -> left)
-  const seatAt = (rel: 0 | 1 | 2 | 3) => (bottomSeat + rel) % 4;
-  const idAt = (rel: 0 | 1 | 2 | 3) => v.ids[seatAt(rel)]!;
-  const sides = wallSideBounds(v.wallFrontDrawn, v.wallTailDrawn);
-  // Keep helper referenced for exact count invariants
-  void wallSideStacks;
-
-  const tileSize: TileSize = tv ? 'tv' : compact ? 'xs' : 'discard';
-  const newestId = v.lastDiscard?.by ?? null;
-  const newestTile = v.lastDiscard?.tile ?? null;
-
-  const renderDiscards = (rel: 0 | 1 | 2 | 3, cls: string) => {
-    const id = idAt(rel);
-    const list = v.discards[id] ?? [];
-    // Show up to 18 tiles neatly; older tiles stay visible in 6-wide rows.
-    return (
-      <div className={`mjong-discards ${cls}`} aria-label={`${nameOf(players, id)} discards`}>
-        {list.map((t: TileId, i: number) => {
-          const isFresh = newestId === id && newestTile === t && i === list.length - 1;
-          return (
-            <MjTile
-              key={t}
-              kind={tileKind(t)}
-              showCorner={showCorner && !compact}
-              size={tileSize}
-              fresh={isFresh}
-              ariaLabel={`${tileName(tileKind(t))}${isFresh ? ' (just discarded)' : ''}`}
-            />
-          );
-        })}
-      </div>
-    );
-  };
-
-  return (
-    <div className={`mjong-table${compact ? ' is-compact' : ''}${tv ? ' is-tv' : ''}`}>
-      <div className="mjong-well">
-        <WallStrip side="top" stacks={sides[2]!.stacks} showStartOffset={sides[2]!.offset} />
-        <WallStrip side="right" stacks={sides[1]!.stacks} showStartOffset={sides[1]!.offset} />
-        <WallStrip side="bottom" stacks={sides[0]!.stacks} showStartOffset={sides[0]!.offset} />
-        <WallStrip side="left" stacks={sides[3]!.stacks} showStartOffset={sides[3]!.offset} />
-
-        <div className="mjong-field">
-          {renderDiscards(2, 'mjong-discards--top')}
-          {renderDiscards(3, 'mjong-discards--left')}
-          <div className="mjong-center">
-            <div className="mjong-center__wind">
-              {WIND_NAMES[v.roundWind]} {v.handNumber}
-            </div>
-            <div className="mjong-center__wall">
-              <strong>{v.wallLeft}</strong> left
-            </div>
-            {v.phase === 'claim' && v.claim ? (
-              <div className="mjong-center__claim">
-                {v.claim.kind === 'rob' ? 'Claim check' : 'Claim open'}
-              </div>
-            ) : (
-              <div className="mjong-center__turn">
-                {WIND_SHORT[(v.ids.indexOf(v.turn) - v.dealerSeat + 4) % 4]}
-              </div>
-            )}
-          </div>
-          {renderDiscards(1, 'mjong-discards--right')}
-          {renderDiscards(0, 'mjong-discards--bottom')}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /** End-of-hand breakdown: lays out the winning hand in sets + explains points line by line. */
 export function HandSummaryPanel({
   hand,
@@ -375,7 +215,7 @@ export function HandSummaryPanel({
       <div className="mjong-summary__head">
         <span className="mjong-summary__title">
           {hand.draw
-            ? 'Draw — the wall ran out'
+            ? 'Nobody wins'
             : `${winnerName} wins (${hand.points} point${hand.points === 1 ? '' : 's'})`}
         </span>
         <span className="mjong-summary__sub">{hand.reason}</span>
@@ -459,10 +299,8 @@ export function HandSummaryPanel({
             </li>
           ))}
           <li className="mjong-points__total">
-            <span>
-              Total{hand.capped ? ' (capped)' : ''} · base {hand.base}
-            </span>
-            <strong>{hand.points} pt</strong>
+            <span>Total{hand.capped ? ', the most a hand can score' : ''}</span>
+            <strong>{hand.points}</strong>
           </li>
         </ul>
       )}

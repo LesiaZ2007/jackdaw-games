@@ -8,7 +8,10 @@ import { meta as snakes } from '@jackdaw/game-snakes/meta';
 import { meta as stars } from '@jackdaw/game-stars/meta';
 import { meta as sudoku } from '@jackdaw/game-sudoku/meta';
 import { meta as dominoes } from '@jackdaw/game-dominoes/meta';
+import { meta as trapcat } from '@jackdaw/game-trapcat/meta';
+import { meta as pairs } from '@jackdaw/game-pairs/meta';
 import { meta as yacht } from '@jackdaw/game-yacht/meta';
+import { meta as blackjack } from '@jackdaw/game-blackjack/meta';
 import { meta as ultimate } from '@jackdaw/game-ultimate/meta';
 import { meta as reversi } from '@jackdaw/game-reversi/meta';
 import { meta as fourrow } from '@jackdaw/game-fourrow/meta';
@@ -154,7 +157,10 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   stars: ['', 'Hop across the star'],
   ultimate: ['', 'Nine boards in one'],
   yacht: ['Plays like', 'Yahtzee'],
+  blackjack: ['Also known as', '21'],
   dominoes: ['', 'Match the ends'],
+  trapcat: ['', 'Close every escape'],
+  pairs: ['Plays like', 'Memory'],
   sudoku: ['', 'Race over the bridge'],
   fourrow: ['Plays like', 'Connect Four'],
   inkling: ['Plays like', 'Wordle'],
@@ -218,7 +224,10 @@ const BOXES: [GameMeta, Field, string][] = [
   [stars, 'lozengy', 'star'],
   [ultimate, 'fretty', 'nine'],
   [yacht, 'wavy', 'cutter'],
+  [blackjack, 'lozengy', 'twentyone'],
   [dominoes, 'lozengy', 'domino'],
+  [trapcat, 'semee', 'tabby'],
+  [pairs, 'fretty', 'twins'],
   [sudoku, 'lozengy', 'digits'],
   [fourrow, 'paly', 'rack'],
   [battleship, 'fretty', 'ship'],
@@ -314,7 +323,17 @@ export const SHELVES: Shelf[] = [
   {
     id: 'cards',
     title: 'Card games',
-    games: ['hearts', 'poker', 'uno', 'peaks', 'durak', 'eights', 'solitaire', 'cambio'],
+    games: [
+      'hearts',
+      'poker',
+      'blackjack',
+      'uno',
+      'peaks',
+      'durak',
+      'eights',
+      'solitaire',
+      'cambio',
+    ],
   },
   {
     id: 'boards',
@@ -344,6 +363,8 @@ export const SHELVES: Shelf[] = [
       'keystone',
       'sudoku',
       'yacht',
+      'pairs',
+      'trapcat',
       'peaks',
       'whereabouts',
       'inkling',

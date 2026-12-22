@@ -164,6 +164,21 @@ export const GLYPHS: Record<string, ReactNode> = {
       <circle cx="42" cy="39" r="4" />
     </g>
   ),
+  twins: (
+    <g {...stroke(3)}>
+      <path d="M4 8H29V48H4ZM35 16H60V56H35Z" />
+      <path fill="currentColor" d="M16.5 18L23 28L16.5 38L10 28ZM47.5 26L54 36L47.5 46L41 36Z" />
+    </g>
+  ),
+  tabby: (
+    <g {...stroke(3)}>
+      <path d="M10 31L9 7L24 18Q32 16 40 18L55 7L54 31C64 62 0 62 10 31ZM28 41L32 44L36 41M32 18V26M24 19L26 24M40 19L38 24M2 38L18 41M46 41L62 38M3 47L17 45M47 45L61 47" />
+      <path
+        fill="currentColor"
+        d="M19 31Q25 30 25 35Q20 36 19 31ZM45 31Q39 30 39 35Q44 36 45 31Z"
+      />
+    </g>
+  ),
   domino: (
     <g {...stroke(3)}>
       <path d="M20 5H44V59H20ZM20 32H44" />
@@ -177,6 +192,17 @@ export const GLYPHS: Record<string, ReactNode> = {
         <circle cx="38" cy="52" r="3" />
         <circle cx="32" cy="45.5" r="3" />
       </g>
+    </g>
+  ),
+  twentyone: (
+    <g {...stroke(3)}>
+      <path d="M8 12H34V50H8Z" transform="rotate(-9 21 31)" />
+      <path d="M30 14H56V54H30Z" fill="var(--glyph-ground, none)" />
+      <path
+        d="M43 23Q52 31 52 36Q52 41 47 41Q45 41 44 39L46 46H40L42 39Q41 41 39 41Q34 41 34 36Q34 31 43 23Z"
+        fill="currentColor"
+        stroke="none"
+      />
     </g>
   ),
   cutter: (

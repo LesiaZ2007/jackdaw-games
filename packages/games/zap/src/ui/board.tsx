@@ -80,24 +80,27 @@ export function outOfOrder(p: Puzzle, path: readonly number[]): Set<number> {
   return bad;
 }
 
-/** Line and trail inks; red is left out so it can't be mistaken for a number out of order. */
-const INKS: [line: string, trail: string][] = [
-  ['#e0612a', '#f5d8c4'],
-  ['#2f6fd6', '#d7e3f7'],
-  ['#2e9a5b', '#d4ecdd'],
-  ['#8a4fd1', '#e7dbf5'],
-  ['#1b95a3', '#cfeaee'],
-  ['#d6457f', '#f6d7e4'],
-  ['#c98a12', '#f4e5c3'],
+/**
+ * Line and trail inks, bright for the dark board and deep for the pale one. Red is left out so it
+ * can't be mistaken for a number out of order.
+ */
+const INKS: [line: string, trail: string, dayLine: string, dayTrail: string][] = [
+  ['#ffc63a', '#2d5046', '#96600d', '#ecd9ae'],
+  ['#ff8a5c', '#3a4a48', '#ad5320', '#efd2bd'],
+  ['#7fdcc4', '#1c5a58', '#1f6b5b', '#c3dfd4'],
+  ['#ff9fb8', '#3a4c58', '#93406b', '#ebcfdc'],
+  ['#8cc8ff', '#1f5268', '#2b5f94', '#c8d9e8'],
+  ['#c9de5c', '#2c5648', '#5b6a1b', '#dbe0b6'],
+  ['#c7adff', '#314d6a', '#5f489a', '#d9d0ea'],
 ];
 
 /** Each puzzle's ink, the same for everyone who sees it. */
-export function inkOf(p: Puzzle): { line: string; trail: string } {
+export function inkOf(p: Puzzle) {
   let h = p.size;
   for (const c of p.dots) h = (h * 31 + c) >>> 0;
   for (const [a, b] of p.walls) h = (h * 31 + a * 97 + b) >>> 0;
-  const [line, trail] = INKS[h % INKS.length]!;
-  return { line, trail };
+  const [line, trail, dayLine, dayTrail] = INKS[h % INKS.length]!;
+  return { line, trail, dayLine, dayTrail };
 }
 
 function wallLine(size: number, a: number, b: number) {
@@ -239,7 +242,13 @@ export function Board({
       className={`zp-board${solved ? ' is-solved' : ''}${onPath ? ' is-live' : ''}${hint?.mistake ? ' is-mistake' : ''}${className ? ` ${className}` : ''}`}
       role="grid"
       aria-label={label}
-      style={vars({ '--n': size, '--zp-line': ink.line, '--zp-trail': ink.trail })}
+      style={vars({
+        '--n': size,
+        '--zp-wire': ink.line,
+        '--zp-wire-trail': ink.trail,
+        '--zp-wire-day': ink.dayLine,
+        '--zp-wire-day-trail': ink.dayTrail,
+      })}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
@@ -266,6 +275,7 @@ export function Board({
         {(path.length > 1 || tip.x !== ex || tip.y !== ey) && (
           <polyline className="zp-line" points={`${points} ${tip.x},${tip.y}`} />
         )}
+        {solved && <polyline className="zp-surge" points={points} pathLength={1} />}
         {end !== undefined && <circle className="zp-pen" cx={tip.x} cy={tip.y} r={0.22} />}
         {puzzle.walls.map(([a, b]) => (
           <line key={`${a}-${b}`} className="zp-wall" {...wallLine(size, a, b)} />
@@ -274,7 +284,10 @@ export function Board({
           const x = (cell % size) + 0.5;
           const y = Math.floor(cell / size) + 0.5;
           return (
-            <g key={cell} className={`zp-dot${bad.has(cell) ? ' is-bad' : ''}`}>
+            <g
+              key={cell}
+              className={`zp-dot${bad.has(cell) ? ' is-bad' : on.has(cell) ? ' is-lit' : ''}`}
+            >
               <circle cx={x} cy={y} r={0.33} />
               <text x={x} y={y} dy="0.035em">
                 {k + 1}

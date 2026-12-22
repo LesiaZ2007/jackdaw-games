@@ -1,28 +1,32 @@
 /*
- * Kings: a page from a printed puzzle book. The board's region inks are printed, so they stay
- * the same by day and in the dark; the frame round them follows the shell. All of the game's
- * colors are in this token block. No gradients, no glows.
+ * Kings: the cover's map. Ten flat, saturated realms between heavy black borders, on black, so the
+ * board glows like stained glass. The same day and night. All of the game's colors are here.
  */
 
 .kg {
-  --kg-ink: #1d1d1c;
-  --kg-rule: rgba(29, 29, 28, 0.28);
-  --kg-paper: #f7f3ea;
-  --kg-bad: #a63a30;
-  --kg-hatch: rgba(29, 29, 28, 0.13);
-  --kg-or: #a77d2c;
-  /* Ten fiefs, each a heraldic tincture tinted on paper; printed, so the same in the dark. */
-  --kg-r0: color-mix(in srgb, var(--purpure) 30%, var(--kg-paper));
-  --kg-r1: color-mix(in srgb, var(--tenne) 36%, var(--kg-paper));
-  --kg-r2: color-mix(in srgb, var(--azure) 34%, var(--kg-paper));
-  --kg-r3: color-mix(in srgb, var(--vert) 34%, var(--kg-paper));
-  --kg-r4: var(--kg-paper);
-  --kg-r5: color-mix(in srgb, var(--gules) 34%, var(--kg-paper));
-  --kg-r6: color-mix(in srgb, var(--kg-or) 42%, var(--kg-paper));
-  --kg-r7: color-mix(in srgb, var(--azure) 15%, var(--kg-paper));
-  --kg-r8: color-mix(in srgb, var(--sable) 32%, var(--kg-paper));
-  --kg-r9: color-mix(in srgb, var(--vert) 56%, var(--kg-paper));
-  --kg-heavy: 1.5px;
+  --kg-ink: #15110e;
+  --kg-paper: #f4e8cf;
+  --kg-or: #f0b62c;
+  --kg-r0: #9d80c9;
+  --kg-r1: #e2602f;
+  --kg-r2: #3f8fcb;
+  --kg-r3: #48a36b;
+  --kg-r4: #f2e2bd;
+  --kg-r5: #e99aa6;
+  --kg-r6: #f0b62c;
+  --kg-r7: #8fd0d6;
+  --kg-r8: #b88a60;
+  --kg-r9: #b5c94c;
+  --kg-heavy: 2.5px;
+  --ink: var(--kg-paper);
+  --ink-2: #c9b998;
+  --rule: #f4e8cf33;
+  --paper: #2a231d;
+  --danger: #ff8d74;
+  --win-ink: #a5d46a;
+  --font-display: var(--font-plaque);
+  --font-code: var(--font-plaque);
+  background: var(--kg-ink);
   color: var(--ink);
 }
 
@@ -33,11 +37,7 @@
   grid-template-rows: repeat(var(--n), minmax(0, 1fr));
   aspect-ratio: 1;
   width: 100%;
-  border: 3px solid var(--kg-ink);
-  outline: 1px solid var(--ink);
-  outline-offset: 3px;
-  background: var(--kg-paper);
-  box-shadow: 0 20px 50px -24px var(--shadow);
+  background: var(--kg-ink);
   user-select: none;
   -webkit-user-select: none;
 }
@@ -60,15 +60,13 @@
   border: 0;
   border-radius: 0;
   background-color: var(--fill);
-  background-image: var(--hatch, none);
-  background-size: var(--hs, auto);
   color: var(--kg-ink);
   box-shadow:
     var(--st),
     var(--sb),
     var(--sl),
     var(--sr),
-    inset 0 0 0 0.5px var(--kg-rule);
+    inset 0 0 0 0.6px #15110e59;
   cursor: default;
   font: inherit;
   -webkit-tap-highlight-color: transparent;
@@ -79,54 +77,7 @@
 .kg-board.is-live .kg-cell {
   cursor: pointer;
 }
-/* Each fief's engraver's hatching, so no region is told apart by color alone. */
-.kg-f0 {
-  --hatch: repeating-linear-gradient(-45deg, var(--kg-hatch) 0 1px, transparent 1px 7px);
-}
-.kg-f1 {
-  --hatch:
-    repeating-linear-gradient(45deg, var(--kg-hatch) 0 1px, transparent 1px 8px),
-    repeating-linear-gradient(0deg, var(--kg-hatch) 0 1px, transparent 1px 8px);
-}
-.kg-f2 {
-  --hatch: repeating-linear-gradient(0deg, var(--kg-hatch) 0 1px, transparent 1px 6px);
-}
-.kg-f3 {
-  --hatch: repeating-linear-gradient(45deg, var(--kg-hatch) 0 1px, transparent 1px 7px);
-}
-.kg-f4 {
-  --hatch: none;
-}
-.kg-f5 {
-  --hatch: repeating-linear-gradient(90deg, var(--kg-hatch) 0 1px, transparent 1px 6px);
-}
-.kg-f6 {
-  --hatch: radial-gradient(circle, var(--kg-hatch) 0 1.3px, transparent 1.7px);
-  --hs: 7px 7px;
-}
-.kg-f7 {
-  --hatch: repeating-linear-gradient(
-    0deg,
-    var(--kg-hatch) 0 1px,
-    transparent 1px 3px,
-    var(--kg-hatch) 3px 4px,
-    transparent 4px 10px
-  );
-}
-.kg-f8 {
-  --hatch:
-    repeating-linear-gradient(45deg, var(--kg-hatch) 0 1px, transparent 1px 7px),
-    repeating-linear-gradient(-45deg, var(--kg-hatch) 0 1px, transparent 1px 7px);
-}
-.kg-f9 {
-  --hatch: repeating-linear-gradient(
-    45deg,
-    var(--kg-hatch) 0 1px,
-    transparent 1px 3px,
-    var(--kg-hatch) 3px 4px,
-    transparent 4px 10px
-  );
-}
+/* Heavy borders tell the realms apart, so color never has to do it alone. */
 .kg-t {
   --st: inset 0 var(--kg-heavy) 0 0 var(--kg-ink);
 }
@@ -174,24 +125,18 @@
   opacity: 0.5;
 }
 .kg-cell.is-bad {
-  color: var(--kg-bad);
-  background-image:
-    repeating-linear-gradient(
-      -45deg,
-      transparent 0 5px,
-      color-mix(in srgb, var(--kg-bad) 28%, transparent) 5px 7px
-    ),
-    var(--hatch, none);
-  background-size: auto, var(--hs, auto);
+  color: var(--kg-paper);
+  background-image: repeating-linear-gradient(-45deg, var(--kg-ink) 0 4px, transparent 4px 12px);
 }
-/* Solved: the frame turns vert and each crown drops and settles, a beat apart. */
-.kg-board.is-solved {
-  border-color: var(--vert);
-  outline-color: var(--vert);
+.kg-cell.is-bad .kg-king {
+  paint-order: stroke;
+  stroke: var(--kg-ink);
+  stroke-width: 5;
 }
+/* Solved: each king jumps for joy, a beat apart. */
 .kg-board.is-solved .kg-king {
   animation: kg-crowned 360ms var(--ease-out) both;
-  animation-delay: calc(var(--k, 0) * 40ms);
+  animation-delay: calc(var(--k, 0) * 60ms);
 }
 @keyframes kg-crowned {
   0% {
@@ -204,12 +149,14 @@
     transform: translateY(0) scale(1);
   }
 }
-.kg-king.is-hollow path:nth-child(2) {
-  fill: none;
+.kg-king {
+  fill: currentColor;
 }
-.kg-king.is-gold path:nth-child(2) {
-  fill: var(--kg-or);
-  stroke: var(--kg-ink);
+.kg-king.is-hollow {
+  opacity: 0.3;
+}
+.kg-king.is-gold {
+  color: var(--kg-or);
 }
 @media (hover: hover) and (pointer: fine) {
   .kg-board.is-live .kg-cell:hover {
@@ -231,6 +178,7 @@
   flex-direction: column;
   gap: var(--space-2);
   overflow: hidden;
+  padding: 12px 12px 12px;
 }
 .kg-head {
   display: flex;
@@ -273,7 +221,7 @@
   place-items: center;
 }
 .kg-stage > .kg-board {
-  width: calc(min(100cqw, 100cqh) - 10px);
+  width: min(100cqw, 100cqh);
 }
 .kg-side {
   flex: none;
@@ -360,6 +308,32 @@
   font-size: var(--step-3);
   line-height: 1.05;
 }
+/* Plain painted buttons, not Jackdaw's double-ruled plates. */
+.kg .kg-tool.jd-plaque {
+  min-height: 50px;
+  border: 0;
+  outline: 0;
+  background: var(--kg-paper);
+  color: var(--kg-ink);
+  font-size: 19px;
+  text-transform: none;
+}
+.kg .kg-tool.jd-plaque:disabled {
+  background: var(--paper);
+  color: #f4e8cf80;
+}
+.kg .kg-tool.kg-switch.jd-plaque {
+  background: var(--paper);
+  color: var(--kg-paper);
+}
+.kg .kg-tool.kg-switch.jd-plaque[aria-checked='true'] {
+  background: var(--kg-or);
+  color: var(--kg-ink);
+}
+.kg .kg-tool.jd-plaque:focus-visible {
+  outline: 3px solid var(--kg-or);
+  outline-offset: 2px;
+}
 /* ── The race ──────────────────────────────────────────────────────────── */
 .kg-race {
   list-style: none;
@@ -378,11 +352,10 @@
   align-items: center;
   column-gap: var(--space-2);
   padding: 4px var(--space-2);
-  background: var(--paper);
-  border: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
 }
 .kg-lane.is-me {
-  border: 2px solid var(--ink);
+  background: var(--paper);
 }
 .kg-lane__tok {
   grid-area: tok;
@@ -455,7 +428,7 @@
   text-transform: uppercase;
 }
 
-/* The court strip: the puzzle on a ribbon, the clock on a shield. */
+/* The puzzle's number and the clock, on one line. */
 .kg-court {
   flex: none;
   display: flex;
@@ -467,33 +440,18 @@
   flex: 1;
   min-width: 0;
   margin: 0;
-  padding: 9px 24px 9px 20px;
-  background: var(--ink);
-  color: var(--paper);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%);
-  font: 800 20px/1.1 var(--font-plaque);
-  letter-spacing: 0.08em;
-  text-align: center;
-  text-transform: uppercase;
+  padding: 0;
+  font: 900 28px/1 var(--font-plaque);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .kg-shield {
   flex: none;
-  padding: 2px;
-  background: var(--ink);
-  clip-path: polygon(0 0, 100% 0, 100% 60%, 88% 80%, 50% 100%, 12% 80%, 0 60%);
 }
 .kg-shield__in {
-  display: block;
-  min-width: 92px;
-  padding: 4px 8px 13px;
-  background: var(--paper);
-  clip-path: polygon(0 0, 100% 0, 100% 60%, 88% 80%, 50% 100%, 12% 80%, 0 60%);
-  font: 800 24px/1.1 var(--font-code);
+  font: 900 32px/1 var(--font-code);
   font-variant-numeric: tabular-nums;
-  text-align: center;
 }
 
 /* Laptop: the board on the left sized by the height, the court on the right top to bottom. */
@@ -521,13 +479,10 @@
     gap: var(--space-4);
   }
   .kg-ribbon {
-    font-size: 26px;
-    padding: 12px 30px;
+    font-size: 34px;
   }
   .kg-shield__in {
-    min-width: 120px;
-    padding: 6px 10px 16px;
-    font-size: 32px;
+    font-size: 40px;
   }
   .kg-raceWrap {
     flex: 1;
@@ -628,7 +583,7 @@
   font-variant-numeric: tabular-nums;
 }
 .kg-card.is-lead .kg-card__place {
-  background: var(--or);
+  background: var(--kg-or);
   color: var(--kg-ink);
 }
 .kg-card__tok {
@@ -1118,9 +1073,9 @@
 
 /* ── Results ───────────────────────────────────────────────────────────── */
 .kg-reveal {
+  padding: 12px;
   display: grid;
   gap: var(--space-5);
-  padding-bottom: var(--space-4);
 }
 .kg-reveal__part {
   display: grid;
@@ -1175,7 +1130,7 @@
   text-transform: uppercase;
 }
 .kg-podium__row:first-child .kg-podium__place {
-  background: var(--or);
+  background: var(--kg-or);
   color: var(--kg-ink);
 }
 .kg-podium__gone {

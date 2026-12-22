@@ -11,7 +11,7 @@ import {
 } from '@jackdaw/ui';
 import { cellName, shipOf } from '../fleet';
 import type { BattleshipTableView, Volley } from '../rules';
-import { Chart, hullsFromWrecks } from './chart';
+import { Chart, lastSinking, hullsFromWrecks } from './chart';
 import { Clock } from './player';
 import { tableMoment, useArrival, useDelayedFelt } from './motion';
 import './battleship.css';
@@ -53,6 +53,9 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
                 <Chart
                   label={`${name(id)}'s sea`}
                   size="tv"
+                  target={t.last?.at === id}
+                  reverseSea={id === t.players[1]}
+                  decisive={t.winner && t.last?.at === id ? lastSinking(t.last.shots) : undefined}
                   cells={board?.cells ?? []}
                   hulls={hullsFromWrecks(board?.wrecks ?? [])}
                   fresh={shotHere}
@@ -136,14 +139,27 @@ function Seat({
   );
 }
 
-export function tvStatus(t: BattleshipTableView, name: (id: string) => string): string {
+export function tvStatus(t: BattleshipTableView, name: (id: string) => string) {
   if (t.phase === 'show' || t.phase === 'over') {
-    return t.winner ? `${name(t.winner)} sunk the fleet` : 'The battle is over';
+    return t.winner ? (
+      <>
+        {name(t.winner)} sunk the fleet ·{' '}
+        <span className="bs-number">{t.boards[t.winner]?.afloat}</span> still afloat
+      </>
+    ) : (
+      'The battle is over'
+    );
   }
   if (t.phase === 'place') {
     const waiting = t.players.filter((id) => !t.boards[id]?.ready).map(name);
     return waiting.length ? `${waiting.join(' and ')} still placing` : 'Both fleets are placed';
   }
   if (!t.toAct) return 'Hold on';
-  return t.salvo > 1 ? `${name(t.toAct)} fires ${t.salvo}` : `${name(t.toAct)}'s shot`;
+  return t.salvo > 1 ? (
+    <>
+      {name(t.toAct)} fires <span className="bs-number">{t.salvo}</span>
+    </>
+  ) : (
+    `${name(t.toAct)}'s shot`
+  );
 }

@@ -43,21 +43,17 @@ function Podium({
     const t = rv.times[id] ?? [];
     return `${t.length}:${t.length === rv.count ? t.at(-1)! - rv.startedAt : 0}`;
   };
-  let lastKey = '';
-  let lastRank = 0;
 
   return (
     <section className="kg-reveal__part" aria-label="How everyone finished">
       <h3 className="kg-reveal__h">How everyone finished</h3>
       <ol className="kg-podium">
-        {rv.order.map((id, k) => {
+        {rv.order.map((id) => {
           const p = players.find((x) => x.id === id);
           const times = rv.times[id] ?? [];
           const all = times.length === rv.count;
           const rowKey = keyOf(id);
-          const rank = rowKey === lastKey ? lastRank : k;
-          lastKey = rowKey;
-          lastRank = rank;
+          const rank = rv.order.findIndex((x) => keyOf(x) === rowKey);
           const mine = splits(rv, id);
           return (
             <li

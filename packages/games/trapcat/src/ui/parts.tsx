@@ -137,6 +137,7 @@ export function GardenBoard({
               'data-at': i,
               'data-variant': tileVariant(i),
               'data-wall': isWall,
+              'data-here': i === v.cat,
               'data-exit': isExit,
               'data-trail': isTrail && !isWall,
               'data-staged': isStaged,

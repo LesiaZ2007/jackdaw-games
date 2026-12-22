@@ -1,6 +1,6 @@
 # Trap the Cat
 
-**Look.** A quiet terracotta garden courtyard bordered by mossy latticework. Warm terracotta and sandstone hex tiles rest on thick masonry slabs under a subtle tilt so the board has physical depth. Blocked tiles stand taller as dark carved slate stones with an incised cross mark, distinguishing them by height, silhouette, relief, and value. The illustrated tabby stands upright and glides smoothly between tiles. Dusk dark mode cools the courtyard to deep pine-slate while keeping tiles readable.
+**Look.** A garden courtyard bordered by mossy latticework. The three things that matter never share a tone: open tiles are pale stone, blocked ones are solid dark stones that fill their own space and cover no neighbor, and the cat is a warm tabby with a light outline on the only rust tile. The newest block has a lighter center. The board tilts slightly for depth. Dark mode keeps the same order of tones.
 
 **Rules.** An 11×11 odd-r pointy-top hex field with the cat starting in the center and 24 scattered stone walls (guaranteed to leave at least two center neighbors at distance 4). Each turn, place a wall on an open tile; then the cat steps one hex toward the nearest edge. The round ends immediately as soon as the cat is surrounded with no path to an edge, or when the cat steps onto any edge tile.
 

@@ -39,7 +39,7 @@ export function Hand({
   const shown = cards.slice(offset, offset + perPage);
   const rows = pages ? 3 : Math.max(1, Math.ceil(shown.length / capacity));
   const width = box.w - (pages ? 88 : 0) - (wide ? 26 : 0);
-  const height = box.h - (wide ? 46 : 16);
+  const height = box.h - (wide ? 58 : 16);
   const longest = Math.max(1, Math.ceil(shown.length / rows));
   const size = Math.max(
     44,

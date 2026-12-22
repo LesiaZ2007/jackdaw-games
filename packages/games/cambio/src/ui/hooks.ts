@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { prefersReducedMotion } from '@jackdaw/ui';
-import type { CambioPlayerView, Move } from '../rules';
+import type { CambioPlayerView, CambioTableView, Move } from '../rules';
 
 /** How long a newly learned face stays turned up. */
 export const GLIMPSE_MS = 4000;
@@ -141,4 +141,10 @@ export function useSwapFlight(root: RefObject<HTMLElement | null>, moves: Move[]
     fly(A, dx, dy);
     fly(B, -dx, -dy);
   }, [key, root]);
+}
+
+/** Keep the same slots mounted for the turn, then gather the hands on the score pad. */
+export function useShowScores(phase: CambioTableView['phase'], fresh: boolean) {
+  const turned = useAfter(fresh && phase === 'scoring', 800);
+  return phase === 'over' || (phase === 'scoring' && (!fresh || turned || prefersReducedMotion()));
 }

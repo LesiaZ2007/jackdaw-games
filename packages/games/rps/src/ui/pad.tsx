@@ -123,7 +123,7 @@ export function ScorePad({
                       <td key={r.round} className="rps-pad__cell">
                         {pick ? (
                           <span>
-                            <ThrowDisc pick={pick} outcome={won ? 'win' : null} />
+                            <ThrowDisc pick={pick} art={tv} outcome={won ? 'win' : null} />
                             <b>+{r.points[id] ?? 0}</b>
                           </span>
                         ) : (

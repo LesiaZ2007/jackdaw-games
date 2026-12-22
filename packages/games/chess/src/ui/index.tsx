@@ -110,7 +110,9 @@ function Game(screen: Screen<Chess>) {
         paint={({ i, v }) => (
           <>
             {v !== 0 && <Piece v={v} />}
-            {moves.some((m) => m.from === pick && m.to === i) && <i className="rookery-dot" />}
+            {moves.some((m) => m.from === pick && m.to === i) && (
+              <i className={v ? 'rookery-dot is-take' : 'rookery-dot'} />
+            )}
             {p.check &&
               v === 6 * p.turn &&
               (t.rounds.at(-1)?.reason === 'Checkmate' ? (

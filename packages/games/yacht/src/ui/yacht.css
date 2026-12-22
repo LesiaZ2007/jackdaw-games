@@ -1,0 +1,650 @@
+/*
+ * Yacht: an American regatta print of the 1860s over a ruled ship's log. The dice are boxwood
+ * with inset pips, thrown on a square of canvas; a held die gets a stitched loop.
+ */
+.ychsl {
+  --yc-ground: #d3dfe3;
+  --yc-text: #203948;
+  --yc-paper: #e9eeed;
+  --yc-canvas: #b9cbcf;
+  --yc-ink: #153342;
+  --yc-red: #934136;
+  --yc-tint: #c3d3d7;
+  --yc-on: #eef3f2;
+  --yc-sea: url('/games/yacht/sea.webp');
+  --yc-boat: none;
+  --ink: var(--yc-text);
+  --ink-2: color-mix(in srgb, var(--yc-text) 80%, var(--yc-ground));
+  --rule: color-mix(in srgb, var(--yc-text) 26%, transparent);
+  --yc-num: var(--ff-rozha), var(--font-body), serif;
+  color: var(--yc-text);
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .ychsl {
+    --yc-ground: #152532;
+    --yc-text: #e0ebed;
+    --yc-paper: #1f3646;
+    --yc-canvas: #294352;
+    --yc-ink: #e1eced;
+    --yc-red: #e69d7c;
+    --yc-tint: #35566a;
+    --yc-on: #152532;
+    --yc-sea: url('/games/yacht/sea-night.webp');
+    --yc-boat: brightness(0.8) saturate(0.85);
+  }
+}
+:root[data-theme='dark'] .ychsl {
+  --yc-ground: #152532;
+  --yc-text: #e0ebed;
+  --yc-paper: #1f3646;
+  --yc-canvas: #294352;
+  --yc-ink: #e1eced;
+  --yc-red: #e69d7c;
+  --yc-tint: #35566a;
+  --yc-on: #152532;
+  --yc-sea: url('/games/yacht/sea-night.webp');
+  --yc-boat: brightness(0.8) saturate(0.85);
+}
+
+.ychsl--play {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--yc-ground);
+}
+
+/* ── The regatta ────────────────────────────────────────────────────── */
+.ychsl-sea {
+  --boat: 58px;
+  position: relative;
+  flex: none;
+  height: 92px;
+  overflow: hidden;
+  isolation: isolate;
+  border-bottom: 2px solid var(--yc-ink);
+}
+.ychsl-sea::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--yc-sea) 100% 56% / cover;
+}
+.ychsl-boat {
+  position: absolute;
+  left: calc(2% + (100% - var(--boat) * 1.02 - 2%) * min(1, var(--at)));
+  bottom: calc(26% - var(--lane) * 26%);
+  width: var(--boat);
+  transition: left 1400ms cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+.ychsl-hull {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  transform-origin: 50% 88%;
+}
+.ychsl-hull::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/games/yacht/cutter.webp') center / contain no-repeat;
+  filter: var(--yc-boat);
+}
+.ychsl-hull > * {
+  position: absolute;
+  left: 37%;
+  top: 66%;
+  translate: -50% -50%;
+}
+.ychsl-boat b {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.ychsl-boat b i {
+  font-style: normal;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ychsl-hull {
+    animation: ychsl-swell 5.2s ease-in-out infinite alternate;
+  }
+  .ychsl-boat:nth-child(even) .ychsl-hull {
+    animation-duration: 6.4s;
+    animation-delay: -2s;
+  }
+  @keyframes ychsl-swell {
+    from {
+      rotate: -1.6deg;
+      translate: 0 0;
+    }
+    to {
+      rotate: 1.8deg;
+      translate: 0 -2%;
+    }
+  }
+}
+
+.ychsl-crew {
+  flex: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border-bottom: 1px solid var(--rule);
+}
+.ychsl-crew button {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  overflow: hidden;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: 700 16px/1 var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ychsl-crew button[aria-pressed='true'] {
+  background: var(--yc-tint);
+}
+.ychsl-crew .is-up {
+  border-bottom-color: var(--yc-red);
+}
+
+/* Six or more: the score goes under the badge */
+.ychsl-crew:has(:nth-child(6)) button {
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
+}
+
+/* ── The log ────────────────────────────────────────────────────────── */
+.ychsl-book {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 8px 2px;
+}
+.ychsl-page {
+  height: 100%;
+  max-height: 340px;
+  display: grid;
+  grid-template-columns: 0.82fr 1fr;
+  background: var(--yc-paper);
+  border: 1.5px solid var(--yc-ink);
+}
+.ychsl-page > div {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+}
+.ychsl-page > div + div {
+  border-left: 1.5px solid var(--yc-ink);
+}
+.ychsl-row {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--yc-text);
+  font: 500 15px/1.05 var(--font-body);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.ychsl-row:last-child {
+  border-bottom: 0;
+}
+.ychsl-row:not(:disabled) {
+  cursor: pointer;
+}
+.ychsl-row b {
+  flex: none;
+  min-width: 1.6em;
+  text-align: right;
+  font: 400 20px/1 var(--yc-num);
+}
+.ychsl-row:not(.is-done, .is-bonus) b {
+  font: 500 17px/1 var(--font-body);
+  color: var(--ink-2);
+}
+.ychsl-row.is-best:not(.is-pick) b {
+  color: var(--yc-red);
+  font-weight: 800;
+}
+.ychsl-row.is-pick,
+.ychsl-row.is-pick b {
+  background: var(--yc-ink);
+  color: var(--yc-on) !important;
+}
+.ychsl-row.is-bonus small {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.ychsl-row.is-bonus {
+  background: var(--yc-tint);
+}
+.ychsl-row,
+.ychsl .ychsl-row b,
+.ychsl-log td,
+.ychsl-log small {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.ychsl button:focus-visible {
+  outline: 3px solid var(--yc-red);
+  outline-offset: -3px;
+}
+
+/* ── Dice ───────────────────────────────────────────────────────────── */
+.ychsl-deck {
+  flex: none;
+  display: grid;
+  gap: 6px;
+  padding: 2px 8px max(8px, env(safe-area-inset-bottom));
+}
+.ychsl-deck p {
+  margin: 0;
+  min-height: 20px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 20px;
+}
+.ychsl-tray {
+  --die: min(56px, 14cqw);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 9px 6px 3px;
+  background: var(--yc-canvas)
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 2px,
+      color-mix(in srgb, var(--yc-ink) 7%, transparent) 2px 3px
+    );
+  border: 1.5px solid var(--yc-ink);
+  outline: 1px dashed color-mix(in srgb, var(--yc-ink) 55%, transparent);
+  outline-offset: -5px;
+}
+.ychsl-slot {
+  appearance: none;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  min-width: 0;
+  height: calc(var(--die) + 15px);
+  padding: 0;
+  border: 0;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ychsl-slot:not(:disabled) {
+  cursor: pointer;
+}
+/* the stitched loop that holds a die */
+.ychsl-slot::after {
+  content: '';
+  width: calc(var(--die) * 0.86);
+  height: 6px;
+  margin-top: 4px;
+  border: 2px dashed var(--yc-red);
+  border-top: 0;
+  opacity: 0;
+}
+.ychsl-slot.is-held::after {
+  opacity: 1;
+}
+.ychsl-die {
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  place-items: center;
+  width: var(--die);
+  height: var(--die);
+  padding: calc(var(--die) * 0.15);
+  background: url('/games/yacht/die.webp') center / 100% 100%;
+}
+.ychsl-die i {
+  width: 74%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #2b1c14;
+  box-shadow:
+    inset 0 calc(var(--die) * 0.025) 0 #120a06,
+    0 calc(var(--die) * 0.018) 0 #e6c795;
+}
+.ychsl-die.is-blank {
+  opacity: 0.28;
+}
+.ychsl-tray.is-stale .ychsl-die {
+  opacity: 0.45;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ychsl-slot .is-spun {
+    animation: ychsl-tumble 620ms calc(var(--i) * 55ms) cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  }
+  @keyframes ychsl-tumble {
+    from {
+      translate: -90% -70%;
+      rotate: -260deg;
+      opacity: 0;
+    }
+    60% {
+      translate: 4% 5%;
+      opacity: 1;
+    }
+  }
+}
+.ychsl-acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ychsl-acts button {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 50px;
+  border: 1.5px solid var(--yc-ink);
+  border-radius: 0;
+  background: var(--yc-paper);
+  color: var(--yc-ink);
+  font: 700 17px/1 var(--font-body);
+  font-variant-numeric: lining-nums;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ychsl-acts .is-main:not(:disabled) {
+  background: var(--yc-ink);
+  color: var(--yc-on);
+}
+.ychsl-acts button:disabled {
+  border-color: var(--rule);
+  color: var(--ink-2);
+  opacity: 0.75;
+  cursor: default;
+}
+.ychsl-left {
+  display: flex;
+  gap: 4px;
+}
+.ychsl-left i {
+  width: 9px;
+  height: 9px;
+  rotate: 45deg;
+  border: 1.5px solid currentColor;
+}
+.ychsl-left .is-on {
+  background: currentColor;
+}
+
+/* ── Everyone's cards ───────────────────────────────────────────────── */
+.ychsl-wide {
+  display: none;
+}
+.ychsl-log {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: var(--yc-paper);
+  border: 1.5px solid var(--yc-ink);
+}
+.ychsl-log th,
+.ychsl-log td {
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  text-align: center;
+  font-weight: 500;
+}
+.ychsl-log th:first-child {
+  width: 9.6em;
+  text-align: left;
+  border-right: 1.5px solid var(--yc-ink);
+}
+.ychsl-log thead th {
+  border-bottom: 1.5px solid var(--yc-ink);
+  font-weight: 700;
+}
+.ychsl-log thead th + th {
+  border-top: 4px solid transparent;
+}
+.ychsl-log thead .is-up {
+  border-top-color: var(--yc-red);
+}
+.ychsl-log thead th > :first-child:not(:last-child) {
+  margin: 0 auto 2px;
+}
+.ychsl-log thead span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ychsl-log td {
+  font-family: var(--yc-num);
+  font-weight: 400;
+}
+.ychsl-log .is-half > * {
+  border-top: 1.5px solid var(--yc-ink);
+}
+.ychsl-log .is-zero {
+  color: var(--ink-2);
+}
+.ychsl-log .is-new {
+  background: var(--yc-ink);
+  color: var(--yc-on);
+}
+.ychsl-log tfoot > tr > * {
+  border-top: 1.5px solid var(--yc-ink);
+  border-bottom: 0;
+  background: var(--yc-tint);
+  font-weight: 700;
+}
+.ychsl-log tfoot td {
+  font-size: 1.25em;
+}
+.ychsl-log tfoot small {
+  font: 500 0.6em/1 var(--font-body);
+  color: var(--ink-2);
+}
+.ychsl-log tfoot .is-first {
+  background: var(--yc-red);
+  color: var(--yc-on);
+}
+
+@container game (min-width: 720px) {
+  .ychsl--play {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(330px, 420px);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .ychsl--play .ychsl-sea {
+    --boat: clamp(92px, 20cqh, 170px);
+    grid-area: 1 / 1 / 2 / -1;
+    height: clamp(150px, 31cqh, 280px);
+  }
+  .ychsl--play .ychsl-crew {
+    display: none;
+  }
+  .ychsl--play .ychsl-wide {
+    display: grid;
+    grid-area: 2 / 1 / -1 / 1;
+    min-height: 0;
+    padding: 14px 8px 14px 16px;
+  }
+  .ychsl--play .ychsl-log {
+    height: 100%;
+    font-size: clamp(14px, 2.1cqh, 18px);
+  }
+  .ychsl--play .ychsl-log td {
+    font-size: 1.12em;
+  }
+  .ychsl--play .ychsl-book {
+    grid-area: 2 / 2;
+    padding: 14px 16px 6px 8px;
+  }
+  .ychsl--play .ychsl-page {
+    max-height: none;
+  }
+  .ychsl--play .ychsl-deck {
+    grid-area: 3 / 2;
+    padding: 2px 16px 14px 8px;
+  }
+  .ychsl--play .ychsl-tray {
+    --die: 62px;
+  }
+}
+
+/* ── TV ─────────────────────────────────────────────────────────────── */
+.ychsl-tv {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--yc-ground);
+}
+.ychsl-tv .ychsl-sea {
+  --boat: calc(20 * var(--vh, 1vh));
+  height: calc(34 * var(--vh, 1vh));
+}
+.ychsl-tv .ychsl-boat {
+  bottom: calc(14% - var(--lane) * 14%);
+}
+.ychsl-tv .ychsl-boat b {
+  bottom: 96%;
+  padding: 0 0.35em;
+  background: var(--yc-paper);
+  border: 1.5px solid var(--yc-ink);
+  font-size: calc(2.4 * var(--vh, 1vh));
+  line-height: 1.25;
+}
+.ychsl-tv__low {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.74fr) minmax(0, 1fr);
+  gap: calc(2.4 * var(--vh, 1vh));
+  padding: calc(1.8 * var(--vh, 1vh)) calc(2.4 * var(--vh, 1vh));
+}
+.ychsl-tv__low section {
+  display: grid;
+  align-content: center;
+  gap: calc(1.4 * var(--vh, 1vh));
+}
+.ychsl-tv h2 {
+  margin: 0;
+  font: 400 calc(6 * var(--vh, 1vh)) / 1 var(--yc-num);
+}
+.ychsl-tv p {
+  margin: 0;
+  min-height: 1.3em;
+  font-size: calc(3 * var(--vh, 1vh));
+}
+.ychsl-tv .ychsl-tray {
+  --die: calc(11 * var(--vh, 1vh));
+  padding: calc(2.4 * var(--vh, 1vh)) calc(1.6 * var(--vh, 1vh)) calc(1 * var(--vh, 1vh));
+}
+.ychsl-tv .ychsl-slot {
+  height: calc(var(--die) + 2.4 * var(--vh, 1vh));
+}
+.ychsl-tv .ychsl-log {
+  height: 100%;
+  font-size: calc(2.3 * var(--vh, 1vh));
+}
+.ychsl-tv .ychsl-log th,
+.ychsl-tv .ychsl-log td {
+  padding: 0 0.4em;
+  line-height: 1.15;
+}
+.ychsl-tv .ychsl-log thead th > :first-child:not(:last-child) {
+  display: none;
+}
+.ychsl-cups {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(1.2 * var(--vh, 1vh)) calc(2 * var(--vh, 1vh));
+}
+.ychsl-cups li {
+  min-width: 0;
+}
+.ychsl-cups span {
+  font-weight: 700;
+}
+.ychsl-cups li > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(2.4 * var(--vh, 1vh));
+}
+.ychsl-tv .ychsl-cups .ychsl-tray {
+  --die: calc(4.6 * var(--vh, 1vh));
+  padding: calc(1 * var(--vh, 1vh)) calc(0.6 * var(--vh, 1vh)) 0;
+  outline: 0;
+}
+.ychsl-tv .ychsl-cups .ychsl-slot {
+  height: calc(var(--die) + 1.4 * var(--vh, 1vh));
+}
+.ychsl-tv .ychsl-cups .ychsl-slot::after {
+  margin-top: 2px;
+}
+
+/* ── Results ────────────────────────────────────────────────────────── */
+.ychsl-end {
+  padding: 10px;
+  overflow-x: auto;
+  background: var(--yc-ground);
+}
+.ychsl-end .ychsl-log {
+  min-width: calc(8.6em + var(--boats, 1) * 3em);
+  font-size: 14px;
+}
+.ychsl-end .ychsl-log th:first-child {
+  width: 7.6em;
+}
+.ychsl-end.is-tv {
+  height: 100%;
+  overflow: hidden;
+  padding: calc(1.6 * var(--vh, 1vh));
+}
+.ychsl-end.is-tv .ychsl-log {
+  height: 100%;
+  font-size: calc(2.3 * var(--vh, 1vh));
+}
+.ychsl-end.is-tv .ychsl-log th,
+.ychsl-end.is-tv .ychsl-log td {
+  padding: 0 0.3em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ychsl-boat {
+    transition: none;
+  }
+}

@@ -96,6 +96,9 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
             </>
           )}
         </div>
+        <div className="kg-hanging" aria-hidden="true">
+          <img src="/games/kings/hanging.webp" alt="" draggable={false} />
+        </div>
       </header>
 
       <div

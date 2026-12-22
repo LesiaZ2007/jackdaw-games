@@ -1,0 +1,763 @@
+/*
+ * Trap the Cat: Walled terracotta courtyard in a quiet East Asian garden.
+ * Muted celadon-stone ground, terracotta/ochre hex slabs with real depth,
+ * tall carved slate cairn stones for blocked tiles, and an upright tabby pawn.
+ */
+.trpgt {
+  --tc-ground: #c4cbbe;
+  --tc-surface: #d7dcd1;
+  --tc-panel: #e0e3da;
+  --tc-text: #22322b;
+  --tc-muted: #4b5d54;
+  --tc-trim: #2e453b;
+  --tc-slab: #6f5646;
+  --tc-exit: #5a705d;
+  --tc-stone-top: #47524f;
+  --tc-stone-side: #2b3432;
+  --tc-stone-mark: #d7d2c6;
+  --tc-paw: #6e3c32;
+  --tc-accent: #854d38;
+  --tc-on: #f1ede6;
+  --tc-tile-filter: none;
+  --tc-rule: color-mix(in srgb, var(--tc-text) 22%, transparent);
+  --tc-shadow: color-mix(in srgb, #18231d 38%, transparent);
+  --tc-hex-clip: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  color: var(--tc-text);
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .trpgt {
+    --tc-ground: #1f2622;
+    --tc-surface: #28312c;
+    --tc-panel: #303a34;
+    --tc-text: #e3ded2;
+    --tc-muted: #a9b4aa;
+    --tc-trim: #6e8376;
+    --tc-slab: #4d3b30;
+    --tc-exit: #69806c;
+    --tc-stone-top: #5d6a65;
+    --tc-stone-side: #1d2523;
+    --tc-stone-mark: #e4dfd3;
+    --tc-paw: #c98a73;
+    --tc-accent: #c78b6d;
+    --tc-on: #1e2420;
+    --tc-tile-filter: brightness(0.84) saturate(0.86);
+    --tc-rule: color-mix(in srgb, var(--tc-text) 22%, transparent);
+    --tc-shadow: color-mix(in srgb, #070a08 62%, transparent);
+  }
+}
+
+:root[data-theme='dark'] .trpgt {
+  --tc-ground: #1f2622;
+  --tc-surface: #28312c;
+  --tc-panel: #303a34;
+  --tc-text: #e3ded2;
+  --tc-muted: #a9b4aa;
+  --tc-trim: #6e8376;
+  --tc-slab: #4d3b30;
+  --tc-exit: #69806c;
+  --tc-stone-top: #5d6a65;
+  --tc-stone-side: #1d2523;
+  --tc-stone-mark: #e4dfd3;
+  --tc-paw: #c98a73;
+  --tc-accent: #c78b6d;
+  --tc-on: #1e2420;
+  --tc-tile-filter: brightness(0.84) saturate(0.86);
+  --tc-rule: color-mix(in srgb, var(--tc-text) 22%, transparent);
+  --tc-shadow: color-mix(in srgb, #070a08 62%, transparent);
+}
+
+.trpgt p {
+  margin: 0;
+}
+
+.trpgt-scene {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: var(--tc-ground) url('/games/trapcat/lattice.svg') repeat;
+}
+
+/* ── Header & players ───────────────────────────────────────────────── */
+.trpgt-side {
+  grid-row: 1;
+  display: grid;
+  grid-template-rows: auto auto;
+  background: var(--tc-surface);
+  border-bottom: 1.5px solid var(--tc-trim);
+}
+
+.trpgt-head {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--tc-rule);
+  font-size: 14px;
+  line-height: 1.15;
+}
+
+.trpgt-head b {
+  font-weight: 700;
+}
+
+.trpgt-meta {
+  color: var(--tc-muted);
+  font-weight: 600;
+}
+
+.trpgt-crew {
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--tc-rule);
+}
+
+.trpgt-crew[data-count='1'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.trpgt-crew[data-count='2'],
+.trpgt-crew[data-count='4'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.trpgt-seat {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 6px;
+  row-gap: 1px;
+  min-width: 0;
+  padding: 4px 7px;
+  background: var(--tc-surface);
+  border-left: 3px solid transparent;
+}
+
+.trpgt-seat[data-active='true'] {
+  background: var(--tc-panel);
+  border-left-color: var(--tc-accent);
+}
+
+.trpgt-seat[data-cat='true'][data-active='true'] {
+  border-left-color: var(--tc-trim);
+}
+
+.trpgt-token {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1 / 3;
+  display: flex;
+  align-items: center;
+}
+
+.trpgt-name {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trpgt-crew[data-together='true'] .trpgt-name {
+  grid-row: 1 / 3;
+}
+
+.trpgt-role {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--tc-muted);
+}
+
+.trpgt-seat[data-cat='true'] .trpgt-role {
+  color: var(--tc-accent);
+}
+
+.trpgt-score {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  font: 700 17px/1 var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* ── Courtyard board ────────────────────────────────────────────────── */
+.trpgt-field {
+  grid-row: 2;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  padding: 8px 6px 10px;
+}
+
+.trpgt-stage {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  container: tcfield / size;
+  display: grid;
+  place-items: center;
+}
+
+.trpgt-tilt {
+  --tc-scale: min(100cqw / 12.3, 100cqh / 10.3);
+  width: calc(var(--tc-scale) * 11.5);
+  height: calc(var(--tc-scale) * 9.86);
+  transform: perspective(900px) rotateX(16deg);
+  transform-origin: 50% 56%;
+  transform-style: preserve-3d;
+}
+
+.trpgt-board {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  cursor: default;
+}
+
+.trpgt-board[data-interactive='true'] {
+  cursor: pointer;
+}
+
+.trpgt-hex {
+  position: absolute;
+  left: var(--tc-x);
+  top: var(--tc-y);
+  width: 8.6957%; /* 1 / 11.5 */
+  height: 11.711%; /* 1.1547 / 9.86 */
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  background: none;
+  appearance: none;
+  cursor: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.trpgt-hex:focus-visible {
+  outline: 2.5px solid var(--tc-accent);
+  outline-offset: 2px;
+  z-index: 40;
+}
+
+.trpgt-hex__slab {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 10%;
+  bottom: -10%;
+  background: var(--tc-slab);
+  clip-path: var(--tc-hex-clip);
+}
+
+.trpgt-hex[data-exit='true'] .trpgt-hex__slab {
+  background: var(--tc-exit);
+}
+
+.trpgt-hex__face {
+  position: absolute;
+  inset: 3%;
+  clip-path: var(--tc-hex-clip);
+  background-color: #b47a5e;
+  background-image: url('/games/trapcat/0.webp');
+  background-size: 225% auto;
+  background-position: 62% 38%;
+  background-repeat: no-repeat;
+  filter: var(--tc-tile-filter);
+}
+
+.trpgt-hex[data-variant='1'] .trpgt-hex__face {
+  background-color: #c1a37b;
+  background-image: url('/games/trapcat/1.webp');
+  background-position: 74% 26%;
+}
+
+.trpgt-hex[data-variant='2'] .trpgt-hex__face {
+  background-color: #aa7258;
+  background-image: url('/games/trapcat/2.webp');
+  background-position: 54% 24%;
+}
+
+.trpgt-hex[data-exit='true'] .trpgt-hex__face {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tc-exit) 85%, transparent);
+}
+
+/* Blocked stone: distinctly taller, darker slate-stone cairn with relief cross */
+.trpgt-hex[data-wall='true'] .trpgt-hex__slab {
+  background: var(--tc-stone-side);
+  top: 2%;
+  bottom: -10%;
+}
+
+.trpgt-stone {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: -18%;
+  bottom: 18%;
+  background: var(--tc-stone-top);
+  clip-path: polygon(50% 2%, 96% 26%, 96% 74%, 50% 98%, 4% 74%, 4% 26%);
+  border: 0;
+  box-shadow: inset 0 -5px 0 var(--tc-stone-side);
+}
+
+.trpgt-stone::before,
+.trpgt-stone::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 52%;
+  height: 2px;
+  background: var(--tc-stone-mark);
+  opacity: 0.72;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.trpgt-stone::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.trpgt-hex[data-last='true'] .trpgt-stone {
+  background: var(--tc-accent);
+  box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--tc-accent) 55%, #111);
+}
+
+/* Cat paw print trail */
+.trpgt-paw {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30%;
+  height: 30%;
+  transform: translate(-50%, -50%);
+  background: var(--tc-paw);
+  border-radius: 50%;
+  opacity: 0.58;
+}
+
+.trpgt-paw::before,
+.trpgt-paw::after {
+  content: '';
+  position: absolute;
+  top: -42%;
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
+  background: var(--tc-paw);
+}
+
+.trpgt-paw::before {
+  left: -14%;
+}
+
+.trpgt-paw::after {
+  right: -14%;
+}
+
+/* Staged hex preview */
+.trpgt-hex[data-staged='true'] {
+  z-index: 32;
+}
+
+.trpgt-hex[data-staged='true'] .trpgt-hex__face {
+  filter: brightness(0.76);
+}
+
+.trpgt-mark {
+  position: absolute;
+  inset: 2%;
+  clip-path: var(--tc-hex-clip);
+  border: 3px solid var(--tc-on);
+  background: color-mix(in srgb, var(--tc-stone-top) 64%, transparent);
+}
+
+.trpgt-mark::before {
+  content: '';
+  position: absolute;
+  inset: 24%;
+  border: 2px dashed var(--tc-on);
+}
+
+.trpgt-hex[data-cat-turn='true'] .trpgt-mark {
+  background: color-mix(in srgb, var(--tc-accent) 52%, transparent);
+}
+
+.trpgt-hex[data-cat-turn='true'] .trpgt-mark::before {
+  border-radius: 50%;
+}
+
+/* ── Gliding cat pawn ───────────────────────────────────────────────── */
+.trpgt-cat {
+  position: absolute;
+  left: var(--tc-x);
+  top: var(--tc-y);
+  width: 14.5%;
+  height: 24%;
+  transform: translate(-50%, -74%) rotateX(-16deg);
+  transform-origin: 50% 82%;
+  pointer-events: none;
+  transition:
+    left 360ms cubic-bezier(0.25, 0.8, 0.25, 1),
+    top 360ms cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.trpgt-cat img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+.trpgt-cat[data-flip='true'] img {
+  transform: scaleX(-1);
+}
+
+.trpgt-cat__shadow {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 4%;
+  height: 20%;
+  border-radius: 50%;
+  background: var(--tc-shadow);
+}
+
+/* ── Bottom action deck ─────────────────────────────────────────────── */
+.trpgt-deck {
+  grid-row: 3;
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: 6px;
+  padding: 8px 10px max(10px, env(safe-area-inset-bottom));
+  background: var(--tc-surface);
+  border-top: 1.5px solid var(--tc-trim);
+}
+
+.trpgt-say {
+  grid-row: 1;
+  min-height: 20px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.trpgt-say[data-paused='true'] {
+  color: var(--tc-accent);
+}
+
+.trpgt-acts {
+  grid-row: 2;
+  display: grid;
+}
+
+.trpgt-confirm {
+  appearance: none;
+  min-height: 48px;
+  border: 1.5px solid var(--tc-trim);
+  border-radius: 0;
+  background: var(--tc-panel);
+  color: var(--tc-muted);
+  font: 700 16px/1 var(--font-body);
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.trpgt-confirm[data-ready='true'] {
+  background: var(--tc-trim);
+  color: var(--tc-on);
+  cursor: pointer;
+}
+
+.trpgt-confirm:focus-visible {
+  outline: 3px solid var(--tc-accent);
+  outline-offset: 2px;
+}
+
+/* ── Laptop / desktop ───────────────────────────────────────────────── */
+@container game (min-width: 720px) {
+  .trpgt-scene:not(.trpgt-tv) {
+    grid-template-columns: minmax(0, 1fr) 288px;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .trpgt-scene:not(.trpgt-tv) .trpgt-field {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    padding: 18px 22px 20px;
+  }
+
+  .trpgt-scene:not(.trpgt-tv) .trpgt-side {
+    grid-column: 2;
+    grid-row: 1;
+    border-bottom: 0;
+    border-left: 1.5px solid var(--tc-trim);
+    align-content: start;
+    overflow-y: auto;
+  }
+
+  .trpgt-scene:not(.trpgt-tv) .trpgt-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 14px 16px;
+    font-size: 16px;
+  }
+
+  .trpgt-scene:not(.trpgt-tv) .trpgt-crew {
+    grid-template-columns: minmax(0, 1fr);
+    border-bottom: 1px solid var(--tc-rule);
+  }
+
+  .trpgt-scene:not(.trpgt-tv) .trpgt-seat {
+    padding: 9px 14px;
+    column-gap: 9px;
+  }
+
+  .trpgt-scene:not(.trpgt-tv) .trpgt-name {
+    font-size: 15px;
+  }
+
+  .trpgt-scene:not(.trpgt-tv) .trpgt-role {
+    font-size: 13px;
+  }
+
+  .trpgt-scene:not(.trpgt-tv) .trpgt-score {
+    font-size: 22px;
+  }
+
+  .trpgt-scene:not(.trpgt-tv) .trpgt-deck {
+    grid-column: 2;
+    grid-row: 2;
+    border-left: 1.5px solid var(--tc-trim);
+    padding: 14px 16px;
+    gap: 10px;
+  }
+
+  .trpgt-scene:not(.trpgt-tv) .trpgt-say {
+    text-align: left;
+    font-size: 15px;
+  }
+}
+
+/* ── TV ─────────────────────────────────────────────────────────────── */
+.trpgt-scene.trpgt-tv {
+  grid-template-columns: minmax(0, 1fr) calc(52 * var(--vh, 1vh));
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.trpgt-scene.trpgt-tv .trpgt-field {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  padding: calc(2.4 * var(--vh, 1vh)) calc(2.6 * var(--vh, 1vh));
+}
+
+.trpgt-scene.trpgt-tv .trpgt-side {
+  grid-column: 2;
+  grid-row: 1;
+  border-bottom: 0;
+  border-left: calc(0.25 * var(--vh, 1vh)) solid var(--tc-trim);
+  align-content: start;
+}
+
+.trpgt-scene.trpgt-tv .trpgt-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(0.7 * var(--vh, 1vh));
+  padding: calc(2.4 * var(--vh, 1vh)) calc(2.6 * var(--vh, 1vh));
+  font-size: calc(3.2 * var(--vh, 1vh));
+}
+
+.trpgt-scene.trpgt-tv .trpgt-meta {
+  font-size: calc(2.5 * var(--vh, 1vh));
+}
+
+.trpgt-scene.trpgt-tv .trpgt-crew {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.trpgt-scene.trpgt-tv .trpgt-seat {
+  padding: calc(1.3 * var(--vh, 1vh)) calc(2.2 * var(--vh, 1vh));
+  column-gap: calc(1.6 * var(--vh, 1vh));
+  border-left-width: calc(0.7 * var(--vh, 1vh));
+}
+
+.trpgt-scene.trpgt-tv .trpgt-name {
+  font-size: calc(2.8 * var(--vh, 1vh));
+}
+
+.trpgt-scene.trpgt-tv .trpgt-role {
+  font-size: calc(2.3 * var(--vh, 1vh));
+}
+
+.trpgt-scene.trpgt-tv .trpgt-score {
+  font-size: calc(4.4 * var(--vh, 1vh));
+}
+
+.trpgt-scene.trpgt-tv .trpgt-deck {
+  grid-column: 2;
+  grid-row: 2;
+  border-left: calc(0.25 * var(--vh, 1vh)) solid var(--tc-trim);
+  padding: calc(2.2 * var(--vh, 1vh)) calc(2.4 * var(--vh, 1vh));
+}
+
+.trpgt-scene.trpgt-tv .trpgt-say {
+  text-align: left;
+  font-size: calc(2.7 * var(--vh, 1vh));
+  line-height: 1.3;
+}
+
+/* ── Results / Reveal ───────────────────────────────────────────────── */
+.trpgt-end {
+  display: grid;
+  grid-template-rows: auto minmax(220px, 1fr) auto;
+  gap: 10px;
+  padding: 10px;
+  background: var(--tc-ground) url('/games/trapcat/lattice.svg') repeat;
+  border: 1.5px solid var(--tc-trim);
+}
+
+.trpgt-end__head {
+  grid-row: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--tc-rule);
+  font-size: 14px;
+}
+
+.trpgt-end__head b {
+  font: 700 17px/1.1 var(--font-body);
+}
+
+.trpgt-end__board {
+  grid-row: 2;
+  display: flex;
+  min-height: 220px;
+}
+
+.trpgt-end__summary {
+  grid-row: 3;
+}
+
+.trpgt-ledger {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.trpgt-ledger > div {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  background: var(--tc-panel);
+  border: 1px solid var(--tc-rule);
+}
+
+.trpgt-ledger b {
+  font-size: 13px;
+  color: var(--tc-muted);
+}
+
+.trpgt-ledger span {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.trpgt-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--tc-panel);
+  border: 1.5px solid var(--tc-trim);
+  font-size: 14px;
+}
+
+.trpgt-table th,
+.trpgt-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--tc-rule);
+  text-align: left;
+}
+
+.trpgt-table th {
+  font-weight: 700;
+  border-bottom: 1.5px solid var(--tc-trim);
+}
+
+.trpgt-table tr[data-escaped='true'] td:nth-child(3) {
+  color: var(--tc-accent);
+  font-weight: 600;
+}
+
+.trpgt-end.trpgt-tv {
+  height: 100%;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: calc(2.4 * var(--vh, 1vh));
+  gap: calc(2 * var(--vh, 1vh));
+  overflow: hidden;
+}
+
+.trpgt-end.trpgt-tv .trpgt-end__head {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  font-size: calc(2.8 * var(--vh, 1vh));
+}
+
+.trpgt-end.trpgt-tv .trpgt-end__head b {
+  font-size: calc(3.8 * var(--vh, 1vh));
+}
+
+.trpgt-end.trpgt-tv .trpgt-end__board {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 0;
+}
+
+.trpgt-end.trpgt-tv .trpgt-end__summary {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+}
+
+.trpgt-ledger.is-tv b {
+  font-size: calc(2.4 * var(--vh, 1vh));
+}
+
+.trpgt-ledger.is-tv span {
+  font-size: calc(3.6 * var(--vh, 1vh));
+}
+
+.trpgt-table.is-tv {
+  font-size: calc(2.5 * var(--vh, 1vh));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trpgt-cat {
+    transition: none;
+  }
+}

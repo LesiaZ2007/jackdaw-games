@@ -151,6 +151,83 @@ export const GLYPHS: Record<string, ReactNode> = {
       <circle cx="45" cy="45" r="8" fill="currentColor" />
     </g>
   ),
+  pits: (
+    <g {...stroke(2.8)}>
+      <rect x="3" y="15" width="58" height="34" rx="8" />
+      <ellipse cx="10.5" cy="32" rx="3.5" ry="10" fill="currentColor" />
+      <ellipse cx="53.5" cy="32" rx="3.5" ry="10" />
+      <circle cx="22" cy="25" r="4" fill="currentColor" />
+      <circle cx="32" cy="25" r="4" />
+      <circle cx="42" cy="25" r="4" fill="currentColor" />
+      <circle cx="22" cy="39" r="4" />
+      <circle cx="32" cy="39" r="4" fill="currentColor" />
+      <circle cx="42" cy="39" r="4" />
+    </g>
+  ),
+  twins: (
+    <g {...stroke(3)}>
+      <path d="M4 8H29V48H4ZM35 16H60V56H35Z" />
+      <path fill="currentColor" d="M16.5 18L23 28L16.5 38L10 28ZM47.5 26L54 36L47.5 46L41 36Z" />
+    </g>
+  ),
+  tabby: (
+    <g {...stroke(3)}>
+      <path d="M10 31L9 7L24 18Q32 16 40 18L55 7L54 31C64 62 0 62 10 31ZM28 41L32 44L36 41M32 18V26M24 19L26 24M40 19L38 24M2 38L18 41M46 41L62 38M3 47L17 45M47 45L61 47" />
+      <path
+        fill="currentColor"
+        d="M19 31Q25 30 25 35Q20 36 19 31ZM45 31Q39 30 39 35Q44 36 45 31Z"
+      />
+    </g>
+  ),
+  domino: (
+    <g {...stroke(3)}>
+      <path d="M20 5H44V59H20ZM20 32H44" />
+      <g fill="currentColor" stroke="none">
+        <circle cx="26" cy="12" r="3" />
+        <circle cx="38" cy="25" r="3" />
+        <circle cx="32" cy="18.5" r="3" />
+        <circle cx="26" cy="39" r="3" />
+        <circle cx="38" cy="39" r="3" />
+        <circle cx="26" cy="52" r="3" />
+        <circle cx="38" cy="52" r="3" />
+        <circle cx="32" cy="45.5" r="3" />
+      </g>
+    </g>
+  ),
+  twentyone: (
+    <g {...stroke(3)}>
+      <path d="M8 12H34V50H8Z" transform="rotate(-9 21 31)" />
+      <path d="M30 14H56V54H30Z" fill="var(--glyph-ground, none)" />
+      <path
+        d="M43 23Q52 31 52 36Q52 41 47 41Q45 41 44 39L46 46H40L42 39Q41 41 39 41Q34 41 34 36Q34 31 43 23Z"
+        fill="currentColor"
+        stroke="none"
+      />
+    </g>
+  ),
+  cutter: (
+    <g {...stroke(3)}>
+      <path d="M30 4V47M28 9L9 42H28ZM33 12Q48 24 56 42H33" />
+      <path d="M5 48H59Q54 58 44 58H16Q8 58 5 48Z" fill="currentColor" />
+    </g>
+  ),
+  digits: (
+    <g {...stroke(3)}>
+      <path d="M5 5H59V59H5ZM23 5V59M41 5V59M5 23H59M5 41H59" />
+      <path
+        d="M12 11L15 9V19M28 11Q32 7 35 11Q35 14 28 19H36M46 9H53L49 13Q54 14 52 18Q49 20 46 18M34 27L29 34H36M34 31V38"
+        strokeWidth="2.4"
+      />
+    </g>
+  ),
+  nine: (
+    <g {...stroke(3)}>
+      <path d="M23 5V59M41 5V59M5 23H59M5 41H59" />
+      <path d="M8 8L18 18M18 8L8 18M46 46L56 56M56 46L46 56" />
+      <circle cx="32" cy="32" r="5.5" />
+      <circle cx="51" cy="13" r="5" />
+    </g>
+  ),
   eclipse: (
     <g {...stroke(3)}>
       <circle cx="32" cy="32" r="21" />
@@ -422,6 +499,22 @@ export const GLYPHS: Record<string, ReactNode> = {
       <path d="M10 12l4 14 4-14M18 12l4 14 4-14M38 52l4-14 4 14M46 52l4-14 4 14" />
       <circle cx="16" cy="44" r="5" fill="currentColor" />
       <circle cx="48" cy="20" r="5" />
+    </g>
+  ),
+  /** A bamboo ladder alongside a winding cobra (Snakes and Ladders). */
+  ladder: (
+    <g {...stroke(3.4)}>
+      <path d="M18 10v44M36 10v44" />
+      <path d="M18 18h18M18 27h18M18 36h18M18 45h18" />
+      <path d="M49 12c-5 2-6 8 0 11s6 9 0 12-5 9 1 13 0 5-2 6" />
+      <circle cx="48" cy="12" r="2.2" fill="currentColor" />
+    </g>
+  ),
+  /** A six-pointed star with a center socket (Chinese Checkers). */
+  star: (
+    <g {...stroke(3.4)}>
+      <path d="M32 6l7.5 13H54l-7.5 13L54 45H39.5L32 58l-7.5-13H10l7.5-13L10 19h14.5z" />
+      <circle cx="32" cy="32" r="4" fill="currentColor" />
     </g>
   ),
 };

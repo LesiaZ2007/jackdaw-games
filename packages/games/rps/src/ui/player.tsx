@@ -1,6 +1,6 @@
 'use client';
 
-import { useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
+import { useMoment, useTheme, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import type { Reaction } from '@jackdaw/engine';
 import { describeRound, roundOutcome, roundWinners } from '../outcome';
 import { PICKS, type Pick, type RpsAction, type RpsPlayerView, type RpsTableView } from '../rules';
@@ -65,6 +65,7 @@ export function RpsTable({
   const scores = shownScores(table, step);
   const history = shownHistory(table, step);
 
+  const look = useTheme();
   const status = finished
     ? 'Adding up the scores…'
     : last && revealing(step)
@@ -74,9 +75,9 @@ export function RpsTable({
       : `${table.picked.length} of ${table.players.length} have thrown`;
 
   return (
-    <div className="rps">
+    <div className="rps" data-look={look}>
       <header className="rps__head">
-        <h2 className="jd-display">
+        <h2 className="rps__title">
           {finished ? 'Final round done' : `Round ${table.round} of ${table.rounds}`}
         </h2>
         <p>{status}</p>
@@ -103,10 +104,12 @@ export function RpsTable({
                   type="button"
                   role="radio"
                   aria-checked={mine === p}
-                  className="rps-pick"
+                  className={`rps-pick rps-pick--${p}`}
                   onClick={() => onPick(p)}
                 >
-                  <ThrowDisc pick={p} selected={mine === p} />
+                  <span className="rps-pick__well">
+                    <ThrowDisc pick={p} art selected={mine === p} />
+                  </span>
                   <span className="rps-pick__label">{THROW_NAME[p]}</span>
                 </button>
               ))}

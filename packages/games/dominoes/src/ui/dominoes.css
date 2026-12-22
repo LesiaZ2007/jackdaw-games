@@ -1,0 +1,576 @@
+/*
+ * Dominoes: North Italian bone and ebony work, about 1400. The line lies on the felt inside a
+ * casket lid, edged with certosina inlay; tiles are bone pinned to ebony with a brass rivet.
+ */
+.dmcrt {
+  --dm-ground: #d9d3ca;
+  --dm-text: #352f28;
+  --dm-paper: #ebe6de;
+  --dm-felt: #b1beb0;
+  --dm-weave: #a4b2a4;
+  --dm-ink: #292622;
+  --dm-red: #843c2f;
+  --dm-on: #f2ede4;
+  --dm-inlay: #f0e8d8;
+  --dm-bone: none;
+  --dm-back: #2f2620;
+  --ink: var(--dm-text);
+  --ink-2: color-mix(in srgb, var(--dm-text) 80%, var(--dm-ground));
+  --rule: color-mix(in srgb, var(--dm-text) 26%, transparent);
+  --dm-num: var(--ff-fell), serif;
+  color: var(--dm-text);
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .dmcrt {
+    --dm-ground: #282521;
+    --dm-text: #ede7df;
+    --dm-paper: #35312b;
+    --dm-felt: #39483e;
+    --dm-weave: #324037;
+    --dm-ink: #f2e7d8;
+    --dm-red: #dca185;
+    --dm-on: #282521;
+    --dm-inlay: #cdbfa6;
+    --dm-bone: brightness(0.9);
+    --dm-back: #7a5f4c;
+  }
+}
+:root[data-theme='dark'] .dmcrt {
+  --dm-ground: #282521;
+  --dm-text: #ede7df;
+  --dm-paper: #35312b;
+  --dm-felt: #39483e;
+  --dm-weave: #324037;
+  --dm-ink: #f2e7d8;
+  --dm-red: #dca185;
+  --dm-on: #282521;
+  --dm-inlay: #cdbfa6;
+  --dm-bone: brightness(0.9);
+  --dm-back: #7a5f4c;
+}
+
+.dmcrt p {
+  margin: 0;
+}
+.dmcrt--play {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--dm-ground);
+}
+
+/* ── A tile ─────────────────────────────────────────────────────────── */
+.dmcrt-bone {
+  --d: calc(var(--half) * 0.2);
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  width: var(--half);
+  height: calc(var(--half) * 2);
+  background: url('/games/dominoes/bone.webp') center / 100% 100%;
+  filter: var(--dm-bone);
+}
+.dmcrt-bone > span {
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  place-items: center;
+  padding: calc(var(--half) * 0.14) calc(var(--half) * 0.13);
+}
+.dmcrt-bone i {
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  background: #29221c;
+}
+/* ebony backs, seen edge on */
+.dmcrt-backs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.dmcrt-backs i {
+  width: 6px;
+  height: 14px;
+  background: var(--dm-back);
+  border-right: 2px solid #d8c9ac;
+}
+
+/* ── Players ────────────────────────────────────────────────────────── */
+.dmcrt-crew {
+  flex: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(min(var(--n), 2), minmax(0, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.dmcrt-crew li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 3px 10px 3px 8px;
+  background: var(--dm-ground);
+  border-left: 4px solid transparent;
+}
+.dmcrt-crew li:nth-child(3):last-child {
+  grid-column: 1 / -1;
+}
+.dmcrt-crew .is-up {
+  background: var(--dm-paper);
+  border-left-color: var(--dm-red);
+}
+.dmcrt-crew .is-best {
+  background: var(--dm-paper);
+}
+.dmcrt-crew [data-side='1'] > b {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.dmcrt-who {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+  line-height: 1.1;
+}
+.dmcrt-who > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.dmcrt-crew li > b {
+  font: 700 21px/1 var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.dmcrt-shown {
+  --half: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+.dmcrt-shown small,
+.dmcrt-backs small {
+  margin-left: 3px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ── The felt in its inlaid lid ─────────────────────────────────────── */
+.dmcrt-lid {
+  --band: 12px;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container: lid / size;
+  background: var(--dm-felt)
+    repeating-linear-gradient(45deg, var(--dm-weave) 0 1px, transparent 1px 3px);
+  overflow: hidden;
+}
+/* certosina: bone and ebony triangles, with green-stained lozenges between two bone lines */
+.dmcrt-lid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border: var(--band) solid;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath fill='%232c241d' d='M0 0h72v24H48v24h24v24H0V48h24V24H0z'/%3E%3Cpath fill='%232c241d' d='M0 0h72v24H0zM0 48h72v24H0zM0 0h24v72H0zM48 0h24v72H48z'/%3E%3Cg fill='%23e8dcc4'%3E%3Cpath d='M24 4l6 8-6 8zM48 4l-6 8 6 8zM30 12l6-8 6 8-6 8zM24 52l6 8-6 8zM48 52l-6 8 6 8zM30 60l6-8 6 8-6 8zM4 24l8 6 8-6zM4 48l8-6 8 6zM12 30l-8 6 8 6 8-6zM52 24l8 6 8-6zM52 48l8-6 8 6zM60 30l-8 6 8 6 8-6z'/%3E%3Cpath d='M12 3l9 9-9 9-9-9zM60 3l9 9-9 9-9-9zM12 51l9 9-9 9-9-9zM60 51l9 9-9 9-9-9z'/%3E%3Cpath d='M0 0h72v2H0zM0 70h72v2H0zM0 0h2v72H0zM70 0h2v72h-2zM22 22h28v2H22zM22 48h28v2H22zM22 22h2v28h-2zM48 22h2v28h-2z'/%3E%3C/g%3E%3Cg fill='%23657a5f'%3E%3Cpath d='M33 12l3-4 3 4-3 4zM33 60l3-4 3 4-3 4zM12 33l4 3-4 3-4-3zM60 33l4 3-4 3-4-3z'/%3E%3C/g%3E%3Cg fill='%23843c2f'%3E%3Cpath d='M12 7l5 5-5 5-5-5zM60 7l5 5-5 5-5-5zM12 55l5 5-5 5-5-5zM60 55l5 5-5 5-5-5z'/%3E%3C/g%3E%3C/svg%3E")
+    24 round;
+}
+.dmcrt-felt {
+  --cell: min(
+    (100cqw - var(--band) * 2) / var(--w),
+    (100cqh - var(--band) * 2 - 26px) / var(--h),
+    var(--most, 36px)
+  );
+  position: absolute;
+  inset: var(--band) var(--band) calc(var(--band) + 26px);
+}
+.dmcrt-laid,
+.dmcrt-tip,
+.dmcrt-empty {
+  --half: calc(var(--cell) * 0.965);
+  position: absolute;
+  left: calc(50% + var(--x, 0) * var(--cell));
+  top: calc(50% + var(--y, 0) * var(--cell));
+  translate: -50% -50%;
+  rotate: var(--turn, 0deg);
+  transition:
+    left 420ms cubic-bezier(0.3, 0.7, 0.2, 1),
+    top 420ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.dmcrt-laid .dmcrt-bone {
+  /* a hard printed shadow, always down the table */
+  outline: 0 solid transparent;
+}
+.dmcrt-laid.is-last::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--dm-red);
+  border-radius: calc(var(--half) * 0.16);
+}
+.dmcrt-laid.is-ghost {
+  appearance: none;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dmcrt-laid.is-ghost .dmcrt-bone {
+  opacity: 0.6;
+}
+.dmcrt-laid.is-ghost::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 2.5px dashed var(--dm-ink);
+  border-radius: calc(var(--half) * 0.16);
+}
+/* widen the tap to a fingertip */
+.dmcrt-laid.is-ghost::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, 48px);
+  height: max(100%, 48px);
+  translate: -50% -50%;
+}
+/* two short cuts mark an open end */
+.dmcrt-tip {
+  width: calc(var(--cell) * 0.2);
+  height: calc(var(--cell) * 0.44);
+  border: solid var(--dm-ink);
+  border-width: 0 2px;
+  opacity: 0.55;
+}
+.dmcrt-empty {
+  width: calc(var(--cell) * 2);
+  height: var(--cell);
+  border: 2px dashed color-mix(in srgb, var(--dm-ink) 45%, transparent);
+  border-radius: 4px;
+}
+.dmcrt .dmcrt-yard,
+.dmcrt .dmcrt-sum {
+  position: absolute;
+  left: calc(var(--band) + 8px);
+  bottom: calc(var(--band) + 5px);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.dmcrt .dmcrt-sum {
+  left: auto;
+  right: calc(var(--band) + 8px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dmcrt-laid.is-last .dmcrt-bone {
+    animation: dmcrt-set 360ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+  @keyframes dmcrt-set {
+    from {
+      scale: 1.5;
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dmcrt-laid,
+  .dmcrt-tip {
+    transition: none;
+  }
+}
+
+/* ── Your tiles ─────────────────────────────────────────────────────── */
+.dmcrt-deck {
+  flex: none;
+  display: grid;
+  gap: 7px;
+  padding: 7px 8px max(8px, env(safe-area-inset-bottom));
+}
+.dmcrt-deck p {
+  min-height: 19px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 19px;
+}
+.dmcrt-rack {
+  --half: min(46px, (100cqw - 16px) / var(--per) - 4px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px 0;
+  min-height: calc(var(--half) * 2 + 8px);
+  align-items: end;
+}
+.dmcrt-rack[data-rows='2'] {
+  --half: min(38px, (100cqw - 16px) / var(--per) - 4px);
+}
+.dmcrt-rack[data-rows='3'] {
+  --half: min(29px, (100cqw - 16px) / var(--per) - 4px);
+}
+.dmcrt-rack button {
+  appearance: none;
+  width: calc((100cqw - 16px) / var(--per));
+  max-width: 54px;
+  display: grid;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dmcrt-rack button:disabled {
+  cursor: default;
+}
+.dmcrt-rack button:disabled:not([data-idle='true']) .dmcrt-bone {
+  opacity: 0.42;
+}
+.dmcrt-rack .dmcrt-bone {
+  transition: translate 160ms;
+}
+.dmcrt-rack .is-pick .dmcrt-bone {
+  translate: 0 -7px;
+  outline: 3px solid var(--dm-red);
+  outline-offset: 1px;
+  border-radius: calc(var(--half) * 0.15);
+}
+.dmcrt button:focus-visible {
+  outline: 3px solid var(--dm-red);
+  outline-offset: 2px;
+}
+.dmcrt-acts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+}
+.dmcrt-acts button {
+  appearance: none;
+  height: 50px;
+  border: 1.5px solid var(--dm-ink);
+  border-radius: 0;
+  background: var(--dm-paper);
+  color: var(--dm-ink);
+  font: 700 17px/1 var(--font-body);
+  font-variant-numeric: lining-nums;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dmcrt-acts .is-main:not(:disabled) {
+  background: var(--dm-ink);
+  color: var(--dm-on);
+}
+.dmcrt-acts button:disabled {
+  border-color: var(--rule);
+  color: var(--ink-2);
+  cursor: default;
+}
+
+@container game (min-width: 720px) {
+  .dmcrt--play .dmcrt-crew {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  }
+  .dmcrt--play .dmcrt-crew li,
+  .dmcrt--play .dmcrt-crew li:nth-child(3):last-child {
+    grid-column: auto;
+    min-height: 58px;
+    padding: 6px 16px;
+  }
+  .dmcrt--play .dmcrt-who {
+    font-size: 16px;
+  }
+  .dmcrt--play .dmcrt-crew li > b {
+    font-size: 28px;
+  }
+  .dmcrt--play .dmcrt-lid {
+    --band: 18px;
+    --most: 60px;
+  }
+  .dmcrt--play .dmcrt-deck {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 18px;
+    padding: 12px 20px 14px;
+  }
+  .dmcrt--play .dmcrt-deck p {
+    text-align: left;
+    font-size: 17px;
+    line-height: 1.35;
+  }
+  .dmcrt--play .dmcrt-rack {
+    flex-wrap: nowrap;
+    --half: 54px;
+  }
+  .dmcrt--play .dmcrt-rack[data-rows='2'],
+  .dmcrt--play .dmcrt-rack[data-rows='3'] {
+    --half: 36px;
+  }
+  .dmcrt--play .dmcrt-rack button {
+    width: calc(var(--half) + 8px);
+    max-width: none;
+  }
+  .dmcrt--play .dmcrt-acts {
+    grid-column: 3;
+    justify-self: end;
+    width: min(100%, 300px);
+  }
+}
+
+/* ── TV ─────────────────────────────────────────────────────────────── */
+.dmcrt-tv {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(52 * var(--vh, 1vh));
+  overflow: hidden;
+  background: var(--dm-ground);
+}
+.dmcrt-tv .dmcrt-lid,
+.dmcrt-end.is-tv .dmcrt-lid {
+  --band: calc(3 * var(--vh, 1vh));
+  --most: calc(10 * var(--vh, 1vh));
+}
+.dmcrt-tv .dmcrt-yard,
+.dmcrt-tv .dmcrt-sum,
+.dmcrt-end.is-tv .dmcrt-yard,
+.dmcrt-end.is-tv .dmcrt-sum {
+  font-size: calc(2.7 * var(--vh, 1vh));
+  line-height: 1.1;
+  bottom: calc(var(--band) + 1 * var(--vh, 1vh));
+}
+.dmcrt-tv aside {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: calc(2 * var(--vh, 1vh));
+  padding: calc(2.6 * var(--vh, 1vh)) calc(2.4 * var(--vh, 1vh));
+}
+.dmcrt-tv__rule {
+  font:
+    400 calc(4 * var(--vh, 1vh)) / 1.05 var(--ff-rozha),
+    serif;
+}
+.dmcrt-tv .dmcrt-crew {
+  align-self: stretch;
+  grid-template-columns: 1fr;
+  grid-auto-rows: minmax(0, calc(17 * var(--vh, 1vh)));
+  border-block: 1px solid var(--rule);
+  align-content: start;
+  background: none;
+  gap: 0;
+}
+.dmcrt-tv .dmcrt-crew li,
+.dmcrt-tv .dmcrt-crew li:nth-child(3):last-child {
+  grid-column: auto;
+  gap: calc(1.6 * var(--vh, 1vh));
+  padding: calc(1 * var(--vh, 1vh)) calc(1.6 * var(--vh, 1vh));
+  border-bottom: 1px solid var(--rule);
+  border-left-width: calc(0.8 * var(--vh, 1vh));
+}
+.dmcrt-tv .dmcrt-who {
+  gap: calc(1 * var(--vh, 1vh));
+  font-size: calc(3.1 * var(--vh, 1vh));
+}
+.dmcrt-tv .dmcrt-crew li > b {
+  font-size: calc(6 * var(--vh, 1vh));
+}
+.dmcrt-tv .dmcrt-backs {
+  gap: calc(0.4 * var(--vh, 1vh));
+}
+.dmcrt-tv .dmcrt-backs i {
+  width: calc(1.3 * var(--vh, 1vh));
+  height: calc(3.2 * var(--vh, 1vh));
+  border-right-width: calc(0.4 * var(--vh, 1vh));
+}
+.dmcrt-tv .dmcrt-shown {
+  --half: calc(2.7 * var(--vh, 1vh));
+}
+.dmcrt-tv .dmcrt-shown small,
+.dmcrt-tv .dmcrt-backs small {
+  font-size: calc(2.7 * var(--vh, 1vh));
+}
+.dmcrt .dmcrt-tv__say {
+  min-height: 2.5em;
+  font-size: calc(3.2 * var(--vh, 1vh));
+  line-height: 1.25;
+}
+
+/* ── Results ────────────────────────────────────────────────────────── */
+.dmcrt-end {
+  padding: 10px;
+  overflow-x: auto;
+  background: var(--dm-ground);
+}
+.dmcrt-slate {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: var(--dm-paper);
+  border: 1.5px solid var(--dm-ink);
+  font-size: 15px;
+}
+.dmcrt-slate th,
+.dmcrt-slate td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--rule);
+  text-align: center;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.dmcrt-slate thead th,
+.dmcrt-slate tfoot > tr > * {
+  font-weight: 700;
+}
+.dmcrt-slate thead th {
+  border-bottom: 1.5px solid var(--dm-ink);
+}
+.dmcrt-slate tfoot > tr > * {
+  border-top: 1.5px solid var(--dm-ink);
+  border-bottom: 0;
+}
+.dmcrt-slate tfoot td {
+  font-size: 1.35em;
+}
+.dmcrt-slate .is-first {
+  background: var(--dm-red);
+  color: var(--dm-on);
+}
+.dmcrt-end.is-tv {
+  height: 100%;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: calc(2.4 * var(--vh, 1vh));
+  padding: calc(2 * var(--vh, 1vh));
+}
+.dmcrt-end.is-tv .dmcrt-lid {
+  height: 100%;
+}
+.dmcrt-end.is-tv .dmcrt-slate {
+  font-size: calc(2.8 * var(--vh, 1vh));
+}

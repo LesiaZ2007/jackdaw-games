@@ -436,8 +436,8 @@ export function WorldMap({
                       ))}
                     </g>
                   )}
-                  <path className="wha-shoal" d={art.land} strokeWidth={9 / cam.k} />
-                  <path className="wha-land" d={art.land} />
+                  <path className="wha-shoal" d={art.land} strokeWidth={5 / cam.k} />
+                  <path className="wha-land" d={art.land} strokeWidth={1 / cam.k} />
                   <path className="wha-lake" d={art.lakes} />
                   <path className="wha-border" d={art.borders} strokeWidth={1 / cam.k} />
                 </g>

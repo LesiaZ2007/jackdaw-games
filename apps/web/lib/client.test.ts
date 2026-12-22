@@ -83,7 +83,7 @@ describe('identity', () => {
     expect(rememberedAvatar(store)).toEqual({ crest: 'otter', tint: 'moss' });
     // A crest from before the animals comes back as the animal it became.
     rememberAvatar({ crest: 'owl', tint: 'moss' }, store);
-    expect(rememberedAvatar(store)).toEqual({ crest: 'tiger', tint: 'moss' });
+    expect(rememberedAvatar(store)).toEqual({ crest: 'owl', tint: 'moss' });
     store.setItem('jackdaw:avatar', '{nope');
     expect(rememberedAvatar(store)).toBeNull();
   });

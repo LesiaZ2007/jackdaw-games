@@ -164,3 +164,20 @@ without any face that wasn't on the table.
   using a power, like any card from the pile.
 - Computer players call Cambio after a very long round (12 turns each) even without knowing
   all of their cards, so a round can't last forever.
+
+## Table and score pad
+
+Dove wool in daylight and plum wool at night carry a woven pomegranate pattern.
+The border repeats the cloth from the card back. At the deal the cards grow to
+fill the felt, leaving space for held cards when needed. When there is room,
+the running scores sit below the controls beside your hand. The TV gives the table
+the full height below the heading and shows up to three recent plays.
+Scores, ranks and timers use lining tabular figures.
+The lobby stack, stock, held cards and hands use the same cut. Exposed cards show a
+corner rank and one suit, with a star for a joker. Private notes and glimpses follow
+the selected memory setting.
+
+At scoring, public hands turn up in their seats before moving to the counted list.
+Reduced motion and reconnects go straight to the list. The caller’s score is boxed.
+A double rule marks every lowest total. The last pad shows equal ranks for ties and
+each other player’s distance from the lead, including bonuses and penalties.

@@ -1,0 +1,241 @@
+/* A carved hardwood tray on rush matting. Prefixes `mncmat` (the table) and `mnctray`. */
+.mncmat {
+  --lettering: var(--ff-rozha, 'Rozha One'), var(--font-display), serif;
+  --ground: #d6d6c6;
+  --type: #302f27;
+  --weave: #bebea9;
+  --rim: #302f27;
+  --mark: #28574d;
+  --button: #28574d;
+  --button-ink: #f4f2e4;
+  --seed-a: #f9e9c9;
+  --seed-b: #e6cd9f;
+  --seed-c: #cfd2bb;
+  --count: #3a1f14;
+  --count-ink: #f9e9c9;
+  --ring: #f3e3b8;
+  background-color: var(--ground);
+}
+.mncmat[data-look='dark'] {
+  --ground: #222c29;
+  --type: #e7e8d9;
+  --weave: #2f3b37;
+  --mark: #99c8bc;
+  --button: #99c8bc;
+  --button-ink: #17211e;
+  --seed-a: #f0d8af;
+  --seed-b: #d5b98a;
+  --seed-c: #b9bfa6;
+  --count: #21130d;
+  --count-ink: #f0d8af;
+  --wood: brightness(0.72) saturate(0.88);
+}
+/* Rushes over and under */
+.mncmat .jdduel-stage {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none' stroke='%23817f66' stroke-width='1.5' stroke-opacity='.42'%3E%3Cpath d='M0 3h24M0 9h24M0 15h24M0 21h24M24 27h24M24 33h24M24 39h24M24 45h24M27 0v24M33 0v24M39 0v24M45 0v24M3 24v24M9 24v24M15 24v24M21 24v24'/%3E%3C/svg%3E")
+    50% 50% / 48px;
+}
+.mncmat .jdduel-table {
+  --shape: 0.36;
+}
+.mncmat .jdduel-who b,
+.mncmat .jdduel-note,
+.mncmat .jdduel-score,
+.mncmat .jdduel-tools button {
+  font-weight: 400;
+}
+.mncmat .jdduel-mark {
+  color: var(--type);
+}
+.mncmat-margin b {
+  font: 400 1.5em/1 var(--lettering);
+}
+
+/* Upright on a phone, your row on the left and your store at your end */
+.mnctray {
+  --long: min(97cqh, 97cqw * 2.62);
+  position: relative;
+  width: calc(var(--long) / 2.62);
+  height: var(--long);
+}
+.mnctray-wood {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--long);
+  height: calc(var(--long) / 2.62);
+  translate: -50% -50%;
+  rotate: 90deg;
+  background: url('/games/mancala/tray.webp') center / 100% 100%;
+  filter: var(--wood, none) drop-shadow(0 5px 0 rgb(30 22 14 / 0.36));
+}
+.mnctray-pit {
+  appearance: none;
+  position: absolute;
+  left: calc((1 - var(--v)) * 100%);
+  top: calc(var(--u) * 100%);
+  width: calc(var(--long) * 0.116);
+  height: calc(var(--long) * 0.116);
+  translate: -50% -50%;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+.mnctray-pit[data-open='true'] {
+  cursor: pointer;
+}
+.mnctray-pit[data-store='true'] {
+  width: calc(var(--long) * 0.28);
+  height: calc(var(--long) * 0.09);
+  border-radius: calc(var(--long) * 0.05);
+}
+.mnctray-bowl {
+  position: absolute;
+  inset: 0;
+}
+.mnctray-pit[data-store='true'] .mnctray-bowl {
+  left: 18%;
+}
+.mnctray-bowl i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: calc(var(--long) * 0.031);
+  height: calc(var(--long) * 0.022);
+  translate: -50% -50%;
+  rotate: var(--spin);
+  border-radius: 50%;
+  background: var(--seed-a);
+  border: 1px solid #3b2415;
+  box-shadow:
+    inset -1px -2px 0 rgb(98 62 30 / 0.38),
+    0 2px 0 rgb(30 14 6 / 0.55);
+}
+.mnctray-bowl i[data-tone='1'] {
+  background: var(--seed-b);
+}
+.mnctray-bowl i[data-tone='2'] {
+  background: var(--seed-c);
+}
+.mnctray-drop {
+  animation: mnctray-drop 260ms cubic-bezier(0.4, 0, 0.7, 1) backwards;
+}
+@keyframes mnctray-drop {
+  from {
+    transform: translateY(-34px) scale(1.5);
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+/* The count hangs on the outer rim of its hollow. */
+.mnctray-pit b {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 0;
+  translate: -62% -50%;
+  display: grid;
+  place-items: center;
+  min-width: 1.75em;
+  height: 1.45em;
+  padding: 0 0.25em;
+  font: 400 clamp(14px, calc(var(--long) * 0.028), 44px) / 1 var(--lettering);
+  color: var(--count-ink);
+  background: var(--count);
+  border: 1px solid #a57547;
+}
+.mnctray-pit[data-row='far'] b {
+  left: 100%;
+  translate: -38% -50%;
+}
+.mnctray-pit[data-store='true'] b {
+  font-size: clamp(18px, calc(var(--long) * 0.042), 66px);
+  left: 0;
+  translate: -14% -50%;
+}
+/* a full 44px to tap, even on a short phone */
+.mnctray-pit::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+}
+/* What you can pick, what you picked, where it ends */
+.mnctray-pit[data-open='true']::before,
+.mnctray-pit[data-land='true']::before,
+.mnctray-pit[data-last='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: max(2px, calc(var(--long) * 0.0036)) solid var(--ring);
+  border-radius: inherit;
+  opacity: 0.55;
+}
+.mnctray-pit[data-last='true']::before {
+  border-style: dashed;
+  opacity: 0.8;
+}
+.mnctray-pit[data-picked='true']::before,
+.mnctray-pit[data-land='true']::before {
+  inset: -4%;
+  border-width: max(4px, calc(var(--long) * 0.007));
+  opacity: 1;
+}
+.mnctray-pit[data-land='true']::before {
+  border-style: double;
+}
+.mnctray-pit[data-picked='true'] .mnctray-bowl {
+  transform: translateY(-9%) scale(1.14);
+}
+.mnctray-bowl {
+  transition: transform 160ms ease;
+}
+.mnctray-pit:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* Lying across on a laptop and the TV */
+@container duel (min-aspect-ratio: 1.1) {
+  .mncmat .jdduel-table {
+    --shape: 2;
+  }
+  .mnctray {
+    --long: min(95cqw, 95cqh * 2.62);
+    width: var(--long);
+    height: calc(var(--long) / 2.62);
+  }
+  .mnctray-wood {
+    rotate: none;
+  }
+  .mnctray-pit {
+    left: calc(var(--u) * 100%);
+    top: calc(var(--v) * 100%);
+  }
+  .mnctray-pit[data-store='true'] {
+    width: calc(var(--long) * 0.09);
+    height: calc(var(--long) * 0.28);
+  }
+  .mnctray-pit[data-store='true'] .mnctray-bowl {
+    left: 0;
+    bottom: 14%;
+  }
+  .mnctray-pit[data-row] b {
+    left: 50%;
+    top: 100%;
+    translate: -50% -40%;
+  }
+  .mnctray-pit[data-row='far'] b {
+    top: 0;
+    translate: -50% -60%;
+  }
+  .mnctray-pit[data-store='true'][data-row] b {
+    top: 100%;
+    translate: -50% -54%;
+  }
+}

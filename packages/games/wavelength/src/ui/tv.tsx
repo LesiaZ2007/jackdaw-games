@@ -11,7 +11,7 @@ import {
   type ScreenPlayer,
 } from '@jackdaw/ui';
 import { MIDDLE, TEAM_NAME, type Team, type WavelengthTableView } from '../rules';
-import { Dial } from './dial';
+import { Lettering, Dial } from './dial';
 import { Clock } from './player';
 import { cardOf, pointsLine, roundLine, roundMoment, statusLine } from './words';
 import './wavelength.css';
@@ -54,12 +54,18 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
           <Clock at={t.actBy} now={now} />
         </p>
         {r.clue && t.phase !== 'clue' ? (
-          <h2 className="wl__clue wl-tv__clue">{r.clue}</h2>
+          <h2 className="wl__clue wl-tv__clue">
+            <Lettering text={r.clue} />
+          </h2>
         ) : (
-          <h2 className="jd-display wl-tv__status">{statusLine(t, name)}</h2>
+          <h2 className="jd-display wl-tv__status">
+            <Lettering text={statusLine(t, name)} />
+          </h2>
         )}
         {t.phase !== 'clue' && t.phase !== 'reveal' && t.phase !== 'over' && (
-          <p className="wl-tv__sub">{statusLine(t, name)}</p>
+          <p className="wl-tv__sub">
+            <Lettering text={statusLine(t, name)} />
+          </p>
         )}
       </header>
 
@@ -74,33 +80,40 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
               : 'wl-tv__board'
         }
       >
-        <Dial
-          size="tv"
-          spectrum={cardOf(t)}
-          value={shown && last ? last.guess : t.guessing === 'shared' ? r.dial : MIDDLE}
-          target={shown ? r.target : null}
-          open={shown}
-          marks={marks}
-          team={r.team}
-        />
+        <div className="wl-tv__instrument">
+          <Dial
+            size="tv"
+            spectrum={cardOf(t)}
+            value={shown && last ? last.guess : t.guessing === 'shared' ? r.dial : MIDDLE}
+            target={shown ? r.target : null}
+            open={shown}
+            revealed={shown}
+            marks={marks}
+            team={r.team}
+          />
+        </div>
         {t.phase === 'clue' && (
           <ul className="wl-offer wl-tv__offer" aria-label="The cards on offer">
             {r.spectrums.map(([a, b], i) => (
               <li key={i} className="wl-card">
-                <span>{a}</span>
+                <span>
+                  <Lettering text={a} />
+                </span>
                 <span className="wl-card__line" aria-hidden="true" />
-                <span>{b}</span>
+                <span>
+                  <Lettering text={b} />
+                </span>
               </li>
             ))}
           </ul>
         )}
         {shown && last && (
           <p className={`wl-stamp wl-stamp--${last.points} wl-tv__stamp`} key={last.n}>
-            {pointsLine(last)}
+            <Lettering text={pointsLine(last)} />
             {last.call && (
               <span className="wl-stamp__call">
                 {TEAM_NAME[last.team === 'sun' ? 'moon' : 'sun']} called {last.call} —{' '}
-                {last.callPoint ? '+1' : 'missed'}
+                {last.callPoint ? <span className="wl-number">+1</span> : 'missed'}
               </span>
             )}
           </p>

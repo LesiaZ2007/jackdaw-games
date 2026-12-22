@@ -11,7 +11,7 @@ import {
 } from '@jackdaw/ui';
 import type { Reaction } from '@jackdaw/engine';
 import { MIDDLE, other, TEAM_NAME, type WavelengthTableView } from '../rules';
-import { Dial } from './dial';
+import { Lettering, Dial } from './dial';
 import { Clock, lockTally, Offer, Scores } from './player';
 import { cardOf, pointsLine, roundMoment, statusLine, teamWord } from './words';
 import './wavelength.css';
@@ -53,10 +53,14 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
         {r.clue && t.phase !== 'clue' ? (
           <>
             <p className="wl__by">{name(r.psychic)}’s clue</p>
-            <h2 className="wl__clue">{r.clue}</h2>
+            <h2 className="wl__clue">
+              <Lettering text={r.clue} />
+            </h2>
           </>
         ) : (
-          <h2 className="jd-display wl__status">{statusLine(t, name)}</h2>
+          <h2 className="jd-display wl__status">
+            <Lettering text={statusLine(t, name)} />
+          </h2>
         )}
       </header>
 
@@ -66,6 +70,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
           value={shown && last ? last.guess : t.guessing === 'shared' ? r.dial : MIDDLE}
           target={shown ? r.target : null}
           open={shown}
+          revealed={shown}
           marks={marks}
           team={r.team}
         />
@@ -109,10 +114,11 @@ function WatchDock({
     return (
       <section className="wl-dock" aria-label="This round">
         <p className={`wl-stamp wl-stamp--${last.points}`} key={last.n}>
-          {pointsLine(last)}
+          <Lettering text={pointsLine(last)} />
           {last.call && (
             <span className="wl-stamp__call">
-              {TEAM_NAME[other(last.team)]} called {last.call} — {last.callPoint ? '+1' : 'missed'}
+              {TEAM_NAME[other(last.team)]} called {last.call} —{' '}
+              {last.callPoint ? <span className="wl-number">+1</span> : 'missed'}
             </span>
           )}
         </p>

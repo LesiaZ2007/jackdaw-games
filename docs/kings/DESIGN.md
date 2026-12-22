@@ -65,22 +65,31 @@ a king belongs.
 
 ## Look
 
-A printed puzzle book: region inks in ten soft printed colors (the same by day and in the dark),
-heavy ink where regions meet, a double-ruled frame. A tap crosses a square out, a second places a
-king, a third clears; dragging crosses out a row of squares. Kings that break a rule turn red and
-hatched. Auto-cross (per device) faintly crosses out what your kings rule out. Undo, Clear and
-Auto-cross sit in a row under the board on a phone and stack as large buttons beside it on a
-laptop.
+A woven Franco-Flemish millefleurs tapestry heading above a muted linen grid, with light and dark
+modes following the site's choice (`data-look`). Light pairs pale sage-teal surround (`#D2DDDB`),
+deep teal ink (`#1B3436`), linen surface (`#DDE4DE`), dark spruce marks (`#203639`), and madder
+rose accent (`#854251`). Dark pairs deep slate-teal surround (`#182A2D`), pale ink (`#E1EBE6`),
+slate linen (`#33494B`), ivory marks (`#F2EDE0`), and dusty rose accent (`#E69A98`).
+
+The woven tapestry hanging (`/games/kings/hanging.webp`) sits uncropped inside the dark woven-teal
+TV race heading (so the castle roofs are always visible) and above final standings; the castle
+detail (`/games/kings/castle.webp`) sits at the right end of the phone heading. Ten muted dyed
+regions are separated by heavy seams and subtle weave hatching so no region depends on color alone.
+The crown-and-cross mark is preserved crisp over flat fills. Race titles use compact blackletter
+(`--ff-sho-header`), and clocks and times use plain lining figures (`--font-body`, tabular lining
+numerals).
+
+A tap crosses a square out, a second places a king, a third clears; dragging crosses out a run.
+Clashing kings show a madder-rose hatch and border. Auto-cross (per device) faintly crosses out
+what your kings rule out. Undo, Clear and Auto-cross share one compact row under the board on a
+phone with compact player rows so the board uses maximum width; on a laptop they stack beside the
+board aligned to its height.
 
 The TV gives every player a card: their place, clock, the puzzle they're on, a crown for each king
-placed, and a stamp when they solve one. Above sits the race clock (the countdown once it's
-closing) and who leads; below, the latest solves. Past eight players each card puts its board
-beside the rest. Phones watching, and players who have finished, get the same cards with the kings
-drawn in.
-
-The results list everyone in finishing order with their total and a chip for each puzzle's time
-(the fastest on each picked out), or for one player their total, fastest and average; then every
-answer with who solved it quickest. The TV shows the fastest solve and every answer.
+placed, and a stamp when they solve one. Past eight players each card puts its board beside the
+rest. Phones watching, and players who have finished, get the same cards with the kings drawn in.
+The results give tied players equal billing, list everyone's solved count and elapsed time, highlight
+the fastest split on each puzzle, and show every solved board.
 
 ## Platform addition
 

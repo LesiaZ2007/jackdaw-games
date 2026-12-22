@@ -96,21 +96,15 @@ The `pick` and `clue` steps are one screen on the psychic's phone.
 
 ## Screens
 
-Wavelength keeps Jackdaw's lobby (like UNO and Poker). Its own look is a **printed dial
-board**: a half-moon dial in sable card with a cream rim, the spectrum words in Big Shoulders on
-cream plaques at either end, the target zone printed in banded fills (vert 4, tenné 3, gold 2)
-behind a sable shutter, and a cream needle with a round cap. Sun team is gules, Moon team is azure. Same in day and dark (printed), with the rest on
-Jackdaw tokens.
+The shared lobby keeps the seat order. Chosen teams use a warm Sun rule and a cool Moon rule.
+The same colors mark the score and pivot. The phone puts the clue over a brass instrument,
+with the score and controls underneath. The laptop layout fills the top with the dial and pairs the clue and controls below.
 
-- **Phone (`fit`, never scrolls):** the scores and the spectrum on top, the dial filling the
-  middle, the dock at the bottom. Psychic: the two cards to choose from with the target zone
-  shown on the dial, then a clue box. Guessers: drag the needle, Lock in. Other team: the live
-  dial, Left / Right. Everyone: the reveal and the scoreboard.
-- **TV:** the big dial and spectrum, the clue large, the needle gliding live, who's locked, the
-  two teams' scores with rosters, and a dramatic reveal: the shutter opens, the zone lands, the
-  points stamp in. A `VerdictMoment` names what the round scored.
-- **Outcome moments** on every phone each round (your team scored / the other team scored /
-  you're watching), keyed on the number of rounds revealed.
+The rim spans (1, 5) to (199, 104) behind a radius-92 silver or blued face. Fine degree cuts, concentric circles and short sun rays surround the pivot. A solid
+shutter lifts behind the needle. The open dial names the band or shows the distance
+from center in dial units. Reduced motion shows the finished position immediately.
+Spectators and TV get the public dial. The final TV frame holds the last guess while
+the phone pairs each clue with its own open dial and gives the winning margin.
 
 ## Testing
 

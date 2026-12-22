@@ -105,7 +105,7 @@ describe('the Avalon link', () => {
     // The server's tint ids are the kit's TINT_CHOICES, in the same order.
     expect(AVALON_TINT_ORDER).toEqual([...TINT_IDS]);
     expect(avalonAvatar({ crest: 'raven', tint: 'lagoon' })).toEqual({ icon: 'raven', tint: 14 });
-    expect(avalonAvatar({ crest: 'jackdaw', tint: 'nope' })).toEqual({ icon: null, tint: 0 });
+    expect(avalonAvatar({ crest: 'dodo', tint: 'nope' })).toEqual({ icon: null, tint: 0 });
     expect(avalonSettings({ ...defaultOptions(), mode: 'full', talkTimer: 120 }, 'dark')).toEqual({
       mode: 'full',
       custom: { merlin: true, percival: true, morgana: true, mordred: false, oberon: false },

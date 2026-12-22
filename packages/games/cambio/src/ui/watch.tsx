@@ -3,9 +3,9 @@
 import { useRef } from 'react';
 import { useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import type { CambioTableView } from '../rules';
-import { useAfter, useSwapFlight } from './hooks';
+import { useAfter, useShowScores, useSwapFlight } from './hooks';
 import { rankRound, roundLine, roundMoment, ruleLine, statusLine } from './logic';
-import { HouseContext } from './pieces';
+import { HouseContext, numbered } from './pieces';
 import {
   CambioBand,
   CambioTable,
@@ -38,13 +38,13 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
   const [fresh, dismiss] = useMoment(t.last?.round ?? 0);
   const settled = useAfter(fresh !== null, 1500);
   const moment = fresh !== null && settled ? roundMoment(t, null, name) : null;
-  const scoring = t.phase === 'scoring' || t.phase === 'over';
+  const scoring = useShowScores(t.phase, fresh !== null);
 
   return (
     <HouseContext.Provider value={t.house}>
       <div className="cmb cmb--phone cmb--watch" ref={root} data-count={t.players.length}>
         <header className="cmb__head">
-          <h2 className="jd-display">{statusLine(t, null, name)}</h2>
+          <h2 className="jd-display">{numbered(statusLine(t, null, name))}</h2>
           <div className="cmb__sub">
             <span>{scoring ? 'Lowest wins' : roundLine(t)}</span>
             <TurnClock t={t} now={now} />
@@ -59,7 +59,6 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
               hands={t.hands ?? t.last.hands}
               players={players}
               caller={t.last.caller}
-              flip
               size="phone"
             />
           </div>

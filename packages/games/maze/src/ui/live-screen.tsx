@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useTheme } from '@jackdaw/ui';
 import type { MazeTableView } from '../rules';
 import { resolveMaze } from '../sim/generate';
 import type { Dir } from '../sim/walker';
@@ -272,10 +273,14 @@ function LiveRoomScreen({
         onPointerLeave: () => (origin.current = null),
       };
 
+  const theme = useTheme();
   const ended = model?.phase === 'over' || !playing;
+  const mazeLook = model?.look ?? table.options.look ?? 'Printed';
   return (
     <div
       className={tv ? 'mz mz-tv' : 'mz mz-player'}
+      data-maze-look={mazeLook}
+      data-theme-mode={theme}
       {...touch}
       style={{ ['--mz-pad' as string]: `${FRAME_PAD}px` }}
     >

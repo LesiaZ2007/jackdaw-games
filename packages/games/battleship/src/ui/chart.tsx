@@ -4,22 +4,18 @@ import type { CSSProperties, PointerEvent, ReactNode } from 'react';
 import { cellName, GRID, shipOf, type Dir, type ShipId } from '../fleet';
 import type { Mark, OwnShip, Volley, Wreck } from '../rules';
 
-/** Heraldic fill for each ship, printed the same in day and dark. */
+/** Timber tones, from the long oak deck to the lighter short hulls. */
 export const HULL: Record<ShipId, string> = {
-  carrier: 'var(--gules)',
-  battleship: 'var(--azure)',
-  cruiser: 'var(--vert)',
-  submarine: 'var(--purpure)',
-  destroyer: 'var(--tenne)',
+  carrier: 'var(--bs-oak)',
+  battleship: 'var(--bs-walnut)',
+  cruiser: 'var(--bs-elm)',
+  submarine: 'var(--bs-walnut)',
+  destroyer: 'var(--bs-oak)',
 };
 
-const LETTER: Record<ShipId, string> = {
-  carrier: 'C',
-  battleship: 'B',
-  cruiser: 'R',
-  submarine: 'S',
-  destroyer: 'D',
-};
+export function lastSinking(shots: readonly { cell: number; result: string }[]) {
+  return shots.filter((shot) => shot.result === 'sunk').at(-1)?.cell;
+}
 
 const COLS = 'ABCDEFGHIJ'.split('');
 
@@ -135,6 +131,10 @@ interface ChartProps {
   settling: ShipId | null;
   /** How many of this chart's fleet are still up, and how many have gone down. */
   tally?: ChartTally | null;
+  target?: boolean;
+  /** Spectators keep the same chart for each seat when the turn changes. */
+  reverseSea?: boolean;
+  decisive?: number;
   selected?: readonly number[];
   /** Faded preview while placing. Local to this screen. Never an enemy hull. */
   ghost?: { id: ShipId; dir: Dir; cells: number[]; illegal: boolean } | null;
@@ -180,6 +180,9 @@ export function Chart({
   sinking,
   settling,
   tally,
+  target,
+  reverseSea = target,
+  decisive,
   selected,
   ghost,
   onAim,
@@ -194,7 +197,10 @@ export function Chart({
       ? Math.max(0, fresh?.shots.findIndex((shot) => shot.cell === cell) ?? 0)
       : 0;
   return (
-    <section className={`bs-chart bs-chart--${size}`} aria-label={label}>
+    <section
+      className={`bs-chart bs-chart--${size}${target ? ' bs-chart--target' : ''}`}
+      aria-label={label}
+    >
       <header className="bs-chart__head">
         <Compass />
         <h3 className="bs-chart__title" title={label}>
@@ -235,7 +241,10 @@ export function Chart({
                 : undefined
             }
           >
-            <Sea />
+            <Sea target={reverseSea} />
+            {decisive !== undefined && (
+              <span className="bs-decisive" style={atCell(decisive, 0)} aria-hidden="true" />
+            )}
             {cells.map((mark, cell) => {
               const picked = selected?.includes(cell) ?? false;
               const flying = freshCells.has(cell);
@@ -296,7 +305,7 @@ export function Chart({
                 style={{ ...place(hull.cells, hull.dir), '--hull': HULL[hull.id] } as CSSProperties}
               >
                 <HullGlyph id={hull.id} dir={hull.dir} />
-                <span className="bs-hull__name">{LETTER[hull.id]}</span>
+                <span className="bs-hull__name">{shipOf(hull.id).name}</span>
               </span>
             ))}
             {ghost && ghost.cells.length > 0 && (
@@ -390,16 +399,75 @@ function Plane() {
   );
 }
 
-/** A few engraved wave lines. Stroke only, so the sea stays flat print. */
-function Sea() {
-  const lines = [14, 30, 46, 62, 78, 94];
+/** Decorative hydrography is fixed for each chart and independent of all placements. */
+const soundings = [
+  [8, 26, 5],
+  [16, 32, 9],
+  [28, 21, 8],
+  [37, 12, 11],
+  [54, 18, 14],
+  [74, 7, 19],
+  [17, 54, 16],
+  [25, 67, 18],
+  [33, 44, 12],
+  [44, 38, 16],
+  [53, 27, 21],
+  [66, 35, 25],
+  [81, 27, 29],
+  [96, 48, 30],
+  [72, 54, 31],
+  [61, 69, 26],
+  [46, 77, 21],
+  [34, 93, 19],
+  [7, 86, 13],
+  [91, 61, 28],
+] as const;
+const shoal = 'M-2 22 Q2 19 3 15 T10 12 L12 10 Q10 8 16 7 T23 3 L26 -2';
+const swells = Array.from({ length: 26 }, (_, i) => {
+  const y = i * 4;
+  return `M-12 ${y} q4 -1.4 8 0 t8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0`;
+});
+
+function Sea({ target }: { target?: boolean }) {
   return (
-    <svg className="bs-sea" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      {lines.map((y) => (
-        <path
-          key={y}
-          d={`M0 ${y} Q 8 ${y - 2.2} 16 ${y} T 32 ${y} T 48 ${y} T 64 ${y} T 80 ${y} T 96 ${y}`}
-        />
+    <svg className="bs-sea" viewBox="0 0 100 100" aria-hidden="true">
+      <g transform={target ? 'translate(100 0) scale(-1 1)' : undefined}>
+        <g className="bs-swell">
+          {swells.map((d, i) => (
+            <g key={i} transform={`translate(${3 * Math.sin(i * 0.52)} 0)`}>
+              <path d={d} />
+              <path d={d} transform="translate(0 .85)" strokeDasharray="8 3 4 9" />
+            </g>
+          ))}
+        </g>
+        <path className="bs-shoal" d={shoal + ' H-2 Z'} />
+        {[1, 2, 3.4, 5].map((n) => (
+          <path
+            key={n}
+            d={shoal}
+            transform={`translate(${n} ${n})`}
+            strokeDasharray={n === 5 ? '1 .8' : undefined}
+          />
+        ))}
+        <g transform="translate(83 82)">
+          <circle r="12" />
+          <circle r="11" />
+          <circle r="8" strokeDasharray=".35 .6" />
+          {Array.from({ length: 16 }, (_, i) => (
+            <g key={i} transform={`rotate(${i * 22.5})`}>
+              <g transform={`scale(${i % 4 === 0 ? 1 : i % 2 === 0 ? 0.7 : 0.4})`}>
+                <path d="M-1.5 -3L0 -15L1.5 -3Z" />
+                <path d="M-1.5 -3L0 -15V0Z" fill="currentColor" />
+              </g>
+            </g>
+          ))}
+          <circle r="2.8" />
+        </g>
+      </g>
+      {soundings.map(([x, y, depth]) => (
+        <text key={x} x={target ? 100 - x : x} y={y}>
+          {target ? depth + 3 : depth}
+        </text>
       ))}
     </svg>
   );

@@ -1,0 +1,499 @@
+/* Chinese Checkers: veneered walnut & maple marquetry tabletop with inlaid 121-hole star,
+   hardstone marbles, and clean engraved home/target rings. Follows light and dark mode.
+   Numbers use --font-body with lining tabular figures. No gradients, no glows, no pills. */
+
+.strmq {
+  --strmq-surround: #dad4cf;
+  --strmq-text: #35271f;
+  --strmq-muted: #5c493e;
+  --strmq-surface: #cfb4a5;
+  --strmq-wedge-a: #926d59;
+  --strmq-wedge-b: #c7ac96;
+  --strmq-star-edge: #5a3e30;
+  --strmq-socket: #9c7e6e;
+  --strmq-card: #ebe4de;
+  --strmq-mark: #302720;
+  --strmq-rule: rgba(48, 39, 32, 0.25);
+  --strmq-accent: #774130;
+  --strmq-accent-ink: #f7efe8;
+  --strmq-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='24' viewBox='0 0 120 24'%3E%3Cg fill='none' stroke='%234a3529' stroke-width='0.6' opacity='.11'%3E%3Cpath d='M0 4Q30 2 60 5T120 4'/%3E%3Cpath d='M0 11Q40 13 80 10T120 12'/%3E%3Cpath d='M0 19Q25 17 55 20T120 18'/%3E%3C/g%3E%3C/svg%3E");
+  --strmq-display: var(--ff-fell), Georgia, serif;
+  --strmq-num: var(--font-body);
+  --strmq-label: var(--font-plaque);
+  background: var(--strmq-surround) var(--strmq-grain) repeat;
+  color: var(--strmq-text);
+  font-family: var(--font-body);
+}
+
+.strmq[data-look='dark'] {
+  --strmq-surround: #29232a;
+  --strmq-text: #efe6e1;
+  --strmq-muted: #c0b0aa;
+  --strmq-surface: #513e38;
+  --strmq-wedge-a: #3b2d2a;
+  --strmq-wedge-b: #4a3a35;
+  --strmq-star-edge: #d8c2a8;
+  --strmq-socket: #30221e;
+  --strmq-card: #382e36;
+  --strmq-mark: #f4e7d7;
+  --strmq-rule: rgba(244, 231, 215, 0.22);
+  --strmq-accent: #e4ae89;
+  --strmq-accent-ink: #29232a;
+  --strmq-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='24' viewBox='0 0 120 24'%3E%3Cg fill='none' stroke='%23e8d8c8' stroke-width='0.6' opacity='.07'%3E%3Cpath d='M0 4Q30 2 60 5T120 4'/%3E%3Cpath d='M0 11Q40 13 80 10T120 12'/%3E%3Cpath d='M0 19Q25 17 55 20T120 18'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .strmq:not([data-look='light']) {
+    --strmq-surround: #29232a;
+    --strmq-text: #efe6e1;
+    --strmq-muted: #c0b0aa;
+    --strmq-surface: #513e38;
+    --strmq-wedge-a: #3b2d2a;
+    --strmq-wedge-b: #4a3a35;
+    --strmq-star-edge: #d8c2a8;
+    --strmq-socket: #30221e;
+    --strmq-card: #382e36;
+    --strmq-mark: #f4e7d7;
+    --strmq-rule: rgba(244, 231, 215, 0.22);
+    --strmq-accent: #e4ae89;
+    --strmq-accent-ink: #29232a;
+    --strmq-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='24' viewBox='0 0 120 24'%3E%3Cg fill='none' stroke='%23e8d8c8' stroke-width='0.6' opacity='.07'%3E%3Cpath d='M0 4Q30 2 60 5T120 4'/%3E%3Cpath d='M0 11Q40 13 80 10T120 12'/%3E%3Cpath d='M0 19Q25 17 55 20T120 18'/%3E%3C/g%3E%3C/svg%3E");
+  }
+}
+
+/* ── Veneered marquetry tabletop & star ────────────────────────────────── */
+.strmq-board-wrap {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+.strmq-board {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.strmq-wedge {
+  fill: var(--strmq-wedge-a);
+  stroke: var(--strmq-mark);
+  stroke-width: 0.08;
+  stroke-linejoin: round;
+  opacity: 0.88;
+}
+.strmq-wedge.is-alt {
+  fill: var(--strmq-wedge-b);
+}
+.strmq-cabinet-edge {
+  stroke: var(--strmq-star-edge);
+  stroke-width: 0.09;
+  opacity: 0.6;
+}
+.strmq-star-outer {
+  fill: var(--strmq-surface);
+  stroke: var(--strmq-mark);
+  stroke-width: 0.13;
+  stroke-linejoin: round;
+}
+.strmq-star-inner {
+  fill: none;
+  stroke: var(--strmq-star-edge);
+  stroke-width: 0.055;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+.strmq-tri {
+  fill: transparent;
+  opacity: 0;
+  stroke: none;
+}
+.strmq-tri.is-home {
+  opacity: 0.2;
+}
+.strmq-tri.is-target {
+  opacity: 0.24;
+}
+.strmq-tri.is-win {
+  opacity: 0.36;
+  stroke: var(--strmq-accent);
+  stroke-width: 0.11;
+}
+.strmq-socket {
+  fill: var(--strmq-socket);
+  stroke: var(--strmq-mark);
+  stroke-width: 0.04;
+  opacity: 0.86;
+}
+.strmq-hole.is-tap {
+  cursor: pointer;
+}
+/* The site's outline is in pixels, which the board would draw as whole squares. */
+.strmq .strmq-hole:focus-visible,
+.strmq .strmq-hole:focus {
+  outline: none !important;
+  box-shadow: none;
+}
+.strmq-hole:focus-visible .strmq-socket {
+  stroke: var(--strmq-accent);
+  stroke-width: 0.1;
+}
+.strmq-reach-dot {
+  fill: var(--strmq-accent);
+  opacity: 0.92;
+}
+.strmq-staged-ring {
+  fill: color-mix(in srgb, var(--strmq-accent) 34%, transparent);
+  stroke: var(--strmq-accent);
+  stroke-width: 0.1;
+}
+.strmq-sel-ring {
+  fill: none;
+  stroke: var(--strmq-accent);
+  stroke-width: 0.095;
+}
+.strmq-goal-tag text {
+  font-family: var(--strmq-label);
+}
+.strmq-badge {
+  display: block;
+  flex: none;
+}
+
+/* ── Phone (375x667 full-width star, 320x600 usable) ────────────────────── */
+.strmq--phone {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 5px 4px 6px;
+  box-sizing: border-box;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 4px var(--strmq-surround),
+    inset 0 0 0 5.5px var(--strmq-star-edge);
+}
+.strmq-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  margin: 0 4px;
+  background: var(--strmq-card);
+  border: 1px solid var(--strmq-rule);
+  border-left: 4px solid var(--strmq-accent);
+}
+.strmq-head__status {
+  font-family: var(--strmq-num);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.15;
+  color: var(--strmq-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.strmq-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.strmq-stage {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.strmq-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0 4px;
+  min-height: 0;
+}
+.strmq-seats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+}
+.strmq-seat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  background: var(--strmq-card);
+  border: 1px solid var(--strmq-rule);
+  min-width: 0;
+}
+.strmq-seat.is-turn {
+  border: 1.5px solid var(--strmq-accent);
+}
+.strmq-seat.is-me {
+  outline: 1px solid var(--strmq-mark);
+  outline-offset: -3px;
+}
+.strmq-seat__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 13px;
+}
+.strmq-seat__count {
+  font-family: var(--strmq-num);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 12px;
+  color: var(--strmq-muted);
+  white-space: nowrap;
+}
+.strmq-actions {
+  display: flex;
+  gap: 6px;
+}
+.strmq-btn {
+  appearance: none;
+  flex: 1;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 0;
+  border: 2px solid var(--strmq-mark);
+  font: 800 16px/1 var(--strmq-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.strmq-btn--go {
+  background: var(--strmq-accent);
+  color: var(--strmq-accent-ink);
+}
+.strmq-btn--go:disabled {
+  background: var(--strmq-card);
+  color: var(--strmq-muted);
+  border-color: var(--strmq-rule);
+  cursor: default;
+}
+.strmq-btn--ghost {
+  flex: 0 0 auto;
+  background: var(--strmq-card);
+  color: var(--strmq-text);
+}
+.strmq-btn:focus-visible {
+  outline: 3px solid var(--strmq-mark);
+  outline-offset: 2px;
+}
+
+/* ── Laptop (1440x900): stacked cleanly from the top, no big holes ──────── */
+@container game (min-width: 760px) {
+  .strmq--phone {
+    padding: 14px 24px 16px;
+    gap: 10px;
+    box-shadow:
+      inset 0 0 0 8px var(--strmq-surround),
+      inset 0 0 0 10px var(--strmq-star-edge);
+  }
+  .strmq-head {
+    justify-content: flex-start;
+    margin: 0;
+    padding: 7px 14px;
+  }
+  .strmq-head__status {
+    font-size: 16px;
+  }
+  .strmq-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(310px, 400px);
+    gap: 28px;
+    align-items: start;
+  }
+  .strmq-stage {
+    align-self: stretch;
+  }
+  .strmq-side {
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 2px 0 0;
+  }
+  .strmq-seats {
+    gap: 6px;
+  }
+  .strmq-seat {
+    padding: 7px 10px;
+  }
+  .strmq-seat__name {
+    font-size: 16px;
+  }
+  .strmq-seat__count {
+    font-size: 14px;
+  }
+  .strmq-btn {
+    min-height: 54px;
+    font-size: 19px;
+  }
+}
+
+/* ── TV (text >= 24px, var(--vh, 1vh), veneered inlaid frame) ──────────── */
+.strmq--tv {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 540px;
+  gap: 36px;
+  padding: calc(2 * var(--vh, 1vh)) 44px;
+  box-sizing: border-box;
+  align-items: stretch;
+  box-shadow:
+    inset 0 0 0 12px var(--strmq-surround),
+    inset 0 0 0 15px var(--strmq-star-edge);
+}
+.strmq-tv__board {
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.strmq-tv__side {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 20px;
+  min-height: 0;
+  padding-top: 8px;
+}
+.strmq-tv__kicker {
+  margin: 0;
+  font: 700 24px var(--strmq-label);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--strmq-muted);
+}
+.strmq-tv__turn {
+  margin: 4px 0 0;
+  font-family: var(--strmq-display);
+  font-size: clamp(36px, calc(5 * var(--vh, 1vh)), 54px);
+  color: var(--strmq-accent);
+  line-height: 1.05;
+}
+.strmq-tv__note {
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--strmq-card);
+  border: 2px solid var(--strmq-mark);
+  font-size: 26px;
+  line-height: 1.25;
+}
+.strmq-tv__seats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.strmq-tv__seat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  background: var(--strmq-card);
+  border: 1.5px solid var(--strmq-rule);
+  font-size: 26px;
+}
+.strmq-tv__seat.is-turn {
+  border: 3px solid var(--strmq-accent);
+}
+.strmq-tv__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.strmq-tv__count {
+  font-family: var(--strmq-num);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 24px;
+  color: var(--strmq-muted);
+  white-space: nowrap;
+}
+
+/* ── Reveal ────────────────────────────────────────────────────────────── */
+.strmq-reveal {
+  display: grid;
+  gap: 16px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+.strmq-reveal__board {
+  max-width: 440px;
+  width: 100%;
+  aspect-ratio: 1;
+  container-type: size;
+  margin-inline: auto;
+}
+.strmq-reveal__h {
+  margin: 0 0 8px;
+  font-family: var(--strmq-display);
+  font-weight: 400;
+  font-size: 22px;
+}
+.strmq-standings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.strmq-standings li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: var(--strmq-card);
+  border: 1px solid var(--strmq-rule);
+}
+.strmq-standings li.is-win {
+  border: 2px solid var(--strmq-accent);
+}
+.strmq-standings__info {
+  display: grid;
+  min-width: 0;
+}
+.strmq-standings__info span {
+  font-size: 13px;
+  color: var(--strmq-muted);
+}
+.strmq-reveal.is-tv {
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr) 540px;
+  align-items: center;
+  padding: 20px 44px;
+}
+.strmq-reveal.is-tv .strmq-reveal__board {
+  max-width: 720px;
+}
+.strmq-reveal.is-tv .strmq-reveal__h {
+  font-size: 38px;
+}
+.strmq-reveal.is-tv .strmq-standings li,
+.strmq-reveal.is-tv .strmq-standings__info span {
+  font-size: 24px;
+}

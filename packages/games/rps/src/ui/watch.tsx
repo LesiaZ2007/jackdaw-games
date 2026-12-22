@@ -1,6 +1,6 @@
 'use client';
 
-import { useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
+import { useMoment, useTheme, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import { roundWinners } from '../outcome';
 import type { RpsTableView } from '../rules';
 import { useRevealBeat } from './beat';
@@ -25,8 +25,9 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
   const [fresh, dismiss] = useMoment(t.history.length);
   const step = useRevealBeat(t.history.length);
 
+  const look = useTheme();
   return (
-    <div className="rps-watch">
+    <div className="rps-watch" data-look={look}>
       <RpsTable table={t} players={players as ScreenPlayer[]} reactions={reactions} />
       {fresh !== null && step >= 5 && last && t.round <= t.rounds && (
         <VerdictMoment

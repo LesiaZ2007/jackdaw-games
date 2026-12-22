@@ -31,6 +31,7 @@ export const rpsUi: GameUi = {
     ],
   },
   fit: true,
+  edge: true,
   optionHelp: {
     rounds: 'How many throws before the scores are added up. Each round takes a few seconds.',
   },

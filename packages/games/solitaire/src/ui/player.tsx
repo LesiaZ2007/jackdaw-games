@@ -5,8 +5,8 @@ import {
   Plaque,
   PlayerReaction,
   Token,
-  plural,
   useMoment,
+  useTheme,
   type GameUi,
   type ScreenPlayer,
 } from '@jackdaw/ui';
@@ -30,7 +30,18 @@ export function names(ids: string[], name: (id: string) => string): string {
 
 /** One line for the head of the screen. */
 export function statusLine(t: SolitaireTableView, me: string | null, name: (id: string) => string) {
-  if (t.over) return 'Game over';
+  if (t.over) {
+    const first = t.winners[0];
+    if (!first) return 'Game over';
+    const leader = names(t.winners, name);
+    if (t.blocked)
+      return (
+        <>
+          Blocked · {leader} · <span className="sol-number">{t.seats[first]!.left}</span> left
+        </>
+      );
+    return me === first ? 'You cleared your deck' : `${leader} cleared the deck`;
+  }
   const stuck = t.players.filter((id) => t.seats[id]!.stuck);
   const going = t.players.filter((id) => !t.seats[id]!.stuck);
   if (me && t.seats[me]) {
@@ -40,7 +51,12 @@ export function statusLine(t: SolitaireTableView, me: string | null, name: (id: 
     }
     if (t.players.length > 1 && stuck.length === t.players.length - 1)
       return 'Everyone else is stuck: your move';
-    return `${plural(t.seats[me].left, 'card')} to go`;
+    const { left } = t.seats[me];
+    return (
+      <>
+        <span className="sol-number">{left}</span> {left === 1 ? 'card' : 'cards'} to go
+      </>
+    );
   }
   if (stuck.length && going.length) return `Waiting on ${names(going, name)}`;
   return 'Everyone’s playing';
@@ -160,11 +176,11 @@ export function PullBanner({
 }
 
 /**
- * Solitaire on a phone: everyone else along the top, the shared middle, your stock and waste,
- * and your seven columns filling the rest. Tap a card to play it: up to the middle if it goes,
+ * Solitaire on a phone: the shared middle and seven columns, with your stock and waste in reach. Tap a card to play it: up to the middle if it goes,
  * otherwise onto a column. Hint points at a move.
  */
 export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, sendAction, reactions, ...props }) => {
+  const look = useTheme();
   const v = view as SolitairePlayerView;
   const players = props.players as ScreenPlayer[];
   const name = (id: string) => players.find((p) => p.id === id)?.name ?? 'Someone';
@@ -208,7 +224,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, sendAction, reactio
   const cleared = v.over && seat.left === 0;
 
   return (
-    <div className="sol sol--phone">
+    <div className="sol sol--phone" data-look={look}>
       <div className="sol-play">
         <header className="sol__head">
           <h2 className="jd-display">{statusLine(v, v.me, name)}</h2>

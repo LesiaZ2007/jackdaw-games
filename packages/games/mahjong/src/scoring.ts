@@ -14,7 +14,8 @@ import {
 
 /**
  * Simplified Hong Kong Mahjong scoring.
- * No minimum points required to win. Points double the base payment up to a cap of 6.
+ * No minimum points required to win. Each `points` step doubles the base payment, up to 6 steps.
+ * On screen they show as ×2, ×4 and so on, and "points" always means what a player wins or pays.
  * Zero-sum:
  * - Win off discard (or robbing a kong): discarder pays 2×base, others pay 1×base, winner gets 4×base.
  * - Self-draw: all three others pay 2×base, winner gets 6×base.
@@ -132,7 +133,7 @@ function scoreOneDecomposition(
       lines.push({
         label: 'Self-drawn',
         points: 1,
-        note: 'You drew the winning tile yourself.',
+        note: 'The winning tile came from the wall.',
       });
     }
 
@@ -187,6 +188,11 @@ export function scoreWinningHand(ctx: WinScoreContext): WinScoreBreakdown {
   }
   return best!;
 }
+
+/** Points the winner of a hand actually collected. */
+export const wonPoints = (h: { winner: string | null; deltas: Record<string, number> }): number =>
+  h.winner ? (h.deltas[h.winner] ?? 0) : 0;
+export const pointsText = (n: number): string => `${n} point${n === 1 ? '' : 's'}`;
 
 /** Compute zero-sum score deltas for a winning hand. */
 export function computePayout(

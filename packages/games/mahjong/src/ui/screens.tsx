@@ -16,6 +16,7 @@ import type {
   MahjongReveal,
   MahjongTableView,
 } from '../rules';
+import { pointsText, wonPoints } from '../scoring';
 import { tileKind, tileName, WIND_NAMES, WIND_SHORT } from '../tiles';
 import { HandSummaryPanel, MeldRow, MjTile, nameOf, signed } from './parts';
 import { Table } from './table';
@@ -43,7 +44,7 @@ function HandMoment({
       : `${nameOf(players, last.winner!, me)} wins`;
   const detail = last.draw
     ? 'The wall ran out.'
-    : `${last.points} point${last.points === 1 ? '' : 's'} · ${last.reason}`;
+    : `${pointsText(wonPoints(last))} · ${last.reason}`;
   return (
     <VerdictMoment
       key={fresh}

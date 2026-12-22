@@ -11,7 +11,7 @@ import {
 import { z } from 'zod';
 import { chooseMove } from './bot';
 import { isWinningHand, type WinDecomposition } from './coach';
-import { computePayout, scoreWinningHand, type ScoreLine } from './scoring';
+import { computePayout, scoreWinningHand, type ScoreLine, pointsText, wonPoints } from './scoring';
 import {
   countsFromTiles,
   NUM_KINDS,
@@ -461,8 +461,8 @@ function finishHandWithOutcome(
         round: fullSummary.handNumber,
         actor: fullSummary.winner!,
         text: fullSummary.selfDrawn
-          ? `{${fullSummary.winner}} won by self-draw (${fullSummary.points} pt${fullSummary.points === 1 ? '' : 's'}).`
-          : `{${fullSummary.winner}} won off {${fullSummary.from}}${fullSummary.robbedKong ? ' (robbing the four of a kind)' : ''} (${fullSummary.points} pt${fullSummary.points === 1 ? '' : 's'}).`,
+          ? `{${fullSummary.winner}} drew the winning tile.`
+          : `{${fullSummary.winner}} won with a tile from {${fullSummary.from}}${fullSummary.robbedKong ? ' (robbing the four of a kind)' : ''}.`,
         tag: signed(fullSummary.deltas[fullSummary.winner!] ?? 0),
         tone: 'good',
         key: true,
@@ -646,7 +646,7 @@ function completeWin(
     ? `Self-drawn win on ${tileName(tileKind(winningTile))}.`
     : robbedKong
       ? `Robbed the four of a kind on ${tileName(tileKind(winningTile))}.`
-      : `Won off the discarded ${tileName(tileKind(winningTile))}.`;
+      : `Won with the ${tileName(tileKind(winningTile))} someone threw away.`;
 
   return finishHandWithOutcome(
     { ...s, discards },
@@ -883,7 +883,7 @@ function buildResult(s: MahjongState): GameResult {
   for (const h of s.history) {
     if (!h.draw && h.winner) {
       wins[h.winner] = (wins[h.winner] ?? 0) + 1;
-      if (h.points > (bestPoints[h.winner] ?? 0)) bestPoints[h.winner] = h.points;
+      bestPoints[h.winner] = Math.max(bestPoints[h.winner] ?? 0, wonPoints(h));
     }
   }
 
@@ -894,11 +894,11 @@ function buildResult(s: MahjongState): GameResult {
   const facts: StoryFact[] = [];
   const biggestHand = [...s.history]
     .filter((h) => !h.draw && h.winner)
-    .sort((a, b) => b.points - a.points || b.base - a.base)[0];
+    .sort((a, b) => wonPoints(b) - wonPoints(a))[0];
   if (biggestHand && biggestHand.winner) {
     facts.push({
       label: 'Biggest hand',
-      text: `{${biggestHand.winner}} scored ${biggestHand.points} point${biggestHand.points === 1 ? '' : 's'} on hand ${biggestHand.handNumber}.`,
+      text: `{${biggestHand.winner}} won ${pointsText(wonPoints(biggestHand))} on hand ${biggestHand.handNumber}.`,
       playerIds: [biggestHand.winner],
       tone: 'good',
     });
@@ -918,7 +918,7 @@ function buildResult(s: MahjongState): GameResult {
     s.history.length === 1 && last
       ? last.draw
         ? 'The wall ran out before anyone finished a hand.'
-        : `The winning hand scored ${last.points} point${last.points === 1 ? '' : 's'}.`
+        : `The winning hand collected ${pointsText(wonPoints(last))}.`
       : winners.length === 1
         ? `{${winners[0]}} won with ${signed(topScore)}.`
         : `Tied at ${signed(topScore)}.`;
@@ -944,7 +944,7 @@ function buildResult(s: MahjongState): GameResult {
       columns: ['Score', 'Hands won', 'Best hand'],
       rows: ranked.map((id) => ({
         playerId: id,
-        values: [signed(s.scores[id] ?? 0), wins[id] ?? 0, `${bestPoints[id] ?? 0} pt`],
+        values: [signed(s.scores[id] ?? 0), wins[id] ?? 0, bestPoints[id] ?? 0],
       })),
     },
     story,
@@ -954,7 +954,7 @@ function buildResult(s: MahjongState): GameResult {
             {
               award: 'Best Mahjong hand',
               playerIds: [biggestHand.winner],
-              text: `${biggestHand.points} points (${biggestHand.lines[0]?.label ?? 'Mahjong'})`,
+              text: `${pointsText(wonPoints(biggestHand))} (${biggestHand.lines[0]?.label ?? 'Mahjong'})`,
               value: biggestHand.base,
             },
           ]
@@ -1335,8 +1335,8 @@ export const mahjong: GameModule<
       if (h.draw) return [`Hand ${h.handNumber} ended in a draw. The wall is empty.`];
       return [
         h.selfDrawn
-          ? `{${h.winner}} called Mahjong (self-drawn) for ${h.points} point${h.points === 1 ? '' : 's'}!`
-          : `{${h.winner}} called Mahjong for ${h.points} point${h.points === 1 ? '' : 's'}!`,
+          ? `{${h.winner}} called Mahjong with a tile they drew, and won ${pointsText(wonPoints(h))}!`
+          : `{${h.winner}} called Mahjong and won ${pointsText(wonPoints(h))}!`,
       ];
     }
     return [];

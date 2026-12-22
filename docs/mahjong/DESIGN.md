@@ -35,16 +35,16 @@ Credit: public-domain (CC0) `riichi-mahjong-tiles` set by FluffyStuff.
   - Claim time: 8 s, 15 s (default), or No limit.
   - Western numbers on tiles: On (default) or Off.
 
-## Scoring Table (Zero-Sum, Cap 6 Points)
+## Scoring Table (Zero-Sum, Cap 6 Steps)
 
-Points double the base payment (`base = 2 ** min(points, 6)`):
+Each step below doubles the base payment (`base = 2 ** min(steps, 6)`). Screens never call these steps points: they show ×2, ×4, ×8, and "points" always means what a player wins or pays.
 
 - Win off discard (or robbing a kong): discarder pays `2×base`, other two pay `1×base`, winner gets `4×base`.
 - Self-draw: all three others pay `2×base`, winner gets `6×base`.
 
-| Pattern          | Points  | Note                                                             |
+| Pattern          | Steps   | Note                                                             |
 | ---------------- | ------- | ---------------------------------------------------------------- |
-| Plain hand       | 0       | No minimum points required                                       |
+| Plain hand       | 0       | No minimum required                                              |
 | All one suit     | +6      | Same suit, no winds or dragons                                   |
 | Mostly one suit  | +3      | One suit mixed with winds or dragons                             |
 | All threes       | +3      | Four threes/fours and a pair                                     |

@@ -3,6 +3,7 @@
 import type { CSSProperties } from 'react';
 import { Token, type ScreenPlayer } from '@jackdaw/ui';
 import type { HandResultSummary } from '../rules';
+import { pointsText, wonPoints } from '../scoring';
 import {
   isDragon,
   isWind,
@@ -209,6 +210,12 @@ export function HandSummaryPanel({
 }) {
   const winTileKind = hand.winningTile !== null ? tileKind(hand.winningTile) : null;
   const winnerName = hand.winner ? nameOf(players, hand.winner, me) : '';
+  const double = hand.base * 2;
+  const payNote = !hand.from
+    ? `The winning tile was drawn, so everyone pays double: ${double}.`
+    : hand.from === me
+      ? `Everyone pays that. You gave up the winning tile, so you pay double: ${double}.`
+      : `Everyone pays that. ${nameOf(players, hand.from, me)} gave up the winning tile, so they pay double: ${double}.`;
 
   return (
     <div className={`mjong-summary${compact ? ' is-compact' : ''}`}>
@@ -216,7 +223,7 @@ export function HandSummaryPanel({
         <span className="mjong-summary__title">
           {hand.draw
             ? 'Nobody wins'
-            : `${winnerName} wins (${hand.points} point${hand.points === 1 ? '' : 's'})`}
+            : `${winnerName} ${hand.winner === me ? 'win' : 'wins'} ${pointsText(wonPoints(hand))}`}
         </span>
         <span className="mjong-summary__sub">{hand.reason}</span>
       </div>
@@ -287,6 +294,12 @@ export function HandSummaryPanel({
 
       {!hand.draw && hand.lines.length > 0 && (
         <ul className="mjong-points" aria-label="Points explained line by line">
+          {hand.lines[0]!.points > 0 && (
+            <li className="mjong-points__row">
+              <span className="mjong-points__label">Any winning hand</span>
+              <strong className="mjong-points__val">1</strong>
+            </li>
+          )}
           {hand.lines.map((line, i) => (
             <li key={i} className="mjong-points__row">
               <span className="mjong-points__label">
@@ -294,13 +307,16 @@ export function HandSummaryPanel({
                 {line.note && !compact && <span className="mjong-points__note">{line.note}</span>}
               </span>
               <strong className="mjong-points__val">
-                {line.points === 0 ? '0' : `+${line.points}`}
+                {line.points === 0 ? '1' : `×${2 ** line.points}`}
               </strong>
             </li>
           ))}
           <li className="mjong-points__total">
-            <span>Total{hand.capped ? ', the most a hand can score' : ''}</span>
-            <strong>{hand.points}</strong>
+            <span>
+              This hand is worth{hand.capped ? ' (the most it can be)' : ''}
+              <span className="mjong-points__note">{payNote}</span>
+            </span>
+            <strong>{hand.base}</strong>
           </li>
         </ul>
       )}
@@ -317,7 +333,11 @@ export function HandSummaryPanel({
               >
                 {signed(delta)}
               </span>
-              <strong className="mjong-deltas__tot">{signed(hand.scoresAfter[id] ?? 0)}</strong>
+              {hand.handNumber > 1 && (
+                <strong className="mjong-deltas__tot">
+                  {signed(hand.scoresAfter[id] ?? 0)} total
+                </strong>
+              )}
             </li>
           );
         })}

@@ -15,7 +15,7 @@ export const mahjongUi: GameUi = {
       'A set is three of the same tile, or a run like 4-5-6 in one suit. You need four sets and a pair.',
       'If someone throws away a tile that finishes a set, you can take it. Runs can only be taken from the player before you.',
       'A tile can also be taken to win, and winning comes before anything else.',
-      'Rarer hands score more. If someone throws you the winning tile, they pay double.',
+      'When you win, everyone pays you. Rarer hands are worth more, and whoever throws you the winning tile pays double.',
     ],
     credit:
       'Simplified Hong Kong style Mahjong. Tile artwork from the public-domain (CC0) riichi-mahjong-tiles set by FluffyStuff.',

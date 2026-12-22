@@ -113,6 +113,9 @@ importers:
       '@jackdaw/game-monopoly':
         specifier: workspace:*
         version: link:../../packages/games/monopoly
+      '@jackdaw/game-pairs':
+        specifier: workspace:*
+        version: link:../../packages/games/pairs
       '@jackdaw/game-peaks':
         specifier: workspace:*
         version: link:../../packages/games/peaks
@@ -149,6 +152,9 @@ importers:
       '@jackdaw/game-sudoku':
         specifier: workspace:*
         version: link:../../packages/games/sudoku
+      '@jackdaw/game-trapcat':
+        specifier: workspace:*
+        version: link:../../packages/games/trapcat
       '@jackdaw/game-ultimate':
         specifier: workspace:*
         version: link:../../packages/games/ultimate
@@ -750,6 +756,25 @@ importers:
         specifier: 19.3.0
         version: 19.3.0
 
+  packages/games/pairs:
+    dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
   packages/games/peaks:
     dependencies:
       '@jackdaw/engine':
@@ -985,6 +1010,25 @@ importers:
       '@jackdaw/race':
         specifier: workspace:*
         version: link:../../race
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
+  packages/games/trapcat:
+    dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
       '@jackdaw/ui':
         specifier: workspace:*
         version: link:../../ui

@@ -137,6 +137,9 @@ importers:
       '@jackdaw/game-soundings':
         specifier: workspace:*
         version: link:../../packages/games/soundings
+      '@jackdaw/game-sudoku':
+        specifier: workspace:*
+        version: link:../../packages/games/sudoku
       '@jackdaw/game-ultimate':
         specifier: workspace:*
         version: link:../../packages/games/ultimate
@@ -884,6 +887,28 @@ importers:
         version: 19.3.0
 
   packages/games/soundings:
+    dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
+      '@jackdaw/race':
+        specifier: workspace:*
+        version: link:../../race
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
+  packages/games/sudoku:
     dependencies:
       '@jackdaw/engine':
         specifier: workspace:*

@@ -164,6 +164,15 @@ export const GLYPHS: Record<string, ReactNode> = {
       <circle cx="42" cy="39" r="4" />
     </g>
   ),
+  digits: (
+    <g {...stroke(3)}>
+      <path d="M5 5H59V59H5ZM23 5V59M41 5V59M5 23H59M5 41H59" />
+      <path
+        d="M12 11L15 9V19M28 11Q32 7 35 11Q35 14 28 19H36M46 9H53L49 13Q54 14 52 18Q49 20 46 18M34 27L29 34H36M34 31V38"
+        strokeWidth="2.4"
+      />
+    </g>
+  ),
   nine: (
     <g {...stroke(3)}>
       <path d="M23 5V59M41 5V59M5 23H59M5 41H59" />

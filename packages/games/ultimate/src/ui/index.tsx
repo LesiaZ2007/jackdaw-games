@@ -87,7 +87,7 @@ function Game(screen: Screen<Ultimate>) {
         selected={mine ? pick : undefined}
         tap={mine ? (i) => (i === pick ? send() : can.includes(i) ? set(i) : undefined) : undefined}
         label={(i) => (p.cells[i] === 1 ? 'cross' : p.cells[i] ? 'ring' : 'empty')}
-        paint={({ v, i, moving, selected }) =>
+        paint={({ v, moving, selected }) =>
           v ? (
             <Stroke v={v} className={moving ? 'iznmark-new' : ''} />
           ) : selected ? (

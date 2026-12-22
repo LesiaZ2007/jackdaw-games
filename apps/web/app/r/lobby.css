@@ -80,6 +80,15 @@
 }
 /* Small older phones (320px) */
 @media (max-width: 349px) {
+  .lobby-bar {
+    gap: 6px;
+  }
+  .lobby-bar .lobby-bar__code {
+    zoom: 0.84;
+  }
+  .lobby-bar .lobby-bar__actions {
+    gap: 3px;
+  }
   .lobby-bar:has(.lobby-bar__end) {
     gap: 4px;
   }

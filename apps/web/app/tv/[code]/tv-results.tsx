@@ -313,7 +313,11 @@ export function TvResults({
             const p = byId.get(s.playerId);
             return (
               <li key={s.playerId} className={`tv-standing tv-standing--${s.outcome}`}>
-                {p ? <Token avatar={p.avatar} size={48} /> : <span className="tv-standing__gone" />}
+                {p ? (
+                  <Token avatar={p.avatar} size={!showing && standings.length <= 6 ? 104 : 48} />
+                ) : (
+                  <span className="tv-standing__gone" />
+                )}
                 <span className="tv-standing__name">{names[s.playerId] ?? 'Left the lobby'}</span>
                 {(s.team || s.role) && (
                   <span className="tv-standing__role">

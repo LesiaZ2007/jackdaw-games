@@ -32,7 +32,7 @@ export function Catalog() {
   }
 
   return (
-    <div className="cat">
+    <div className="cat papered">
       <header className="cat-bar">
         <Link href="/" className="cat-bar__home" aria-label="Jackdaw home">
           <BirdMark width={44} height={44} weight={3} />

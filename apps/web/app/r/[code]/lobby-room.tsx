@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { systemText, type ChatMessage, type LobbySnapshot } from '@jackdaw/engine';
-import { BirdMark, Lid, ReconnectingStrip, Sheet, Toast, type LobbyChat } from '@jackdaw/ui';
+import { Chits, ReconnectingStrip, Sheet, Toast, type LobbyChat } from '@jackdaw/ui';
+import { Notice } from '../../parts';
 import { catalogEntry } from '@/lib/catalog';
 import { screenPlayers } from '@/lib/lobby-view';
 import { forgetSeat, rememberedSeat, rememberSeat } from '@/lib/identity';
@@ -23,6 +24,9 @@ import { ShareSheet } from './share-sheet';
 import { StatsSheet } from './stats-sheet';
 import { Waiting } from './waiting';
 import '../lobby.css';
+import '../../scenes.css';
+
+const TILES = ['gules', 'azure', 'vert', 'sable'];
 
 /** The engine's chat line when the host ends a game early (`endGame` in lobby.ts). */
 const ENDED_EARLY = 'The host ended the game early.';
@@ -249,18 +253,26 @@ export function LobbyRoom({ code }: { code: string }) {
 
   if (missing) {
     return (
-      <Centered>
-        <Lid className="grid gap-3 p-6 text-center">
-          <BirdMark width={84} height={84} className="mx-auto" />
-          <h1 className="jd-h1">That lobby has closed</h1>
-          <p style={{ margin: 0, color: 'var(--ink-2)' }}>
-            Lobby {code} doesn&rsquo;t exist, or it sat empty for a day and was tidied away.
-          </p>
+      <main className="sc papered">
+        <div className="sc-shelf sc-tipped" aria-hidden="true">
+          {code.split('').map((letter, i) => (
+            <span
+              key={i}
+              className="jd-chit"
+              style={{ '--fill': `var(--${TILES[i % 4]})` } as React.CSSProperties}
+            >
+              {letter}
+            </span>
+          ))}
+        </div>
+        <div className="sc__say">
+          <h1 className="jd-display">That lobby has closed</h1>
+          <p>Lobby {code} doesn&rsquo;t exist, or it sat empty for a day and was tidied away.</p>
           <Link className="jd-plaque jd-plaque--go" href="/">
             Back to the start
           </Link>
-        </Lid>
-      </Centered>
+        </div>
+      </main>
     );
   }
 
@@ -268,17 +280,16 @@ export function LobbyRoom({ code }: { code: string }) {
     return (
       <Centered>
         {reconnecting ? (
-          <Lid className="grid gap-3 p-6 text-center">
-            <BirdMark width={72} height={72} className="mx-auto" />
-            <h1 className="jd-h2">Can&rsquo;t reach Jackdaw</h1>
-            <p role="status" style={{ margin: 0, color: 'var(--ink-2)' }}>
-              Check your connection; trying again…
-            </p>
-          </Lid>
+          <Notice title={<>Can&rsquo;t reach Jackdaw</>}>
+            <p role="status">Check your connection; trying again…</p>
+          </Notice>
         ) : (
-          <p className="jd-label lobby-status" role="status">
-            Finding lobby {code}…
-          </p>
+          <>
+            <Chits code={code} size={64} flip />
+            <p className="jd-label lobby-status" role="status">
+              Finding lobby {code}…
+            </p>
+          </>
         )}
       </Centered>
     );
@@ -428,9 +439,5 @@ export function LobbyRoom({ code }: { code: string }) {
 }
 
 function Centered({ children }: { children: React.ReactNode }) {
-  return (
-    <main className="mx-auto grid min-h-dvh w-full max-w-[460px] content-center gap-4 px-4 py-8">
-      {children}
-    </main>
-  );
+  return <main className="state-page papered">{children}</main>;
 }

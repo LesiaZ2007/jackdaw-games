@@ -12,35 +12,6 @@
   min-width: 0;
 }
 
-/* A small square button that sits beside a heading */
-.lob-tool {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: var(--tap);
-  padding: 6px 15px;
-  font: 700 17px/1.1 var(--font-body);
-  color: var(--ink);
-  background: var(--wash);
-  border: 1px solid var(--frame);
-  cursor: pointer;
-}
-.lob-tool svg {
-  width: 21px;
-  height: 21px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.lob-tool:focus-visible {
-  outline: 3px solid var(--or);
-  outline-offset: 2px;
-}
-
 /* ── The table ── */
 .lob-invite {
   display: flex;

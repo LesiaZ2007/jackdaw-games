@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Icon } from '@jackdaw/ui';
 import { catalogEntry } from '@/lib/catalog';
-import { GameDetail, StartLobby } from '../detail';
+import { GameDetail, MoreGames, StartLobby } from '../detail';
 
 /** One game's details as a full page (phones, and anyone following a shared link). */
 export function GamePage({ id }: { id: string }) {
@@ -19,25 +19,17 @@ export function GamePage({ id }: { id: string }) {
   }
 
   return (
-    <div className="cat-page">
+    <div className="cat-page papered">
       {entry ? (
         <>
-          <div className="cat-page__body">
-            <GameDetail
-              entry={entry}
-              back={
-                <button
-                  type="button"
-                  className="jd-iconbtn"
-                  onClick={back}
-                  aria-label="Back to the games"
-                >
-                  <Icon.back />
-                </button>
-              }
-            />
-          </div>
-          <StartLobby entry={entry} autoHide />
+          <button type="button" className="lob-tool cat-page__back" onClick={back}>
+            <Icon.back />
+            All games
+          </button>
+          <main>
+            <GameDetail entry={entry} start={<StartLobby entry={entry} autoHide />} />
+            <MoreGames entry={entry} />
+          </main>
         </>
       ) : (
         <div className="cat-page__missing">

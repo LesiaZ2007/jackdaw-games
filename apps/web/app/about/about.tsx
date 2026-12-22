@@ -1,27 +1,78 @@
 'use client';
 
 import Link from 'next/link';
-import { BirdMark, Lid } from '@jackdaw/ui';
+import { Chits, CREST_CHOICES, TINT_CHOICES, Token } from '@jackdaw/ui';
 import { catalog } from '@/lib/catalog';
+import { Jackdaw, Ruled } from '../parts';
+import { Framed } from '../shelves';
 
 /** About Jackdaw, with the credits its licenses ask for. */
 export function About() {
   return (
-    <main className="cat-about">
-      <Lid className="cat-about__lid">
-        <BirdMark width={96} height={96} />
-        <h1 className="jd-h1">About Jackdaw</h1>
+    <main className="cat-about papered">
+      <header className="cat-about__top">
+        <Jackdaw />
+        <h1 className="jd-display">About Jackdaw</h1>
         <p>
-          Jackdaw is a private compendium of games for friends in one room. Everyone plays on their
-          own phone, and a TV can show the table. No accounts: open a lobby, share the four letters,
-          play.
+          A private compendium of games for friends in one room. No accounts and nothing to buy.
         </p>
-      </Lid>
+      </header>
+
+      <ol className="cat-night" aria-label="How a night goes">
+        <li>
+          <Chits code="WREN" size={58} />
+          <div>
+            <b>Open a lobby</b>
+            <p>Share its four letters. Friends type them in, or scan the code.</p>
+          </div>
+        </li>
+        <li>
+          <div className="cat-night__tokens" aria-hidden="true">
+            {CREST_CHOICES.slice(0, 8).map((crest, i) => (
+              <Token key={crest} avatar={{ crest, tint: TINT_CHOICES[i]! }} size={58} />
+            ))}
+          </div>
+          <div>
+            <b>Pick an animal</b>
+            <p>Everyone plays on their own phone. Bots can fill the empty seats.</p>
+          </div>
+        </li>
+        <li>
+          <img src="/games/go/desktop.webp" alt="" loading="lazy" />
+          <div>
+            <b>Play all night</b>
+            <p>Switch games without leaving. A TV can show the table to the room.</p>
+          </div>
+        </li>
+      </ol>
+
+      <section className="cat-about__section" aria-labelledby="games">
+        <Ruled>
+          <h2 id="games">The games</h2>
+        </Ruled>
+        <ul className="cat-made">
+          {catalog.map((e) => (
+            <li key={e.meta.id}>
+              <Framed box={e} />
+              <div>
+                <Link href={`/games/${e.meta.id}`}>{e.meta.name}</Link>
+                <br />
+                {e.about.credit ?? 'Made for Jackdaw.'}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="cat-credit">
+          Game names and rules belong to their creators. Where a game&rsquo;s credit above names
+          someone else&rsquo;s word list or art, it&rsquo;s used under the license given there;
+          everything else was made for Jackdaw.
+        </p>
+      </section>
 
       <section className="cat-about__section" aria-labelledby="credits">
-        <h2 id="credits" className="jd-h2">
-          Credits
-        </h2>
+        <Ruled>
+          <h2 id="credits">Credits</h2>
+        </Ruled>
         <ul className="cat-credits">
           <li>
             <b>Bird mark:</b> “Black bird” by{' '}
@@ -52,24 +103,6 @@ export function About() {
             Avalon.
           </li>
         </ul>
-      </section>
-
-      <section className="cat-about__section" aria-labelledby="games">
-        <h2 id="games" className="jd-h2">
-          The games
-        </h2>
-        <ul className="cat-credits">
-          {catalog.map((e) => (
-            <li key={e.meta.id}>
-              <b>{e.meta.name}:</b> {e.about.credit ?? 'Made for Jackdaw.'}
-            </li>
-          ))}
-        </ul>
-        <p className="cat-credit">
-          Game names and rules belong to their creators. Where a game&rsquo;s credit above names
-          someone else&rsquo;s word list or art, it&rsquo;s used under the license given there;
-          everything else was made for Jackdaw.
-        </p>
       </section>
 
       <nav className="cat-about__nav">

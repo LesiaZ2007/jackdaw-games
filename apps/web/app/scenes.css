@@ -1,0 +1,216 @@
+/*
+ * The pages between games, each with its own scene: a page that isn't there, a lobby that closed
+ * and a TV waiting for a code. Prefix `sc-`.
+ */
+.sc {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(26px, 4.5svh, 52px);
+  min-height: 100dvh;
+  padding: var(--space-6) var(--gutter);
+  overflow: clip;
+  text-align: center;
+}
+.sc h1 {
+  margin: 0;
+  font-size: clamp(42px, 5.6vw, 84px);
+  line-height: 0.95;
+  text-wrap: balance;
+}
+.sc__say {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+}
+.sc__say p {
+  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+/* What the pieces stand on */
+.sc-shelf {
+  position: relative;
+  width: min(100%, 860px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  border-bottom: 4px double var(--frame);
+}
+.sc-shelf::before,
+.sc-shelf::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  rotate: 45deg;
+  background: var(--frame);
+}
+.sc-shelf::after {
+  left: auto;
+  right: -4px;
+}
+
+/* 4 _ 4: the jackdaw has taken the middle one */
+.sc-lost {
+  --t: clamp(86px, 17vw, 196px);
+  gap: calc(var(--t) * 0.16);
+  padding-top: calc(var(--t) * 0.72);
+}
+.sc-lost .jd-chit {
+  --t: inherit;
+  font-size: calc(var(--t) * 0.98);
+  font-variant-numeric: lining-nums;
+}
+.sc-lost__gap {
+  width: var(--t);
+  height: calc(var(--t) * 1.12);
+  border: 2px dashed var(--frame);
+  border-bottom: 0;
+}
+.sc-lost__perch {
+  position: relative;
+}
+.sc-lost .jackdaw {
+  position: absolute;
+  z-index: 1;
+  right: calc(var(--t) * -0.42);
+  bottom: 97%;
+  width: calc(var(--t) * 2.05);
+  transform-origin: 60% 100%;
+  animation: sc-look 7s ease-in-out infinite;
+}
+@keyframes sc-look {
+  0%,
+  46%,
+  62%,
+  100% {
+    transform: none;
+  }
+  50%,
+  58% {
+    transform: skewX(-2.4deg) scaleY(0.97);
+  }
+}
+
+/* A closed lobby: its letters tipped over where the table was */
+.sc-tipped {
+  --t: clamp(66px, 12vw, 136px);
+  gap: calc(var(--t) * 0.2);
+  height: calc(var(--t) * 1.5);
+  padding-right: calc(var(--t) * 1);
+}
+.sc-tipped .jd-chit {
+  --t: inherit;
+  transform-origin: 100% 100%;
+  animation: sc-tip 900ms cubic-bezier(0.5, 0, 0.75, 1) both;
+}
+.sc-tipped .jd-chit:nth-child(1) {
+  --lean: -4deg;
+  transform-origin: 0 100%;
+}
+.sc-tipped .jd-chit:nth-child(2) {
+  --lean: 21deg;
+  animation-delay: 120ms;
+}
+.sc-tipped .jd-chit:nth-child(3) {
+  --lean: 27deg;
+  animation-delay: 220ms;
+}
+.sc-tipped .jd-chit:nth-child(4) {
+  --lean: 90deg;
+  animation-delay: 340ms;
+}
+@keyframes sc-tip {
+  from {
+    transform: none;
+  }
+  to {
+    transform: rotate(var(--lean));
+  }
+}
+
+/* The TV waiting for a code: two shelves of covers going past */
+.sc--tv {
+  --cover: clamp(92px, 21svh, 230px);
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  align-content: stretch;
+  align-items: center;
+  gap: clamp(14px, 3svh, 36px);
+  padding: clamp(14px, 3svh, 36px) 0;
+}
+.sc-lane {
+  justify-self: start;
+  display: flex;
+  width: max-content;
+  padding-bottom: 10px;
+  border-bottom: 4px double var(--frame);
+  animation: sc-pass 150s linear infinite;
+}
+.sc-lane--back {
+  animation-direction: reverse;
+}
+.sc-lane .cab-box {
+  flex: none;
+  width: var(--cover);
+  margin-inline: calc(var(--cover) * 0.06);
+}
+@keyframes sc-pass {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.sc--tv form {
+  display: grid;
+  justify-items: center;
+  gap: clamp(12px, 2.6svh, 28px);
+  padding-inline: var(--gutter);
+}
+.sc--tv form p {
+  margin: 0;
+  max-width: 46ch;
+  font-size: clamp(18px, 1.6vw, 26px);
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+.sc--tv form p[role='alert'] {
+  color: var(--danger);
+  font-weight: 700;
+}
+.sc--tv .jd-chit--slot {
+  --fill: var(--paper);
+}
+.sc--tv .jd-chit--slot::before {
+  border: 2px solid var(--frame);
+}
+.sc-enter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px 24px;
+}
+@media (max-height: 620px) {
+  .sc--tv {
+    --cover: 84px;
+  }
+  .sc--tv h1 {
+    font-size: 38px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-lane,
+  .sc-lost .jackdaw {
+    animation: none;
+  }
+  .sc-tipped .jd-chit {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+}

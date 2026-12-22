@@ -53,8 +53,7 @@
   min-width: 0;
   padding: 12px 14px 12px;
   background: var(--paper);
-  border: 2px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
+  border: 4px double var(--frame, var(--ink));
   animation: jd-story-in 520ms var(--ease-out) both;
 }
 .jd-story__head:last-child:nth-child(odd) {
@@ -351,8 +350,7 @@
 .jd-story--tv .jd-story__head {
   gap: 12px;
   padding: 26px 30px;
-  border-width: 3px;
-  box-shadow: 8px 8px 0 var(--ink);
+  border-width: 6px;
 }
 .jd-story--tv .jd-story__kicker,
 .jd-story--tv .jd-story__fact-label {

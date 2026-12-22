@@ -1,6 +1,7 @@
 'use client';
 
-import { BirdMark, Lid, Plaque } from '@jackdaw/ui';
+import { Plaque } from '@jackdaw/ui';
+import { Notice } from './parts';
 import '@jackdaw/ui/tokens.css';
 import '@jackdaw/ui/kit.css';
 import './globals.css';
@@ -19,20 +20,22 @@ export default function GlobalError({
   return (
     <html lang="en">
       <body className="jd-table">
-        <main className="state-page">
-          <Lid className="state-page__lid">
-            <BirdMark width={96} height={96} />
-            <h1 className="jd-h1">Something went wrong</h1>
+        <main className="state-page papered">
+          <Notice
+            title="Something went wrong"
+            actions={
+              <>
+                <Plaque go onClick={reset}>
+                  Try again
+                </Plaque>
+                <a href="/" className="jd-plaque">
+                  Back home
+                </a>
+              </>
+            }
+          >
             <p>Jackdaw couldn&rsquo;t start. Try again, or reload the page.</p>
-            <div className="state-page__actions">
-              <Plaque go onClick={reset}>
-                Try again
-              </Plaque>
-              <a href="/" className="jd-plaque">
-                Back home
-              </a>
-            </div>
-          </Lid>
+          </Notice>
         </main>
       </body>
     </html>

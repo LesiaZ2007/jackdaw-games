@@ -64,6 +64,8 @@ const config: NextConfig = {
     '@jackdaw/game-yacht',
     '@jackdaw/game-blackjack',
     '@jackdaw/game-dominoes',
+    '@jackdaw/game-trapcat',
+    '@jackdaw/game-pairs',
     '@jackdaw/game-fourrow',
     '@jackdaw/boards',
     '@jackdaw/game-battleship',

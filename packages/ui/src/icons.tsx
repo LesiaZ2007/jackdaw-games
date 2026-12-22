@@ -164,6 +164,21 @@ export const GLYPHS: Record<string, ReactNode> = {
       <circle cx="42" cy="39" r="4" />
     </g>
   ),
+  twins: (
+    <g {...stroke(3)}>
+      <path d="M4 8H29V48H4ZM35 16H60V56H35Z" />
+      <path fill="currentColor" d="M16.5 18L23 28L16.5 38L10 28ZM47.5 26L54 36L47.5 46L41 36Z" />
+    </g>
+  ),
+  tabby: (
+    <g {...stroke(3)}>
+      <path d="M10 31L9 7L24 18Q32 16 40 18L55 7L54 31C64 62 0 62 10 31ZM28 41L32 44L36 41M32 18V26M24 19L26 24M40 19L38 24M2 38L18 41M46 41L62 38M3 47L17 45M47 45L61 47" />
+      <path
+        fill="currentColor"
+        d="M19 31Q25 30 25 35Q20 36 19 31ZM45 31Q39 30 39 35Q44 36 45 31Z"
+      />
+    </g>
+  ),
   domino: (
     <g {...stroke(3)}>
       <path d="M20 5H44V59H20ZM20 32H44" />

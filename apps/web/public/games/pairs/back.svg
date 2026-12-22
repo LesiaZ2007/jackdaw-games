@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" preserveAspectRatio="none">
+<defs>
+<pattern id="stitch" width="6" height="6" patternUnits="userSpaceOnUse">
+<path d="M0 1H6M0 4H6" stroke="#f4cdb4" opacity=".18"/><path d="M1 0V6M4 0V6" stroke="#23182d" opacity=".35"/>
+</pattern>
+<g id="sprig" stroke="#d5b28a" stroke-width="1.6" fill="#8fa6a1">
+<path d="M60 8L70 22L60 35L50 22ZM60 15V29" fill="#a45561"/>
+<path d="M48 36Q15 35 20 19Q22 12 31 17Q36 25 26 25Q28 20 30 23M72 36Q105 35 100 19Q98 12 89 17Q84 25 94 25Q92 20 90 23" fill="none"/>
+<path d="M48 36Q46 21 35 20Q35 30 48 36M72 36Q74 21 85 20Q85 30 72 36M48 36Q38 26 30 29Q36 36 48 36M72 36Q82 26 90 29Q84 36 72 36"/>
+<path d="M60 60Q39 49 60 38Q81 49 60 60Z" fill="#c47b73"/>
+</g></defs>
+<path fill="#552e48" d="M0 0H120V120H0Z"/>
+<path fill="#30374c" stroke="#c79875" stroke-width="2" d="M6 6H114V114H6Z"/>
+<path stroke="#d8b597" stroke-dasharray="3 3" stroke-width="2.5" fill="none" d="M3 3H117V117H3ZM10 10H110V110H10Z"/>
+<path d="M60 15L105 60L60 105L15 60Z" fill="#653348" stroke="#c89372" stroke-width="3"/>
+<use href="#sprig"/><use href="#sprig" transform="rotate(90 60 60)"/><use href="#sprig" transform="rotate(180 60 60)"/><use href="#sprig" transform="rotate(270 60 60)"/>
+<path fill="#ddba8a" d="M60 51L69 60L60 69L51 60Z"/><path fill="url(#stitch)" d="M0 0H120V120H0Z"/>
+</svg>

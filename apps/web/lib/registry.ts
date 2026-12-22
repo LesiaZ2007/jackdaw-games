@@ -8,6 +8,8 @@ import { snakes } from '@jackdaw/game-snakes';
 import { stars } from '@jackdaw/game-stars';
 import { sudoku } from '@jackdaw/game-sudoku';
 import { dominoes } from '@jackdaw/game-dominoes';
+import { trapcat } from '@jackdaw/game-trapcat';
+import { pairs } from '@jackdaw/game-pairs';
 import { yacht } from '@jackdaw/game-yacht';
 import { blackjack } from '@jackdaw/game-blackjack';
 import { ultimate } from '@jackdaw/game-ultimate';
@@ -62,6 +64,8 @@ export const games: GameRegistry = {
   [yacht.meta.id]: yacht,
   [blackjack.meta.id]: blackjack,
   [dominoes.meta.id]: dominoes,
+  [trapcat.meta.id]: trapcat,
+  [pairs.meta.id]: pairs,
   [sudoku.meta.id]: sudoku,
   [fourrow.meta.id]: fourrow,
   [battleship.meta.id]: battleship,

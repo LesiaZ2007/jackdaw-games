@@ -19,7 +19,7 @@ const setup = (playerIds: string[], seed = 'gofish'): GoFishState =>
 
 describe('Go Fish bots', () => {
   it('remember the whole game when no window is given', () => {
-    const base = gofish.getPlayerView(setup(['a', 'b', 'c']), 'a', {} as never);
+    const base = gofish.getPlayerView(setup(['a', 'b', 'c']), 'a');
     const entry = { got: 0, fishedMatch: false, booksMade: [] };
     const view = {
       ...base,

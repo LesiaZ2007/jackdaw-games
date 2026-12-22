@@ -162,7 +162,7 @@ test('five phones play Secret Hitler as on secret-hitler.online, on to a win, wi
   const second = pages[1]!;
   await expect(second.locator('.sho-lobby .sho-crest')).toHaveCount(5);
   // (A tap while the seats are still flying in from Jackdaw's lobby doesn't land, so try again.)
-  const crests = second.getByRole('group', { name: 'Crest' });
+  const crests = second.getByRole('group', { name: 'Your animal' });
   await expect(async () => {
     await second.getByRole('button', { name: 'CHANGE ICON' }).click({ timeout: 2000 });
     await expect(crests).toBeVisible({ timeout: 2000 });

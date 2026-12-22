@@ -9,10 +9,9 @@ async function createLobby(page: Page, name: string) {
   await page.getByRole('button', { name: 'Create a lobby' }).click();
   await page.waitForURL(/\/r\/[A-Z]{4}$/);
   await page
-    .getByRole('button', { name: /^(Mini game )?Zap 1/ })
+    .getByRole('button', { name: /^Zap\b/ })
     .first()
     .click();
-  await page.getByRole('button', { name: 'Show options and rules' }).click();
 }
 
 /** Reads the numbers and walls from the squares' labels and works out the line. */

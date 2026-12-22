@@ -164,6 +164,12 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   zap: ['Plays like', 'LinkedIn’s Zip'],
 };
 
+/** "Plays like Othello", for games whose usual name is another one; nothing for the rest. */
+export function playsLike(id: string): string | undefined {
+  const [lead, strong] = CAPTIONS[id] ?? ['', ''];
+  return lead === 'Plays like' ? `${lead} ${strong}` : undefined;
+}
+
 /** Short kind labels, in the shared order. */
 export const CATEGORY_LABEL = Object.fromEntries(KINDS.map((k) => [k.kind, k.label])) as Record<
   GameCategory,

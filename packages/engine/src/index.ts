@@ -1,3 +1,4 @@
+export * from './animals';
 export * from './bots';
 export * from './contract';
 export * from './errors';

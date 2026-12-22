@@ -21,6 +21,8 @@ export interface GameCoverProps {
   players: [number, number];
   minutes: [number, number];
   tagline?: string;
+  /** What it plays like, e.g. "Plays like Othello", for the names people know. */
+  like?: string;
   /** A short kind label printed on the lid, e.g. "Hidden roles". */
   kind?: string;
   /** Not built yet: a "Coming soon" sash across the corner. */
@@ -72,6 +74,7 @@ export function GameCover({
   players,
   minutes,
   tagline,
+  like,
   kind,
   soon,
   unfit,
@@ -122,6 +125,7 @@ export function GameCover({
             </span>
           </span>
         )}
+        {like && <span className="jd-cover__like">{like}</span>}
         {tagline && <span className="jd-cover__tag">{tagline}</span>}
       </span>
     </>

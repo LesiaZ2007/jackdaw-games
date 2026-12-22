@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { BirdMark, GameCover } from '@jackdaw/ui';
+import { playsLike } from '@/lib/games-lite';
 import { catalog, catalogEntry, CATEGORY_LABEL, unfitReason } from '@/lib/catalog';
 import { GameDetail, StartLobby } from './detail';
 import { ThemeButton } from '../theme-toggle';
@@ -80,6 +81,7 @@ export function Catalog() {
                     players={[e.meta.minPlayers, e.meta.maxPlayers]}
                     minutes={e.meta.minutes}
                     tagline={e.meta.tagline}
+                    like={playsLike(e.meta.id)}
                     kind={CATEGORY_LABEL[e.meta.category]}
                     soon={!e.playable}
                     unfit={unfit}

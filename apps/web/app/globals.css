@@ -24,8 +24,8 @@ a {
   }
 }
 
-/* The front page, the full list and the game pages share a cooler gray sheet. */
-:root:has(.cab, .cat, .cat-page) {
+/* The front page, the lobby, the full list and the game pages share a cooler gray sheet. */
+:root:has(.cab, .cat, .cat-page, .lobby-page, .tv-lobby) {
   --table: #c9cacc;
   --table-2: #bcbdbf;
   --paper: #e8e8e6;
@@ -37,7 +37,7 @@ a {
   --lines: #795521;
   --wash: rgba(229, 229, 227, 0.5);
 }
-:root[data-theme='dark']:has(.cab, .cat, .cat-page) {
+:root[data-theme='dark']:has(.cab, .cat, .cat-page, .lobby-page, .tv-lobby) {
   --table: #242526;
   --table-2: #1c1d1e;
   --paper: #333436;
@@ -50,7 +50,7 @@ a {
   --wash: rgba(255, 255, 255, 0.04);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']):has(.cab, .cat, .cat-page) {
+  :root:not([data-theme='light']):has(.cab, .cat, .cat-page, .lobby-page, .tv-lobby) {
     --table: #242526;
     --table-2: #1c1d1e;
     --paper: #333436;

@@ -20,14 +20,30 @@ const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
  * few to a shelf. Arrows or a swipe turn a shelf. The index lists the same games by name, with a
  * search. A group size leaves out what won't fit, and "Surprise me" draws one that does.
  */
-export function GameShelves() {
+export function GameShelves({
+  title = 'The games',
+  group,
+  selected,
+  onChoose,
+  aside,
+}: {
+  title?: string;
+  /** How many are at the table: what won't fit them stays on the shelf, marked with why. */
+  group?: number;
+  selected?: string | null;
+  /** Picking a game in a lobby. Without it, a cover opens the game's page. */
+  onChoose?: (id: string, cover: Element | null) => void;
+  /** Sits at the end of the top row, e.g. a way back. */
+  aside?: ReactNode;
+}) {
+  const pick: Pick = { onChoose, selected, group };
   const [view, setView] = useState<'shelves' | 'index'>('shelves');
   const [players, setPlayers] = useState<number | null>(null);
   const [find, setFind] = useState('');
   const [drawing, setDrawing] = useState(false);
 
   const fits = (b: BoxEntry) => !players || !unfitReason(b.meta, players);
-  const pool = boxes.filter(fits);
+  const pool = boxes.filter((b) => fits(b) && !(group && unfitReason(b.meta, group)));
   const shelves = SHELVES.map((s) => ({
     ...s,
     boxes: s.games.flatMap((id) => box.get(id) ?? []).filter(fits),
@@ -44,7 +60,7 @@ export function GameShelves() {
     <>
       <div className="cab-bar">
         <h2 id="home-shelves-title" className="jd-display">
-          The games
+          {title}
         </h2>
         <div className="cab-switch" role="group" aria-label="How to list the games">
           <button
@@ -58,29 +74,33 @@ export function GameShelves() {
             Index
           </button>
         </div>
-        <select
-          className="cab-seats"
-          aria-label="Find games by group size"
-          value={players ?? ''}
-          onChange={(e) => setPlayers(Number(e.target.value) || null)}
-        >
-          <option value="">Any group size</option>
-          {Array.from({ length: MAX_PLAYERS }, (_, i) => (
-            <option key={i} value={i + 1}>
-              {i ? `${i + 1} players` : '1 player'}
-            </option>
-          ))}
-        </select>
+        {/* a lobby already knows how many are playing */}
+        {!group && (
+          <select
+            className="cab-seats"
+            aria-label="Find games by group size"
+            value={players ?? ''}
+            onChange={(e) => setPlayers(Number(e.target.value) || null)}
+          >
+            <option value="">Any group size</option>
+            {Array.from({ length: MAX_PLAYERS }, (_, i) => (
+              <option key={i} value={i + 1}>
+                {i ? `${i + 1} players` : '1 player'}
+              </option>
+            ))}
+          </select>
+        )}
         <button type="button" className="cab-surprise" onClick={() => setDrawing(true)}>
           <Die />
           <span>Surprise me</span>
         </button>
+        {aside}
       </div>
 
       {view === 'shelves' ? (
         <div className="cab-shelves">
           {shelves.map((s, i) => (
-            <Rack key={s.id} shelf={s} boxes={s.boxes} visitor={i === 1} />
+            <Rack key={s.id} shelf={s} boxes={s.boxes} visitor={i === 1} pick={pick} />
           ))}
         </div>
       ) : (
@@ -107,7 +127,7 @@ export function GameShelves() {
             <ul>
               {listed.map((b) => (
                 <li key={b.meta.id}>
-                  <Link href={`/games/${b.meta.id}`} className="cab-entry">
+                  <Pickable box={b} pick={pick} className="cab-entry">
                     <span className="cab-entry__art">
                       {b.art.cover && <CoverArt cover={b.art.cover} sizes="64px" />}
                     </span>
@@ -120,8 +140,8 @@ export function GameShelves() {
                         <Caption id={b.meta.id} />
                       )}
                     </span>
-                    <small>{facts(b)}</small>
-                  </Link>
+                    <small>{why(b, pick) ?? facts(b)}</small>
+                  </Pickable>
                 </li>
               ))}
             </ul>
@@ -129,8 +149,60 @@ export function GameShelves() {
         </div>
       )}
 
-      <Surprise open={drawing} onClose={() => setDrawing(false)} pool={pool} />
+      <Surprise open={drawing} onClose={() => setDrawing(false)} pool={pool} pick={pick} />
     </>
+  );
+}
+
+interface Pick {
+  onChoose?: (id: string, cover: Element | null) => void;
+  selected?: string | null;
+  group?: number;
+}
+
+/** Why this table can't play a game, if it can't. */
+const why = (b: BoxEntry, pick: Pick) => (pick.group ? unfitReason(b.meta, pick.group) : null);
+
+/** A game you can take off the shelf: a link to its page, or in a lobby, a button that picks it. */
+function Pickable({
+  box: b,
+  pick,
+  className,
+  children,
+}: {
+  box: BoxEntry;
+  pick: Pick;
+  className: string;
+  children: ReactNode;
+}) {
+  const label = `${b.meta.name}, ${why(b, pick) ?? facts(b)}`;
+  const { onChoose } = pick;
+  const mark = {
+    className,
+    'aria-label': label,
+    'data-unfit': why(b, pick) ? true : undefined,
+    'data-selected': pick.selected === b.meta.id || undefined,
+  };
+  if (onChoose)
+    return (
+      <button
+        type="button"
+        {...mark}
+        aria-pressed={pick.selected === b.meta.id}
+        onClick={(e) => onChoose(b.meta.id, e.currentTarget.querySelector('.cab-box'))}
+      >
+        {children}
+      </button>
+    );
+  return (
+    <Link
+      href={`/games/${b.meta.id}`}
+      {...mark}
+      draggable={false}
+      target={pick.group ? '_blank' : undefined}
+    >
+      {children}
+    </Link>
   );
 }
 
@@ -140,7 +212,7 @@ const facts = (b: BoxEntry) => {
   return `${size} ${maxPlayers === 1 ? 'player' : 'players'} · ${range(minutes)} min`;
 };
 
-function Caption({ id }: { id: string }) {
+export function Caption({ id }: { id: string }) {
   const [lead, strong] = CAPTIONS[id] ?? ['', ''];
   return (
     <>
@@ -151,7 +223,17 @@ function Caption({ id }: { id: string }) {
 }
 
 /** One shelf: its heading, then covers that swipe or turn with the arrows. */
-function Rack({ shelf, boxes, visitor }: { shelf: Shelf; boxes: BoxEntry[]; visitor: boolean }) {
+function Rack({
+  shelf,
+  boxes,
+  visitor,
+  pick,
+}: {
+  shelf: Shelf;
+  boxes: BoxEntry[];
+  visitor: boolean;
+  pick: Pick;
+}) {
   const lane = useRef<HTMLUListElement>(null);
   const [ends, setEnds] = useState({ back: false, on: false });
   const ids = boxes.map((b) => b.meta.id).join();
@@ -213,20 +295,15 @@ function Rack({ shelf, boxes, visitor }: { shelf: Shelf; boxes: BoxEntry[]; visi
         <ul className="cab-lane" role="list" ref={lane}>
           {boxes.map((b) => (
             <li key={b.meta.id}>
-              <Link
-                href={`/games/${b.meta.id}`}
-                className="cab-game"
-                aria-label={`${b.meta.name}, ${facts(b)}`}
-                draggable={false}
-              >
+              <Pickable box={b} pick={pick} className="cab-game">
                 <Framed box={b} />
                 <span className="cab-legend">
                   <span>
                     <Caption id={b.meta.id} />
                   </span>
-                  <small>{facts(b)}</small>
+                  <small>{why(b, pick) ?? facts(b)}</small>
                 </span>
-              </Link>
+              </Pickable>
             </li>
           ))}
         </ul>
@@ -237,7 +314,7 @@ function Rack({ shelf, boxes, visitor }: { shelf: Shelf; boxes: BoxEntry[]; visi
 }
 
 /** A cover in its linework frame. */
-function Framed({ box: b, eager }: { box: BoxEntry; eager?: boolean }) {
+export function Framed({ box: b, eager }: { box: BoxEntry; eager?: boolean }) {
   return (
     <span className="cab-box">
       <svg viewBox="0 0 244 244" aria-hidden="true">
@@ -264,31 +341,33 @@ function Surprise({
   open,
   onClose,
   pool,
+  pick,
 }: {
   open: boolean;
   onClose: () => void;
   pool: BoxEntry[];
+  pick: Pick;
 }) {
   return (
-    <Sheet open={open} onClose={onClose} title="Play this one" className="cab-draw">
-      <Draw pool={pool} />
+    <Sheet open={open} onClose={onClose} title="How about this one?" className="cab-draw">
+      <Draw pool={pool} pick={pick} onClose={onClose} />
     </Sheet>
   );
 }
 
-function Draw({ pool }: { pool: BoxEntry[] }) {
-  const pick = (not?: BoxEntry) => {
+function Draw({ pool, pick, onClose }: { pool: BoxEntry[]; pick: Pick; onClose: () => void }) {
+  const draw = (not?: BoxEntry) => {
     const others = pool.length > 1 ? pool.filter((b) => b !== not) : pool;
     return others[Math.floor(Math.random() * others.length)];
   };
-  const [drawn, setDrawn] = useState(() => pick());
+  const [drawn, setDrawn] = useState(() => draw());
   const [left, setLeft] = useState(() => (reduceMotion() ? 0 : 7));
   useEffect(() => {
     if (!left) return;
     // Each flick is a little slower than the last, so the draw settles.
     const t = setTimeout(
       () => {
-        setDrawn((was) => pick(was));
+        setDrawn((was) => draw(was));
         setLeft(left - 1);
       },
       70 + (7 - left) * 28,
@@ -307,9 +386,22 @@ function Draw({ pool }: { pool: BoxEntry[] }) {
         <small>{facts(drawn)}</small>
       </div>
       <div className="cab-draw__go">
-        <Link href={`/games/${drawn.meta.id}`} className="jd-plaque jd-plaque--go">
-          See the game
-        </Link>
+        {pick.onChoose ? (
+          <Plaque
+            go
+            disabled={left > 0}
+            onClick={() => {
+              onClose();
+              pick.onChoose!(drawn.meta.id, null);
+            }}
+          >
+            Play this one
+          </Plaque>
+        ) : (
+          <Link href={`/games/${drawn.meta.id}`} className="jd-plaque jd-plaque--go">
+            See the game
+          </Link>
+        )}
         <Plaque onClick={() => setLeft(reduceMotion() ? 1 : 7)} disabled={left > 0}>
           Draw again
         </Plaque>

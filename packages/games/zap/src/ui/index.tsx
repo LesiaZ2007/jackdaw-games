@@ -47,6 +47,7 @@ export const zapUi: GameUi = {
     },
   },
   fit: true,
+  edge: true,
   PlayerScreen,
   TvScreen,
   WatchScreen,

@@ -9,10 +9,9 @@ async function createLobby(page: Page, name: string) {
   await page.getByRole('button', { name: 'Create a lobby' }).click();
   await page.waitForURL(/\/r\/[A-Z]{4}$/);
   await page
-    .getByRole('button', { name: /^(Mini game )?Kings 1/ })
+    .getByRole('button', { name: /^Kings\b/ })
     .first()
     .click();
-  await page.getByRole('button', { name: 'Show options and rules' }).click();
 }
 
 /** Reads the board's colors from the squares' labels, works out the kings, and taps them in. */

@@ -95,9 +95,8 @@ body:has(.sho-page),
   box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.12);
   --crest-accent: #ecd29b;
 }
-.sho .sho-crest > svg {
-  width: 74%;
-  height: 74%;
+.sho .sho-crest > .jd-portrait {
+  width: 90%;
 }
 .sho .sho-crest.darken {
   filter: brightness(calc(var(--playerBrightnessFilter) - 5%));

@@ -8,7 +8,7 @@ async function createLobby(page: Page, name: string) {
   await page.getByRole('button', { name: 'Create a lobby' }).click();
   await page.waitForURL(/\/r\/[A-Z]{4}$/);
   await page
-    .getByRole('button', { name: /^(Card game )?Solitaire 1/ })
+    .getByRole('button', { name: /^Solitaire\b/ })
     .first()
     .click();
 }

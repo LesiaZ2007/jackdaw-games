@@ -55,7 +55,6 @@ test('risk: a whole turn on the phone, seen by the other phone and the TV', asyn
   await lobby.goto(`/r/${code}`);
   await expect(lobby.getByLabel('Wren (you), host, Red armies')).toBeVisible();
   await expect(lobby.getByLabel('Rook, Blue armies')).toBeVisible();
-  await lobby.getByRole('button', { name: 'Show options and rules' }).click();
   await expect(lobby.getByText(/Everyone gets a hidden goal/)).toBeVisible();
   await host.close();
 

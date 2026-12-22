@@ -3,7 +3,7 @@
 import type { CSSProperties } from 'react';
 import type { Avatar } from '@jackdaw/engine';
 import { CREST_CHOICES, TINT_CHOICES } from './avatars';
-import { Crest } from './crests';
+import { Portrait } from './portrait';
 import { Icon } from './icons';
 import { Token } from './pieces';
 
@@ -11,8 +11,8 @@ const vars = (v: Record<string, string>) => v as CSSProperties;
 const nice = (id: string) => id[0]!.toUpperCase() + id.slice(1);
 
 /**
- * Choosing a crest and a color. Crests show on the chosen color so the pick reads as the token
- * it will become. Anything in `taken` (by another player) can't be chosen and says who has it.
+ * Choosing an animal and the color of its rim, on the chosen color so the pick reads as the
+ * token it will become. Anything in `taken` (by another player) can't be chosen and says who has it.
  */
 export function AvatarPicker({
   value,
@@ -21,13 +21,13 @@ export function AvatarPicker({
 }: {
   value: Avatar;
   onChange: (avatar: Avatar) => void;
-  /** Who already holds a crest or tint id, e.g. `{ raven: 'Rook', slate: 'Rook' }`. */
+  /** Who already holds a crest or tint id, e.g. `{ otter: 'Rook', slate: 'Rook' }`. */
   takenBy?: Record<string, string>;
 }) {
   return (
     <div className="jd-picker">
       <fieldset>
-        <legend className="jd-label">Crest</legend>
+        <legend className="jd-label">Your animal</legend>
         <div className="jd-picker__crests">
           {CREST_CHOICES.map((c) => {
             const who = c === value.crest ? undefined : takenBy[c];
@@ -43,14 +43,19 @@ export function AvatarPicker({
                 onClick={() => onChange({ ...value, crest: c })}
                 style={vars({ '--c': `var(--tint-${value.tint})` })}
               >
-                <Crest id={c} />
+                <span className="jd-picker__rim">
+                  <Portrait id={c} />
+                </span>
+                <span className="jd-picker__name" aria-hidden="true">
+                  {nice(c)}
+                </span>
               </button>
             );
           })}
         </div>
       </fieldset>
       <fieldset>
-        <legend className="jd-label">Color</legend>
+        <legend className="jd-label">Rim color</legend>
         <div className="jd-picker__tints">
           {TINT_CHOICES.map((t) => {
             const who = t === value.tint ? undefined : takenBy[t];
@@ -79,7 +84,7 @@ export function AvatarButton({
   avatar,
   size = 56,
   onClick,
-  label = 'Change your crest and color',
+  label = 'Change your animal and color',
 }: {
   avatar: Avatar;
   size?: number;

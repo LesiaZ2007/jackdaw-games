@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useState, useSyncExternalStore } from 'react';
-import { BirdMark, BoxLid, Chits, SeatTrack, type Seat } from '@jackdaw/ui';
+import { BirdMark, Chits, SeatTrack, type Seat } from '@jackdaw/ui';
 import { catalogEntry, gameUis } from '@/lib/catalog';
+import { Caption, Framed } from '../../shelves';
 import { optionsSummary, screenPlayers } from '@/lib/lobby-view';
 import { livePassFor } from '@/lib/live-pass';
 import { QrCode } from '@/lib/qr-code';
@@ -165,7 +166,7 @@ export function TvLobby({ code }: { code: string }) {
     name: p.name,
     avatar: p.avatar,
     host: p.id === snapshot.hostId,
-    away: !p.online,
+    away: !p.online && !p.bot,
     bot: p.bot,
     landing: arrivals.has(p.id),
   }));
@@ -225,14 +226,15 @@ export function TvLobby({ code }: { code: string }) {
           <span className="jd-label tv-join__label">Next up</span>
           {next ? (
             <>
-              <BoxLid
-                name={next.meta.name}
-                art={next.art}
-                players={[next.meta.minPlayers, next.meta.maxPlayers]}
-                minutes={next.meta.minutes}
-                tagline={next.meta.tagline}
-                artWidth={150}
-              />
+              <div className="tv-next__game">
+                <Framed box={next} eager />
+                <div>
+                  <h2 className="jd-display">{next.meta.name}</h2>
+                  <p className="tv-next__like">
+                    <Caption id={next.meta.id} />
+                  </p>
+                </div>
+              </div>
               {summary && <p className="tv-options">{summary}</p>}
               <p className="tv-waiting">Waiting for {hostName} to start</p>
             </>
@@ -241,7 +243,13 @@ export function TvLobby({ code }: { code: string }) {
           )}
         </section>
 
-        <SeatTrack seats={seats} cols={15} className="tv-track" reactions={snapshot.reactions} />
+        <SeatTrack
+          seats={seats}
+          spaces={Math.max(count, next?.meta.maxPlayers ?? 0, 5)}
+          cols={15}
+          className="tv-track"
+          reactions={snapshot.reactions}
+        />
         {snapshot.historyCount > 0 && <NightHint />}
       </div>
     </TvStage>

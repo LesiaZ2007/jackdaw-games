@@ -1,0 +1,549 @@
+/*
+ * The lobby: who's at the table on one side, the game on the other. It is printed like the games
+ * cabinet it opens onto (shelves.css), so choosing a game stays in one place. Prefix `lob-`.
+ */
+.lob {
+  max-width: 1240px;
+  gap: var(--space-6) var(--space-7);
+  padding-top: var(--space-2);
+}
+.lob-table,
+.lob-game {
+  min-width: 0;
+}
+
+/* A small square button that sits beside a heading */
+.lob-tool {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 6px 15px;
+  font: 700 17px/1.1 var(--font-body);
+  color: var(--ink);
+  background: var(--wash);
+  border: 1px solid var(--frame);
+  cursor: pointer;
+}
+.lob-tool svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lob-tool:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
+
+/* ── The table ── */
+.lob-invite {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 4px double var(--frame);
+}
+.lob-invite__code {
+  appearance: none;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.lob-invite__code:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 4px;
+}
+.lob-invite .jd-chit {
+  transition: translate 260ms var(--ease-out);
+}
+.lob-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 var(--space-3);
+}
+.lob-head > .lob-mine {
+  align-self: center;
+  margin-left: auto;
+}
+.lob-head > span {
+  color: var(--ink-2);
+  font-size: 17px;
+}
+
+/* Seats are tokens on the table, with nothing boxed around them */
+.lob-seats.jd-track {
+  gap: var(--space-3) 4px;
+}
+.lob-seats .jd-space {
+  --ring-bg: var(--table);
+  aspect-ratio: auto;
+  align-content: start;
+  gap: 9px;
+  padding: 10px 0 4px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.lob-seats .jd-space .jd-token {
+  --z: clamp(40px, calc(100cqi / var(--cols, 5) * 0.68), 104px);
+}
+.lob-seats .jd-n {
+  display: none;
+}
+.lob-seats .jd-who {
+  text-transform: none;
+  letter-spacing: 0;
+  font: 700 clamp(15px, calc(100cqi / var(--cols, 5) * 0.17), 21px) / 1.1 var(--font-body);
+}
+.lob-seats .jd-you {
+  top: auto;
+  left: 50%;
+  bottom: auto;
+  order: 3;
+  position: static;
+  margin-top: -5px;
+  padding: 0;
+  background: none;
+  color: var(--ink-2);
+  font: 600 14px/1 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.lob-seats .jd-space--me .jd-who {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  .lob-seats .jd-space--tap:hover {
+    background: none;
+  }
+  .lob-seats .jd-space--tap:hover .jd-token {
+    translate: 0 -4px;
+  }
+  .lob-invite__code:hover .jd-chit {
+    translate: 0 -5px;
+  }
+  .lob-invite__code:hover .jd-chit:nth-child(2) {
+    transition-delay: 40ms;
+  }
+  .lob-invite__code:hover .jd-chit:nth-child(3) {
+    transition-delay: 80ms;
+  }
+  .lob-invite__code:hover .jd-chit:nth-child(4) {
+    transition-delay: 120ms;
+  }
+  .lob-tool:hover {
+    background: var(--ink);
+    color: var(--table);
+  }
+}
+.lob-seats .jd-token {
+  transition: translate 220ms var(--ease-out);
+}
+/* An open seat: a pressed ring. Only the next one offers a bot, so a big table stays calm. */
+.lob-seats .jd-space--free::before {
+  content: '';
+  width: clamp(36px, calc(100cqi / var(--cols, 5) * 0.62), 94px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--rule);
+  box-shadow:
+    inset 0 0 0 4px var(--table),
+    inset 0 0 0 5px color-mix(in srgb, var(--rule) 50%, transparent);
+}
+.lob-seats .jd-space--free ~ .jd-space--free .jd-addseat {
+  display: none;
+}
+.lob-seats .jd-addseat {
+  align-items: start;
+  padding-top: 10px;
+}
+.lob-seats .jd-addseat__ring {
+  width: clamp(36px, calc(100cqi / var(--cols, 5) * 0.62), 94px);
+  border: 1.5px solid var(--ink);
+  background: var(--wash);
+}
+.lob-seats .jd-addseat::after {
+  content: 'Add a bot';
+  position: absolute;
+  top: calc(100% - 24px);
+  font: 600 15px/1.1 var(--font-body);
+}
+.lob-seats .jd-space--free:has(.jd-addseat) {
+  padding-bottom: 28px;
+}
+
+.lob-you {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+.lob-you__who {
+  display: grid;
+  justify-items: start;
+  gap: 1px;
+  min-width: 0;
+}
+.lob-you__who b {
+  font: 700 21px/1.1 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.lob-you__react {
+  margin-left: auto;
+}
+.lob-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.lob-tools .bot-level {
+  margin: 0;
+}
+.lob .bot-level .jd-label {
+  text-transform: none;
+  letter-spacing: 0;
+  font: 700 17px var(--font-body);
+}
+
+/* ── The game ── */
+.lob-game {
+  display: grid;
+  grid-template: 'cover what' auto 'blurb blurb' auto 'more more' auto / minmax(0, 240px) minmax(
+      0,
+      1fr
+    );
+  gap: var(--space-4) var(--space-5);
+  align-items: center;
+}
+.lob-game__cover {
+  grid-area: cover;
+  view-transition-name: lob-cover;
+}
+.lob-game__what {
+  grid-area: what;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+.lob-game__what p,
+.lob-game__blurb {
+  margin: 0;
+}
+.lob-game h2 {
+  margin: 0;
+  font-size: clamp(38px, 4.4vw, 62px);
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+.lob-game__like {
+  font-size: 20px;
+}
+.lob-game__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  color: var(--ink-2);
+  font-size: 18px;
+}
+.lob-game__facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lob-game__facts svg {
+  width: 19px;
+  height: 19px;
+}
+.lob-game__why {
+  color: var(--danger);
+  font-weight: 700;
+}
+.lob-game__host {
+  color: var(--ink-2);
+}
+.lob-game__change {
+  margin-top: var(--space-2);
+}
+.lob-game__blurb {
+  grid-area: blurb;
+  max-width: 62ch;
+  font-size: 18px;
+  line-height: 1.45;
+}
+.lob-game__more {
+  grid-area: more;
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* Options, printed as a ledger: rules between lines, no boxes inside boxes */
+.lob .options {
+  max-width: none;
+  background: none;
+  border: 0;
+  border-top: 4px double var(--frame);
+}
+.lob .options__row {
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 65%, transparent);
+}
+.lob .options dt {
+  font-size: 19px;
+}
+.lob .options .options__help {
+  font-size: 16px;
+}
+.lob .options__choices {
+  gap: 0;
+}
+.lob .options__choices button,
+.lob .options__toggle,
+.lob .options__chip,
+.lob .options__stepper button {
+  border: 1px solid var(--frame);
+  background: var(--wash);
+  font: 700 17px/1.1 var(--font-body);
+  text-transform: none;
+}
+.lob .options__choices button {
+  padding-inline: 15px;
+  margin: 0 0 0 -1px;
+}
+.lob .options__choices button[aria-checked='true'],
+.lob .options__toggle[aria-checked='true'],
+.lob .options__chip[aria-checked='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--table);
+}
+.lob .options__stepper button {
+  font-size: 23px;
+}
+.lob .options__toggle {
+  min-width: 62px;
+}
+.lob-how {
+  border-bottom: 4px double var(--frame);
+  padding-bottom: var(--space-3);
+}
+.lob-how summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap);
+  font: 700 19px var(--font-body);
+  list-style: none;
+  cursor: pointer;
+}
+.lob-how summary::-webkit-details-marker {
+  display: none;
+}
+.lob-how summary::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border: solid currentColor;
+  border-width: 0 2.5px 2.5px 0;
+  rotate: 45deg;
+  transition: rotate 200ms var(--ease-out);
+}
+.lob-how[open] summary::after {
+  rotate: 225deg;
+}
+.lob-how summary:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
+.lob-how ol {
+  margin: 0 0 var(--space-3);
+  padding-left: 1.4em;
+  display: grid;
+  gap: 6px;
+  max-width: 62ch;
+  line-height: 1.45;
+}
+
+/* ── Choosing a game: the whole width for the cabinet, the table above it ── */
+.lob-pick {
+  display: grid;
+  gap: clamp(18px, 3.4svh, 34px);
+  min-width: 0;
+  padding: var(--space-4) 0 var(--space-5);
+}
+.lob-pick__who {
+  margin: 0 0 0 auto;
+  color: var(--ink-2);
+}
+.lob button.cab-game,
+.lob button.cab-entry {
+  appearance: none;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.lob button.cab-entry {
+  padding: 9px 4px;
+  text-align: left;
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
+}
+.lob [data-unfit] .jd-coverart {
+  filter: grayscale(0.9) opacity(0.5);
+}
+.lob [data-unfit] small {
+  color: var(--danger);
+}
+.lob .cab-game[data-selected] .cab-box > svg {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.lob--picking .lob-tools {
+  display: none;
+}
+.lob--picking .lob-you {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .lob:not(.lob--picking) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .waiting.lob--picking {
+    max-width: 1560px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lob--picking > * {
+    grid-column: 1;
+  }
+  .lob--picking .lob-table {
+    display: grid;
+    grid-template: 'code head' auto 'code seats' auto / max-content minmax(0, 1fr);
+    column-gap: var(--space-6);
+    align-items: center;
+    padding-bottom: var(--space-4);
+    border-bottom: 4px double var(--frame);
+  }
+  .lob--picking .lob-invite {
+    grid-area: code;
+    display: grid;
+    justify-items: stretch;
+    padding: 0;
+    border: 0;
+  }
+  .lob--picking .lob-head {
+    grid-area: head;
+    margin: 0;
+  }
+  .lob--picking .lob-seats.jd-track {
+    grid-area: seats;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .lob--picking .lob-seats .jd-space {
+    width: 92px;
+  }
+  .lob--picking .lob-seats .jd-space .jd-token {
+    --z: 62px;
+  }
+  .lob--picking .lob-seats .jd-space--free::before,
+  .lob--picking .lob-seats .jd-addseat__ring {
+    width: 56px;
+  }
+  .lob--picking .lob-seats .jd-who {
+    font-size: 16px;
+  }
+}
+/* Fifteen rings in a row say nothing while you're choosing: just the next one */
+.lob--picking .jd-space--free ~ .jd-space--free {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .lob .cab-view {
+    --shown: 4;
+  }
+}
+@media (min-width: 1600px) {
+  .lob .cab-view {
+    --shown: 5;
+  }
+}
+/* The code is on the table here, so the bar doesn't repeat it (phones keep just the bar's). */
+@media (min-width: 768px) {
+  .lobby-page:has(.lob-invite) .lobby-bar__code {
+    visibility: hidden;
+  }
+}
+@media (max-width: 767.98px) {
+  .lob-invite {
+    display: none;
+  }
+  .lob-head {
+    margin-top: 0;
+  }
+  .lob .cab-bar {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .lob .cab-bar h2 {
+    margin-right: auto;
+  }
+  .lob .cab-bar > .cab-surprise {
+    flex: 1;
+    justify-content: center;
+    margin: 0;
+  }
+  .lob-pick__who {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .lob-game {
+    grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+  .lob-you__react {
+    margin-left: 0;
+  }
+  .lob-game__like,
+  .lob-game__facts {
+    font-size: 17px;
+  }
+  .lob-game h2 {
+    font-size: clamp(30px, 9.4vw, 44px);
+  }
+}
+
+::view-transition-group(lob-cover) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lob-invite .jd-chit,
+  .lob-seats .jd-token,
+  .lob-how summary::after {
+    transition: none;
+  }
+}

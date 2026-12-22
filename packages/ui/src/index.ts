@@ -1,4 +1,5 @@
 export * from './crests';
+export * from './portrait';
 export * from './icons';
 export * from './pieces';
 export * from './game-ui';

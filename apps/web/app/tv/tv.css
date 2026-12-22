@@ -110,10 +110,10 @@ html:has(.tv-viewport--scroll)::-webkit-scrollbar {
 .tv-lobby {
   height: 100%;
   display: grid;
-  grid-template-columns: 1fr 640px;
+  grid-template-columns: 1fr 800px;
   grid-template-rows: auto 1fr auto;
-  gap: 24px 80px;
-  padding: 52px 88px 56px;
+  gap: 24px 64px;
+  padding: 52px 88px 48px;
 }
 .tv-lobby__top {
   grid-column: 1 / -1;
@@ -155,46 +155,46 @@ html:has(.tv-viewport--scroll)::-webkit-scrollbar {
   gap: 20px;
   align-content: center;
 }
-.tv-next .jd-box {
-  cursor: default;
+.tv-next__game {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  padding: 10px;
 }
-.tv-next .jd-box__name {
-  font-size: 58px;
+.tv-next__game h2 {
+  margin: 0 0 14px;
+  font-size: 76px;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
 }
-.tv-next .jd-box__side {
-  font-size: 24px;
-  gap: 8px 24px;
-}
-.tv-next .jd-box__side svg {
-  width: 24px;
-  height: 24px;
-}
-.tv-next .jd-box__tag {
-  font-size: 24px;
-}
-.tv-next .jd-box__body {
-  padding: 18px 22px;
-  gap: 10px;
+.tv-next__like {
+  margin: 0;
+  font-size: 32px;
 }
 .tv-options {
   margin: 0;
   font-size: 28px;
   color: var(--ink-2);
 }
-/*
- * One row of 15 along the bottom. Taken seats get more than twice the width of open ones, so
- * with a few players the tokens are big enough to find yourself from the sofa.
- */
+/* One row along the bottom: a token for everyone here, and quiet rings for the seats still open. */
 .jd-track.tv-track {
   grid-column: 1 / -1;
   display: flex;
   gap: 8px;
+  padding-top: 40px;
+  border-top: 6px double var(--rule);
 }
 .tv-track .jd-space {
   flex: 1 1 0;
   aspect-ratio: auto;
   height: 210px;
   gap: 14px;
+  align-content: start;
+  padding: 16px 0 0;
+  background: none;
+  border: 0;
+  --ring-bg: var(--table);
   /* each seat sizes its own token */
   container-type: inline-size;
 }
@@ -202,22 +202,39 @@ html:has(.tv-viewport--scroll)::-webkit-scrollbar {
   flex-grow: 2.2;
 }
 .tv-track .jd-space .jd-token {
-  --z: min(62cqi, 116px);
+  --z: min(74cqi, 128px);
+}
+.tv-track .jd-space--free::before {
+  content: '';
+  width: min(74cqi, 104px);
+  aspect-ratio: 1;
+  margin-top: 10px;
+  border: 2px solid var(--rule);
+  border-radius: 50%;
+}
+.tv-track .jd-space .jd-n {
+  display: none;
 }
 /* Reactions read from across the room */
 .tv-track .jd-bubble {
   --b: min(44cqi, 84px);
 }
-.tv-track .jd-n {
-  font-size: 24px;
-  top: 6px;
-  left: 9px;
-}
-.tv-track .jd-space--free .jd-n {
-  font-size: 44px;
-}
 .tv-track .jd-who {
-  font-size: 26px;
+  font: 700 28px/1.1 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* a bot's tag sits under its name */
+.tv-track .jd-you {
+  position: static;
+  order: 3;
+  margin-top: -8px;
+  padding: 0;
+  background: none;
+  color: var(--ink-2);
+  font: 600 24px/1 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /* ── Below the lobby: the night so far ────────────────────────────────────── */

@@ -388,17 +388,17 @@
   padding: 8px 0 10px;
 }
 .kst-walls strong {
-  font: 900 clamp(24px, 4.2cqw, 76px) / 0.9 var(--font-plaque);
+  font: 900 clamp(18px, min(4.2cqw, 34cqw / var(--walls)), 76px) / 0.9 var(--font-plaque);
 }
 .kst-who {
   position: relative;
 }
 .kst-walls b {
   max-width: 100%;
-  min-height: 2.3em;
-  overflow-wrap: anywhere;
+  height: 2.3em;
+  overflow: hidden;
   text-align: center;
-  font: 700 clamp(13px, 1.5cqw, 26px) / 1.15 var(--font-body);
+  font: 700 clamp(11px, min(1.5cqw, 13cqw / var(--walls)), 26px) / 1.15 var(--font-body);
 }
 .kst-tv {
   flex-direction: row;

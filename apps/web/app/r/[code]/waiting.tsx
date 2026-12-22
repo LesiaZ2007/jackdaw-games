@@ -313,6 +313,16 @@ export function Waiting({
               {count} of {spaces} seats
               {s.displays > 0 && `, ${s.displays} TV`}
             </span>
+            {mine && showPicker && isHost && (
+              <button
+                type="button"
+                className="lob-tool lob-mine"
+                aria-label="Change your animal and color"
+                onClick={() => onOpen('me')}
+              >
+                Your token
+              </button>
+            )}
           </div>
           {GameSeats && seatsEntry ? (
             <GameSeats

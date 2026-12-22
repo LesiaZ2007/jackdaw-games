@@ -49,6 +49,20 @@ a {
   --lines: #cfb47f;
   --wash: rgba(255, 255, 255, 0.04);
 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):has(.cab, .cat, .cat-page) {
+    --table: #242526;
+    --table-2: #1c1d1e;
+    --paper: #333436;
+    --ink: #f2f1ed;
+    --ink-2: #d0d0d1;
+    --rule: #78797c;
+    --vert: #2b6f59;
+    --frame: #9d9da0;
+    --lines: #cfb47f;
+    --wash: rgba(255, 255, 255, 0.04);
+  }
+}
 /* Add to Home Screen steps (iPhone and iPad), in the install sheet. */
 .install-steps {
   display: grid;

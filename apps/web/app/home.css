@@ -101,7 +101,7 @@
 }
 .cab-trail:nth-of-type(3) {
   left: 19%;
-  top: 74px;
+  top: 92px;
   bottom: auto;
   width: 36%;
   height: 13%;
@@ -151,11 +151,26 @@
 [data-theme='dark'] .cab-art--letters {
   background-image: url('/home/letters-dark.webp');
 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .cab-art--letters {
+    background-image: url('/home/letters-dark.webp');
+  }
+}
 [data-theme='dark'] .cab-art--bird {
   background-image: url('/home/bird-dark.webp');
 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .cab-art--bird {
+    background-image: url('/home/bird-dark.webp');
+  }
+}
 [data-theme='dark'] .cab-art--feet {
   background-image: url('/home/feet-dark.webp');
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .cab-art--feet {
+    background-image: url('/home/feet-dark.webp');
+  }
 }
 .cab-brand:hover .cab-art--bird {
   animation: cab-preen 0.68s ease-in-out;
@@ -256,6 +271,12 @@
 }
 .cab-card .jd-or {
   margin-block: 20px 14px;
+}
+.cab .jd-chit--slot {
+  --fill: color-mix(in srgb, var(--table) 70%, var(--paper));
+}
+.cab .jd-chit--slot::before {
+  border: 2px solid var(--frame);
 }
 .cab-join {
   display: flex;
@@ -400,7 +421,7 @@
     left: -5%;
   }
   .cab-trail:nth-of-type(3) {
-    top: 60px;
+    top: 78px;
   }
   .cab-fan {
     --card: min(clamp(48px, 9svh, 84px), 17.5vw);

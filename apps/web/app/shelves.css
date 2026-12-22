@@ -22,6 +22,12 @@
   filter: invert(1);
   opacity: 0.092;
 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .cab-games::before {
+    filter: invert(1);
+    opacity: 0.092;
+  }
+}
 
 /* The top row */
 .cab-bar {
@@ -313,6 +319,19 @@
     #3b3c3f 92%
   );
 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .cab-ledge {
+    border-color: #121314;
+    background: linear-gradient(
+      #3b3c3f,
+      #777775 32%,
+      #121314 38%,
+      #3b3c3f 44% 70%,
+      #777775 74%,
+      #3b3c3f 92%
+    );
+  }
+}
 .cab-legend {
   display: grid;
   gap: 5px;
@@ -345,6 +364,12 @@
 [data-theme='dark'] .cab-visitor {
   --rim: #e6e3da;
   --leg: #deddd5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .cab-visitor {
+    --rim: #e6e3da;
+    --leg: #deddd5;
+  }
 }
 .cab-visitor svg {
   display: block;

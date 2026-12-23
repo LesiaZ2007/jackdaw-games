@@ -1,14 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import {
-  Token,
-  useMoment,
-  useTheme,
-  VerdictMoment,
-  type GameUi,
-  type ScreenPlayer,
-} from '@jackdaw/ui';
+import { Token, useMoment, useTheme, Moment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import {
   mergeBets,
   pocketColor,
@@ -24,6 +17,7 @@ import {
   type RouletteTableView,
 } from '../rules';
 import { FortuneWheel } from './wheel';
+import { PocketResult, type Fate } from './pocket';
 import './roulette.css';
 
 /** Chip sizes that suit how much there is to bet: a casino purse can run to thousands. */
@@ -66,43 +60,53 @@ function SpinMoment({
   const [fresh, dismiss] = useMoment(shown);
   if (!fresh || !v.lastOutcome || shown !== v.settledCount) return null;
   const lo = v.lastOutcome;
-  const colorLabel = lo.color === 'green' ? 'Zero' : lo.color === 'red' ? 'Red' : 'Black';
-  const myEntry = me ? lo.entries.find((e) => e.playerId === me) : undefined;
-  const outcome =
-    !me || !myEntry || myEntry.staked === 0
+  const mine = me ? lo.entries.find((e) => e.playerId === me) : undefined;
+  const top = [...lo.entries].sort((a, b) => b.net - a.net)[0];
+  const best = top && top.net > 0 ? top : undefined;
+  const id = me ?? best?.playerId;
+  const chips = (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'chip' : 'chips'}`;
+  const fate: Fate = !me
+    ? best
+      ? 'win'
+      : 'reveal'
+    : !mine || mine.staked === 0
       ? 'reveal'
-      : myEntry.net > 0
+      : mine.net > 0
         ? 'win'
-        : myEntry.net < 0
+        : mine.net < 0
           ? 'loss'
           : 'draw';
-  const title = lo.pocket === 0 ? 'Zero' : `${lo.pocket} ${colorLabel}`;
-  const detail = myEntry
-    ? myEntry.loaned
-      ? 'Out of play chips. House loan of 10 granted.'
-      : myEntry.staked === 0
-        ? 'You passed this spin.'
-        : myEntry.net >= 0
-          ? `You gained +${myEntry.net} play chips.`
-          : `You lost ${Math.abs(myEntry.net)} play chips.`
-    : (() => {
-        const top = [...lo.entries].sort((a, b) => b.net - a.net)[0];
-        return top && top.net > 0
-          ? `${nameOf(players, top.playerId)} won +${top.net} play chips`
-          : 'No net winners this spin';
-      })();
+  const line = !me
+    ? best
+      ? `${nameOf(players, best.playerId)} won ${chips(best.net)}`
+      : 'The house wins'
+    : fate === 'win'
+      ? `You won ${chips(mine!.net)}`
+      : fate === 'loss'
+        ? `You lost ${chips(-mine!.net)}`
+        : fate === 'draw'
+          ? 'You broke even'
+          : mine
+            ? 'You sat this one out'
+            : 'You’re watching';
 
   return (
-    <VerdictMoment
+    <Moment
       key={fresh}
       size={tv ? 'tv' : undefined}
-      outcome={outcome}
-      title={title}
-      detail={detail}
-      avatar={me ? players.find((p) => p.id === me)?.avatar : undefined}
-      ms={2600}
+      ms={3600}
+      about={String(fresh)}
       onDone={dismiss}
-    />
+    >
+      <PocketResult
+        pocket={lo.pocket}
+        fate={fate}
+        line={line}
+        note={mine?.loaned ? 'Out of chips, so the house lends you 10.' : undefined}
+        player={players.find((p) => p.id === id)}
+        tv={tv}
+      />
+    </Moment>
   );
 }
 

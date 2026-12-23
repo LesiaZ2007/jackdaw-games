@@ -45,17 +45,17 @@ const REST_R = 126;
 
 const cos = (deg: number) => Math.cos((deg * Math.PI) / 180);
 const sin = (deg: number) => Math.sin((deg * Math.PI) / 180);
-const f = (n: number) => n.toFixed(2);
+export const f = (n: number) => n.toFixed(2);
 
 /** A point on the wheel's own flat face, 0 degrees at the back. */
-const flat = (r: number, deg: number): [number, number] => [r * sin(deg), -r * cos(deg)];
+export const flat = (r: number, deg: number): [number, number] => [r * sin(deg), -r * cos(deg)];
 /** The same point on the page, at a height. */
 const at = (r: number, deg: number, z: number): [number, number] => {
   const [x, y] = flat(r, deg);
   return [CX + x, CY + y * TILT - z];
 };
 
-function wedge(rIn: number, rOut: number, start: number, end: number): string {
+export function wedge(rIn: number, rOut: number, start: number, end: number): string {
   const [x1, y1] = flat(rOut, start);
   const [x2, y2] = flat(rOut, end);
   const [x3, y3] = flat(rIn, end);

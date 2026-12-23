@@ -111,35 +111,12 @@
   }
 }
 
-/* The city's windows flick on and off at night. */
-.mf-is-night .mf-sky__win:nth-child(3n) {
-  animation: mf-flick 9s steps(1) infinite;
-}
-.mf-is-night .mf-sky__win:nth-child(4n + 1) {
-  animation: mf-flick 13s steps(1) 2.4s infinite;
-}
-.mf-is-night .mf-sky__win:nth-child(5n + 2) {
-  animation: mf-flick 7s steps(1) 5s infinite;
-}
-@keyframes mf-flick {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  38% {
-    opacity: 0.15;
-  }
-  64% {
-    opacity: 1;
-  }
-}
-
 /* Eyes in the village's trees, at night only, blinking now and then. */
-.mf-sky__eyes g {
+.mf-etch__eyes g {
   opacity: 0;
   fill: var(--mf-win);
 }
-.mf-is-night .mf-sky__eyes g {
+.mf-is-night .mf-etch__eyes g {
   transform-box: fill-box;
   transform-origin: center;
   animation: mf-eyes 7s steps(1) infinite;
@@ -222,15 +199,14 @@
   left: 0;
   right: 0;
   bottom: 0;
-  width: 100%;
-  height: 22%;
+  height: 24%;
 }
-.mf-curtain .mf-sky__town,
-.mf-curtain .mf-sky__trees {
-  fill: color-mix(in srgb, var(--mf-cream) 9%, var(--mf-sky));
+/* On the curtain the print is quiet, under the words. */
+.mf-curtain .mf-etch {
+  --mf-etch-press: 0.4;
 }
-.mf-curtain .mf-sky__win {
-  fill: var(--mf-win);
+.mf--city .mf-curtain .mf-etch {
+  --mf-etch: #c3d0d4;
 }
 
 /* Night, in the village: the sky darkens and the moon arcs up over the trees. */
@@ -461,15 +437,6 @@
   font: 800 clamp(40px, calc(10 * var(--vw, 1vw)), 118px) / 0.95 var(--font-display);
   animation: mf-pull 1s 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.mf--village .mf-curtain__sheet .mf-sky__town,
-.mf--village .mf-curtain__sheet .mf-sky__trees {
-  fill: var(--mf-forest);
-}
-.mf--village .mf-curtain.is-pack .mf-sky__town,
-.mf--village .mf-curtain.is-pack .mf-sky__trees {
-  fill: var(--mf-void);
-}
-
 /* ── Headlines off the press ───────────────────────────────────────────── */
 .mf-head--press {
   animation: none;
@@ -662,6 +629,8 @@
 .mf-deal__inner {
   position: relative;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
   transform-style: preserve-3d;
   transition: transform 750ms cubic-bezier(0.3, 1.3, 0.5, 1);
 }
@@ -687,32 +656,19 @@
   z-index: 1;
 }
 .mf-deal__hint {
-  padding: 2px 8px;
+  padding: 4px 10px;
   background: var(--mf-plate);
 }
 .mf-back {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  color: var(--mf-plate-ink);
+  background: var(--mf-plate) 50% 50% / cover no-repeat;
 }
-.mf-back__rays path {
-  stroke: currentColor;
-  stroke-width: 1.4;
-  opacity: 0.35;
+.mf-back--city {
+  background-image: url('/games/mafia/back-city.webp');
 }
-.mf-back__frame {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1;
-}
-.mf-back__fill {
-  fill: currentColor;
-  opacity: 0.85;
-}
-.mf-back__stars {
-  fill: currentColor;
+.mf-back--village {
+  background-image: url('/games/mafia/back-village.webp');
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -729,7 +685,7 @@
     animation: none !important;
     transition: none !important;
   }
-  .mf-sky__eyes g {
+  .mf-etch__eyes g {
     opacity: 0;
   }
 }

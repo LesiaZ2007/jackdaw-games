@@ -1,30 +1,29 @@
 /*
  * Mafia: two printed worlds in the compendium.
- * The city is a 1920s tabloid, newsprint and press ink with a red EXTRA stamp; the players are
- * mugshot placards against a line-up's height chart; at night the page turns to the night
- * edition. The village (Werewolf) is a woodcut chapbook, linen and forest ink and blood red;
- * the players are cottages; at night it's indigo under a moon that waxes each night.
+ * The city is an old broadsheet on cool newsprint, its scenes Meryon's etchings of Paris and its
+ * players engraved portraits; at night the page turns to the night edition. The village (Werewolf)
+ * is a woodcut chronicle in slate and madder, its scenes Blake's wood engraving; each player is a
+ * cottage with a lit window, under a moon that waxes each night.
  * Every color is a token: the root and look blocks at the top, plus the per-view blocks further
  * down (the dossier at the night scroll, the role scroll). Flat print: no gradients, glows or italics.
  */
 .mf {
   --mf-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --mf-cream: #f6f0e1;
+  --mf-cream: #e2e6e3;
   --mf-purpure: #6a3f74;
   --mf-vert: #30634a;
   /* The phase curtain is a fixed print, the same by day, in the dark and at night. */
-  --mf-news: #e8e2d2;
-  --mf-news-ink: #18171b;
-  --mf-news-red: #b0261c;
-  --mf-linen: #e4dcc6;
-  --mf-linen-ink: #201d17;
-  --mf-dusk: #141a2a;
-  --mf-dusk-ink: #e8e0cc;
-  --mf-void: #0a0d17;
-  --mf-forest: #2a3326;
-  --mf-blood: #8e2a22;
-  --mf-sun: #c9962f;
-  --mf-sun-ray: #a77d2c;
+  --mf-news: #d3d7d3;
+  --mf-news-ink: #15191b;
+  --mf-news-red: #8c2f2a;
+  --mf-linen: #bcc7c8;
+  --mf-linen-ink: #17201f;
+  --mf-dusk: #132029;
+  --mf-dusk-ink: #dde4e2;
+  --mf-void: #0a131a;
+  --mf-blood: #7d2b27;
+  --mf-sun: #c39a55;
+  --mf-sun-ray: #8f713c;
   --mf-shade: #000;
   --mf-scrim: #0d0d10;
   color: var(--mf-ink);
@@ -36,39 +35,42 @@
 
 /* The city by day: newsprint. */
 .mf--city {
-  --mf-paper: #e8e2d2;
-  --mf-paper-2: #dcd4bf;
-  --mf-ink: #18171b;
-  --mf-ink-2: #4b4740;
-  --mf-red: #b0261c;
-  --mf-sky: #18171b;
-  --mf-win: #e8e2d2;
-  --mf-plate: #18171b;
-  --mf-plate-ink: #ece5d3;
-  --mf-chart: #c9c0a8;
+  --mf-paper: #cdd1cd;
+  --mf-paper-2: #bcc2bf;
+  --mf-ink: #15191b;
+  --mf-ink-2: #454d4e;
+  --mf-red: #8c2f2a;
+  --mf-sky: #10161a;
+  --mf-win: #cdd1cd;
+  --mf-plate: #15191b;
+  --mf-plate-ink: #e2e6e3;
+  --mf-chart: #a9b0ad;
+  --mf-etch: #15191b;
 }
 .mf--city[data-look='dark'] {
-  --mf-paper: #232226;
-  --mf-paper-2: #2e2d32;
-  --mf-ink: #e8e2d2;
-  --mf-ink-2: #aaa59a;
-  --mf-red: #d0493d;
-  --mf-sky: #111013;
+  --mf-paper: #1f2224;
+  --mf-paper-2: #2b2f31;
+  --mf-ink: #dde2df;
+  --mf-ink-2: #a3adaa;
+  --mf-red: #c2584d;
+  --mf-sky: #10161a;
   --mf-win: #3b3a40;
-  --mf-plate: #0f0f11;
-  --mf-chart: #3a393f;
+  --mf-plate: #0f1315;
+  --mf-chart: #3a3f41;
+  --mf-etch: #dde2df;
 }
 /* The night edition. */
 .mf--city.mf-is-night {
-  --mf-paper: #1c2130;
-  --mf-paper-2: #262c3e;
-  --mf-ink: #ece5d3;
-  --mf-ink-2: #a9afbd;
-  --mf-red: #d0473b;
-  --mf-sky: #0d1019;
+  --mf-paper: #1a232b;
+  --mf-paper-2: #25303a;
+  --mf-ink: #dfe5e4;
+  --mf-ink-2: #a3afb5;
+  --mf-red: #c2584d;
+  --mf-sky: #0c141a;
   --mf-win: #e3b25a;
-  --mf-plate: #0d1019;
-  --mf-chart: #313850;
+  --mf-plate: #0c141a;
+  --mf-chart: #33404a;
+  --mf-etch: #c3d0d4;
 }
 .mf--city.mf-is-night[data-look='dark'] {
   --mf-paper: #141823;
@@ -77,39 +79,42 @@
 
 /* The village by day: linen and woodcut ink. */
 .mf--village {
-  --mf-paper: #e4dcc6;
-  --mf-paper-2: #d5cbb0;
-  --mf-ink: #201d17;
-  --mf-ink-2: #554d3e;
-  --mf-red: #8e2a22;
-  --mf-sky: #2a3326;
-  --mf-win: #e4dcc6;
-  --mf-plate: #2f4a35;
-  --mf-plate-ink: #efe8d4;
-  --mf-chart: #cbbf9f;
-  --mf-moon: #f1e7c4;
+  --mf-paper: #bcc7c8;
+  --mf-paper-2: #a9b7ba;
+  --mf-ink: #15191b;
+  --mf-ink-2: #414c4e;
+  --mf-red: #7f2f2a;
+  --mf-sky: #0f1c26;
+  --mf-win: #c39a55;
+  --mf-plate: #1d3038;
+  --mf-plate-ink: #e2e6e3;
+  --mf-chart: #93a3a7;
+  --mf-moon: #d3d8c8;
+  --mf-roof: #7a5a44;
+  --mf-etch: #9fb4bd;
+  --mf-etch-ground: #0f1c26;
 }
 .mf--village[data-look='dark'] {
-  --mf-paper: #22231f;
-  --mf-paper-2: #2d2e29;
-  --mf-ink: #e4dcc6;
-  --mf-ink-2: #aca592;
-  --mf-red: #c4473b;
-  --mf-sky: #121410;
-  --mf-win: #3a3b35;
-  --mf-plate: #2f4a35;
-  --mf-chart: #383a33;
+  --mf-paper: #18232a;
+  --mf-paper-2: #22323a;
+  --mf-ink: #dde2df;
+  --mf-ink-2: #a3adaa;
+  --mf-red: #c2584d;
+  --mf-sky: #0a131a;
+  --mf-win: #c39a55;
+  --mf-plate: #0f1c26;
+  --mf-chart: #33454d;
 }
 .mf--village.mf-is-night {
-  --mf-paper: #141a2a;
-  --mf-paper-2: #1e263b;
-  --mf-ink: #e8e0cc;
-  --mf-ink-2: #a7adbd;
-  --mf-red: #c4473b;
-  --mf-sky: #0a0d17;
-  --mf-win: #e9c46a;
-  --mf-plate: #0a0d17;
-  --mf-chart: #2b3450;
+  --mf-paper: #132029;
+  --mf-paper-2: #1c2d38;
+  --mf-ink: #dde4e2;
+  --mf-ink-2: #a0aeb4;
+  --mf-red: #c2584d;
+  --mf-sky: #0a131a;
+  --mf-win: #d3ab63;
+  --mf-plate: #0a131a;
+  --mf-chart: #2b3f4a;
 }
 .mf--village.mf-is-night[data-look='dark'] {
   --mf-paper: #0f1420;
@@ -278,6 +283,7 @@
   min-height: 0;
   container-type: size;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
 }
 
 /* ── Placards ───────────────────────────────────────────────────────────── */
@@ -530,6 +536,7 @@ button.mf-card__in {
   aspect-ratio: 5 / 7;
   max-width: 100cqw;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   position: relative;
 }
 .mf-deal__back {
@@ -554,7 +561,7 @@ button.mf-card__in {
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  background: var(--mf-red);
+  background: var(--mf-blood);
   color: var(--mf-cream);
   font: 900 64px var(--font-display);
 }
@@ -696,33 +703,64 @@ button.mf-card__in {
 }
 
 /* ── Scenery ────────────────────────────────────────────────────────────── */
+/* An old print as see-through ink: the page's own ink shows through it, so it turns with the
+   day, the dark and the night. */
+.mf-etch {
+  display: block;
+  overflow: hidden;
+  background: var(--mf-etch-ground, transparent);
+  transition: background-color 900ms var(--mf-ease);
+}
+.mf-etch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--mf-etch);
+  opacity: var(--mf-etch-press, 0.85);
+  -webkit-mask: var(--mf-print) 50% 100% / auto 100% repeat-x;
+  mask: var(--mf-print) 50% 100% / auto 100% repeat-x;
+  transition: background-color 900ms var(--mf-ease);
+}
+.mf-etch--city {
+  --mf-print: url('/games/mafia/city-strip.webp');
+}
+.mf-etch--village {
+  --mf-print: url('/games/mafia/village-strip.webp');
+}
+.mf-etch--wall::before {
+  -webkit-mask: var(--mf-print) var(--mf-etch-x, 50%) 100% / max(100%, var(--mf-etch-w, 0px)) auto
+    no-repeat;
+  mask: var(--mf-print) var(--mf-etch-x, 50%) 100% / max(100%, var(--mf-etch-w, 0px)) auto no-repeat;
+}
+.mf-etch--wall.mf-etch--city {
+  --mf-print: url('/games/mafia/city-wall.webp');
+}
+.mf-etch--wall.mf-etch--village {
+  --mf-print: url('/games/mafia/village-wall.webp');
+}
+.mf-etch__eyes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 .mf-scene {
   position: relative;
-  height: 30px;
+  height: 64px;
   margin-inline: calc(-1 * var(--space-3));
   overflow: hidden;
   pointer-events: none;
-}
-.mf-scene {
-  display: flex;
+  border-top: 2px solid var(--mf-ink);
 }
 .mf-scene__sky {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
+  position: absolute;
+  inset: 0;
 }
-.mf-sky__town,
-.mf-sky__trees {
-  fill: var(--mf-sky);
-  color: var(--mf-sky);
-  transition: fill 900ms var(--mf-ease);
-}
-.mf-sky__trees {
-  opacity: 0.85;
-}
-.mf-sky__win {
-  fill: var(--mf-win);
-  transition: fill 900ms var(--mf-ease);
+/* A short phone keeps its room for the cards. */
+@container game (max-height: 640px) {
+  .mf-scene {
+    height: 34px;
+  }
 }
 .mf-scene__moon {
   position: absolute;
@@ -809,29 +847,23 @@ button.mf-card__in {
 }
 .mf-lobby__wall {
   position: relative;
-  padding: var(--space-3) var(--space-2) 46px;
+  padding: var(--space-3) var(--space-2) var(--space-3);
   border: 2px solid var(--mf-ink);
   background: var(--mf-paper-2);
   overflow: hidden;
 }
 .mf--city .mf-lobby__wall {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0 21px,
-    var(--mf-chart) 21px 23px
-  );
+  background: var(--mf-paper);
 }
 .mf--village .mf-lobby__wall {
-  --mf-paper-2: #1a2236;
-  --mf-ink: #e8e0cc;
-  --mf-ink-2: #a7adbd;
-  --mf-sky: #0a0d17;
-  --mf-win: #e9c46a;
-  background: var(--mf-paper-2);
+  --mf-ink: #dde4e2;
+  --mf-ink-2: #a0aeb4;
+  background: var(--mf-etch-ground);
   color: var(--mf-ink);
   border-color: var(--mf-plate);
 }
 .mf-lobby__moon {
+  z-index: 1;
   position: absolute;
   top: 8px;
   right: 14px;
@@ -843,12 +875,14 @@ button.mf-card__in {
   padding-top: 56px;
 }
 .mf-lobby__sky {
+  --mf-etch-press: 0.62;
+  --mf-etch-w: 640px;
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 46px;
+  inset: 0;
+}
+.mf--village .mf-lobby__sky {
+  --mf-etch-press: 0.75;
+  --mf-etch-x: 8%;
 }
 .mf-places {
   position: relative;
@@ -906,7 +940,7 @@ button.mf-card__in {
   box-sizing: border-box;
 }
 .mf-place.is-open .mf-place__plate {
-  background: transparent;
+  background: var(--mf-paper);
   color: var(--mf-ink-2);
   border: 1px dashed var(--mf-ink-2);
 }
@@ -938,29 +972,49 @@ button.mf-card__in {
     opacity: 0;
   }
 }
-/* Village places: each player in a cottage door. */
+/* The city prints everyone in black and white, as its paper would: engraved portraits. */
+.mf--city .jd-portrait {
+  filter: grayscale(1) contrast(1.25) brightness(1.12);
+}
+
+/* Village places: a cottage each. It stands dark until someone moves in, then its window glows. */
+.mf--village .mf-cards--tv .mf-card__tok .jd-token {
+  --z: clamp(44px, calc(100cqh / var(--rows) - 100px), 104px);
+}
 .mf--village .mf-place__frame {
-  width: 64px;
-  height: 66px;
+  width: 66px;
+  height: 70px;
   align-items: end;
-  padding-bottom: 4px;
+  padding-bottom: 5px;
   box-sizing: border-box;
 }
-.mf--village .mf-place__frame::before {
+.mf--village .mf-place__frame::before,
+.mf--village .mf-place__frame::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--mf-plate);
-  clip-path: polygon(0 34%, 50% 0, 100% 34%, 100% 100%, 0 100%);
+}
+.mf--village .mf-place__frame::before {
+  background: var(--mf-win);
+  clip-path: polygon(6% 30%, 94% 30%, 94% 100%, 6% 100%);
+}
+.mf--village .mf-place__frame::after {
+  background: var(--mf-roof);
+  clip-path: polygon(0 40%, 50% 0, 100% 40%, 100% 54%, 50% 14%, 0 54%);
 }
 .mf--village .mf-place.is-open .mf-place__frame::before {
-  background: color-mix(in srgb, var(--mf-ink) 16%, transparent);
+  background: color-mix(in srgb, var(--mf-etch) 30%, var(--mf-etch-ground));
+  clip-path: polygon(6% 44%, 50% 9%, 94% 44%, 94% 100%, 6% 100%);
 }
 .mf--village .mf-place__frame > * {
   position: relative;
+  z-index: 1;
 }
 .mf--village .mf-place__ghost {
   display: none;
+}
+.mf--village .mf-place.is-open .mf-place__plate {
+  background: var(--mf-etch-ground);
 }
 
 /* The cast, printed as a program. */
@@ -1053,6 +1107,13 @@ button.mf-card__in {
   border-bottom: 4px double var(--mf-ink);
   padding-bottom: 4px;
 }
+.mf--village.mf-final .mf-mast__name {
+  border-bottom: 0;
+  padding: 5px 26px 7px;
+  font-size: clamp(20px, 6.2cqi, 40px);
+  white-space: normal;
+  text-wrap: balance;
+}
 .mf-final__line {
   margin: 0;
   font-size: var(--step-0);
@@ -1117,7 +1178,7 @@ button.mf-card__in {
   padding: 20px 48px 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 440px;
-  grid-template-rows: auto auto minmax(0, 1fr) 120px;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: 14px 44px;
   overflow: hidden;
 }
@@ -1192,7 +1253,27 @@ button.mf-card__in {
   grid-column: 1;
   min-height: 0;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   container-type: size;
+}
+/* Tokens on the TV take what each row leaves above the name. */
+.mf-cards--tv .mf-card__tok .jd-token {
+  --z: clamp(44px, calc(100cqh / var(--rows) - 84px), 104px);
+}
+/* A big table: the front page steps back and gives the players its room. */
+.mf-tv--many .mf-tv__head.mf-head {
+  font-size: 80px;
+}
+.mf-tv--many .mf-tv__sub.mf-sub {
+  font-size: 30px;
+  margin-top: 4px;
+}
+.mf-tv.mf-tv--many .mf-scene {
+  height: 84px;
+}
+.mf-tv--many .mf-tv__tap {
+  margin-top: 6px;
+  padding-block: 4px;
 }
 .mf-cards--tv {
   gap: 14px;
@@ -1287,7 +1368,7 @@ button.mf-card__in {
 }
 .mf-tv .mf-scene {
   grid-column: 1 / -1;
-  height: auto;
+  height: 132px;
   margin-inline: -48px;
 }
 .mf-tv .mf-scene__moon {
@@ -1318,12 +1399,9 @@ button.mf-card__in {
   font-size: 30px;
 }
 .mf-tvlobby .mf-lobby__wall {
-  padding: 40px 30px 140px;
+  padding: 40px 30px;
   display: grid;
   align-content: center;
-}
-.mf-tvlobby .mf-lobby__sky {
-  height: 130px;
 }
 .mf-tvlobby .mf-lobby__moon {
   width: 96px;
@@ -1332,7 +1410,7 @@ button.mf-card__in {
   right: 40px;
 }
 .mf-tvlobby.mf--village .mf-lobby__wall {
-  padding-top: 130px;
+  padding-top: 100px;
 }
 .mf-tvlobby .mf-places {
   gap: 34px 20px;
@@ -1388,8 +1466,8 @@ button.mf-card__in {
   .mf-deal__face,
   .mf-sheet,
   .mf-place.is-landing .mf-place__frame,
-  .mf-sky__town,
-  .mf-sky__win {
+  .mf-etch,
+  .mf-etch::before {
     animation: none;
     transition: none;
   }
@@ -1515,7 +1593,7 @@ button.mf-card__in {
 @container game (min-width: 860px) {
   .mf--phone {
     grid-template-columns: minmax(0, 1fr) minmax(300px, 32%);
-    grid-template-rows: auto auto minmax(0, 1fr) 64px;
+    grid-template-rows: auto auto minmax(0, 1fr) 84px;
     column-gap: 40px;
     padding: 8px 32px 0;
   }
@@ -1541,7 +1619,7 @@ button.mf-card__in {
   .mf--phone > .mf-scene {
     grid-column: 1 / -1;
     grid-row: 4;
-    height: 64px;
+    height: 84px;
     margin-inline: -32px;
   }
   .mf--phone .mf-mast__name {
@@ -1567,9 +1645,6 @@ button.mf-card__in {
   .mf.mf--phone .mf-voice__word {
     display: inline;
   }
-  .mf.mf--phone .mf-scene__sky + .mf-scene__sky {
-    display: block;
-  }
   .mf--phone .mf-card__name {
     font-size: 18px;
     padding: 4px 6px 5px;
@@ -1593,11 +1668,72 @@ button.mf-card__in {
   }
 }
 
-/* A phone: the voice switch is just its icon, and one skyline is plenty. */
-.mf--phone .mf-voice__word {
-  display: none;
+/* A very small phone: the scenery and the reminder give way to the cards. */
+@container game (max-height: 530px) {
+  .mf--phone > .mf-scene,
+  .mf--phone .mf-dock__say {
+    display: none;
+  }
 }
-.mf--phone .mf-scene__sky + .mf-scene__sky {
+@container (max-height: 260px) {
+  .mf-deal {
+    aspect-ratio: auto;
+    width: min(100cqw, 300px);
+  }
+  .mf-deal .mf-role {
+    gap: 2px;
+    padding: 10px 14px;
+  }
+  .mf-deal .mf-role__name {
+    font-size: 26px;
+  }
+  .mf-deal .mf-role__power {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  .mf-deal__back {
+    gap: 6px;
+    padding: 6px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .mf-deal__seal {
+    width: min(64px, 34cqh);
+    height: min(64px, 34cqh);
+    font-size: min(42px, 22cqh);
+  }
+}
+
+/* On a phone the edition folds onto two lines, so the masthead keeps its whole name. */
+@container game (max-width: 560px) {
+  .mf--phone .mf-mast__ed {
+    max-width: 4.6em;
+    line-height: 1.05;
+    letter-spacing: 0.06em;
+  }
+  .mf--phone .mf-mast__name {
+    font-size: clamp(16px, 5.2cqw, 26px);
+  }
+  .mf--village.mf--phone .mf-mast__name {
+    padding-inline: 20px;
+  }
+}
+
+@container game (max-width: 350px) {
+  .mf--phone .mf-mast__name {
+    font-size: 14px;
+  }
+  .mf--city.mf--phone .mf-mast__name {
+    font-size: 12.5px;
+  }
+  .mf--village.mf--phone .mf-mast__name {
+    padding-inline: 12px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%, 7px 50%);
+  }
+}
+
+/* A phone: the voice switch is just its icon. */
+.mf--phone .mf-voice__word {
   display: none;
 }
 
@@ -1816,18 +1952,19 @@ button.mf-card__in {
    The masthead is a forked heraldic ribbon; the news is written on a scroll unrolled between two
    wooden rods, opening with an illuminated initial. */
 .mf--village {
-  --mf-scroll: #ece1c2;
-  --mf-scroll-edge: #c9b68b;
-  --mf-scroll-ink: #2a2217;
-  --mf-scroll-ink-2: #5b4d36;
+  --mf-scroll: #d5dcda;
+  --mf-scroll-edge: #80969a;
+  --mf-scroll-ink: #15191b;
+  --mf-scroll-ink-2: #414c4e;
   --mf-rod: #6b4a2b;
   --mf-rod-end: #4a3220;
 }
+.mf--village.mf-is-night,
 .mf--village[data-look='dark'] {
-  --mf-scroll: #3a3326;
-  --mf-scroll-edge: #574c37;
-  --mf-scroll-ink: #ece2c6;
-  --mf-scroll-ink-2: #c3b79a;
+  --mf-scroll: #26363d;
+  --mf-scroll-edge: #4b636b;
+  --mf-scroll-ink: #dde2df;
+  --mf-scroll-ink-2: #a3adaa;
   --mf-rod: #4a3220;
   --mf-rod-end: #2e1f13;
 }
@@ -1839,7 +1976,7 @@ button.mf-card__in {
   max-width: 100%;
   box-sizing: border-box;
   padding: 3px 30px 5px;
-  background: var(--mf-red);
+  background: var(--mf-blood);
   color: var(--mf-cream);
   clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 50%, 100% 100%, 0 100%, 16px 50%);
 }
@@ -1991,8 +2128,8 @@ button.mf-card__in {
   animation: none;
 }
 .mf--village .mf-curtain.is-pack .mf-scroll {
-  --mf-scroll: #3a3326;
-  --mf-scroll-ink: #ece2c6;
+  --mf-scroll: #26363d;
+  --mf-scroll-ink: #dde2df;
 }
 
 /* Tags clear the TV's big seat numbers. */

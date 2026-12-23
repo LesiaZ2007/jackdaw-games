@@ -73,7 +73,10 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
   };
 
   return (
-    <div className={rootClass(t, night, 'mf-tv')} data-look={look}>
+    <div
+      className={rootClass(t, night, t.players.length > 10 ? 'mf-tv mf-tv--many' : 'mf-tv')}
+      data-look={look}
+    >
       <Weather t={t} drops={44} />
       <Masthead t={t} now={now}>
         <VoiceButton speaking={narr.speaking} pref={narr.pref} />
@@ -126,7 +129,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
         <Obituaries t={t} name={name} />
       </aside>
 
-      <Scenery t={t} repeat={3} />
+      <Scenery t={t} />
 
       {curtain.node}
 

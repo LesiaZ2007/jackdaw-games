@@ -173,7 +173,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         openCard={() => setCard(true)}
       />
 
-      <Scenery t={v} repeat={2} />
+      <Scenery t={v} />
 
       {card && (
         <div

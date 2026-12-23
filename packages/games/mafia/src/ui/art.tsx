@@ -3,7 +3,7 @@ import type { Role } from '../roles';
 
 /**
  * Mafia's printed art: a mark for every role (drawn on 64×64 like the box-lid emblems, in the
- * current ink), the city's skyline and the village under its moon. Original drawings.
+ * current ink) and the moon, drawn here, and the scenery, from old prints.
  */
 
 const line = {
@@ -145,108 +145,45 @@ export function RoleMark({ role, size = 48 }: { role: Role; size?: number | stri
   );
 }
 
-/** The city's rooftops, water towers and a few lit windows (lit at night). */
-export function Skyline({ className }: { className?: string }) {
-  const windows = [
-    [22, 70],
-    [30, 70],
-    [22, 80],
-    [72, 58],
-    [80, 58],
-    [80, 68],
-    [126, 76],
-    [134, 76],
-    [176, 50],
-    [184, 50],
-    [176, 62],
-    [232, 72],
-    [240, 82],
-    [292, 60],
-    [300, 60],
-    [300, 72],
-    [348, 80],
-    [396, 54],
-    [404, 66],
-    [452, 74],
-    [460, 74],
-    [512, 62],
-    [520, 74],
-    [566, 70],
-    [574, 80],
-  ];
+/**
+ * The scenery, from real old prints saved as see-through ink (public domain, Cleveland Museum of
+ * Art), so one picture prints dark on the day's page and pale on the night's. The city is Charles
+ * Meryon's Paris: "The Apse of Notre-Dame" (1854) on the lobby's wall, "Le Pont-au-Change" (1854)
+ * along the foot of the page. The village is William Blake's wood engraving "The Shepherd Chases
+ * away a Wolf" (1821), its wolf still at the edge of the trees.
+ */
+export function Etching({
+  city,
+  wall,
+  className,
+}: {
+  city: boolean;
+  /** The whole picture, for the lobby's wall; otherwise a strip. */
+  wall?: boolean;
+  className?: string;
+}) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 600 100"
-      preserveAspectRatio="xMidYMax slice"
+    <span
+      className={`mf-etch mf-etch--${city ? 'city' : 'village'}${wall ? ' mf-etch--wall' : ''} ${className ?? ''}`}
       aria-hidden="true"
     >
-      <path
-        className="mf-sky__town"
-        d="M0 100V64h14V52h28v48h6V44h18l8-10 8 10h10v56h10V66h34v34h8V36h12V24h8v12h12v64h10V58h30l6-8 6 8v42h10V48h12V40h22v60h10V64h26v36h12V52l12-8 12 8v48h8V70h30v30h10V42h16V30h6v12h12v58h10V60h28v40h14V54h12l6-12 6 12h8v46h10V64h24v36h10V56h20v44z"
-      />
-      {/* water towers */}
-      <path
-        className="mf-sky__town"
-        d="M150 24h20l-2-8h-16zM154 24l-3 12M166 24l3 12M444 30h18l-2-7h-14zM448 30l-3 12M458 30l3 12"
-      />
-      {windows.map(([x, y]) => (
-        <rect key={`${x}-${y}`} className="mf-sky__win" x={x} y={y} width="5" height="6" />
-      ))}
-    </svg>
-  );
-}
-
-/** Thiercelieux: a treeline, cottages and the church, cut like a woodblock. */
-export function Village({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 600 100"
-      preserveAspectRatio="xMidYMax slice"
-      aria-hidden="true"
-    >
-      <path
-        className="mf-sky__trees"
-        d="M0 100V70l10-20 8 14 10-26 10 22 8-14 10 20 12-28 12 26 8-12 10 18V100zM470 100V66l10-18 8 12 12-30 12 26 10-16 10 22 12-26 12 22 10-14 14 22 10-10V100z"
-      />
-      <path
-        className="mf-sky__town"
-        d="M108 100V74l18-16 18 16v26zM150 100V80l14-12 14 12v20zM196 100V56l-6 2 18-30 18 30-6-2v44zM236 100V76l20-18 20 18v24zM290 100V82l14-12 14 12v18zM330 100V72l18-16 18 16v28zM378 100V80l16-14 16 14v20zM420 100V78l14-12 14 12v22z"
-      />
-      <path
-        className="mf-sky__town"
-        d="M207 28v-10M203 22h8"
-        stroke="currentColor"
-        strokeWidth="2"
-      />
-      {[
-        [122, 82],
-        [160, 86],
-        [205, 70],
-        [250, 82],
-        [300, 88],
-        [344, 80],
-        [390, 86],
-        [430, 86],
-      ].map(([x, y]) => (
-        <rect key={`${x}-${y}`} className="mf-sky__win" x={x} y={y} width="6" height="7" />
-      ))}
-      {/* Eyes in the trees, only at night (mafia.css). */}
-      <g className="mf-sky__eyes">
-        {[
-          [24, 84],
-          [62, 88],
-          [508, 82],
-          [566, 90],
-        ].map(([x, y], i) => (
-          <g key={i} style={{ animationDelay: `${i * 1.7}s` }}>
-            <ellipse cx={x} cy={y} rx="1.8" ry="1.2" />
-            <ellipse cx={x! + 6} cy={y} rx="1.8" ry="1.2" />
-          </g>
-        ))}
-      </g>
-    </svg>
+      {/* Eyes in the dark, only at night (motion.css). */}
+      {!city && (
+        <svg className="mf-etch__eyes" viewBox="0 0 600 100" preserveAspectRatio="xMidYMax slice">
+          {[
+            [138, 58],
+            [270, 40],
+            [404, 52],
+            [520, 36],
+          ].map(([x, y], i) => (
+            <g key={i} style={{ animationDelay: `${i * 1.7}s` }}>
+              <ellipse cx={x} cy={y} rx="1.8" ry="1.2" />
+              <ellipse cx={x! + 6} cy={y} rx="1.8" ry="1.2" />
+            </g>
+          ))}
+        </svg>
+      )}
+    </span>
   );
 }
 

@@ -5,7 +5,7 @@ import type { Reaction } from '@jackdaw/engine';
 import { PlayerReaction, Token, useCountdown, type ScreenPlayer } from '@jackdaw/ui';
 import { ROLE_INFO, type Mode, type Role } from '../roles';
 import type { MafiaTableView, PublicDeath } from '../rules';
-import { Moon, RoleMark, Skyline, Village } from './art';
+import { Etching, Moon, RoleMark } from './art';
 import { edition, isNight, MASTHEAD, MASTHEAD_SHORT } from './words';
 
 const cx = (...n: (string | false | null | undefined)[]) => n.filter(Boolean).join(' ');
@@ -53,14 +53,11 @@ export function Masthead({
   );
 }
 
-/** The skyline (or the village and its moon) along the foot of the page. */
-export function Scenery({ t, repeat = 1 }: { t: MafiaTableView; repeat?: number }) {
-  const Art = t.mode === 'Mafia' ? Skyline : Village;
+/** The city (or the village and its moon) along the foot of the page. */
+export function Scenery({ t }: { t: MafiaTableView }) {
   return (
     <div className="mf-scene" aria-hidden="true">
-      {Array.from({ length: repeat }, (_, i) => (
-        <Art key={i} className="mf-scene__sky" />
-      ))}
+      <Etching city={t.mode === 'Mafia'} className="mf-scene__sky" />
       {t.mode === 'Werewolf' && isNight(t) && <Moon night={t.night} className="mf-scene__moon" />}
     </div>
   );
@@ -120,8 +117,6 @@ export function Placards({
     '--cols-w': wide,
     '--rows-w': Math.ceil(n / wide),
   } as CSSProperties;
-  // On the TV tokens have a set size; on phones and laptops mafia.css sizes them to the screen.
-  const tok = size === 'tv' ? (n > 10 ? 76 : 96) : undefined;
   return (
     <ol
       className={cx('mf-cards', size === 'tv' && 'mf-cards--tv', n > 9 && 'mf-cards--many')}
@@ -139,7 +134,7 @@ export function Placards({
             <span className="mf-card__tok">
               {/* No "away" greying in play: phones are put down and locked all night as the game
                   asks, so presence comes and goes and tokens would flicker; the timers keep it moving. */}
-              {p && <Token avatar={p.avatar} size={tok} />}
+              {p && <Token avatar={p.avatar} />}
               <PlayerReaction reactions={reactions ?? []} playerId={id} name={name} />
               {x.ok && !x.dead && (
                 <span className="mf-card__ok" aria-hidden="true">

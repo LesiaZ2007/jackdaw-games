@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { useMoment } from '@jackdaw/ui';
 import type { MafiaTableView } from '../rules';
-import { Moon, Skyline, Village } from './art';
+import { Etching, Moon } from './art';
 import { isNight, MASTHEAD } from './words';
 import './motion.css';
 
@@ -59,7 +59,7 @@ function Curtain({ kind, t, head }: { kind: CurtainKind; t: MafiaTableView; head
           )}
           <span className="mf-curtain__word">{city ? 'Night edition' : 'Night falls'}</span>
           <span className="mf-curtain__small">{city ? 'The city sleeps' : `Night ${t.night}`}</span>
-          {city ? <Skyline className="mf-curtain__sky" /> : <Village className="mf-curtain__sky" />}
+          <Etching city={city} className="mf-curtain__sky" />
         </div>
       </div>
     );
@@ -93,7 +93,7 @@ function Curtain({ kind, t, head }: { kind: CurtainKind; t: MafiaTableView; head
         <span className="mf-scroll">
           <span className="mf-curtain__head">{head}</span>
         </span>
-        <Village className="mf-curtain__sky" />
+        <Etching city={false} className="mf-curtain__sky" />
       </div>
     </div>
   );
@@ -173,44 +173,11 @@ export function Jackdaw() {
 }
 
 /**
- * The back of every card: an art-deco sunburst in the city, a moon over the pines in the village.
- * Printed in the card's ink.
+ * The back of every card: Meryon's "Le Petit Pont" (1850) in the city, the wolf at the wood's edge
+ * from Blake's engraving in the village.
  */
 export function CardBack({ city }: { city: boolean }) {
-  if (city)
-    return (
-      <svg className="mf-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice">
-        <g className="mf-back__rays">
-          {Array.from({ length: 36 }, (_, i) => (
-            <path key={i} d="M50 70L50 -40" transform={`rotate(${i * 10} 50 70)`} />
-          ))}
-        </g>
-        <rect x="8" y="8" width="84" height="124" className="mf-back__frame" />
-        <path d="M50 22l10 16H40zM50 118l10-16H40z" className="mf-back__fill" />
-      </svg>
-    );
-  return (
-    <svg className="mf-back" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice">
-      <g className="mf-back__stars">
-        {[
-          [18, 20],
-          [80, 16],
-          [64, 34],
-          [26, 46],
-          [86, 52],
-          [12, 70],
-        ].map(([x, y]) => (
-          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.3" />
-        ))}
-      </g>
-      <path d="M58 26a16 16 0 1 0 14 24 13 13 0 0 1-14-24z" className="mf-back__fill" />
-      <path
-        d="M0 140V112l8-16 6 10 8-22 8 20 6-12 8 18 8-24 8 22 6-10 8 18 8-20 8 18 10-14V140z"
-        className="mf-back__fill"
-      />
-      <rect x="8" y="8" width="84" height="124" className="mf-back__frame" />
-    </svg>
-  );
+  return <span className={`mf-back mf-back--${city ? 'city' : 'village'}`} />;
 }
 
 /** The Hunter's sight, sweeping the table while they choose. */

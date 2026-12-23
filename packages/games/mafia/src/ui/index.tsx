@@ -26,21 +26,21 @@ export const mafiaUi: GameUi = {
       'Mafia was created by Dmitry Davidoff in 1986. Werewolf follows The Werewolves of Millers Hollow (Les Loups-garous de Thiercelieux) by Philippe des Pallières and Hervé Marly. Played here with Jackdaw’s own art and words.',
     pictures: [
       {
-        src: '/games/mafia/vote-phone.png',
-        alt: 'Mafia on a phone: “The Town Decides” across the front page, everyone’s mugshot placard with the dead one stamped, and the vote at the foot.',
+        src: '/games/mafia/phone.webp',
+        alt: 'Mafia on a phone: “Who did it?” across the front page, everyone’s engraved portrait with the dead one stamped, and Ready to vote at the foot.',
       },
       {
-        src: '/games/mafia/werewolf-phone.png',
-        alt: 'Werewolf on a phone: “The cards are dealt” on a scroll, and a card to tap and look at in secret before the first night.',
+        src: '/games/mafia/werewolf-phone.webp',
+        alt: 'Werewolf on a phone: “Who among us?” on a scroll, the players as cottages and one as a gravestone, over a woodcut of the village.',
       },
       {
-        src: '/games/mafia/tv.png',
-        alt: 'Mafia on a TV: “The cards are dealt” across the front page of The Jackdaw Courier, everyone’s placard, and the roles in the deck.',
+        src: '/games/mafia/tv.webp',
+        alt: 'Mafia on a TV: “Who did it?” across the front page of The Jackdaw Courier, everyone’s portrait, the roles in the deck and an etching of Paris along the foot.',
         desktop: true,
       },
       {
-        src: '/games/mafia/werewolf-tv.png',
-        alt: 'Werewolf on a TV: “The cards are dealt” on the village’s scroll, the players as cottages, and the roles in the deck.',
+        src: '/games/mafia/werewolf-tv.webp',
+        alt: 'Werewolf on a TV: “Who among us?” on the village’s scroll, the players as cottages, and the roles in the deck.',
         desktop: true,
       },
     ],

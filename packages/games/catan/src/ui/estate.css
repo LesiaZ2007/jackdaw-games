@@ -1,5 +1,5 @@
 /* Catan's own furniture (2026-11-09: "more of a Catan aesthetic… overall more interesting and
-   larger visuals"): the island in a sand-and-walnut frame, parchment panels with rounded
+   larger visuals"): the island in an inked chart frame, vellum panels with rounded
    corners, serif names, wooden buttons; your estate under the island (points medallion, where
    the points come from, Cities & Knights' tracks and knights) and the barbarian ship's voyage.
    Rules are scoped under .ctn so they win over phone.css whichever stylesheet loads first. */
@@ -8,7 +8,7 @@
 
 .ctn .ctn-stage {
   padding: 7px;
-  background: var(--ctn-sea);
+  background: var(--ctn-sea) var(--ctn-rhumbs) center / cover;
   border: 3px solid var(--ctn-walnut);
   border-radius: 3px;
   outline: none;
@@ -66,7 +66,7 @@
   font: 800 19px/1 var(--font-code);
 }
 
-/* Wooden buttons: rounded, a walnut edge with a ledge under it, serif labels. */
+/* Buttons: a chart-ink edge with a ledge under it, serif labels. */
 .ctn .jd-plaque {
   border-radius: 3px;
   border: 2px solid var(--ctn-frame);

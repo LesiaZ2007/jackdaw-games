@@ -100,7 +100,11 @@ export function About() {
             <b>Prints on the covers:</b> Homann and Doppelmayr’s map of the moon, 1707 (Hearts); Jan
             Davidsz. de Heem’s <i>Vase of Flowers</i>, about 1660, from the National Gallery of Art,
             Washington (Durak); a king of hearts from the 1500s, from the Petit Palais, Paris
-            (Poker); and John Speed’s world map of 1626 (Risk). All are in the public domain.
+            (Poker); John Speed’s world map of 1626 (Risk); the ships and lands of the{' '}
+            <i>Nautical Atlas of the World</i>, 1519, from the Library of Congress (Catan); and
+            Charles Méryon’s etchings of Paris, 1850–54, and William Blake’s{' '}
+            <i>The Shepherd Chases away a Wolf</i>, 1821, from the Cleveland Museum of Art (Mafia /
+            Werewolf). All are in the public domain.
           </li>
           <li>
             <b>Player tokens:</b> twenty animals drawn for Jackdaw, five of them birds. Each has a

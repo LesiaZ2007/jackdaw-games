@@ -125,15 +125,42 @@ const DETAIL_FITS = 52;
  */
 export function VerdictMoment({
   onDone,
-  ms = 3400,
+  ms,
   ...props
 }: VerdictProps & { onDone: () => void; ms?: number }) {
+  return (
+    <Moment
+      onDone={onDone}
+      ms={ms}
+      size={props.size}
+      // A new moment (outcome or title) starts its own clock.
+      about={`${props.outcome} ${props.title}`}
+    >
+      <Verdict {...props} />
+    </Moment>
+  );
+}
+
+/** The veil and the clock of a `VerdictMoment`, for a game that draws its own result inside. */
+export function Moment({
+  onDone,
+  ms = 3400,
+  size,
+  about,
+  children,
+}: {
+  onDone: () => void;
+  ms?: number;
+  size?: 'phone' | 'tv';
+  /** When this changes, the clock starts again. */
+  about: string;
+  children: ReactNode;
+}) {
   // The latest onDone, so a re-render (every snapshot) doesn't restart the timer.
   const done = useRef(onDone);
   useEffect(() => {
     done.current = onDone;
   }, [onDone]);
-  const { outcome, title } = props;
   useEffect(() => {
     const t = setTimeout(() => done.current(), ms);
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && done.current();
@@ -142,16 +169,15 @@ export function VerdictMoment({
       clearTimeout(t);
       document.removeEventListener('keydown', onKey);
     };
-    // A new moment (outcome or title) starts its own clock.
-  }, [ms, outcome, title]);
+  }, [ms, about]);
   return (
     <div
-      className={cx('jd-moment', props.size === 'tv' && 'jd-moment--tv')}
+      className={cx('jd-moment', size === 'tv' && 'jd-moment--tv')}
       onClick={onDone}
       style={vars({ '--moment-ms': `${ms}ms` })}
     >
-      <Verdict {...props} />
-      {props.size !== 'tv' && <span className="jd-moment__hint">Tap to carry on</span>}
+      {children}
+      {size !== 'tv' && <span className="jd-moment__hint">Tap to carry on</span>}
     </div>
   );
 }

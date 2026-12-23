@@ -10,21 +10,23 @@ import {
   type GameUi,
   type Seat,
 } from '@jackdaw/ui';
-import type { CSSProperties } from 'react';
+import { useId, type CSSProperties } from 'react';
 import { makeBoard } from '../board';
 import { layout } from '../geometry';
 import type { Board, Size } from '../types';
+import { shipArt, tileArt } from './chart';
 import { SEAT_COLOURS, SEAT_NAMES } from './palette';
 import './catan.css';
 import './lobby.css';
 
-/** The island drawn faint, as on a chart: the classic one, or the big one from five players. */
+/** The island at the middle of the chart: the classic one, or the big one from five players. */
 const ISLANDS: Record<Size, Board> = {
   classic: makeBoard('classic', 'Beginner', createRng(1)),
   big: makeBoard('big', 'Balanced', createRng(23)),
 };
 
 function Chart({ size }: { size: Size }) {
+  const uid = useId().replace(/[^\w-]/g, '');
   const L = layout(size);
   const board = ISLANDS[size];
   const [x0, y0, x1, y1] = L.bounds;
@@ -44,21 +46,42 @@ function Chart({ size }: { size: Size }) {
       viewBox={`${x0 - pad} ${y0 - pad} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad}`}
       aria-hidden="true"
     >
+      <defs>
+        {[...new Set(board.tiles.map((t) => t.terrain))].map((t) => {
+          const art = tileArt(t);
+          return art ? (
+            <pattern
+              key={t}
+              id={`${uid}-${t}`}
+              width="1"
+              height="1"
+              patternContentUnits="objectBoundingBox"
+            >
+              <image href={art} width="1" height="1" preserveAspectRatio="xMidYMid slice" />
+            </pattern>
+          ) : null;
+        })}
+      </defs>
       {L.tiles.map((_, i) => (
         <polygon key={`s${i}`} points={poly(i, 1.25)} className="ctn-chart__sea" />
       ))}
       {board.tiles.map((t, i) => (
-        <polygon
-          key={i}
-          points={poly(i, 0.93)}
-          className={`ctn-chart__tile ctn-fill--${t.terrain}`}
-        />
+        <g key={i}>
+          <polygon points={poly(i, 0.95)} className={`ctn-chart__tile ctn-fill--${t.terrain}`} />
+          {tileArt(t.terrain) && (
+            <polygon
+              points={poly(i, 0.95)}
+              fill={`url(#${uid}-${t.terrain})`}
+              className={`ctn-paint ctn-paint--${t.terrain}`}
+            />
+          )}
+        </g>
       ))}
     </svg>
   );
 }
 
-/** A ship at its mooring: the sail in the color this seat will build in, the crest on it. */
+/** A painted ship at its mooring: the crest on its sail, flying the color this seat builds in. */
 function Ship({
   seat,
   index,
@@ -79,7 +102,7 @@ function Ship({
   // Around the island, starting top left, clockwise.
   const a = -Math.PI * 0.75 + (Math.PI * 2 * index) / of;
   const place = {
-    '--x': `${50 + Math.cos(a) * 41}%`,
+    '--x': `${50 + Math.cos(a) * (of > 4 ? 38 : 41)}%`,
     '--y': `${52 + Math.sin(a) * 38}%`,
     '--i': index,
   } as CSSProperties;
@@ -100,6 +123,7 @@ function Ship({
     );
   const colour = SEAT_COLOURS[index % SEAT_COLOURS.length]!;
   const size = tv ? 78 : 40;
+  const ship = shipArt(index);
   return (
     <li
       className={[
@@ -113,14 +137,17 @@ function Ship({
       style={{ ...place, '--ctn-own': `var(--ctn-pc-${colour})` } as CSSProperties}
       aria-label={`${seat.name}${seat.me ? ' (you)' : ''}${seat.bot ? ', computer player' : ''}${seat.host ? ', host' : ''}${seat.away ? ', away' : ''}, builds in ${SEAT_NAMES[colour].toLowerCase()}`}
     >
-      <svg className="ctn-ship__hull" viewBox="-60 -90 120 130" aria-hidden="true">
-        <line x1="0" y1="10" x2="0" y2="-84" className="ctn-ship__mast" />
-        <path d="M0 -84l24 7-24 7z" className="ctn-ship__pennant" />
-        <path d="M-38 -72Q0 -79 38 -72L42 -4Q0 4 -42 -4Z" className="ctn-ship__sail" />
-        <path d="M-56 10H56L42 36H-44Z" className="ctn-ship__body" />
-        <path d="M-50 18H50" className="ctn-ship__plank" />
-      </svg>
+      <img
+        src={ship.src}
+        alt=""
+        draggable={false}
+        className={ship.turned ? 'ctn-ship__hull is-turned' : 'ctn-ship__hull'}
+      />
       <span className="ctn-ship__tok">
+        <svg className="ctn-ship__flag" viewBox="0 0 40 30" aria-hidden="true">
+          <path d="M4 30V1" className="ctn-ship__pole" />
+          <path d="M5 2H37L28 9.5 37 17H5Z" className="ctn-ship__pennant" />
+        </svg>
         <Token
           avatar={seat.avatar}
           size={size}
@@ -139,7 +166,7 @@ function Ship({
         className="ctn-ship__name"
         style={tv ? undefined : { viewTransitionName: seatTransition(seat.id).name }}
       >
-        {seat.me ? 'You' : seat.name}
+        {seat.me ? 'You' : seat.bot ? seat.name.replace(/^Bot /, '') : seat.name}
       </span>
       {onSeat && seat.action && (
         <button
@@ -170,6 +197,7 @@ function Harbour({
   const of = size === 'big' ? 6 : 4;
   return (
     <div className={tv ? 'ctn-harbourmap ctn-harbourmap--tv' : 'ctn-harbourmap'}>
+      <img src="/games/catan/compass.webp" alt="" draggable={false} className="ctn-compass" />
       <Chart size={size} />
       <ol className="ctn-ships">
         {Array.from({ length: of }, (_, i) => (

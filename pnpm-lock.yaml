@@ -47,6 +47,9 @@ importers:
       '@jackdaw/game-backgammon':
         specifier: workspace:*
         version: link:../../packages/games/backgammon
+      '@jackdaw/game-balance':
+        specifier: workspace:*
+        version: link:../../packages/games/balance
       '@jackdaw/game-battleship':
         specifier: workspace:*
         version: link:../../packages/games/battleship
@@ -125,6 +128,9 @@ importers:
       '@jackdaw/game-maze':
         specifier: workspace:*
         version: link:../../packages/games/maze
+      '@jackdaw/game-minigolf':
+        specifier: workspace:*
+        version: link:../../packages/games/minigolf
       '@jackdaw/game-monopoly':
         specifier: workspace:*
         version: link:../../packages/games/monopoly
@@ -308,6 +314,25 @@ importers:
         version: 19.3.0
 
   packages/games/backgammon:
+    dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
+  packages/games/balance:
     dependencies:
       '@jackdaw/engine':
         specifier: workspace:*
@@ -841,6 +866,25 @@ importers:
         version: 19.3.0
 
   packages/games/maze:
+    dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
+  packages/games/minigolf:
     dependencies:
       '@jackdaw/engine':
         specifier: workspace:*

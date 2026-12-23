@@ -50,6 +50,8 @@ import { pyramid } from '@jackdaw/game-pyramid';
 import { landlord } from '@jackdaw/game-landlord';
 import { blocks4 } from '@jackdaw/game-blocks4';
 import { mahjong } from '@jackdaw/game-mahjong';
+import { minigolf } from '@jackdaw/game-minigolf';
+import { balance } from '@jackdaw/game-balance';
 
 /**
  * The one place games are registered. The room runtime runs these modules, and the catalog
@@ -108,4 +110,6 @@ export const games: GameRegistry = {
   [landlord.meta.id]: landlord,
   [blocks4.meta.id]: blocks4,
   [mahjong.meta.id]: mahjong,
+  [minigolf.meta.id]: minigolf,
+  [balance.meta.id]: balance,
 };

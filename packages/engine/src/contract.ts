@@ -278,6 +278,12 @@ export interface GameModule<State, Action, View, TableView, Options> {
    */
   realTime?: boolean;
 
+  /**
+   * Set false in a puzzle race that isn't `realTime`: the lobby's "play for people who are away"
+   * (Lobby.playForAway) would solve the puzzle for them. Real-time games are always left alone.
+   */
+  playForAway?: false;
+
   /** Played in another app through a `GameLink` registered with the runtime (see GameLink). */
   linked?: boolean;
 }

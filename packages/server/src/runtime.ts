@@ -28,6 +28,7 @@ import {
   setBotLevel,
   setGame,
   setLocked,
+  setPlayForAway,
   setOptions,
   settleLinked,
   markTimerFailed,
@@ -641,7 +642,10 @@ export function createRoomRuntime(opts: RuntimeOptions) {
     let refusal: { code: string; message: string } | undefined;
     const started = withLobby(code, (loaded) => {
       refusal = undefined;
-      const c = ctx();
+      const seat = playerIdForToken(loaded, key);
+      const now = ctx();
+      // Whoever sent this is here, whatever the stored check-in says.
+      const c = { ...now, presence: seat ? { ...presence, [seat]: now.now } : presence };
       ending = undefined;
       previous = loaded;
       // A game timer that came due before this message fires first.
@@ -759,6 +763,8 @@ export function createRoomRuntime(opts: RuntimeOptions) {
         return setBotLevel(lobby, me, msg.level, c);
       case 'setLocked':
         return setLocked(lobby, me, msg.locked, c);
+      case 'setPlayForAway':
+        return setPlayForAway(lobby, me, msg.on, c);
       case 'answerKnock':
         return answerKnock(lobby, me, msg.id, msg.allow, c);
     }
@@ -798,7 +804,7 @@ export function createRoomRuntime(opts: RuntimeOptions) {
     }
 
     // Lazy host handover: only take the lock when the host really has been away.
-    const c = ctx();
+    const c = { ...ctx(), presence };
     if (reassignHostIfAway(lobby, presence, c) !== lobby) {
       lobby = (
         await withLobby(code, (l) => ({
@@ -828,7 +834,7 @@ export function createRoomRuntime(opts: RuntimeOptions) {
       lobby = (
         await withLobby(code, (l) => {
           loaded = l;
-          return { lobby: safeTimers(l, ctx()), result: null };
+          return { lobby: safeTimers(l, { ...ctx(), presence }), result: null };
         })
       ).lobby;
       await notifyWaiting(loaded, lobby);

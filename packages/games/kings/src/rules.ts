@@ -443,6 +443,8 @@ export const kings: GameModule<
     };
   },
 
+  // A race: nobody's puzzle is solved for them while they're away.
+  playForAway: false,
   nextTimer: (s) => (s.closesAt !== null && !s.over ? { id: 'close', at: s.closesAt } : null),
   onTimer: (s, id, _rng, now) =>
     id === 'close' && s.closesAt !== null && now >= s.closesAt && !s.over

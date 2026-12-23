@@ -303,3 +303,12 @@ describe('the score chart', () => {
     expect(points).toEqual({ a: [1, 1], b: [0, 1] });
   });
 });
+
+describe('everybody level', () => {
+  it('is a draw with no winners', () => {
+    const s: GoFishState = { ...setup(['a', 'b']), over: true, books: { a: ['A'], b: ['2'] } };
+    const res = gofish.getResult(s)!;
+    expect(res.winners).toEqual([]);
+    expect(res.standings!.every((x) => x.outcome === 'draw')).toBe(true);
+  });
+});

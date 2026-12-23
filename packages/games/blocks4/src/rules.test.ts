@@ -155,3 +155,13 @@ describe('Cornerstones rules', () => {
     expect(res.story).toBeDefined();
   });
 });
+
+describe('everybody level', () => {
+  it('is a draw with no winners', () => {
+    const s = setup(['a', 'b']);
+    const log = [{ seq: 1, by: 'a', seat: 0, pieceId: 'I1', size: 1, cells: [] }];
+    const res = blocks4.getResult({ ...s, over: true, log })!;
+    expect(res.winners).toEqual([]);
+    expect(res.standings!.every((x) => x.outcome === 'draw')).toBe(true);
+  });
+});

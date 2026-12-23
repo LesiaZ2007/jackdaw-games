@@ -1194,8 +1194,6 @@ export function endGame(lobby: Lobby, result: GameResult, ctx: Ctx): Lobby {
   requireStatus(lobby, 'in_game');
   const session = lobby.session!;
   const standings = standingsFor(session.playerIds, result);
-  // Everybody level is a draw, not a win they all share.
-  const winners = standings.every((s) => s.outcome === 'draw') ? [] : result.winners;
   const scores = { ...lobby.scores };
   for (const s of standings) {
     const line = scores[s.playerId] ?? { wins: 0, losses: 0, played: 0 };
@@ -1213,7 +1211,7 @@ export function endGame(lobby: Lobby, result: GameResult, ctx: Ctx): Lobby {
     startedAt: session.startedAt,
     endedAt: ctx.now,
     summary: result.summary,
-    winners,
+    winners: result.winners,
     players: session.playerIds,
     names,
     standings,
@@ -1224,7 +1222,7 @@ export function endGame(lobby: Lobby, result: GameResult, ctx: Ctx): Lobby {
       ...lobby,
       status: 'results',
       session: null,
-      results: { ...result, winners, gameId: session.gameId },
+      results: { ...result, gameId: session.gameId },
       history: [entry, ...lobby.history].slice(0, HISTORY_LIMIT),
       scores,
     },

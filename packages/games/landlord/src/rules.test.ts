@@ -322,3 +322,28 @@ describe('combinations that read two ways', () => {
     expect(classify([...four('3'), ...four('4')])?.kind).not.toBe('airplane-singles');
   });
 });
+
+describe('everybody level', () => {
+  it('is a draw with no winners', () => {
+    const scores = { a: 0, b: 0, c: 0 };
+    const s = {
+      ...setup(),
+      phase: 'over',
+      scores,
+      history: [
+        {
+          hand: 1,
+          landlord: 'a',
+          bombs: 0,
+          rocket: false,
+          spring: false,
+          deltas: scores,
+          scoresAfter: scores,
+        },
+      ],
+    } as unknown as LandlordState;
+    const res = landlord.getResult(s)!;
+    expect(res.winners).toEqual([]);
+    expect(res.standings!.every((x) => x.outcome === 'draw')).toBe(true);
+  });
+});

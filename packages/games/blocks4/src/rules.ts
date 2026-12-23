@@ -493,7 +493,8 @@ function buildResult(s: Blocks4State): GameResult | null {
   }));
 
   return {
-    winners,
+    // Everybody level is a draw, not a win they all share.
+    winners: winners.length === s.ids.length ? [] : winners,
     summary:
       winners.length > 1
         ? `Tied at ${signed(top)}`

@@ -266,7 +266,8 @@ function result(s: GoFishState): GameResult | null {
 
   const second = order[1] ? score(order[1]) : 0;
   return {
-    winners,
+    // Everybody level is a draw, not a win they all share.
+    winners: winners.length === s.ids.length ? [] : winners,
     summary:
       winners.length > 1
         ? `${top} books each, a tie`

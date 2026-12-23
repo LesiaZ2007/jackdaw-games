@@ -54,6 +54,7 @@ import { minigolf } from '@jackdaw/game-minigolf';
 import { balance } from '@jackdaw/game-balance';
 import { spoons } from '@jackdaw/game-spoons';
 import { war } from '@jackdaw/game-war';
+import { roulette } from '@jackdaw/game-roulette';
 
 /**
  * The one place games are registered. The room runtime runs these modules, and the catalog
@@ -116,4 +117,5 @@ export const games: GameRegistry = {
   [balance.meta.id]: balance,
   [spoons.meta.id]: spoons,
   [war.meta.id]: war,
+  [roulette.meta.id]: roulette,
 };

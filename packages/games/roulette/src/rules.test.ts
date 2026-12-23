@@ -128,6 +128,13 @@ describe('Roulette rules', () => {
 
     let guard = 0;
     while (s.phase !== 'over' && guard++ < 200) {
+      if (s.phase === 'result') {
+        // Every result, the last one too, stays up until its timer clears it.
+        const timer = roulette.nextTimer!(s)!;
+        expect(roulette.onTimer!(s, timer.id, rng, timer.at - 1)).toBe(s);
+        s = roulette.onTimer!(s, timer.id, rng, timer.at);
+        continue;
+      }
       const wait = roulette.waitingOn!(s);
       expect(wait.length).toBeGreaterThan(0);
       const pid = wait[0]!;
@@ -145,6 +152,7 @@ describe('Roulette rules', () => {
     }
 
     expect(s.phase).toBe('over');
+    expect(s.settledCount).toBe(5);
     const res = roulette.getResult(s);
     expect(res).not.toBeNull();
     expect(res!.winners.length).toBeGreaterThanOrEqual(1);

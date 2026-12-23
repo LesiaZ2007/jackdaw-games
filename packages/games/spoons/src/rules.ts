@@ -149,6 +149,9 @@ export function alivePlayers(s: Pick<SpoonsState, 'ids' | 'letters' | 'maxLetter
   return s.ids.filter((id) => (s.letters[id] ?? 0) < s.maxLetters);
 }
 
+/** Ranks in play beyond one per player still in. */
+export const SPARE_RANKS = 1;
+
 function dealRound(
   ids: string[],
   letters: Record<string, number>,
@@ -173,7 +176,18 @@ function dealRound(
   | 'grabs'
 > {
   const alive = ids.filter((id) => (letters[id] ?? 0) < maxLetters);
-  const shuffled = shuffle(rng, deck(52));
+  // Only as many ranks as there are players, plus a few spare: with the whole deck in play, four
+  // of a kind can take hundreds of passes to turn up.
+  const spades = deck(52).filter((c) => c[1] === 's');
+  const inPlay = new Set(
+    shuffle(rng, spades)
+      .slice(0, alive.length + SPARE_RANKS)
+      .map((c) => c[0]),
+  );
+  const shuffled = shuffle(
+    rng,
+    deck(52).filter((c) => inPlay.has(c[0])),
+  );
   const hands: Record<string, Code[]> = {};
   let cursor = 0;
   for (const id of ids) {
@@ -197,6 +211,13 @@ function dealRound(
     grabStarter: null,
     grabStartedAt: null,
     grabs: [],
+  };
+}
+
+function dealNext(s: SpoonsState, rng: Rng, now: number): SpoonsState {
+  return {
+    ...s,
+    ...dealRound(s.ids, s.letters, s.maxLetters, s.round + 1, s.beatSec, rng, now),
   };
 }
 
@@ -283,7 +304,10 @@ function advanceBeat(s: SpoonsState, rng: Rng, now: number): SpoonsState {
   };
 }
 
-function settleGrab(s: SpoonsState): SpoonsState {
+/** How long a round's result stays up before the next round is dealt by itself. */
+export const RESULT_MS = 9000;
+
+function settleGrab(s: SpoonsState, now: number): SpoonsState {
   const alive = alivePlayers(s);
   const sorted = [...s.grabs].sort(
     (a, b) =>
@@ -360,7 +384,7 @@ function settleGrab(s: SpoonsState): SpoonsState {
     letters: nextLetters,
     spoonsGrabbed: nextSpoons,
     fastestGrab: nextFastest,
-    deadline: null,
+    deadline: remaining.length <= 1 ? null : now + RESULT_MS,
     eventCount: s.eventCount + 1,
     lastOutcome: outcome,
     recap: [...s.recap, recapEvent],
@@ -500,11 +524,7 @@ export const spoons: GameModule<
     if (action.type === 'next') {
       if (s.phase !== 'roundEnd') throw new GameError('BAD_PHASE', 'Not between rounds.');
       if (action.round !== s.round) throw new GameError('STALE', 'That round already moved on.');
-      const dealt = dealRound(s.ids, s.letters, s.maxLetters, s.round + 1, s.beatSec, rng, now);
-      return {
-        ...s,
-        ...dealt,
-      };
+      return dealNext(s, rng, now);
     }
 
     if (!alive.includes(playerId)) {
@@ -637,7 +657,7 @@ export const spoons: GameModule<
         ];
         const updated: SpoonsState = { ...s, grabs: nextGrabs };
         if (alive.every((id) => nextGrabs.some((g) => g.playerId === id))) {
-          return settleGrab(updated);
+          return settleGrab(updated, now);
         }
         return updated;
       }
@@ -652,6 +672,7 @@ export const spoons: GameModule<
     if (s.deadline === null) return null;
     if (s.phase === 'beat') return { id: `beat:${s.round}:${s.beat}`, at: s.deadline };
     if (s.phase === 'grab') return { id: `grab:${s.round}:${s.beat}`, at: s.deadline };
+    if (s.phase === 'roundEnd') return { id: `next:${s.round}`, at: s.deadline };
     return null;
   },
 
@@ -661,8 +682,9 @@ export const spoons: GameModule<
       return advanceBeat(s, rng, now);
     }
     if (s.phase === 'grab' && timerId === `grab:${s.round}:${s.beat}`) {
-      return settleGrab(s);
+      return settleGrab(s, now);
     }
+    if (s.phase === 'roundEnd' && timerId === `next:${s.round}`) return dealNext(s, rng, now);
     return s;
   },
 
@@ -674,7 +696,6 @@ export const spoons: GameModule<
       const grabbed = new Set(s.grabs.map((g) => g.playerId));
       return alive.filter((id) => !grabbed.has(id));
     }
-    if (s.phase === 'roundEnd') return alive.length > 0 ? [alive[0]!] : [];
     return [];
   },
 
@@ -698,6 +719,6 @@ export const spoons: GameModule<
   getResult: (s) => (s.phase === 'over' ? buildResult(s) : null),
   partialResult: buildResult,
 
-  botDelayMs: 650,
+  botDelayMs: 400,
   bot: ({ view, playerId, level, rng, now }) => chooseAction(view, playerId, level, rng, now),
 };

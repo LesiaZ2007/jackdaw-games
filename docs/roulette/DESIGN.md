@@ -22,4 +22,6 @@ A European single-zero Roulette table game for one to ten players, using play ch
 An illuminated-manuscript Wheel of Fortune set on a dusky blue-green vellum ground (never beige or cream).
 
 - **Wheel.** Dame Fortune turns the eight-spoke wheel from the central medallion. Four small crowned figures ride the cardinal rim positions (reigning, falling, fallen, rising); the active player's figure highlights according to their relative chip standing.
-- **Painted slots.** `ART_SLOTS` in `src/ui/artwork.tsx` lists `/games/roulette/<slot>.webp` (and `-dark.webp`). It starts empty so SVG renders cleanly with zero missing-image requests until final art ships.
+- **Painted pieces** live in `/games/roulette/`: the vellum ground (light and dark), the carved spokes, Dame Fortune's medallion and the four riders. The numbers and pockets stay drawn, so they are always sharp.
+- **The wheel first.** Nothing gives the number away before the wheel on that screen stops: the banner, chips, chat line and moment all wait for it. Every result, the last spin too, stays up for 9 seconds or until someone taps on.
+- **On a phone** the top of the wheel fills the width while betting, and the whole wheel shows for the spin.

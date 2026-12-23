@@ -139,6 +139,13 @@ describe('Spoons rules', () => {
     let now = 1000;
     while (s.phase !== 'over' && guard++ < 4000) {
       now += 700;
+      if (s.phase === 'roundEnd') {
+        const timer = spoons.nextTimer!(s)!;
+        expect(spoons.onTimer!(s, timer.id, rng, timer.at - 1)).toBe(s);
+        now = timer.at;
+        s = spoons.onTimer!(s, timer.id, rng, now);
+        continue;
+      }
       const wait = spoons.waitingOn!(s);
       expect(wait.length).toBeGreaterThan(0);
       const pid = wait[0]!;

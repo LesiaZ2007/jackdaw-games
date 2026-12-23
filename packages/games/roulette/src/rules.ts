@@ -283,7 +283,10 @@ function toPlayerView(s: RouletteState, playerId: string): RoulettePlayerView {
   };
 }
 
-function resolveSpin(s: RouletteState, rng: Rng): RouletteState {
+/** How long a result stays up before the next spin opens by itself. */
+export const RESULT_MS = 9000;
+
+function resolveSpin(s: RouletteState, rng: Rng, now: number): RouletteState {
   // Winning pocket is generated strictly here, after betting closes.
   const pocket = WHEEL_ORDER[rng.int(WHEEL_ORDER.length)]!;
   const color = pocketColor(pocket);
@@ -363,12 +366,10 @@ function resolveSpin(s: RouletteState, rng: Rng): RouletteState {
     entries,
   };
 
-  const anyoneLeft = s.ids.some((id) => !nextOut[id] && (nextChips[id] ?? 0) > 0);
-  const done = s.spin >= s.totalSpins || !anyoneLeft;
-
   return {
     ...s,
-    phase: done ? 'over' : 'result',
+    // Even the last spin is shown before the game ends.
+    phase: 'result',
     chips: nextChips,
     loaned: nextLoaned,
     out: nextOut,
@@ -376,7 +377,7 @@ function resolveSpin(s: RouletteState, rng: Rng): RouletteState {
     wheelHistory: [...s.wheelHistory, pocket],
     lastOutcome: outcome,
     settledCount: s.settledCount + 1,
-    deadline: null,
+    deadline: now + RESULT_MS,
     chipHistory: nextHistory,
     bestGain: nextBestGain,
     recap: [...s.recap, recapEvent],
@@ -384,6 +385,9 @@ function resolveSpin(s: RouletteState, rng: Rng): RouletteState {
 }
 
 function startNextSpin(s: RouletteState, now: number): RouletteState {
+  if (s.spin >= s.totalSpins || activePlayers(s).length === 0) {
+    return { ...s, phase: 'over', deadline: null };
+  }
   return {
     ...s,
     spin: s.spin + 1,
@@ -546,7 +550,7 @@ export const roulette: GameModule<
       const updated: RouletteState = { ...s, currentBets: nextBets };
       const active = activePlayers(updated);
       if (active.every((id) => id in nextBets)) {
-        return resolveSpin(updated, rng);
+        return resolveSpin(updated, rng, now);
       }
       return updated;
     }
@@ -561,34 +565,30 @@ export const roulette: GameModule<
   },
 
   nextTimer(s): GameTimer | null {
-    if (s.betTimeSec <= 0 || s.phase !== 'bet' || s.deadline === null) return null;
-    return { id: `bet:${s.spin}`, at: s.deadline };
+    if (s.phase === 'over' || s.deadline === null) return null;
+    return { id: `${s.phase}:${s.spin}`, at: s.deadline };
   },
 
   onTimer(s, timerId, rng, now) {
-    if (s.betTimeSec <= 0 || s.phase !== 'bet' || s.deadline === null || now < s.deadline) return s;
-    if (timerId !== `bet:${s.spin}`) return s;
+    if (s.phase === 'over' || s.deadline === null || now < s.deadline) return s;
+    if (timerId !== `${s.phase}:${s.spin}`) return s;
+    if (s.phase === 'result') return startNextSpin(s, now);
     // Unsubmitted players pass automatically when time expires.
     const nextBets = { ...s.currentBets };
     for (const id of activePlayers(s)) {
       if (!(id in nextBets)) nextBets[id] = [];
     }
-    return resolveSpin({ ...s, currentBets: nextBets }, rng);
+    return resolveSpin({ ...s, currentBets: nextBets }, rng, now);
   },
 
   waitingOn(s) {
-    if (s.phase === 'over') return [];
-    if (s.phase === 'bet') return activePlayers(s).filter((id) => !(id in s.currentBets));
-    if (s.phase === 'result') {
-      const lead = activePlayers(s)[0] ?? s.ids[0];
-      return lead ? [lead] : [];
-    }
-    return [];
+    return s.phase === 'bet' ? activePlayers(s).filter((id) => !(id in s.currentBets)) : [];
   },
 
   announce(prev, next) {
-    if (!prev || next.settledCount <= prev.settledCount || !next.lastOutcome) return [];
-    const { pocket, color } = next.lastOutcome;
+    // Said once the result is put away, so the chat never beats the wheel.
+    if (prev?.phase !== 'result' || next.phase === 'result' || !prev.lastOutcome) return [];
+    const { pocket, color } = prev.lastOutcome;
     const tag = color === 'green' ? 'green zero' : color;
     return [`The wheel stopped on ${pocket} (${tag}).`];
   },

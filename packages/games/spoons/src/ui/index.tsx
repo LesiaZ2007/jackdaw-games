@@ -1,6 +1,7 @@
 'use client';
 
 import type { GameUi } from '@jackdaw/ui';
+import type { SpoonsTableView } from '../rules';
 import { helper } from './helper';
 import { PlayerScreen, Reveal, TvReveal, TvScreen, WatchScreen } from './screens';
 
@@ -37,7 +38,11 @@ export const spoonsUi: GameUi = {
   helper,
   fit: true,
   edge: true,
-  livePollMs: 650,
+  // Each phone times its own grab, so a second's delay costs nobody anything.
+  livePoll: (table) => {
+    const { phase } = table as SpoonsTableView;
+    return phase === 'beat' || phase === 'grab' ? 1000 : null;
+  },
   PlayerScreen,
   TvScreen,
   WatchScreen,

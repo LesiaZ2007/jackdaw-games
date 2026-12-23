@@ -1,7 +1,14 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { Token, useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import {
+  Token,
+  useMoment,
+  useTheme,
+  VerdictMoment,
+  type GameUi,
+  type ScreenPlayer,
+} from '@jackdaw/ui';
 import {
   mergeBets,
   pocketColor,
@@ -51,8 +58,9 @@ function SpinMoment({
   me?: string;
   tv?: boolean;
 }) {
-  const [fresh, dismiss] = useMoment(v.settledCount);
-  if (!fresh || !v.lastOutcome) return null;
+  const shown = useLanded(v.settledCount);
+  const [fresh, dismiss] = useMoment(shown);
+  if (!fresh || !v.lastOutcome || shown !== v.settledCount) return null;
   const lo = v.lastOutcome;
   const colorLabel = lo.color === 'green' ? 'Zero' : lo.color === 'red' ? 'Red' : 'Black';
   const myEntry = me ? lo.entries.find((e) => e.playerId === me) : undefined;
@@ -64,7 +72,7 @@ function SpinMoment({
         : myEntry.net < 0
           ? 'loss'
           : 'draw';
-  const title = `${lo.pocket} ${colorLabel}`;
+  const title = lo.pocket === 0 ? 'Zero' : `${lo.pocket} ${colorLabel}`;
   const detail = myEntry
     ? myEntry.loaned
       ? 'Out of play chips. House loan of 10 granted.'
@@ -93,6 +101,30 @@ function SpinMoment({
     />
   );
 }
+
+const SPIN_MS = 2500;
+
+/** Follows the settled spin, but only once the wheel on this screen has come to rest. */
+function useLanded(settled: number): number {
+  const [shown, setShown] = useState(settled);
+  useEffect(() => {
+    if (shown === settled) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const id = window.setTimeout(() => setShown(settled), still ? 0 : SPIN_MS);
+    return () => window.clearTimeout(id);
+  }, [settled, shown]);
+  return shown;
+}
+
+/** A player's chips, held at their old count until the wheel stops. */
+function chipsShown(v: RouletteTableView, id: string, landed: boolean): number {
+  const now = v.chips[id] ?? 0;
+  const e = landed ? undefined : v.lastOutcome?.entries.find((x) => x.playerId === id);
+  return e ? now - (e.loaned ? 10 : 0) - e.net : now;
+}
+
+const groundArt = (dark: boolean) =>
+  ({ '--rlt-ground': `url(/games/roulette/ground${dark ? '-dark' : ''}.webp)` }) as CSSProperties;
 
 function HistoryStrip({ history }: { history: number[] }) {
   const recent = history.slice(-10).reverse();
@@ -148,6 +180,40 @@ function BettingBoard({
 
   return (
     <div className="rlt-board" aria-label="Betting board">
+      <div className={`rlt-grid-outside${tab === 'outside' ? ' is-active' : ''}`}>
+        <div className="rlt-row-4">
+          {spotCell('red', 'Red', 'is-red')}
+          {spotCell('black', 'Black', 'is-black')}
+          {spotCell('odd', 'Odd')}
+          {spotCell('even', 'Even')}
+        </div>
+        <div className="rlt-row-2">
+          {spotCell('low', '1 to 18')}
+          {spotCell('high', '19 to 36')}
+        </div>
+        <div className="rlt-row-3">
+          {spotCell('d1', '1st 12')}
+          {spotCell('d2', '2nd 12')}
+          {spotCell('d3', '3rd 12')}
+        </div>
+        <div className="rlt-row-3">
+          {spotCell('c1', 'Col 1')}
+          {spotCell('c2', 'Col 2')}
+          {spotCell('c3', 'Col 3')}
+        </div>
+      </div>
+
+      <div className={`rlt-grid-numbers${tab === 'numbers' ? ' is-active' : ''}`}>
+        <div className="rlt-nums">
+          {Array.from({ length: 36 }, (_, i) => {
+            const n = i + 1;
+            const c = pocketColor(n);
+            return spotCell(`n${n}` as BetSpot, `${n}`, c === 'red' ? 'is-red' : 'is-black');
+          })}
+          {spotCell('n0', '0', 'is-zero')}
+        </div>
+      </div>
+
       <div className="rlt-board-top">
         <div className="rlt-chips" role="group" aria-label="Play chip size">
           {CHIP_VALUES.map((val) => (
@@ -184,42 +250,6 @@ function BettingBoard({
           </button>
         </div>
       </div>
-
-      <div className={`rlt-grid-outside${tab === 'outside' ? ' is-active' : ''}`}>
-        <div className="rlt-row-2">
-          {spotCell('red', 'Red', 'is-red')}
-          {spotCell('black', 'Black', 'is-black')}
-        </div>
-        <div className="rlt-row-2">
-          {spotCell('odd', 'Odd')}
-          {spotCell('even', 'Even')}
-        </div>
-        <div className="rlt-row-2">
-          {spotCell('low', '1 to 18')}
-          {spotCell('high', '19 to 36')}
-        </div>
-        <div className="rlt-row-3">
-          {spotCell('d1', '1st 12')}
-          {spotCell('d2', '2nd 12')}
-          {spotCell('d3', '3rd 12')}
-        </div>
-        <div className="rlt-row-3">
-          {spotCell('c1', 'Col 1')}
-          {spotCell('c2', 'Col 2')}
-          {spotCell('c3', 'Col 3')}
-        </div>
-      </div>
-
-      <div className={`rlt-grid-numbers${tab === 'numbers' ? ' is-active' : ''}`}>
-        {spotCell('n0', '0', 'is-zero')}
-        <div className="rlt-nums-6x6">
-          {Array.from({ length: 36 }, (_, i) => {
-            const n = i + 1;
-            const c = pocketColor(n);
-            return spotCell(`n${n}` as BetSpot, `${n}`, c === 'red' ? 'is-red' : 'is-black');
-          })}
-        </div>
-      </div>
     </div>
   );
 }
@@ -232,6 +262,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   ...props
 }) => {
   const v = view as RoulettePlayerView;
+  const landed = useLanded(v.settledCount) === v.settledCount;
+  const ground = groundArt(useTheme() === 'dark');
   const players = props.players as ScreenPlayer[];
   const countdown = useCountdown(v.deadline, clockNow);
 
@@ -297,8 +329,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   };
 
   const activeIds = v.ids.filter((id) => !v.out[id] && (v.chips[id] ?? 0) > 0);
-  const leadId = activeIds[0] ?? v.ids[0];
-  const canNext = v.phase === 'result' && leadId === me;
+  const lastSpin = v.spin >= v.totalSpins || activeIds.length === 0;
 
   const ranked = [...v.ids].sort((a, b) => (v.chips[b] ?? 0) - (v.chips[a] ?? 0));
   const myStanding = standingFrac(v.ids, v.chips, me);
@@ -306,18 +337,20 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const statusText =
     v.phase === 'over'
       ? 'Final spin complete.'
-      : v.phase === 'result' && v.lastOutcome
-        ? `Landed on ${v.lastOutcome.pocket} (${v.lastOutcome.color === 'green' ? 'zero' : v.lastOutcome.color}).`
-        : isOut
-          ? 'Out of play chips. Watching.'
-          : locked
-            ? `Bets placed. Waiting for ${activeIds.filter((id) => !v.submittedIds.includes(id)).length} more.`
-            : draftTotal > 0
-              ? `Staked ${draftTotal} of ${myChips} play chips.`
-              : 'Tap spots to bet play chips, or pass.';
+      : v.phase === 'result' && !landed
+        ? 'The wheel is turning.'
+        : v.phase === 'result' && v.lastOutcome
+          ? `Landed on ${v.lastOutcome.pocket} (${v.lastOutcome.color === 'green' ? 'zero' : v.lastOutcome.color}).`
+          : isOut
+            ? 'Out of play chips. Watching.'
+            : locked
+              ? `Bets placed. Waiting for ${activeIds.filter((id) => !v.submittedIds.includes(id)).length} more.`
+              : draftTotal > 0
+                ? `Staked ${draftTotal} of ${myChips} play chips.`
+                : 'Tap spots to bet play chips, or pass.';
 
   return (
-    <div className={`rlt rlt--play${v.phase === 'result' ? ' is-result' : ''}`}>
+    <div className={`rlt rlt--play${v.phase === 'result' ? ' is-result' : ''}`} style={ground}>
       <header className="rlt-head">
         <div className="rlt-head__left">
           <strong>
@@ -326,8 +359,10 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           <span className="rlt-head__tag">Play chips only</span>
         </div>
         <div className="rlt-head__right">
-          <span className="rlt-purse">{myChips} chips</span>
-          {countdown !== null && <span className="rlt-timer">{countdown}s</span>}
+          <span className="rlt-purse">{chipsShown(v, me, landed)} chips</span>
+          {v.phase === 'bet' && countdown !== null && (
+            <span className="rlt-timer">{countdown}s</span>
+          )}
         </div>
       </header>
 
@@ -336,10 +371,10 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           pocket={v.lastOutcome?.pocket ?? null}
           settledCount={v.settledCount}
           spinning={v.phase === 'result'}
+          landed={landed}
           myStanding={myStanding}
-          caption={v.lastOutcome ? `${v.lastOutcome.pocket}` : `Spin ${v.spin}`}
         />
-        <HistoryStrip history={v.wheelHistory} />
+        <HistoryStrip history={landed ? v.wheelHistory : v.wheelHistory.slice(0, -1)} />
       </section>
 
       <aside className="rlt-panel" aria-label="Betting and standings">
@@ -405,7 +440,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           </div>
         )}
 
-        {v.phase === 'result' && v.lastOutcome && (
+        {v.phase === 'result' && landed && v.lastOutcome && (
           <div className="rlt-result">
             <div className={`rlt-outcome-banner is-${v.lastOutcome.color}`}>
               <strong>{v.lastOutcome.pocket}</strong>
@@ -413,18 +448,18 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                 {v.lastOutcome.color === 'green'
                   ? 'Green zero'
                   : v.lastOutcome.color === 'red'
-                    ? 'Madder red'
-                    : 'Slate black'}
+                    ? 'Red'
+                    : 'Black'}
               </span>
             </div>
-            {canNext && (
+            {v.ids.includes(me) && (
               <button
                 type="button"
                 className="rlt-btn is-main rlt-next"
                 disabled={busy}
                 onClick={() => void send({ type: 'next', spin: v.spin })}
               >
-                Next spin
+                {lastSpin ? 'See the final chips' : 'Next spin'}
               </button>
             )}
           </div>
@@ -435,7 +470,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             const p = players.find((x) => x.id === id);
             const ready = v.phase === 'bet' && v.submittedIds.includes(id);
             const res =
-              v.phase === 'result'
+              v.phase === 'result' && landed
                 ? v.lastOutcome?.entries.find((e) => e.playerId === id)
                 : undefined;
             return (
@@ -456,7 +491,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                     {res.net > 0 ? `+${res.net}` : res.net}
                   </span>
                 )}
-                <strong className="rlt-player__chips">{v.chips[id] ?? 0}</strong>
+                <strong className="rlt-player__chips">{chipsShown(v, id, landed)}</strong>
               </li>
             );
           })}
@@ -470,18 +505,20 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
 export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...props }) => {
   const v = tableView as RouletteTableView;
+  const landed = useLanded(v.settledCount) === v.settledCount;
+  const ground = groundArt(useTheme() === 'dark');
   const players = props.players as ScreenPlayer[];
   const countdown = useCountdown(v.deadline, clockNow);
   const ranked = [...v.ids].sort((a, b) => (v.chips[b] ?? 0) - (v.chips[a] ?? 0));
 
   return (
-    <div className="rlt rlt-tv">
+    <div className="rlt rlt-tv" style={ground}>
       <div className="rlt-tv__stage">
         <FortuneWheel
           pocket={v.lastOutcome?.pocket ?? null}
           settledCount={v.settledCount}
           spinning={v.phase === 'result'}
-          caption={v.lastOutcome ? `${v.lastOutcome.pocket}` : `Spin ${v.spin}`}
+          landed={landed}
         />
       </div>
       <aside className="rlt-tv__side">
@@ -489,8 +526,10 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...prop
         <p className="rlt-tv__meta">
           Spin {Math.min(v.spin, v.totalSpins)} of {v.totalSpins} · Play chips only
         </p>
-        {countdown !== null && <div className="rlt-tv__timer">{countdown}s left</div>}
-        <HistoryStrip history={v.wheelHistory} />
+        {v.phase === 'bet' && countdown !== null && (
+          <div className="rlt-tv__timer">{countdown}s left</div>
+        )}
+        <HistoryStrip history={landed ? v.wheelHistory : v.wheelHistory.slice(0, -1)} />
         <ul className="rlt-tv__scores">
           {ranked.map((id) => {
             const p = players.find((x) => x.id === id);
@@ -506,7 +545,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...prop
                 ) : ready ? (
                   <span className="rlt-tv__tag">Ready</span>
                 ) : null}
-                <strong className="rlt-tv__chips">{v.chips[id] ?? 0}</strong>
+                <strong className="rlt-tv__chips">{chipsShown(v, id, landed)}</strong>
               </li>
             );
           })}
@@ -519,10 +558,12 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...prop
 
 export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, players }) => {
   const v = tableView as RouletteTableView;
+  const landed = useLanded(v.settledCount) === v.settledCount;
+  const ground = groundArt(useTheme() === 'dark');
   const ps = players as ScreenPlayer[];
   const ranked = [...v.ids].sort((a, b) => (v.chips[b] ?? 0) - (v.chips[a] ?? 0));
   return (
-    <div className="rlt rlt-watch">
+    <div className="rlt rlt-watch" style={ground}>
       <header className="rlt-head">
         <div className="rlt-head__left">
           <strong>
@@ -536,9 +577,9 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, pla
           pocket={v.lastOutcome?.pocket ?? null}
           settledCount={v.settledCount}
           spinning={v.phase === 'result'}
-          caption={v.lastOutcome ? `${v.lastOutcome.pocket}` : `Spin ${v.spin}`}
+          landed={landed}
         />
-        <HistoryStrip history={v.wheelHistory} />
+        <HistoryStrip history={landed ? v.wheelHistory : v.wheelHistory.slice(0, -1)} />
       </div>
       <ul className="rlt-watch__list">
         {ranked.map((id) => {
@@ -548,7 +589,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, pla
               {p && <Token avatar={p.avatar} size={22} />}
               <span className="rlt-player__name">{nameOf(ps, id)}</span>
               {v.loaned[id] && <span className="rlt-badge is-loan">Loan</span>}
-              <strong className="rlt-player__chips">{v.chips[id] ?? 0}</strong>
+              <strong className="rlt-player__chips">{chipsShown(v, id, landed)}</strong>
             </li>
           );
         })}

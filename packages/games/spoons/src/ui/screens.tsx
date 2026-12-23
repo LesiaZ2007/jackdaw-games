@@ -46,7 +46,7 @@ function CardFace({ code }: { code: Code }) {
   return (
     <span className={`spn-card-face${red ? ' is-red' : ''}`}>
       <strong>{face(code)}</strong>
-      <span>{marks[s]}</span>
+      <span className="spn-card-face__suit">{marks[s]}</span>
     </span>
   );
 }
@@ -155,17 +155,15 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     });
   };
 
-  const grabbedBy: Record<number, { name: string; isMe: boolean; seatFrac: number }> = {};
+  const grabbedBy: Record<number, { name: string; isMe: boolean }> = {};
   for (const g of v.grabs) {
-    const idx = v.ids.indexOf(g.playerId);
     grabbedBy[g.spoonIndex] = {
       name: nameOf(players, g.playerId, me),
       isMe: g.playerId === me,
-      seatFrac: idx >= 0 ? idx / Math.max(1, v.ids.length) : 0,
     };
   }
 
-  const canNext = v.phase === 'roundEnd' && v.aliveIds[0] === me;
+  const canNext = v.phase === 'roundEnd' && v.ids.includes(me);
   const waitingCount = v.aliveIds.filter((id) => !v.passedIds.includes(id)).length;
 
   const statusText =
@@ -178,12 +176,12 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           : v.phase === 'grab'
             ? iGrabbed
               ? 'You grabbed a spoon. Waiting for others.'
-              : 'Tap a carved spoon right now!'
+              : 'Grab a spoon, quick!'
             : v.canStartGrab
               ? 'Four of a kind! Tap a spoon to grab.'
               : v.myPass
                 ? `Passing ${v.myPass[0] === 'T' ? '10' : v.myPass[0]}. Waiting for ${waitingCount} more.`
-                : 'Tap one card to pass left.';
+                : 'Tap a card to pass it left.';
 
   return (
     <div className={`spn spn--play${v.phase === 'grab' ? ' is-grab' : ''}`}>
@@ -194,7 +192,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         </div>
         <div className="spn-head__right">
           <LetterPips count={v.letters[me] ?? 0} max={v.maxLetters} />
-          {countdown !== null && <span className="spn-timer">{countdown}s</span>}
+          {v.phase !== 'roundEnd' && countdown !== null && (
+            <span className="spn-timer">{countdown}s</span>
+          )}
         </div>
       </header>
 
@@ -266,7 +266,10 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             const out = !v.aliveIds.includes(id);
             const passed = v.phase === 'beat' && v.passedIds.includes(id);
             return (
-              <li key={id} className={`spn-player${out ? ' is-out' : ''}`}>
+              <li
+                key={id}
+                className={`spn-player${out ? ' is-out' : ''}${passed ? ' is-ready' : ''}`}
+              >
                 {p && <Token avatar={p.avatar} size={22} away={p.online === false} />}
                 <span className="spn-player__name">{nameOf(players, id, me)}</span>
                 {passed && <span className="spn-tag">Ready</span>}
@@ -287,13 +290,11 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...prop
   const players = props.players as ScreenPlayer[];
   const countdown = useCountdown(v.deadline, clockNow);
 
-  const grabbedBy: Record<number, { name: string; isMe: boolean; seatFrac: number }> = {};
+  const grabbedBy: Record<number, { name: string; isMe: boolean }> = {};
   for (const g of v.grabs) {
-    const idx = v.ids.indexOf(g.playerId);
     grabbedBy[g.spoonIndex] = {
       name: nameOf(players, g.playerId),
       isMe: false,
-      seatFrac: idx >= 0 ? idx / Math.max(1, v.ids.length) : 0,
     };
   }
 
@@ -304,7 +305,6 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...prop
           spoonsCount={v.spoonsCount}
           grabbedBy={grabbedBy}
           grabLive={v.phase === 'grab'}
-          canGrab={false}
         />
       </div>
       <aside className="spn-tv__side">
@@ -312,7 +312,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...prop
         <p className="spn-tv__meta">
           Round {v.round} · Beat {v.beat} · {v.spoonsCount} spoons
         </p>
-        {countdown !== null && (
+        {v.phase !== 'roundEnd' && countdown !== null && (
           <div className="spn-tv__timer">
             {v.phase === 'grab' ? `Grab! ${countdown}s` : `Beat ${countdown}s`}
           </div>
@@ -341,12 +341,11 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...prop
 export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, players }) => {
   const v = tableView as SpoonsTableView;
   const ps = players as ScreenPlayer[];
-  const grabbedBy: Record<number, { name: string; isMe: boolean; seatFrac: number }> = {};
+  const grabbedBy: Record<number, { name: string; isMe: boolean }> = {};
   for (const g of v.grabs) {
     grabbedBy[g.spoonIndex] = {
       name: nameOf(ps, g.playerId),
       isMe: false,
-      seatFrac: 0,
     };
   }
   return (
@@ -362,7 +361,6 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, pla
           spoonsCount={v.spoonsCount}
           grabbedBy={grabbedBy}
           grabLive={v.phase === 'grab'}
-          canGrab={false}
         />
       </div>
       <ul className="spn-watch__list">

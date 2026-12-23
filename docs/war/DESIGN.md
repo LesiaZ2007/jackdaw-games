@@ -16,4 +16,4 @@ A classic simultaneous card battle for two to four players, framed on a six-pane
 An Edo-period six-panel folding battle screen in ink and mineral pigments (grey-green mist bands, distant mountain ink washes, pine silhouettes, indigo, madder rust, celadon sage, slate plum). No gold or yellow anywhere.
 
 - **Moving front line.** Each army occupies a horizontal span of the six panels proportional to its share of the 52 cards, populated with ashigaru banner ranks and distinct _mon_ crests. Wars raise taller banners and display taiko drums at the front line.
-- **Painted slots.** `ART_SLOTS` in `src/ui/artwork.tsx` starts empty so SVG renders cleanly with zero missing-image requests until final art ships.
+- **Painted pieces** live in `/games/war/`: the landscape (light and dark), a marching rank for each of the four armies, and the war drum. Each army's ground is measured in percent of the screen, so the front line is true at any size.

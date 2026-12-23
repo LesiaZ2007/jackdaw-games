@@ -94,7 +94,7 @@
   height: 100%;
   width: 100%;
   display: grid;
-  grid-template-rows: auto minmax(0, 1.25fr) minmax(0, 0.85fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   overflow: hidden;
 }
 
@@ -148,22 +148,112 @@
   background: var(--wrr-paper);
 }
 
-.wrr-byobu-wrap {
+.wrr-byobu {
   position: relative;
   flex: 1;
   min-height: 0;
   width: 100%;
+  background: var(--wrr-paper) center 70% / cover;
+  border-block: 6px solid var(--wrr-frame);
   overflow: hidden;
 }
 
-.wrr-byobu-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+.wrr-seg {
+  position: absolute;
+  top: 40%;
+  bottom: 0;
+  overflow: hidden;
+  border-left: 2px solid var(--wrr-ink);
+  transition:
+    left 600ms ease,
+    width 600ms ease;
 }
 
-.wrr-seg {
-  transition: transform 350ms ease;
+.wrr-seg:first-child {
+  border-left: 0;
+}
+
+.wrr-seg.is-gone {
+  border: 0;
+}
+
+/* The army's color, washed thinly over the ground it holds. */
+.wrr-seg::before {
+  content: '';
+  position: absolute;
+  inset: 22% 0 0;
+  background: var(--army);
+  opacity: 0.3;
+}
+
+.wrr-ranks {
+  position: absolute;
+  inset: auto 0 24px;
+  height: 58%;
+  background: var(--ranks) left bottom / auto 100% repeat-x;
+  filter: saturate(0.72);
+}
+
+.wrr-ranks.is-back {
+  bottom: calc(24px + 24%);
+  height: 44%;
+  background-position-x: -46px;
+}
+
+.wrr-seg.faces-left .wrr-ranks {
+  transform: scaleX(-1);
+}
+
+.is-war .wrr-ranks {
+  animation: wrr-charge 420ms ease-in-out 4 alternate;
+}
+
+@keyframes wrr-charge {
+  to {
+    background-position-x: 9px;
+  }
+}
+
+.wrr-seg__base {
+  position: absolute;
+  inset: auto 0 0;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--army);
+  border-top: 1.5px solid var(--wrr-ink);
+  color: #f1f4f2;
+  font-size: 15px;
+  overflow: hidden;
+}
+
+.wrr-drum {
+  position: absolute;
+  left: 3%;
+  bottom: 30px;
+  height: 34%;
+}
+
+.wrr-drum.is-right {
+  left: auto;
+  right: 3%;
+  transform: scaleX(-1);
+}
+
+/* Five creases for six panels: a dark valley and a lit edge at each. */
+.wrr-folds {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(100% / 6 - 3px),
+    var(--wrr-fold-dark) calc(100% / 6 - 3px) calc(100% / 6 - 1px),
+    var(--wrr-fold-light) calc(100% / 6 - 1px) calc(100% / 6)
+  );
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 .wrr-clash-overlay {
@@ -172,9 +262,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 6px;
-  padding: 10px;
+  padding: 5% 10px 10px;
   pointer-events: none;
 }
 
@@ -194,12 +284,12 @@
   display: flex;
   flex-wrap: nowrap;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .wrr-clash-card {
   position: relative;
-  min-width: 68px;
+  min-width: 78px;
   padding: 8px 8px 6px;
   display: flex;
   flex-direction: column;
@@ -225,29 +315,30 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
-  max-width: 64px;
+  max-width: 84px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .wrr-clash-card__rank {
-  font-size: 28px;
+  font-size: 38px;
   line-height: 1;
   font-weight: 800;
 }
 
 .wrr-clash-card__suit {
-  font-size: 20px;
+  font-size: 28px;
   line-height: 1;
 }
 
 .wrr-clash-card__won {
   position: absolute;
-  top: -10px;
-  right: -8px;
+  bottom: -12px;
+  left: 50%;
+  transform: translateX(-50%);
   padding: 2px 5px;
   background: var(--wrr-army-0);
   color: #edf0ef;
@@ -374,7 +465,7 @@
 /* Helper-on compact portrait (457px) */
 @container game (max-height: 560px) and (orientation: portrait) {
   .wrr--play {
-    grid-template-rows: auto minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
   }
   .wrr-head {
     min-height: 30px;
@@ -385,7 +476,7 @@
     gap: 4px;
   }
   .wrr-btn {
-    min-height: 42px;
+    min-height: 44px;
     font-size: 16px;
   }
   .wrr-clash-card {
@@ -504,22 +595,39 @@
 }
 
 .wrr-tv .wrr-clash-card {
-  min-width: 124px;
+  min-width: 170px;
   padding: 16px 18px;
   border-width: 3px;
 }
 
 .wrr-tv .wrr-clash-card__rank {
-  font-size: 48px;
+  font-size: 84px;
 }
 
 .wrr-tv .wrr-clash-card__suit {
-  font-size: 36px;
+  font-size: 60px;
+}
+
+.wrr-tv .wrr-clash-card__won {
+  font-size: 26px;
+}
+
+.wrr-tv .wrr-seg__base {
+  height: 40px;
+  font-size: 28px;
+}
+
+.wrr-tv .wrr-ranks {
+  bottom: 40px;
+}
+
+.wrr-tv .wrr-ranks.is-back {
+  bottom: calc(40px + 24%);
 }
 
 .wrr-tv .wrr-clash-card__who {
-  font-size: 20px;
-  max-width: 120px;
+  font-size: 24px;
+  max-width: 190px;
 }
 
 .wrr-tv .wrr-war-banner {
@@ -639,5 +747,8 @@
 @media (prefers-reduced-motion: reduce) {
   .wrr-seg {
     transition: none;
+  }
+  .wrr-ranks {
+    animation: none !important;
   }
 }

@@ -96,7 +96,7 @@
   height: 100%;
   width: 100%;
   display: grid;
-  grid-template-rows: auto minmax(0, 1.15fr) minmax(0, 0.95fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   overflow: hidden;
 }
 
@@ -183,89 +183,96 @@
   overflow: hidden;
 }
 
-.spn-table-wrap {
-  position: relative;
+/* The spoons lie across the table's runner, and on a phone they are the buttons. */
+.spn-table {
   flex: 1;
   min-height: 0;
   width: 100%;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0px, 1.2%, 18px);
+  padding: 8px 4px;
+  background: var(--spn-oak) center / cover;
   overflow: hidden;
 }
 
-.spn-table-svg {
-  display: block;
-  width: 100%;
+.spn-spoon {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 130px;
   height: 100%;
-  min-height: 0;
+  max-height: 560px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
 }
 
-.spn-ring-item {
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.spn-spoon-art.is-taken {
-  opacity: 0.45;
-}
-
-/* Tappable spoon strip (>= 56px wide each) */
-.spn-spoon-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px 6px;
-  background: var(--spn-oak-seam);
-  border-top: 2px solid var(--spn-pewter);
-  justify-content: center;
-}
-
-.spn-spoon-btn {
-  flex: 0 0 auto;
-  min-width: 58px;
-  min-height: 44px;
-  padding: 4px 6px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  background: var(--spn-wood);
-  border: 2px solid var(--spn-ink);
-  color: #f2f4f3;
-  font-family: var(--font-plaque);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 12px;
+button.spn-spoon:not(:disabled) {
   cursor: pointer;
 }
 
-.spn-spoon-btn.is-live {
-  background: var(--spn-moss);
-  border-color: var(--spn-accent-on);
+.spn-spoon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: rotate(var(--lean));
+  filter: drop-shadow(3px 5px 3px rgba(8, 10, 12, 0.55));
+  transition:
+    transform 260ms ease,
+    opacity 260ms ease;
 }
 
-.spn-spoon-btn.is-claimed {
-  background: var(--spn-oak);
-  opacity: 0.52;
+button.spn-spoon:not(:disabled):hover img {
+  transform: rotate(0deg) translateY(-3%);
 }
 
-.spn-spoon-btn:disabled {
-  cursor: not-allowed;
+.spn-table.is-live .spn-spoon:not(.is-taken) img {
+  animation: spn-rattle 340ms linear infinite;
 }
 
-.spn-spoon-btn__name {
-  white-space: nowrap;
+.spn-spoon.is-taken img {
+  opacity: 0.22;
+  transform: rotate(var(--lean)) translateY(-16%);
+}
+
+.spn-spoon.is-mine img {
+  opacity: 0.6;
+}
+
+.spn-spoon__who {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: 100%;
+  padding: 3px 6px;
+  transform: translate(-50%, -50%);
+  background: var(--spn-surface);
+  border: 1.5px solid var(--spn-ink);
+  color: var(--spn-ink);
+  font-size: 13px;
   font-weight: 800;
-}
-
-.spn-spoon-btn__tag {
-  font-family: var(--font-body);
-  font-size: 10px;
-  text-transform: none;
-  max-width: 54px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.spn-tv .spn-spoon__who {
+  font-size: 26px;
+}
+
+@keyframes spn-rattle {
+  0%,
+  100% {
+    transform: rotate(calc(var(--lean) - 2deg));
+  }
+  50% {
+    transform: rotate(calc(var(--lean) + 2deg));
+  }
 }
 
 /* ── Panel (Hand + Standings) ──────────────────────────────── */
@@ -310,7 +317,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 68px;
+  height: 118px;
   padding: 6px 4px;
   background: var(--spn-card);
   border: 2.5px solid var(--spn-ink);
@@ -329,7 +336,7 @@
   border-width: 3px;
 }
 
-.spn-card:disabled {
+.spn-card:disabled:not(.is-picked) {
   opacity: 0.72;
   cursor: not-allowed;
 }
@@ -338,18 +345,17 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   font-weight: 800;
+  line-height: 0.9;
 }
 
 .spn-card-face strong {
-  font-size: 26px;
-  line-height: 1;
+  font-size: 40px;
 }
 
-.spn-card-face span {
-  font-size: 22px;
-  line-height: 1;
+.spn-card-face__suit {
+  font-size: 34px;
 }
 
 .spn-card-face.is-red {
@@ -359,7 +365,7 @@
 .spn-card__tag {
   position: absolute;
   bottom: 3px;
-  padding: 1px 4px;
+  padding: 1px 5px;
   background: var(--spn-accent);
   color: var(--spn-accent-on);
   font-size: 10px;
@@ -417,7 +423,9 @@
 }
 
 .spn-players {
-  display: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -455,10 +463,21 @@
 }
 
 /* Helper-on compact portrait (457px) */
-@container game (max-height: 560px) and (orientation: portrait) {
-  .spn--play {
-    grid-template-rows: auto minmax(0, 1.05fr) minmax(0, 0.95fr);
+/* On a phone the others are a token each, with only the letters they have taken. */
+@media not ((min-width: 900px) and (min-aspect-ratio: 6 / 5)) {
+  .spn--play .spn-player {
+    padding: 2px 5px;
+    gap: 3px;
   }
+  .spn--play .spn-player.is-ready {
+    border-color: var(--spn-ink);
+  }
+  .spn--play :is(.spn-player__name, .spn-player .spn-tag, .spn-player .spn-pip:not(.is-hit)) {
+    display: none;
+  }
+}
+
+@container game (max-height: 560px) and (orientation: portrait) {
   .spn-head {
     min-height: 30px;
     padding: 3px 8px;
@@ -467,34 +486,23 @@
     padding: 4px 6px 5px;
     gap: 4px;
   }
-  .spn-status {
-    font-size: 12px;
-  }
   .spn-card {
-    min-height: 52px;
+    height: 84px;
   }
   .spn-card-face strong {
-    font-size: 20px;
+    font-size: 30px;
   }
-  .spn-card-face span {
-    font-size: 18px;
-  }
-  .spn-spoon-btn {
-    min-height: 38px;
-    min-width: 56px;
+  .spn-card-face__suit {
+    font-size: 26px;
   }
 }
 
-/* Narrow 320px */
 @media (max-width: 350px) {
   .spn-head__beat {
     display: none;
   }
   .spn-hand {
     gap: 4px;
-  }
-  .spn-card-face strong {
-    font-size: 22px;
   }
 }
 
@@ -529,11 +537,12 @@
     font-size: 16px;
   }
   .spn-card {
-    min-height: 112px;
+    height: 132px;
   }
   .spn-players {
-    display: flex;
     flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
     margin-top: auto;
     padding-top: 10px;
     border-top: 1px solid var(--spn-rule);
@@ -698,7 +707,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spn-ring-item {
+  .spn-spoon img {
     transition: none;
+    animation: none !important;
   }
 }

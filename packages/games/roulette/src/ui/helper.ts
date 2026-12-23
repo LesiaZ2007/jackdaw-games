@@ -31,9 +31,7 @@ export const helper: GameHelper = {
       return 'Pick your play chip spots, then tap Place bets or leave it empty to pass.';
     }
     if (view.phase === 'result') {
-      const active = view.ids.filter((id) => !view.out[id] && (view.chips[id] ?? 0) > 0);
-      const lead = active[0] ?? view.ids[0];
-      if (lead === me) return 'Tap Next spin when everyone has seen the result.';
+      return 'The next spin opens by itself in a few seconds, or tap Next spin.';
     }
     return null;
   },

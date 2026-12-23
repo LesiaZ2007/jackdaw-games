@@ -10,15 +10,8 @@ export function chooseAction(
   level: BotLevel,
   rng: Rng,
 ): RouletteAction | null {
-  if (view.phase === 'over') return null;
-
-  if (view.phase === 'result') {
-    const active = view.ids.filter((id) => !view.out[id] && (view.chips[id] ?? 0) > 0);
-    const lead = active[0] ?? view.ids[0];
-    if (lead === playerId) return { type: 'next', spin: view.spin };
-    return null;
-  }
-
+  // A result clears by itself, so bots leave it up for people to read.
+  if (view.phase !== 'bet') return null;
   if (view.out[playerId] || view.myBets !== null) return null;
   const chips = view.chips[playerId] ?? 0;
   if (chips <= 0) return null;

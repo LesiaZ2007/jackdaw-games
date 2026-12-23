@@ -17,12 +17,8 @@ export function chooseAction(
   if (view.phase === 'over') return null;
   if (!view.aliveIds.includes(playerId)) return null;
 
-  if (view.phase === 'roundEnd') {
-    if (view.aliveIds[0] === playerId) {
-      return { type: 'next', round: view.round };
-    }
-    return null;
-  }
+  // The result of a round clears by itself, so bots leave it up for people to read.
+  if (view.phase === 'roundEnd') return null;
 
   if (view.phase === 'grab') {
     if (view.grabs.some((g) => g.playerId === playerId)) return null;

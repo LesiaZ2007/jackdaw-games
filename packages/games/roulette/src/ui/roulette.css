@@ -132,16 +132,32 @@
 .rlt-num {
   fill: #eef2f1;
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 17px;
   font-weight: 800;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-.rlt-caption {
-  fill: var(--rlt-ink);
-  font-family: var(--font-body);
-  font-size: 15px;
-  font-weight: 800;
+.rlt-ring {
+  fill: none;
+  stroke: var(--rlt-brass);
+  stroke-width: 2.5;
+}
+
+.rlt-mine {
+  fill: var(--rlt-marker-bg);
+  stroke: var(--rlt-marker-edge);
+  stroke-width: 2.4;
+}
+
+/* While betting, a phone shows the top of the wheel at full width; the spin shows all of it. */
+.rlt--play:not(.is-result) .rlt-stage {
+  align-items: flex-start;
+}
+
+.rlt--play:not(.is-result) .rlt-wheel {
+  height: auto;
+  max-height: none;
+  aspect-ratio: 1;
 }
 
 /* ── Play Root (Phone fit) ─────────────────────────────────── */
@@ -151,12 +167,12 @@
   height: 100%;
   width: 100%;
   display: grid;
-  grid-template-rows: auto minmax(0, 0.9fr) minmax(0, 1.15fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   overflow: hidden;
 }
 
 .rlt--play.is-result {
-  grid-template-rows: auto minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-rows: auto minmax(0, 1.3fr) minmax(0, 1fr);
 }
 
 .rlt-head {
@@ -222,9 +238,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--rlt-vellum);
+  background: var(--rlt-vellum) var(--rlt-ground) center / 420px;
   overflow: hidden;
-  padding: 2px;
 }
 
 .rlt-history {
@@ -273,7 +288,8 @@
   grid-row: 3;
   min-height: 0;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
+  align-content: start;
   gap: 5px;
   padding: 5px 6px 6px;
   background: var(--rlt-surface);
@@ -296,9 +312,7 @@
 .rlt-board {
   min-height: 0;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
   gap: 4px;
-  overflow: hidden;
 }
 
 .rlt-board-top {
@@ -314,8 +328,8 @@
 }
 
 .rlt-chip {
-  min-width: 40px;
-  min-height: 36px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0 4px;
   border: 2px solid var(--rlt-ink);
   background: var(--rlt-panel);
@@ -337,7 +351,7 @@
 }
 
 .rlt-tabs button {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 8px;
   border: 2px solid var(--rlt-ink);
   background: var(--rlt-panel);
@@ -357,19 +371,22 @@
 .rlt-grid-outside,
 .rlt-grid-numbers {
   display: none;
-  min-height: 0;
-  overflow-y: auto;
 }
 
 .rlt-grid-outside.is-active {
   display: grid;
-  grid-template-rows: repeat(5, minmax(40px, 1fr));
   gap: 3px;
 }
 
 .rlt-row-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.rlt-row-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 3px;
 }
 
@@ -380,16 +397,18 @@
 }
 
 .rlt-grid-numbers.is-active {
-  display: grid;
-  grid-template-rows: 40px minmax(0, 1fr);
-  gap: 3px;
+  display: block;
 }
 
-.rlt-nums-6x6 {
+/* 36 numbers in sevens leave one over, and zero takes the rest of that row. */
+.rlt-nums {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-auto-rows: minmax(40px, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 2px;
+}
+
+.rlt-nums .is-zero {
+  grid-column: span 6;
 }
 
 .rlt-spot {
@@ -398,9 +417,9 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-width: 40px;
-  min-height: 40px;
-  padding: 2px 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
   border: 2px solid var(--rlt-ink);
   background: var(--rlt-panel);
   color: var(--rlt-ink);
@@ -512,17 +531,19 @@
 }
 
 .rlt-result {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
 }
 
 .rlt-outcome-banner {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 8px 12px;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 8px;
   border: 2px solid var(--rlt-ink);
   color: #edf2f1;
 }
@@ -627,57 +648,40 @@
   text-align: right;
 }
 
-/* Compact helper-on portrait heights (457px) */
+/* Short phones with the helper open: the betting board needs the room more than the wheel. */
 @container game (max-height: 560px) and (orientation: portrait) {
-  .rlt--play {
-    grid-template-rows: auto minmax(0, 0.72fr) minmax(0, 1.35fr);
-  }
   .rlt-head {
-    min-height: 30px;
-    padding: 3px 8px;
-  }
-  .rlt-head__tag {
-    display: none;
+    min-height: 28px;
+    padding: 2px 8px;
   }
   .rlt-panel {
-    padding: 4px 5px 4px;
+    padding: 3px 4px 4px;
     gap: 3px;
   }
-  .rlt-status {
-    font-size: 11px;
-  }
-  .rlt-chip,
-  .rlt-tabs button {
-    min-height: 32px;
-  }
-  .rlt-spot {
-    min-height: 34px;
-  }
-  .rlt-grid-outside.is-active {
-    grid-template-rows: repeat(5, minmax(34px, 1fr));
-  }
-  .rlt-btn {
-    min-height: 40px;
-    font-size: 13px;
+  .rlt-history {
+    display: none;
   }
 }
 
-/* Narrow 320px tweaks */
 @media (max-width: 350px) {
   .rlt-head__tag {
     display: none;
   }
+  .rlt-panel {
+    padding-inline: 1px;
+  }
+  .rlt-chips {
+    gap: 1px;
+  }
+  .rlt-tabs button {
+    padding: 0 5px;
+  }
   .rlt-btn {
-    padding: 0 7px;
-    font-size: 12px;
+    padding: 0 8px;
+    font-size: 13px;
   }
-  .rlt-chip {
-    min-width: 36px;
-    font-size: 11px;
-  }
-  .rlt-spot {
-    font-size: 12px;
-    min-width: 38px;
+  .rlt-nums {
+    gap: 1px;
   }
 }
 
@@ -707,6 +711,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    align-content: stretch;
     overflow-y: auto;
   }
   .rlt-status {
@@ -727,13 +732,19 @@
     display: grid;
     overflow: visible;
   }
-  .rlt-grid-outside {
-    grid-template-rows: repeat(5, 42px);
+  .rlt-grid-outside,
+  .rlt-row-2,
+  .rlt-row-3,
+  .rlt-row-4,
+  .rlt-nums {
     gap: 4px;
   }
-  .rlt-grid-numbers {
-    grid-template-rows: 40px auto;
-    gap: 4px;
+  .rlt--play:not(.is-result) .rlt-stage {
+    align-items: center;
+  }
+  .rlt--play:not(.is-result) .rlt-wheel {
+    height: 100%;
+    max-height: 100%;
   }
   .rlt-players {
     display: flex;
@@ -755,6 +766,7 @@
 }
 
 .rlt-watch__stage {
+  background: var(--rlt-vellum) var(--rlt-ground) center / 620px;
   grid-row: 2;
   position: relative;
   display: flex;
@@ -785,6 +797,7 @@
 
 /* ── TV Screen ────────────────────────────────────────────── */
 .rlt-tv {
+  background: var(--rlt-vellum) var(--rlt-ground) center / 620px;
   height: 100%;
   width: 100%;
   display: grid;
@@ -826,6 +839,16 @@
   font-size: 24px;
   font-weight: 700;
   color: var(--rlt-ink-2);
+}
+
+.rlt-tv .rlt-bead {
+  min-width: 42px;
+  height: 42px;
+  font-size: 24px;
+}
+
+.rlt-tv .rlt-history {
+  flex-wrap: wrap;
 }
 
 .rlt-tv__timer {

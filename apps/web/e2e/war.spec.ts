@@ -15,7 +15,7 @@ test('War: march clashes against a bot, on every size of screen', async ({ brows
   await page.getByRole('button', { name: 'Add a computer player' }).first().click();
   await page.getByRole('button', { name: 'Start War', exact: true }).click();
 
-  await expect(page.getByRole('img', { name: /Six-panel battle screen/ })).toBeVisible({
+  await expect(page.getByRole('img', { name: /^The battle\./ })).toBeVisible({
     timeout: 15_000,
   });
   await page.getByRole('button', { name: 'March', exact: true }).click();
@@ -27,7 +27,7 @@ test('War: march clashes against a bot, on every size of screen', async ({ brows
     [1440, 900],
   ] as const) {
     await page.setViewportSize({ width, height });
-    await expect(page.getByRole('img', { name: /Six-panel battle screen/ })).toBeInViewport({
+    await expect(page.getByRole('img', { name: /^The battle\./ })).toBeInViewport({
       ratio: 0.9,
     });
     expect(

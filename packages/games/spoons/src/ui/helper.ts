@@ -5,15 +5,15 @@ export const helper: GameHelper = {
   goal: 'Avoid spelling S-P-O-O-N. Match four cards of the same rank and grab a wooden spoon.',
   steps: [
     {
-      text: 'Each beat, everyone picks one card to pass left at the same time. Hands move together.',
+      text: 'Everyone picks one card, then all the picked cards pass left together.',
       at: '.spn-hand',
     },
     {
       text: 'Collect four cards of the same rank, such as four 7s or four kings.',
     },
     {
-      text: 'When you have four of a kind, tap a carved spoon in the ring to start the grab.',
-      at: '.spn-table-wrap',
+      text: 'When you have four of a kind, tap any spoon on the table to start the grab.',
+      at: '.spn-table',
     },
     {
       text: 'As soon as anyone grabs a spoon, everyone else grabs too. The slowest player gets a letter.',
@@ -30,12 +30,12 @@ export const helper: GameHelper = {
       return 'Someone grabbed a spoon. Tap any open spoon fast.';
     }
     if (view.phase === 'roundEnd') {
-      return view.aliveIds[0] === me ? 'Tap Next round when ready.' : null;
+      return 'The next round deals itself in a few seconds, or tap Next round.';
     }
     if (view.canStartGrab) {
       return 'You have four of a kind. Tap a spoon to grab it.';
     }
     if (view.myPass !== null) return null;
-    return 'Pick one card to pass left before the beat ends.';
+    return 'Pick one card to pass left before time runs out.';
   },
 };

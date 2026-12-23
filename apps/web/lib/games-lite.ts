@@ -54,6 +54,7 @@ import { meta as minigolf } from '@jackdaw/game-minigolf/meta';
 import { meta as balance } from '@jackdaw/game-balance/meta';
 import { meta as spoons } from '@jackdaw/game-spoons/meta';
 import { meta as war } from '@jackdaw/game-war/meta';
+import { meta as roulette } from '@jackdaw/game-roulette/meta';
 import type { Field, GameArt, Heraldic } from '@jackdaw/ui';
 
 /**
@@ -187,6 +188,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   poker: ['', 'Texas Hold’em'],
   pyramid: ['', 'Pair to thirteen'],
   risk: ['', 'Take over the world'],
+  roulette: ['', 'Ride Fortune’s wheel'],
   rps: ['', 'Everyone at once'],
   'secret-hitler': ['', 'Pass laws, trust no one'],
   scarecrow: ['', 'Guess it letter by letter'],
@@ -287,6 +289,7 @@ const BOXES: [GameMeta, Field, string][] = [
   [balance, 'semee', 'scales'],
   [spoons, 'paly', 'lovespoon'],
   [war, 'checky', 'byobu'],
+  [roulette, 'lozengy', 'fortune'],
 ];
 
 /** Every playable game's box, by kind and then by name: the order of the full catalog. */
@@ -350,6 +353,7 @@ export const SHELVES: Shelf[] = [
       'secret-hitler',
       'balance',
       'spoons',
+      'roulette',
     ],
   },
   {
@@ -418,6 +422,7 @@ export const SHELVES: Shelf[] = [
       'crossword',
       'minigolf',
       'war',
+      'roulette',
     ],
   },
 ];

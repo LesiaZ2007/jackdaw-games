@@ -55,6 +55,7 @@
     "@jackdaw/game-pyramid": "workspace:*",
     "@jackdaw/game-reversi": "workspace:*",
     "@jackdaw/game-risk": "workspace:*",
+    "@jackdaw/game-roulette": "workspace:*",
     "@jackdaw/game-rps": "workspace:*",
     "@jackdaw/game-scarecrow": "workspace:*",
     "@jackdaw/game-secret-hitler": "workspace:*",

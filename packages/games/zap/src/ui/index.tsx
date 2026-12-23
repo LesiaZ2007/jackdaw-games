@@ -25,11 +25,11 @@ export const zapUi: GameUi = {
       'After Zip, the daily puzzle on LinkedIn, itself a cousin of the Hamiltonian path puzzles. The puzzles here are Jackdaw’s own.',
     pictures: [
       {
-        src: '/games/zap/game-phone.png',
-        alt: 'Zap on a phone: a 6×6 board with ten numbered squares and a few walls, an orange line drawn from 1 through 5 and on, Undo and Clear, and the race between Wren, Rook and a bot.',
+        src: '/games/zap/phone.webp',
+        alt: 'Zap on a phone: a 6×6 board of numbered squares and a few walls, a thick line drawn through the first six numbers, Undo and Clear, and the race below.',
       },
       {
-        src: '/games/zap/desktop.png',
+        src: '/games/zap/desktop.webp',
         alt: 'Zap on a laptop: the board on the left with the line part drawn, the race beside it, and table talk on the right.',
         desktop: true,
       },

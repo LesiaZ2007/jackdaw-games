@@ -18,12 +18,12 @@ export const crosswordUi: GameUi = {
     ],
     pictures: [
       {
-        src: '/games/crossword/phone.png',
-        alt: 'Wren and Rook solving a shared crossword on a phone, with the grid, active clue and native letter inputs.',
+        src: '/games/crossword/phone.webp',
+        alt: 'Crossword on a phone: a newspaper puzzle page with two words filled in, the active clue in yellow and its letters below.',
       },
       {
-        src: '/games/crossword/desktop.png',
-        alt: 'The shared crossword on a laptop, with across and down clues beside the grid.',
+        src: '/games/crossword/desktop.webp',
+        alt: 'Crossword on a laptop: a newspaper puzzle page with the across and down clues on either side of the grid.',
         desktop: true,
       },
     ],

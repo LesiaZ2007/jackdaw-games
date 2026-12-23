@@ -16,11 +16,11 @@ export const keystoneUi: GameUi = {
     pictures: [
       {
         src: '/games/keystone/phone.webp',
-        alt: 'Keystone on a phone: seven letters on the stones of an arch, with the keystone in red and a wall of found words below.',
+        alt: 'Keystone on a phone: seven letters on the stones of an arch, with the keystone in red and a wall of found words below, against a flowered tapestry.',
       },
       {
         src: '/games/keystone/desktop.webp',
-        alt: 'Keystone on a laptop: seven letters on the stones of an arch, with the keystone in red and a wall of found words below.',
+        alt: 'Keystone on a laptop: seven letters on the stones of an arch, with the keystone in red and a wall of found words below, against a flowered tapestry.',
         desktop: true,
       },
     ],

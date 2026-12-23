@@ -535,11 +535,7 @@ html:has(.tv-viewport--scroll)::-webkit-scrollbar {
   text-align: center;
   position: relative;
 }
-.tv-winners .jd-verdict__title {
-  font-size: 76px;
-}
 .tv-winners .jd-verdict__detail {
-  font-size: 34px;
   max-width: 40ch;
 }
 .tv-winners__row {

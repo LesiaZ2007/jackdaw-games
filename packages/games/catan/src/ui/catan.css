@@ -355,8 +355,10 @@
   cursor: pointer;
   animation: ctn-breathe 1.6s var(--ease-out) infinite;
 }
-.ctn-spot:focus-visible {
+.ctn-spot:focus {
   outline: none;
+}
+.ctn-spot:focus-visible {
   stroke: var(--or);
   stroke-width: 0.07;
 }

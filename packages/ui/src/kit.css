@@ -793,3 +793,10 @@
     box-shadow: none;
   }
 }
+
+/* Pressing a spot on a drawn board (SVG): the browser's own focus ring is measured in the
+   board's units, so it came out as a huge black and white circle. Keyboard focus keeps each
+   game's own ring. */
+svg [tabindex]:focus:not(:focus-visible) {
+  outline: none;
+}

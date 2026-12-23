@@ -82,6 +82,22 @@ function Chart({ size }: { size: Size }) {
 }
 
 /** A painted ship at its mooring: the crest on its sail, flying the color this seat builds in. */
+/** Where the ships moor, in percent of the chart, so no ship covers another's name. */
+const FOUR = [
+  [21, 25],
+  [79, 25],
+  [79, 79],
+  [21, 79],
+] as const;
+const SIX = [
+  [27, 29],
+  [73, 29],
+  [86, 56],
+  [72, 83],
+  [28, 83],
+  [14, 56],
+] as const;
+
 function Ship({
   seat,
   index,
@@ -100,10 +116,10 @@ function Ship({
   tv?: boolean;
 }) {
   // Around the island, starting top left, clockwise.
-  const a = -Math.PI * 0.75 + (Math.PI * 2 * index) / of;
+  const [x, y] = (of > 4 ? SIX : FOUR)[index]!;
   const place = {
-    '--x': `${50 + Math.cos(a) * (of > 4 ? 38 : 41)}%`,
-    '--y': `${52 + Math.sin(a) * 38}%`,
+    '--x': `${x}%`,
+    '--y': `${y}%`,
     '--i': index,
   } as CSSProperties;
   if (!seat && onAddBot)
@@ -194,7 +210,8 @@ function Harbour({
   tv?: boolean;
 }) {
   const size: Size = seats.length >= 5 ? 'big' : 'classic';
-  const of = size === 'big' ? 6 : 4;
+  // Once four are aboard, the fifth and sixth moorings show, so there's always room to join.
+  const of = seats.length >= 4 ? 6 : 4;
   return (
     <div className={tv ? 'ctn-harbourmap ctn-harbourmap--tv' : 'ctn-harbourmap'}>
       <img src="/games/catan/compass.webp" alt="" draggable={false} className="ctn-compass" />
@@ -234,7 +251,11 @@ export const LobbySeats: NonNullable<GameUi['LobbySeats']> = ({
       <span>Bound for Catan</span>
       <small>
         {islandWords(String(options.expansion ?? 'Base game'))}
-        {seats.length >= 5 ? ' · 5 to 6' : ' · 3 to 4'}
+        {seats.length >= 5
+          ? ' · 5 to 6'
+          : seats.length === 4
+            ? ' · bigger with 5 or 6'
+            : ' · 3 to 4'}
       </small>
     </p>
     <Harbour seats={seats} onSeat={onSeat} reactions={reactions} onAddBot={onAddBot} />

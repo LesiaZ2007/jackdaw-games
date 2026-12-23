@@ -78,11 +78,6 @@ export const LobbySeats: NonNullable<GameUi['LobbySeats']> = ({
                 transitionName={seatTransition(seat.id).token}
               />
               <PlayerReaction reactions={reactions} playerId={seat.id} name={seat.name} />
-              {seat.bot && (
-                <span className="uno-seat__bot" aria-hidden="true">
-                  Bot
-                </span>
-              )}
             </span>
             <span
               className="uno-seat__name"

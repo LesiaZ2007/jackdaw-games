@@ -1,28 +1,59 @@
 /*
- * UNO: a printed play mat in the compendium. The cards are cream stock with charcoal ink and a
- * field in one of four heraldic tinctures (gules, or, vert, azure), wilds sable with a quartered
- * shield, the back sable with the jackdaw. Cards look the same day and dark (they're printed), so
- * their colors are set here; everything else comes from @jackdaw/ui tokens.
+ * UNO: a dyer's table. The deck is cut from one cloth, a resist-dyed Japanese cotton of 1790 (Cleveland
+ * Museum of Art, CC0), dyed in the game's four colors, with wilds and backs in black. The same
+ * cloth covers the table, pale by day and deep indigo at night, and the way play turns is stitched
+ * into it in the color in play. Cards look the same day and dark, so their colors are set here.
  */
 .uno,
 .uno-table {
-  --uno-ink: #1d1d1c;
-  --uno-stock: var(--on-fill);
-  --uno-r: var(--gules);
-  --uno-y: #b8892a;
-  --uno-g: var(--vert);
-  --uno-b: var(--azure);
-  --uno-k: #26282b;
-  --uno-emboss: rgba(0, 0, 0, 0.35);
-  --uno-hatch: rgba(246, 240, 225, 0.07);
+  --uno-ink: #1a2024;
+  --uno-stock: #eceeec;
+  --uno-r: #963430;
+  --uno-y: #a8742a;
+  --uno-g: #30604c;
+  --uno-b: #2a4e7a;
+  --uno-k: #26262c;
+  --uno-num: var(--ff-rozha, 'Rozha One'), Georgia, serif;
+  --paper: #e6eaec;
+  --table-2: #cbd4da;
+  --ink: #1a2024;
+  --ink-2: #3f4c57;
+  --rule: #8497a5;
+  --shadow: rgba(20, 28, 36, 0.4);
+  --uno-ground: url('/games/uno/ground.webp');
+  /* The stitching in the color in play is lightened on the dark cloth. */
+  --uno-lit: 0%;
+  --uno-stitch: color-mix(in srgb, #fff var(--uno-lit), var(--uno-now, var(--uno-r)));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) :is(.uno, .uno-table) {
+    --paper: #18222e;
+    --table-2: #223041;
+    --ink: #dfe6ec;
+    --ink-2: #a9b8c5;
+    --rule: #52667a;
+    --shadow: rgba(0, 0, 0, 0.5);
+    --uno-ground: url('/games/uno/ground-dark.webp');
+    --uno-lit: 34%;
+  }
+}
+:root[data-theme='dark'] :is(.uno, .uno-table) {
+  --paper: #18222e;
+  --table-2: #223041;
+  --ink: #dfe6ec;
+  --ink-2: #a9b8c5;
+  --rule: #52667a;
+  --shadow: rgba(0, 0, 0, 0.5);
+  --uno-ground: url('/games/uno/ground-dark.webp');
+  --uno-lit: 34%;
 }
 .uno {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  max-width: 640px;
-  margin-inline: auto;
   width: 100%;
+  background: var(--uno-ground) center top / 520px;
+  color: var(--ink);
 }
 /* On a phone it fits under the bar without scrolling: the heading, the table as big as the space
    left allows, your hand, then the dock. */
@@ -32,6 +63,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+.uno__head {
+  padding: var(--space-2) var(--space-4);
+  background: var(--paper);
+  border-bottom: 2px solid var(--uno-ink);
+}
+.uno__head h2 {
+  margin: 0;
 }
 .uno__head h2 {
   font-size: var(--step-2);
@@ -51,14 +90,14 @@
   container-type: size;
 }
 .uno-stage .uno-table {
-  width: max(200px, min(100cqw - 24px, (100cqh - 64px) / 1.02));
+  width: max(200px, min(100cqw - 72px, (100cqh - 64px) / 1.02));
   margin: 14px auto 0;
 }
 
 /* ── Cards ─────────────────────────────────────────────────────────────── */
 .uno-card {
   --w: 56px;
-  --field: var(--uno-k);
+  --field: var(--uno-k) url('/games/uno/cloth-k.webp');
   position: relative;
   display: inline-block;
   flex: none;
@@ -70,7 +109,7 @@
   border-radius: calc(var(--w) * 0.1);
   background: var(--uno-stock);
   color: var(--uno-stock);
-  box-shadow: 0 calc(var(--w) * 0.05) 0 var(--shadow);
+  box-shadow: 0 calc(var(--w) * 0.04) calc(var(--w) * 0.08) var(--shadow);
   font: inherit;
   transition:
     transform 220ms var(--ease-out),
@@ -85,16 +124,16 @@ button.uno-card:focus-visible {
   outline-offset: 2px;
 }
 .uno-card--r {
-  --field: var(--uno-r);
+  --field: var(--uno-r) url('/games/uno/cloth-r.webp');
 }
 .uno-card--y {
-  --field: var(--uno-y);
+  --field: var(--uno-y) url('/games/uno/cloth-y.webp');
 }
 .uno-card--g {
-  --field: var(--uno-g);
+  --field: var(--uno-g) url('/games/uno/cloth-g.webp');
 }
 .uno-card--b {
-  --field: var(--uno-b);
+  --field: var(--uno-b) url('/games/uno/cloth-b.webp');
 }
 .uno-card__field {
   position: relative;
@@ -103,16 +142,27 @@ button.uno-card:focus-visible {
   height: 100%;
   border-radius: calc(var(--w) * 0.06);
   background: var(--field);
-  box-shadow:
-    inset 0 0 0 calc(var(--w) * 0.035) var(--field),
-    inset 0 0 0 calc(var(--w) * 0.055) var(--uno-stock);
+  background-position: 30% 38%;
+  background-size: calc(var(--w) * 2.3);
+  overflow: hidden;
+}
+/* The tilted oval every card has in the middle, where the cloth was held back from the dye. */
+.uno-card__oval {
+  position: absolute;
+  inset: 13% 5%;
+  border: max(1px, calc(var(--w) * 0.02)) solid var(--uno-ink);
+  border-radius: 50%;
+  background: var(--uno-stock);
+  rotate: 24deg;
   overflow: hidden;
 }
 .uno-card__big {
+  position: relative;
   display: grid;
   place-items: center;
-  font: 400 calc(var(--w) * 0.62) / 1 var(--font-display);
-  text-shadow: 0 calc(var(--w) * 0.03) 0 var(--uno-emboss);
+  color: var(--uno-ink);
+  font: 400 calc(var(--w) * 0.7) / 1 var(--uno-num);
+  font-variant-numeric: lining-nums;
 }
 .uno-card__big svg {
   width: calc(var(--w) * 0.55);
@@ -120,9 +170,13 @@ button.uno-card:focus-visible {
 }
 .uno-card__corner {
   position: absolute;
-  top: 7%;
-  left: 12%;
-  font: 800 calc(var(--w) * 0.2) / 1 var(--font-code);
+  top: 3%;
+  left: 7%;
+  font: 400 calc(var(--w) * 0.24) / 1 var(--uno-num);
+  font-variant-numeric: lining-nums;
+  text-shadow:
+    0 0 calc(var(--w) * 0.03) var(--uno-ink),
+    0 1px 0 var(--uno-ink);
 }
 .uno-card__corner svg {
   width: calc(var(--w) * 0.2);
@@ -131,8 +185,8 @@ button.uno-card:focus-visible {
 .uno-card__corner--end {
   top: auto;
   left: auto;
-  bottom: 7%;
-  right: 12%;
+  bottom: 3%;
+  right: 7%;
   rotate: 180deg;
 }
 .uno-under {
@@ -140,17 +194,35 @@ button.uno-card:focus-visible {
   text-decoration-thickness: 0.06em;
   text-underline-offset: 0.08em;
 }
-.uno-shield {
-  width: calc(var(--w) * 0.62);
-  height: auto;
-  overflow: visible;
+/* Two characters (+2) need a smaller size to sit inside the oval. */
+.uno-card__big--two {
+  font-size: calc(var(--w) * 0.5);
 }
-.uno-shield__n {
-  fill: var(--uno-stock);
-  stroke: var(--uno-ink);
-  stroke-width: 1.2px;
-  paint-order: stroke;
-  font: 800 15px var(--font-code);
+/* A wild's oval is pieced from all four cloths. */
+.uno-card__oval--wild {
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+}
+.uno-card__oval--wild i {
+  background-size: calc(var(--w) * 1.6);
+}
+.uno-card__oval--wild i:nth-child(1) {
+  background-image: url('/games/uno/cloth-r.webp');
+}
+.uno-card__oval--wild i:nth-child(2) {
+  background-image: url('/games/uno/cloth-b.webp');
+}
+.uno-card__oval--wild i:nth-child(3) {
+  background-image: url('/games/uno/cloth-y.webp');
+}
+.uno-card__oval--wild i:nth-child(4) {
+  background-image: url('/games/uno/cloth-g.webp');
+}
+.uno-card--w .uno-card__big {
+  color: var(--uno-stock);
+  font-size: calc(var(--w) * 0.46);
+  -webkit-text-stroke: calc(var(--w) * 0.05) var(--uno-ink);
+  paint-order: stroke fill;
 }
 /* A wild on the pile wears the color it called as a ring. */
 .uno-card[class*='uno-card--called-'] {
@@ -170,25 +242,19 @@ button.uno-card:focus-visible {
 .uno-card--called-b {
   --called: var(--uno-b);
 }
-.uno-card--back .uno-card__field {
-  background:
-    repeating-linear-gradient(
-      45deg,
-      transparent 0 calc(var(--w) * 0.08),
-      var(--uno-hatch) calc(var(--w) * 0.08) calc(var(--w) * 0.16)
-    ),
-    var(--uno-k);
-}
-.uno-card__bird {
-  width: 70%;
-  height: auto;
+.uno-card__name {
+  position: relative;
   color: var(--uno-stock);
+  font: 400 calc(var(--w) * 0.36) / 1 var(--uno-num);
+  letter-spacing: 0.01em;
+  rotate: -24deg;
+  text-shadow: 0 0 calc(var(--w) * 0.04) var(--uno-ink);
 }
 .uno-card--can {
   transform: translateY(calc(var(--w) * -0.16));
 }
 .uno-card--dim {
-  filter: brightness(0.72);
+  filter: brightness(0.82) saturate(0.75);
 }
 
 .uno-swatch {
@@ -216,7 +282,7 @@ button.uno-card:focus-visible {
 /* ── The table ─────────────────────────────────────────────────────────── */
 .uno-table {
   --uno-tok: clamp(30px, 11cqw, 60px);
-  --uno-pile: min(15cqw, 84px);
+  --uno-pile: clamp(44px, 16cqw, 84px);
   --uno-now: var(--uno-r);
   container-type: inline-size;
   position: relative;
@@ -224,22 +290,13 @@ button.uno-card:focus-visible {
   aspect-ratio: 1 / 1.02;
   margin: 12px auto 30px;
 }
-/* A round paper mat with a double ink rule, ringed in the color in play. */
+/* The way play turns, stitched into the cloth in the color in play. */
 .uno-mat {
   position: absolute;
   inset: 3% 2%;
+  /* Clipped round, or the turning ring's corners would widen the page. */
   border-radius: 50%;
   overflow: hidden;
-  /* The ring is a light tint of the color in play, so it says the color without shouting. */
-  background:
-    radial-gradient(closest-side, var(--paper) 72%, transparent 72.5%),
-    color-mix(in srgb, var(--uno-now) 42%, var(--paper));
-  border: 2px solid var(--ink);
-  box-shadow:
-    inset 0 0 0 4px var(--paper),
-    inset 0 0 0 5.5px var(--ink),
-    0 18px 40px -24px var(--shadow);
-  transition: background-color 400ms;
 }
 .uno-arrows {
   position: absolute;
@@ -247,11 +304,10 @@ button.uno-card:focus-visible {
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: var(--uno-now);
-  stroke-width: 1.2;
-  stroke-linecap: round;
+  stroke: var(--uno-stitch);
+  stroke-width: 1.5;
   stroke-linejoin: round;
-  opacity: 0.7;
+  transition: stroke 400ms;
   animation: uno-turn 60s linear infinite;
 }
 .uno-arrows--back {
@@ -370,6 +426,9 @@ button.uno-card:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 3px 10px;
+  background: var(--paper);
+  border: 1.5px solid var(--uno-ink);
   color: var(--ink);
   font: 800 clamp(14px, 4cqw, 26px) / 1.1 var(--font-plaque);
   letter-spacing: 0.06em;
@@ -565,8 +624,13 @@ button.uno-card:focus-visible {
 }
 
 /* ── The lobby: everyone around the mat before the deal ────────────────── */
+.uno-table--lobby .uno-mat {
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--uno-ground) center / 420px;
+}
 .uno-table--lobby {
-  width: min(100%, 560px);
+  width: min(100% - 12px, 560px);
   margin: 18px auto 34px;
 }
 .uno-open {
@@ -602,20 +666,6 @@ button.uno-card:focus-visible {
 }
 .uno-seat--open:has(.uno-addseat) .uno-open {
   visibility: hidden;
-}
-/* A computer player: a small inked tag on its crest. */
-.uno-seat__bot {
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  translate: -50% 0;
-  padding: 1px 4px 2px;
-  background: var(--ink);
-  color: var(--paper);
-  font: 800 12px/1 var(--font-plaque);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  pointer-events: none;
 }
 .uno-seat__tap {
   position: absolute;
@@ -689,9 +739,15 @@ button.uno-card:focus-visible {
   color: var(--ink-2);
   text-align: center;
 }
+.uno-hand {
+  margin-inline: var(--space-3);
+}
 .uno-dock {
   display: grid;
   gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--paper);
+  border-top: 2px solid var(--uno-ink);
 }
 .uno-dock__say {
   margin: 0;
@@ -819,9 +875,10 @@ button.uno-card:focus-visible {
   grid-template-columns: minmax(0, 1fr) 470px;
   grid-template-rows: auto minmax(0, 1fr);
   gap: 6px 40px;
-  padding: 22px 48px 30px;
+  padding: 22px 48px 62px;
   box-sizing: border-box;
   overflow: hidden;
+  background-size: 900px;
 }
 .uno-tv__head {
   grid-column: 1;
@@ -853,9 +910,8 @@ button.uno-card:focus-visible {
   font-size: 34px;
 }
 
-/* The table: an oval printed flat in the color in play inside a cream rule (like the cards), on a
-   paper rim, everyone round it. It keeps its shape and sits centered in whatever room the screen
-   leaves (a 16:10 laptop's stage is taller). */
+/* The table: an oval stitched into the cloth in the color in play, everyone round it. It keeps its
+   shape and sits centered in whatever room the screen leaves (a 16:10 laptop's stage is taller). */
 .uno-tv__table {
   grid-column: 1;
   min-height: 0;
@@ -872,15 +928,8 @@ button.uno-card:focus-visible {
   position: absolute;
   inset: 10% 8%;
   border-radius: 50%;
-  background: var(--uno-now);
-  border: 3px solid var(--uno-ink);
-  box-shadow:
-    inset 0 0 0 16px var(--uno-now),
-    inset 0 0 0 20px var(--uno-stock),
-    0 0 0 18px var(--paper),
-    0 0 0 21px var(--ink),
-    0 20px 50px -24px var(--shadow);
-  transition: background-color 600ms;
+  border: 12px dashed var(--uno-stitch);
+  transition: border-color 600ms;
 }
 .uno-tv__middle {
   position: absolute;
@@ -1219,7 +1268,6 @@ button.uno-card:focus-visible {
    the dock beside the hand. */
 @container game (min-width: 700px) and (orientation: landscape) {
   .uno--phone {
-    max-width: 1280px;
     grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
     grid-template-rows: auto minmax(0, 1fr) auto;
     column-gap: var(--space-6);
@@ -1238,11 +1286,14 @@ button.uno-card:focus-visible {
     grid-column: 1;
     grid-row: 3;
     align-self: end;
+    margin-bottom: var(--space-3);
   }
   .uno--phone > .uno-dock {
     grid-column: 2;
     grid-row: 3;
     align-self: end;
+    margin: 0 var(--space-3) var(--space-3) 0;
+    border: 2px solid var(--uno-ink);
   }
 }
 

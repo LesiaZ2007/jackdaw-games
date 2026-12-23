@@ -22,7 +22,7 @@ export const unoUi: GameUi = {
       'Tap UNO! on your last card, or draw two if caught. Go out first to win the round and score the leftovers.',
     ],
     credit:
-      'UNO is a trademark of Mattel. Played here by its published rules, with Jackdaw’s own cards.',
+      'UNO is a trademark of Mattel. Played here by its published rules, with Jackdaw’s own cards, cut from a dyed cotton of 1790 (Cleveland Museum of Art, CC0).',
     pictures: [
       {
         src: '/games/uno/phone.webp',
@@ -52,6 +52,7 @@ export const unoUi: GameUi = {
     turnTimer: 'Out of time, you draw and play moves on.',
   },
   fit: true,
+  edge: true,
   LobbySeats,
   PlayerScreen,
   TvScreen,

@@ -261,6 +261,11 @@ button.spn-spoon:not(:disabled):hover img {
   white-space: nowrap;
 }
 
+.spn-tv .spn-spoon {
+  max-width: 210px;
+  max-height: 760px;
+}
+
 .spn-tv .spn-spoon__who {
   font-size: 26px;
 }
@@ -300,7 +305,10 @@ button.spn-spoon:not(:disabled):hover img {
 }
 
 .spn--play.is-grab .spn-status {
-  color: var(--spn-alert);
+  padding: 6px;
+  background: var(--spn-alert);
+  color: #f2f4f3;
+  font-size: 18px;
 }
 
 .spn-hand {

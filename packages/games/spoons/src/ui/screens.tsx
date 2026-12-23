@@ -51,6 +51,19 @@ function CardFace({ code }: { code: Code }) {
   );
 }
 
+/** Who holds which spoon. Two people can reach for the same one, so the later gets the next free. */
+function holders(v: SpoonsTableView, players: ScreenPlayer[], me?: string) {
+  const missed = new Set(v.phase === 'grab' ? [] : v.lastOutcome?.losers);
+  const held: Record<number, { name: string; isMe: boolean }> = {};
+  for (const g of v.grabs) {
+    if (missed.has(g.playerId)) continue;
+    let i = g.spoonIndex;
+    for (let n = 0; n < v.spoonsCount && held[i]; n++) i = (i + 1) % v.spoonsCount;
+    if (!held[i]) held[i] = { name: nameOf(players, g.playerId, me), isMe: g.playerId === me };
+  }
+  return held;
+}
+
 function GrabMoment({
   v,
   players,
@@ -65,13 +78,15 @@ function GrabMoment({
   const [fresh, dismiss] = useMoment(v.eventCount);
   if (!fresh) return null;
   if (v.phase === 'grab' && v.grabStarter) {
+    // On a phone this would cover the very spoons you're racing for; they rattle instead.
+    if (!tv) return null;
     return (
       <VerdictMoment
         key={`g-${fresh}`}
-        size={tv ? 'tv' : undefined}
-        outcome={me === v.grabStarter ? 'win' : 'reveal'}
+        size="tv"
+        outcome="reveal"
         title="Grab a spoon!"
-        detail={`${nameOf(players, v.grabStarter, me)} matched four of a kind`}
+        detail={`${nameOf(players, v.grabStarter)} matched four of a kind`}
         avatar={players.find((p) => p.id === v.grabStarter)?.avatar}
         ms={1800}
         onDone={dismiss}
@@ -155,13 +170,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     });
   };
 
-  const grabbedBy: Record<number, { name: string; isMe: boolean }> = {};
-  for (const g of v.grabs) {
-    grabbedBy[g.spoonIndex] = {
-      name: nameOf(players, g.playerId, me),
-      isMe: g.playerId === me,
-    };
-  }
+  // Until you've grabbed, every spoon stays open to you: what counts is how fast this phone saw
+  // you tap, so news of quicker connections must not take the choice away.
+  const grabbedBy = v.phase === 'grab' && !iGrabbed ? {} : holders(v, players, me);
 
   const canNext = v.phase === 'roundEnd' && v.ids.includes(me);
   const waitingCount = v.aliveIds.filter((id) => !v.passedIds.includes(id)).length;
@@ -290,13 +301,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...prop
   const players = props.players as ScreenPlayer[];
   const countdown = useCountdown(v.deadline, clockNow);
 
-  const grabbedBy: Record<number, { name: string; isMe: boolean }> = {};
-  for (const g of v.grabs) {
-    grabbedBy[g.spoonIndex] = {
-      name: nameOf(players, g.playerId),
-      isMe: false,
-    };
-  }
+  const grabbedBy = holders(v, players);
 
   return (
     <div className="spn spn-tv">
@@ -341,13 +346,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...prop
 export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, players }) => {
   const v = tableView as SpoonsTableView;
   const ps = players as ScreenPlayer[];
-  const grabbedBy: Record<number, { name: string; isMe: boolean }> = {};
-  for (const g of v.grabs) {
-    grabbedBy[g.spoonIndex] = {
-      name: nameOf(ps, g.playerId),
-      isMe: false,
-    };
-  }
+  const grabbedBy = holders(v, players);
   return (
     <div className="spn spn-watch">
       <header className="spn-head">

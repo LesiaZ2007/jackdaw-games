@@ -10,7 +10,7 @@ export const spoonsUi: GameUi = {
   art: { band: 'azure', field: 'paly', glyph: 'lovespoon' },
   about: {
     description:
-      'Plays like Spoons in fair simultaneous beats. Every beat, all players pick one card to pass left at once. Get four of a kind and grab a carved wooden spoon from the center ring. Once anyone grabs, everyone races for the remaining spoons, and the slowest takes a letter of S-P-O-O-N.',
+      'Everyone passes a card left at the same moment. Get four of a kind and grab a carved wooden spoon from the table. Once anyone grabs, everyone races for the remaining spoons, and the slowest takes a letter of S-P-O-O-N.',
     steps: [
       'Each active player holds 4 cards. One fewer spoon than players sits on the oak banquet table.',
       'Each beat, pick one card to pass left. When everyone picks or the beat timer ends, hands shift together.',

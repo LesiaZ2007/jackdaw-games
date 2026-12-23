@@ -55,6 +55,9 @@ import { meta as balance } from '@jackdaw/game-balance/meta';
 import { meta as spoons } from '@jackdaw/game-spoons/meta';
 import { meta as war } from '@jackdaw/game-war/meta';
 import { meta as roulette } from '@jackdaw/game-roulette/meta';
+import { meta as slots } from '@jackdaw/game-slots/meta';
+import { meta as craps } from '@jackdaw/game-craps/meta';
+import { meta as baccarat } from '@jackdaw/game-baccarat/meta';
 import type { Field, GameArt, Heraldic } from '@jackdaw/ui';
 
 /**
@@ -189,6 +192,9 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   pyramid: ['', 'Pair to thirteen'],
   risk: ['', 'Take over the world'],
   roulette: ['', 'Ride Fortune’s wheel'],
+  slots: ['', 'Reels in an elephant clock'],
+  craps: ['', 'Everyone bets, one throws'],
+  baccarat: ['', 'Which hand is nearer nine?'],
   rps: ['', 'Everyone at once'],
   'secret-hitler': ['', 'Pass laws, trust no one'],
   scarecrow: ['', 'Guess it letter by letter'],
@@ -290,6 +296,9 @@ const BOXES: [GameMeta, Field, string][] = [
   [spoons, 'paly', 'lovespoon'],
   [war, 'checky', 'byobu'],
   [roulette, 'lozengy', 'fortune'],
+  [slots, 'semee', 'howdah'],
+  [craps, 'lozengy', 'bonedice'],
+  [baccarat, 'semee', 'stag'],
 ];
 
 /** Every playable game's box, by kind and then by name: the order of the full catalog. */
@@ -377,6 +386,11 @@ export const SHELVES: Shelf[] = [
     ],
   },
   {
+    id: 'casino',
+    title: 'Casino games',
+    games: ['roulette', 'poker', 'blackjack', 'slots', 'craps', 'baccarat'],
+  },
+  {
     id: 'boards',
     title: 'Board games',
     games: [
@@ -423,6 +437,8 @@ export const SHELVES: Shelf[] = [
       'minigolf',
       'war',
       'roulette',
+      'slots',
+      'baccarat',
     ],
   },
 ];

@@ -615,6 +615,34 @@ export const GLYPHS: Record<string, ReactNode> = {
       <path d="M25 14l-2-9 5 4 4-6 4 6 5-4-2 9z" fill="currentColor" strokeWidth="1.500" />
     </g>
   ),
+  howdah: (
+    <g {...stroke(2.8)}>
+      <path d="M12 8h40M14 8v18M50 8v18M32 8v18M14 18q4-7 9-7t9 7M32 18q4-7 9-7t9 7M10 26h44v6H10z" />
+      <path d="M14 32c-5 5-6 11-5 17 1 5 7 6 8 1M50 32c5 6 5 12 4 25H44v-9H30v9H20V42" />
+      <circle cx="20" cy="38" r="1.600" fill="currentColor" stroke="none" />
+    </g>
+  ),
+  bonedice: (
+    <g {...stroke(2.8)}>
+      <path d="M8 22l22-9 9 22-22 9zM36 38l20-1 1 20-20 1z" />
+      <g fill="currentColor" stroke="none">
+        <circle cx="18" cy="24" r="2.400" />
+        <circle cx="29" cy="33" r="2.400" />
+        <circle cx="23.500" cy="28.500" r="2.400" />
+        <circle cx="42" cy="43" r="2.200" />
+        <circle cx="51" cy="52" r="2.200" />
+        <circle cx="51" cy="43" r="2.200" />
+        <circle cx="42" cy="52" r="2.200" />
+      </g>
+    </g>
+  ),
+  stag: (
+    <g {...stroke(2.8)}>
+      <path d="M26 30c-8-2-13-9-13-20M17 21l-8-3M14 14l7-4M38 30c8-2 13-9 13-20M47 21l8-3M50 14l-7-4" />
+      <path d="M24 31l-9 3 8 5c0 8 4 18 9 18s9-10 9-18l8-5-9-3q-8-4-16 0z" />
+      <path d="M28 40v1M36 40v1M30 51h4" />
+    </g>
+  ),
 };
 
 export function Glyph({ id, size }: { id: string; size?: number | string }) {

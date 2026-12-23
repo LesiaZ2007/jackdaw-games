@@ -1,0 +1,321 @@
+/*
+ * The frame the house games share. A game sets these on its own class:
+ * --cps-ground (behind the scene), --cps-panel, --cps-cell, --cps-ink, --cps-soft, --cps-rule,
+ * --cps-main and --cps-on (the main button), --cps-up and --cps-down.
+ */
+.cps {
+  box-sizing: border-box;
+  flex: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--cps-ink);
+  background: var(--cps-panel);
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cps *,
+.cps *::before {
+  box-sizing: border-box;
+}
+.cps button {
+  color: inherit;
+  font: inherit;
+  border-radius: 0;
+  cursor: pointer;
+}
+.cps button:disabled {
+  cursor: default;
+}
+.cps button:focus-visible {
+  outline: 3px solid var(--cps-ink);
+  outline-offset: -5px;
+}
+
+.cps-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--cps-rule);
+  font-size: 15px;
+}
+.cps-head__round {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.cps-clock {
+  padding: 1px 7px;
+  background: var(--cps-ink);
+  color: var(--cps-panel);
+  font-size: 14px;
+  font-weight: 700;
+}
+.cps-purse {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.cps-purse strong {
+  font-size: 18px;
+}
+.cps-purse small {
+  margin-left: 7px;
+  color: var(--cps-soft);
+  font-size: 14px;
+}
+
+.cps-scene {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--cps-ground);
+  container-type: size;
+}
+
+.cps-panel {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 7px 8px 8px;
+  border-top: 1px solid var(--cps-rule);
+}
+.cps-status {
+  margin: 0;
+  min-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+.cps-note {
+  margin: 4px 0;
+  font-size: 15px;
+  text-align: center;
+}
+
+.cps-tray {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+}
+/* Chips are struck like old coin weights: square, with a cut rim. */
+.cps-chip {
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--cps-rule);
+  background: var(--cps-cell);
+  font-weight: 700;
+  outline: 1px dashed var(--cps-rule);
+  outline-offset: -5px;
+}
+.cps .cps-chip[aria-pressed='true'] {
+  background: var(--cps-ink);
+  color: var(--cps-panel);
+  outline-color: var(--cps-panel);
+}
+.cps-chip:disabled {
+  opacity: 0.4;
+}
+
+.cps-go {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: auto;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.cps-btn {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--cps-rule);
+  background: var(--cps-cell);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cps .cps-btn.is-main {
+  border-color: transparent;
+  background: var(--cps-main);
+  color: var(--cps-on);
+  font-family: var(--font-plaque);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.cps-btn:disabled {
+  opacity: 0.45;
+}
+
+/* A place to bet, with the chips on it */
+.cps-spot {
+  position: relative;
+  display: grid;
+  place-content: center;
+  min-width: 0;
+  min-height: 46px;
+  padding: 3px 4px;
+  border: 1px solid var(--cps-rule);
+  background: var(--cps-cell);
+  text-align: center;
+  line-height: 1.12;
+}
+.cps-spot b {
+  font-size: 15px;
+}
+.cps-spot small {
+  color: var(--cps-soft);
+  font-size: 12px;
+}
+.cps-spot__bet {
+  position: absolute;
+  top: -5px;
+  right: -3px;
+  z-index: 1;
+  min-width: 24px;
+  padding: 2px 5px;
+  background: var(--cps-ink);
+  color: var(--cps-panel);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.cps-spot[data-bet] {
+  outline: 2px solid var(--cps-ink);
+  outline-offset: -2px;
+}
+.cps-spot:disabled:not([data-bet]) {
+  opacity: 0.5;
+}
+
+.cps-purses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cps-purses li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 28px;
+  border-bottom: 1px solid var(--cps-rule);
+  font-size: 14px;
+}
+.cps-purses li[data-out] {
+  opacity: 0.6;
+}
+.cps-purses li[data-mark] .cps-purses__name {
+  font-weight: 800;
+}
+.cps-purses__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cps-purses__note {
+  flex: 1;
+  color: var(--cps-soft);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.cps-purses__net {
+  color: var(--cps-down);
+  font-weight: 700;
+}
+.cps-purses__net[data-up] {
+  color: var(--cps-up);
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 6 / 5) {
+  .cps:not(.cps-tv) {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 420px;
+  }
+  .cps:not(.cps-tv) .cps-head {
+    grid-column: 1 / -1;
+    min-height: 46px;
+    padding-inline: 20px;
+    font-size: 18px;
+  }
+  .cps:not(.cps-tv) .cps-panel {
+    align-content: center;
+    gap: 12px;
+    padding: 18px;
+    border-top: 0;
+    border-left: 1px solid var(--cps-rule);
+    overflow-y: auto;
+  }
+  .cps:not(.cps-tv) .cps-purses {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 8px;
+  }
+  .cps:not(.cps-tv) .cps-purses li {
+    min-height: 33px;
+    font-size: 16px;
+  }
+  .cps:not(.cps-tv) .cps-spot {
+    min-height: 56px;
+  }
+  .cps-status {
+    font-size: 18px;
+    line-height: 24px;
+  }
+}
+
+/* TV: stage pixels, 1920 by what's left under the strip */
+.cps-tv {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 640px;
+}
+.cps-tv__side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  padding: 28px 34px;
+  border-left: 2px solid var(--cps-rule);
+}
+.cps-tv__side h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: 600;
+  line-height: 1;
+}
+.cps-tv__round {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+}
+.cps-tv .cps-clock {
+  font-size: 28px;
+}
+.cps-purses.is-tv {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cps-purses.is-tv li {
+  gap: 14px;
+  min-height: 56px;
+  font-size: 28px;
+}
+.cps-purses.is-tv .cps-purses__note {
+  font-size: 24px;
+}

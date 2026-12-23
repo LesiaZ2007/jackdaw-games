@@ -13,6 +13,7 @@ export const helper: GameHelper = {
       at: '.mgolf-controls',
     },
     { text: 'Other players putt at the same time. Balls never bump, so play at your own pace.' },
+    { text: 'Gates and paddles never stop moving, and they knock the ball. Wait for your moment.' },
     { text: 'Water adds one penalty stroke and sends your ball back to where you putted from.' },
     { text: 'Each hole ends at 7 strokes, when everyone sinks, or 60 seconds after the first.' },
   ],

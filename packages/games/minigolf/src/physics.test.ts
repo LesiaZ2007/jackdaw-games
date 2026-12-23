@@ -8,7 +8,7 @@ import {
   PLAY_MIN_Y,
   type HoleDef,
 } from './courses';
-import { gateCenter, normalizeAngle, simulatePutt } from './physics';
+import { CLOCK_TICKS, moverBars, normalizeAngle, simulatePutt } from './physics';
 
 /** Simple beam/greedy putt search proving a hole is reachable within par + 2. */
 function solveHole(hole: HoleDef, maxStrokes: number): number | null {
@@ -32,7 +32,7 @@ function solveHole(hole: HoleDef, maxStrokes: number): number | null {
         for (const power of [22, 42, 65, 88]) {
           const res = simulatePutt(
             hole,
-            { fromX: node.x, fromY: node.y, angle: baseAngle + da, power, stroke: step },
+            { fromX: node.x, fromY: node.y, angle: baseAngle + da, power, tick: step * 97 },
             false,
           );
           if (res.sunk) return step;
@@ -47,7 +47,7 @@ function solveHole(hole: HoleDef, maxStrokes: number): number | null {
         for (const power of [40, 72, 98]) {
           const res = simulatePutt(
             hole,
-            { fromX: node.x, fromY: node.y, angle, power, stroke: step },
+            { fromX: node.x, fromY: node.y, angle, power, tick: step * 97 },
             false,
           );
           if (res.sunk) return step;
@@ -71,7 +71,7 @@ function solveHole(hole: HoleDef, maxStrokes: number): number | null {
 }
 
 describe('minigolf physics invariants', () => {
-  it('defines 9 distinct holes with par 2 to 4 and at most 1 moving gate', () => {
+  it('defines 9 distinct holes with par 2 to 4 and at most two moving obstacles', () => {
     expect(HOLES.length).toBeGreaterThanOrEqual(9);
     const names = new Set<string>();
     for (const h of HOLES) {
@@ -79,6 +79,7 @@ describe('minigolf physics invariants', () => {
       expect(h.par).toBeLessThanOrEqual(4);
       expect(names.has(h.name)).toBe(false);
       names.add(h.name);
+      expect(h.movers?.length ?? 0).toBeLessThanOrEqual(2);
       // Tee and cup sit comfortably inside playable border.
       expect(h.tee.x).toBeGreaterThanOrEqual(PLAY_MIN_X + BALL_R);
       expect(h.tee.x).toBeLessThanOrEqual(PLAY_MAX_X - BALL_R);
@@ -103,7 +104,7 @@ describe('minigolf physics invariants', () => {
       for (let angle = 0; angle < 3600; angle += 100) {
         const res = simulatePutt(
           hole,
-          { fromX: hole.tee.x, fromY: hole.tee.y, angle, power: 100, stroke: 1 },
+          { fromX: hole.tee.x, fromY: hole.tee.y, angle, power: 100, tick: 0 },
           true,
         );
         expect(res.endX, `h${hole.id} a${angle} endX`).toBeGreaterThanOrEqual(PLAY_MIN_X + BALL_R);
@@ -116,7 +117,7 @@ describe('minigolf physics invariants', () => {
           expect(p.y, `h${hole.id} a${angle} path y`).toBeGreaterThanOrEqual(PLAY_MIN_Y);
           expect(p.y, `h${hole.id} a${angle} path y`).toBeLessThanOrEqual(PLAY_MAX_Y);
         }
-        // Check no huge single-sample jump that would indicate tunneling (3 ticks * 900 u/s / 120 ≈ 23 u max).
+        // Check no huge single-sample jump that would indicate tunneling (1200 u/s / 120 = 10 u, plus a push out).
         for (let i = 1; i < res.path.length; i++) {
           const jump = Math.hypot(
             res.path[i]!.x - res.path[i - 1]!.x,
@@ -134,12 +135,12 @@ describe('minigolf physics invariants', () => {
         for (const angle of [2450, 2700, 2950, 1200]) {
           const server = simulatePutt(
             hole,
-            { fromX: hole.tee.x, fromY: hole.tee.y, angle, power: 68, stroke },
+            { fromX: hole.tee.x, fromY: hole.tee.y, angle, power: 68, tick: stroke * 131 },
             false,
           );
           const client = simulatePutt(
             hole,
-            { fromX: hole.tee.x, fromY: hole.tee.y, angle, power: 68, stroke },
+            { fromX: hole.tee.x, fromY: hole.tee.y, angle, power: 68, tick: stroke * 131 },
             true,
           );
           expect(client.endX).toBe(server.endX);
@@ -152,17 +153,54 @@ describe('minigolf physics invariants', () => {
     }
   });
 
-  it('moving gate phase depends solely on stroke number and tick', () => {
-    const gated = HOLES.filter((h) => h.gate);
-    expect(gated.length).toBeGreaterThanOrEqual(1);
-    for (const hole of gated) {
-      const g = hole.gate!;
-      const p1a = gateCenter(g, 1, 40);
-      const p1b = gateCenter(g, 1, 40);
-      const p2 = gateCenter(g, 2, 40);
-      expect(p1a).toEqual(p1b);
-      expect(p1a.x !== p2.x || p1a.y !== p2.y).toBe(true);
+  it('moves obstacles by the shared clock alone, and comes round without a jump', () => {
+    const movers = HOLES.flatMap((h) => h.movers ?? []);
+    expect(movers.length).toBeGreaterThanOrEqual(5);
+    for (const m of movers) {
+      expect(CLOCK_TICKS % m.periodTicks).toBe(0);
+      expect(moverBars(m, 40)).toEqual(moverBars(m, 40));
+      expect(moverBars(m, 0)).toEqual(moverBars(m, CLOCK_TICKS));
+      expect(moverBars(m, 40)).not.toEqual(moverBars(m, 80));
     }
+  });
+
+  it('has a moving gate knock a ball on faster than a still wall would', () => {
+    const open: HoleDef = { ...HOLES[0]!, walls: [], bumpers: [], rough: [] };
+    const gate = {
+      kind: 'slide',
+      x1: 300,
+      y1: 400,
+      x2: 300,
+      y2: 700,
+      halfLen: 60,
+      axis: 'h',
+      periodTicks: 240,
+      thick: 10,
+    } as const;
+    const putt = { fromX: 300, fromY: 640, angle: 2700, power: 20 };
+    const still = { ...open, walls: [{ x1: 240, y1: 550, x2: 360, y2: 550, thick: 10 }] };
+    // Struck as the gate comes toward the ball at its quickest.
+    const met = simulatePutt({ ...open, movers: [gate] }, { ...putt, tick: 40 });
+    expect(met.endY).toBeGreaterThan(simulatePutt(still, putt).endY + 40);
+  });
+
+  it('drops a slow ball, takes a firm one through the middle and lets a hard one by', () => {
+    const open: HoleDef = { ...HOLES[0]!, walls: [], bumpers: [], rough: [] };
+    const from = { fromX: 300, fromY: open.cup.y + 200, angle: 2700 };
+    expect(simulatePutt(open, { ...from, power: 38 }).sunk).toBe(true);
+    expect(simulatePutt(open, { ...from, power: 100 }).path.length).toBeGreaterThan(40);
+    expect(simulatePutt(open, { ...from, fromX: 318, power: 70 }).sunk).toBe(false);
+    // A ball dying on the lip tips in.
+    expect(simulatePutt(open, { ...from, fromY: open.cup.y + 29, power: 1 }).sunk).toBe(true);
+  });
+
+  it('eases out: the last tenth of the way takes far longer than the first', () => {
+    const open: HoleDef = { ...HOLES[0]!, walls: [], bumpers: [], rough: [] };
+    const { path } = simulatePutt(open, { fromX: 120, fromY: 880, angle: 2700, power: 60 });
+    const went = (i: number) => (880 - path[i]!.y) / (880 - path[path.length - 1]!.y);
+    const first = path.findIndex((_, i) => went(i) >= 0.1);
+    const last = path.length - path.findIndex((_, i) => went(i) >= 0.9);
+    expect(last).toBeGreaterThan(first * 4);
   });
 
   it('returns the ball to where it was putted from on water hazard', () => {
@@ -170,7 +208,7 @@ describe('minigolf physics invariants', () => {
     // Aim left directly into water channel (x: 52..222, y: 455..550) from tee (195, 865).
     const res = simulatePutt(
       canal,
-      { fromX: canal.tee.x, fromY: canal.tee.y, angle: 2620, power: 80, stroke: 1 },
+      { fromX: canal.tee.x, fromY: canal.tee.y, angle: 2620, power: 80 },
       false,
     );
     expect(res.water).toBe(true);

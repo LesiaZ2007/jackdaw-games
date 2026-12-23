@@ -152,6 +152,9 @@ importers:
       '@jackdaw/game-risk':
         specifier: workspace:*
         version: link:../../packages/games/risk
+      '@jackdaw/game-roulette':
+        specifier: workspace:*
+        version: link:../../packages/games/roulette
       '@jackdaw/game-rps':
         specifier: workspace:*
         version: link:../../packages/games/rps
@@ -170,6 +173,9 @@ importers:
       '@jackdaw/game-soundings':
         specifier: workspace:*
         version: link:../../packages/games/soundings
+      '@jackdaw/game-spoons':
+        specifier: workspace:*
+        version: link:../../packages/games/spoons
       '@jackdaw/game-stars':
         specifier: workspace:*
         version: link:../../packages/games/stars
@@ -185,6 +191,9 @@ importers:
       '@jackdaw/game-uno':
         specifier: workspace:*
         version: link:../../packages/games/uno
+      '@jackdaw/game-war':
+        specifier: workspace:*
+        version: link:../../packages/games/war
       '@jackdaw/game-wavelength':
         specifier: workspace:*
         version: link:../../packages/games/wavelength
@@ -1054,6 +1063,25 @@ importers:
         specifier: 19.3.0
         version: 19.3.0
 
+  packages/games/roulette:
+    dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
   packages/games/rps:
     dependencies:
       '@jackdaw/engine':
@@ -1174,6 +1202,28 @@ importers:
         specifier: 19.3.0
         version: 19.3.0
 
+  packages/games/spoons:
+    dependencies:
+      '@jackdaw/cards':
+        specifier: workspace:*
+        version: link:../../cards
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
   packages/games/stars:
     dependencies:
       '@jackdaw/engine':
@@ -1258,6 +1308,28 @@ importers:
 
   packages/games/uno:
     dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
+  packages/games/war:
+    dependencies:
+      '@jackdaw/cards':
+        specifier: workspace:*
+        version: link:../../cards
       '@jackdaw/engine':
         specifier: workspace:*
         version: link:../../engine

@@ -1,0 +1,272 @@
+/*
+ * Baccarat: a 15th-century hunting deck dealt over the stag hunt from Gaston Phébus's book.
+ * Prefix: bac-.
+ */
+.bac {
+  --cps-ground: #33452f;
+  --cps-panel: #b7c2b0;
+  --cps-cell: #a5b29f;
+  --cps-ink: #1d281d;
+  --cps-soft: #3e4d3c;
+  --cps-rule: color-mix(in srgb, #1d281d 36%, transparent);
+  --cps-main: #2f4a6b;
+  --cps-on: #eef0ee;
+  --cps-up: #23573a;
+  --cps-down: #85332a;
+  --bac-player: #2f4a6b;
+  --bac-banker: #8a382e;
+  --bac-tie: #4c5a3d;
+  --bac-art: url('/games/baccarat/hunt.webp');
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .bac {
+    --cps-ground: #1c281b;
+    --cps-panel: #161f17;
+    --cps-cell: #253226;
+    --cps-ink: #dfe5da;
+    --cps-soft: #a5b3a0;
+    --cps-rule: color-mix(in srgb, #dfe5da 26%, transparent);
+    --cps-main: #37577d;
+    --cps-up: #93c5a1;
+    --cps-down: #e09a8c;
+    --bac-player: #37577d;
+    --bac-banker: #8f3f34;
+    --bac-tie: #55663f;
+    --bac-art: url('/games/baccarat/hunt-dark.webp');
+  }
+}
+:root[data-theme='dark'] .bac {
+  --cps-ground: #1c281b;
+  --cps-panel: #161f17;
+  --cps-cell: #253226;
+  --cps-ink: #dfe5da;
+  --cps-soft: #a5b3a0;
+  --cps-rule: color-mix(in srgb, #dfe5da 26%, transparent);
+  --cps-main: #37577d;
+  --cps-up: #93c5a1;
+  --cps-down: #e09a8c;
+  --bac-player: #37577d;
+  --bac-banker: #8f3f34;
+  --bac-tie: #55663f;
+  --bac-art: url('/games/baccarat/hunt-dark.webp');
+}
+
+/* --c is a card's width; the deck is nearly twice as tall as it's wide. */
+.bac-hunt {
+  --c: min(15.5cqw, 27cqh);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  padding: 0 2cqw 2.5cqh;
+}
+.bac-wood {
+  position: absolute;
+  inset: 0;
+  background: var(--bac-art) 78% 22% / cover;
+}
+.bac-side {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.bac-side p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 1px 4px 1px 10px;
+  background: var(--bac-banker);
+  color: #f0efe9;
+  font-size: max(15px, 2.4cqh);
+  font-weight: 700;
+}
+.bac-side.is-player p {
+  background: var(--bac-player);
+}
+.bac-side p:not(:has(strong)) {
+  padding-right: 10px;
+}
+.bac-side p strong {
+  min-width: 1.5em;
+  padding: 0 5px;
+  background: #e4e2d8;
+  color: #1d241c;
+  font-size: 1.25em;
+  text-align: center;
+}
+.bac-side[data-won] p {
+  outline: 2px solid #e4e2d8;
+  outline-offset: 2px;
+}
+.bac-hand {
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--c) * 0.06);
+  min-height: calc(var(--c) * 1.907);
+}
+.bac-card {
+  position: relative;
+  flex: none;
+  width: var(--c);
+  aspect-ratio: 150 / 286;
+}
+.bac-card i {
+  position: absolute;
+  inset: 0;
+  background: url('/games/baccarat/deck.webp') 0 0 / 1300% 400%;
+}
+/* What the card counts for, on a seal at its foot */
+.bac-card b {
+  position: absolute;
+  bottom: 3%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 1.55em;
+  height: 1.55em;
+  border-radius: 50%;
+  background: #23291f;
+  color: #ecebe2;
+  font-size: calc(var(--c) * 0.26);
+  line-height: 1;
+  transform: translateX(-50%);
+}
+.bac-card[data-deal] {
+  animation: bac-deal 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) var(--d) both;
+}
+@keyframes bac-deal {
+  from {
+    opacity: 0;
+    transform: translateY(-60cqh) rotate(-24deg);
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+.bac-layout {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.bac-spot {
+  grid-column: span 2;
+}
+.bac-spot:is(.is-pairP, .is-pairB) {
+  grid-column: span 3;
+  grid-auto-flow: column;
+  gap: 8px;
+  align-items: baseline;
+}
+.bac .bac-spot:is(.is-player, .is-banker, .is-tie) {
+  min-height: 60px;
+  color: #f0efe9;
+}
+.bac .bac-spot:is(.is-player, .is-banker, .is-tie) small {
+  color: inherit;
+}
+.bac .bac-spot.is-player {
+  background: var(--bac-player);
+}
+.bac .bac-spot.is-banker {
+  background: var(--bac-banker);
+}
+.bac .bac-spot.is-tie {
+  background: var(--bac-tie);
+}
+.bac-spot:is(.is-player, .is-banker, .is-tie) b {
+  font-size: 18px;
+}
+
+.bac-road {
+  display: flex;
+  gap: 3px;
+  min-height: 20px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+.bac-road li {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  background: var(--bac-tie);
+  color: #f0efe9;
+  font-size: 12px;
+  font-weight: 700;
+}
+.bac-road li[data-side='player'] {
+  background: var(--bac-player);
+}
+.bac-road li[data-side='banker'] {
+  background: var(--bac-banker);
+}
+.bac-wide {
+  display: none;
+}
+
+.cps-tv .bac-road {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cps-tv .bac-road li {
+  width: 42px;
+  height: 42px;
+  font-size: 26px;
+}
+
+.bac-reveal {
+  --c: 46px;
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  background: var(--cps-panel);
+  color: var(--cps-ink);
+}
+.bac-reveal p {
+  margin: 0;
+  font-weight: 600;
+}
+.bac-reveal__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.bac-reveal .bac-hand {
+  justify-content: start;
+  margin-top: 6px;
+}
+.bac-reveal .bac-road {
+  flex-wrap: wrap;
+}
+
+@container game (max-height: 600px) and (orientation: portrait) {
+  .bac .cps-panel {
+    gap: 4px;
+    padding-block: 4px 5px;
+  }
+  .bac .bac-road {
+    display: none;
+  }
+  .bac .bac-spot:is(.is-player, .is-banker, .is-tie) {
+    min-height: 52px;
+  }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 6 / 5) {
+  .bac-wide {
+    display: block;
+  }
+  .bac .bac-spot:is(.is-player, .is-banker, .is-tie) {
+    min-height: 76px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bac-card[data-deal] {
+    animation: none;
+  }
+}

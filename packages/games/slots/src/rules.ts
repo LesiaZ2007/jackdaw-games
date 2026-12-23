@@ -1,5 +1,11 @@
 import { bankResult, chipSizes, gain, give, openBank, settleOne, type Bank } from '@jackdaw/chips';
-import { GameError, type GameModule, type GameResult, type RecapEvent } from '@jackdaw/engine';
+import {
+  GameError,
+  type GameModule,
+  type GameResult,
+  type RecapEvent,
+  type Rng,
+} from '@jackdaw/engine';
 import { z } from 'zod';
 import { meta } from './meta';
 
@@ -56,6 +62,8 @@ export const actionSchema = z.object({
   /** Which pull this is, so a resend can't pull twice. */
   pull: z.number().int().min(0).max(50),
   stake: z.number().int().min(1).max(1_000_000),
+  /** Several pulls at once, for bots keeping up with people. */
+  times: z.number().int().min(1).max(5).optional(),
 });
 export type SlotsAction = z.infer<typeof actionSchema>;
 
@@ -73,6 +81,8 @@ export interface SlotsState {
   pulls: number;
   done: Record<string, number>;
   last: Record<string, Pull>;
+  /** Whose pull was the latest, for the TV. */
+  latest: string | null;
   /** What the house starts each pot with. */
   seed: number;
   /** Everything staked since the pot was last taken. */
@@ -113,6 +123,38 @@ const NAMES: Record<Symbol, string> = {
   tassel: 'tassels',
 };
 
+function pullOnce(s: SlotsState, id: string, stake: number, rng: Rng): SlotsState {
+  const line: Line = [rng.pick(REEL), rng.pick(REEL), rng.pick(REEL)];
+  const { times, as, alike } = score(line);
+  const paid = stake * times;
+  const fed = s.fed + stake;
+  const pot = takesPot(line) ? potOf({ ...s, fed }) : 0;
+  const bank = settleOne(s.bank, id, paid + pot - stake);
+  const pull = s.done[id]! + 1;
+  const big = alike === 3;
+  const recap = [...s.recap];
+  if (pot || big)
+    recap.push({
+      round: pull,
+      actor: id,
+      text: `{${id}} ${big ? `lined up ${NAMES[as!]}` : 'drew two elephants'}${pot ? ' and took the pot' : ''}`,
+      tag: `+${(paid + pot).toLocaleString('en-US')}`,
+      tone: 'good',
+      ...(pot && big ? { key: true } : {}),
+    });
+  if (!bank.chips[id])
+    recap.push({ round: pull, actor: id, text: `{${id}} ran out of chips`, tone: 'bad' });
+  return {
+    ...s,
+    bank,
+    done: { ...s.done, [id]: pull },
+    latest: id,
+    last: { ...s.last, [id]: { line, stake, paid, pot } },
+    fed: pot ? 0 : fed,
+    recap,
+  };
+}
+
 function result(s: SlotsState): GameResult | null {
   const { ids, trail } = s.bank;
   const most = Math.max(...ids.map((id) => trail[id]!.length));
@@ -149,6 +191,7 @@ export const slots: GameModule<SlotsState, SlotsAction, SlotsView, SlotsView, Sl
       pulls: Number(options.pulls),
       done: Object.fromEntries(playerIds.map((id) => [id, 0])),
       last: {},
+      latest: null,
       seed: chipSizes(rich)[0]! * 10,
       fed: 0,
       recap: [],
@@ -172,35 +215,9 @@ export const slots: GameModule<SlotsState, SlotsAction, SlotsView, SlotsView, Sl
     if (a.pull !== s.done[id]) throw new GameError('STALE', 'That pull is done.');
     if (left(s, id) < 1) throw new GameError('NO_PULLS', 'You have no pulls left.');
     if (a.stake > s.bank.chips[id]!) throw new GameError('TOO_MUCH', "You don't have that many.");
-    const line: Line = [rng.pick(REEL), rng.pick(REEL), rng.pick(REEL)];
-    const { times, as, alike } = score(line);
-    const paid = a.stake * times;
-    const fed = s.fed + a.stake;
-    const pot = takesPot(line) ? potOf({ ...s, fed }) : 0;
-    const net = paid + pot - a.stake;
-    const bank = settleOne(s.bank, id, net);
-    const pull = s.done[id]! + 1;
-    const big = alike === 3;
-    const recap = [...s.recap];
-    if (pot || big)
-      recap.push({
-        round: pull,
-        actor: id,
-        text: `{${id}} ${big ? `lined up ${NAMES[as!]}` : 'drew two elephants'}${pot ? ' and took the pot' : ''}`,
-        tag: `+${(paid + pot).toLocaleString('en-US')}`,
-        tone: 'good',
-        ...(pot && big ? { key: true } : {}),
-      });
-    if (!bank.chips[id])
-      recap.push({ round: pull, actor: id, text: `{${id}} ran out of chips`, tone: 'bad' });
-    const next: SlotsState = {
-      ...s,
-      bank,
-      done: { ...s.done, [id]: pull },
-      last: { ...s.last, [id]: { line, stake: a.stake, paid, pot } },
-      fed: pot ? 0 : fed,
-      recap,
-    };
+    let next = s;
+    for (let i = 0; i < (a.times ?? 1) && left(next, id) > 0; i++)
+      next = pullOnce(next, id, Math.min(a.stake, next.bank.chips[id]!), rng);
     return ids(next).every((p) => left(next, p) < 1) ? { ...next, endAt: now + END_MS } : next;
   },
 
@@ -210,17 +227,10 @@ export const slots: GameModule<SlotsState, SlotsAction, SlotsView, SlotsView, Sl
     s.endAt && now >= s.endAt ? { ...s, over: true, endAt: null } : s,
 
   waitingOn: (s) => (s.over ? [] : s.bank.ids.filter((id) => left(s, id) > 0)),
-  announce(prev, next) {
-    if (!prev || next.recap.length === prev.recap.length) return [];
-    return next.recap
-      .slice(prev.recap.length)
-      .filter((e) => e.text.includes('pot'))
-      .map((e) => `${e.text}: ${e.tag}.`);
-  },
   getResult: (s) => (s.over ? result(s) : null),
   partialResult: result,
 
-  botDelayMs: 2600,
+  botDelayMs: 1500,
   bot({ view: s, playerId: id, level, rng }) {
     if (s.over || left(s, id) < 1) return null;
     const have = s.bank.chips[id]!;
@@ -228,6 +238,9 @@ export const slots: GameModule<SlotsState, SlotsAction, SlotsView, SlotsView, Sl
     // Behind near the end, bet bigger; otherwise a steady small stake.
     const behind = gain(s.bank, id) < 0 && left(s, id) <= 5;
     const stake = sizes[behind && level !== 'easy' ? 2 : rng.int(level === 'easy' ? 3 : 2)]!;
-    return { type: 'pull', pull: s.done[id]!, stake: Math.min(have, stake) };
+    // Keep up with whoever is furthest along, without a request for every pull.
+    const ahead = Math.max(...ids(s).map((p) => s.done[p]!)) - s.done[id]!;
+    const times = Math.min(5, Math.max(1, ahead));
+    return { type: 'pull', pull: s.done[id]!, stake: Math.min(have, stake), times };
   },
 };

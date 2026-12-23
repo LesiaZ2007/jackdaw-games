@@ -1,0 +1,241 @@
+/*
+ * Slots: the elephant clock from al-Jazari's Book of Ingenious Devices, with reels behind its
+ * arches. Prefix: slt-.
+ */
+.slt {
+  --cps-ground: #7f989f;
+  --cps-panel: #c3cfd1;
+  --cps-cell: #b1c1c4;
+  --cps-ink: #1e2a31;
+  --cps-soft: #41535a;
+  --cps-rule: color-mix(in srgb, #1e2a31 34%, transparent);
+  --cps-main: #8f3b30;
+  --cps-on: #f1eee8;
+  --cps-up: #2f5a45;
+  --cps-down: #863329;
+  --slt-reel: #bccac9;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .slt {
+    --cps-ground: #263a42;
+    --cps-panel: #18242a;
+    --cps-cell: #24343b;
+    --cps-ink: #dde5e5;
+    --cps-soft: #a0b2b6;
+    --cps-rule: color-mix(in srgb, #dde5e5 26%, transparent);
+    --cps-main: #94433a;
+    --cps-up: #8fbf9f;
+    --cps-down: #d99385;
+    --slt-reel: #8b9c9f;
+  }
+}
+:root[data-theme='dark'] .slt {
+  --cps-ground: #263a42;
+  --cps-panel: #18242a;
+  --cps-cell: #24343b;
+  --cps-ink: #dde5e5;
+  --cps-soft: #a0b2b6;
+  --cps-rule: color-mix(in srgb, #dde5e5 26%, transparent);
+  --cps-main: #94433a;
+  --cps-up: #8fbf9f;
+  --cps-down: #d99385;
+  --slt-reel: #8b9c9f;
+}
+
+/* Everything on the machine is measured in --w, its width. */
+.slt-machine {
+  --w: min(98cqw, 86.5cqh);
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: var(--w);
+  height: calc(var(--w) * 1.14);
+  transform: translateX(-50%);
+}
+.slt-machine > img {
+  position: absolute;
+  display: block;
+}
+.slt-tower {
+  inset: calc(var(--w) * 0.13) 0 auto;
+  width: 100%;
+}
+.slt-elephant {
+  bottom: 0;
+  left: 6%;
+  width: 88%;
+}
+.slt-bird {
+  top: 0;
+  left: 50%;
+  width: calc(var(--w) * 0.155);
+  margin-left: calc(var(--w) * -0.077);
+}
+/* On the real clock the bird turned round every half hour. */
+.slt-bird[data-turn] {
+  animation: slt-bird 1.7s cubic-bezier(0.3, 0, 0.3, 1);
+}
+@keyframes slt-bird {
+  to {
+    transform: rotateY(1080deg);
+  }
+}
+
+.slt-reels {
+  position: absolute;
+  top: calc(var(--w) * 0.24);
+  left: 3.6%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 92.8%;
+  height: calc(var(--w) * 0.46);
+  background: var(--slt-reel);
+}
+.slt-reel {
+  overflow: hidden;
+}
+.slt-strip {
+  --t: calc(var(--w) * 0.25);
+  margin-top: calc(var(--w) * -0.13);
+}
+.slt-strip img {
+  display: block;
+  width: calc(var(--w) * 0.225);
+  height: calc(var(--w) * 0.225);
+  margin: 0 auto calc(var(--w) * 0.025);
+}
+.slt-strip img:not([data-line]) {
+  opacity: 0.55;
+}
+.slt-strip[data-turn] {
+  animation: slt-turn calc(1000ms + var(--r) * 400ms) cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+@keyframes slt-turn {
+  from {
+    transform: translateY(calc(var(--n) * var(--t) * -1));
+  }
+}
+.slt-machine[data-win] .slt-strip img[data-line] {
+  animation: slt-win 0.55s ease-in-out 2;
+}
+@keyframes slt-win {
+  50% {
+    transform: scale(1.14);
+  }
+}
+
+.slt-pot {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  margin: 0;
+  color: var(--cps-ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.slt-pot strong {
+  display: block;
+  font-family: var(--font-code);
+  font-size: 28px;
+}
+.slt .slt-pull {
+  min-height: 52px;
+}
+
+.slt-pays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.slt-pays li {
+  display: grid;
+  justify-items: center;
+  font-size: 13px;
+  line-height: 1.1;
+}
+.slt-pays img {
+  width: 30px;
+  height: 30px;
+}
+
+.slt-mini {
+  display: inline-flex;
+  vertical-align: middle;
+}
+.slt-mini img {
+  width: 20px;
+  height: 20px;
+}
+.slt-mini[data-dim] {
+  opacity: 0.5;
+}
+.cps-tv .slt-mini img {
+  width: 48px;
+  height: 48px;
+}
+
+.cps-tv .slt-pot {
+  top: 34px;
+  left: 44px;
+  font-size: 34px;
+}
+.cps-tv .slt-pot strong {
+  font-size: 76px;
+}
+.slt-who {
+  position: absolute;
+  top: 40px;
+  right: 44px;
+  margin: 0;
+  color: var(--cps-ink);
+  font-size: 32px;
+  font-weight: 600;
+}
+.slt-reveal {
+  padding: 10px 14px;
+  background: var(--cps-panel);
+  color: var(--cps-ink);
+}
+
+/* Paper-light panel, dark tray: the symbols need a pale ground to read at night. */
+:root[data-theme='dark'] :is(.slt-mini, .slt-pays) img {
+  filter: brightness(1.25);
+}
+
+@container game (max-height: 640px) and (orientation: portrait) {
+  .slt .cps-purses {
+    display: none;
+  }
+}
+@container game (max-height: 560px) and (orientation: portrait) {
+  .slt-pays img {
+    width: 24px;
+    height: 24px;
+  }
+  .slt-pot strong {
+    font-size: 22px;
+  }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 6 / 5) {
+  .slt-pays img {
+    width: 44px;
+    height: 44px;
+  }
+  .slt-pays li {
+    font-size: 16px;
+  }
+  .slt-mini img {
+    width: 28px;
+    height: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slt-bird[data-turn],
+  .slt-strip[data-turn],
+  .slt-machine[data-win] .slt-strip img[data-line] {
+    animation: none;
+  }
+}

@@ -1,0 +1,253 @@
+/*
+ * Craps: thrown on the dicers' table in Alfonso X's Book of Dice. Prefix: crp-.
+ */
+.crp {
+  --cps-ground: #2c3657;
+  --cps-panel: #b9c0d0;
+  --cps-cell: #a7b0c4;
+  --cps-ink: #1c2238;
+  --cps-soft: #3d4560;
+  --cps-rule: color-mix(in srgb, #1c2238 36%, transparent);
+  --cps-main: #8a4529;
+  --cps-on: #f2eee6;
+  --cps-up: #28553f;
+  --cps-down: #7e2f23;
+  --crp-bone: #e3dfd3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .crp {
+    --cps-ground: #1d2440;
+    --cps-panel: #161b2e;
+    --cps-cell: #242b45;
+    --cps-ink: #dfe2ec;
+    --cps-soft: #a3abc3;
+    --cps-rule: color-mix(in srgb, #dfe2ec 27%, transparent);
+    --cps-main: #91492d;
+    --cps-up: #8fc0a2;
+    --cps-down: #dd9786;
+    --crp-bone: #d5d1c5;
+  }
+  :root:not([data-theme='light']) .crp-hall > img {
+    filter: brightness(0.82);
+  }
+}
+:root[data-theme='dark'] .crp {
+  --cps-ground: #1d2440;
+  --cps-panel: #161b2e;
+  --cps-cell: #242b45;
+  --cps-ink: #dfe2ec;
+  --cps-soft: #a3abc3;
+  --cps-rule: color-mix(in srgb, #dfe2ec 27%, transparent);
+  --cps-main: #91492d;
+  --cps-up: #8fc0a2;
+  --cps-down: #dd9786;
+  --crp-bone: #d5d1c5;
+}
+:root[data-theme='dark'] .crp-hall > img {
+  filter: brightness(0.82);
+}
+
+/* The painting always covers the scene, standing on its bottom edge. */
+.crp-hall {
+  --w: max(100cqw, 100cqh * 0.7843);
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: var(--w);
+  aspect-ratio: 1564 / 1994;
+  transform: translateX(-50%);
+}
+.crp-hall > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.crp-dice {
+  position: absolute;
+  inset: 0;
+}
+.crp-dice span {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: 11%;
+  transform: rotate(var(--a));
+  animation: crp-throw 1.3s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation-delay: calc(var(--i) * 90ms);
+}
+/* Out of the painted cup, two bounces, and still. */
+@keyframes crp-throw {
+  0% {
+    top: 62%;
+    left: 58%;
+    opacity: 0;
+    transform: rotate(-200deg) scale(0.4);
+  }
+  12% {
+    opacity: 1;
+  }
+  45% {
+    transform: rotate(420deg) scale(1.25);
+  }
+  62% {
+    transform: rotate(560deg) scale(1);
+  }
+  78% {
+    transform: rotate(calc(720deg + var(--a) * 0.6)) scale(1.08);
+  }
+  100% {
+    transform: rotate(calc(720deg + var(--a))) scale(1);
+  }
+}
+.crp-die {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.crp-die__bone {
+  fill: var(--crp-bone);
+  stroke: #1c1c22;
+  stroke-width: 3;
+}
+.crp-die circle {
+  fill: #1c1c22;
+}
+.crp-point {
+  position: absolute;
+  top: 66.5%;
+  left: 36.5%;
+  width: 21%;
+  margin: 0;
+  color: #cfd2dc;
+  font-size: calc(var(--w) * 0.036);
+  font-weight: 600;
+  line-height: 1.1;
+}
+.crp-point[data-on] {
+  color: #efe9d8;
+  font-family: var(--font-code);
+  font-size: calc(var(--w) * 0.058);
+}
+
+.crp-layout,
+.crp-numbers,
+.crp-lines,
+.crp-once {
+  display: grid;
+  gap: 5px;
+}
+.crp-numbers {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.crp-lines {
+  grid-template-columns: 3fr 2fr;
+}
+.crp-once {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.crp-number b {
+  font-family: var(--font-code);
+  font-size: 22px;
+  line-height: 1;
+}
+.crp .crp-number small,
+.crp .crp-once small {
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.crp .crp-number.is-point {
+  background: var(--cps-main);
+  color: var(--cps-on);
+}
+.crp .crp-number.is-point small {
+  color: inherit;
+}
+.crp-wide {
+  display: none;
+}
+
+.cps-tv.crp .cps-spot {
+  min-height: 74px;
+}
+.cps-tv.crp .cps-spot b {
+  font-size: 28px;
+}
+.cps-tv.crp .cps-spot small {
+  display: none;
+}
+.cps-tv.crp .cps-spot__bet {
+  top: -8px;
+  font-size: 24px;
+}
+.cps-tv.crp .cps-purses li {
+  min-height: 50px;
+}
+
+.crp-reveal {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  background: var(--cps-panel);
+  color: var(--cps-ink);
+}
+.crp-reveal__dice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.crp-reveal__dice .crp-die {
+  width: 38px;
+}
+.crp-totals {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  align-items: end;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.crp-totals li {
+  display: grid;
+  justify-items: stretch;
+}
+.crp-totals i {
+  min-height: 2px;
+  background: var(--cps-soft);
+}
+.crp-totals i[data-seven] {
+  background: var(--cps-main);
+}
+
+@container game (max-height: 560px) and (orientation: portrait) {
+  .crp .cps-panel {
+    gap: 4px;
+    padding-block: 4px 5px;
+  }
+  .crp .cps-spot {
+    min-height: 44px;
+  }
+}
+@media (max-width: 350px) {
+  .crp .crp-number small,
+  .crp .crp-once small {
+    font-size: 10.5px;
+    letter-spacing: -0.02em;
+  }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 6 / 5) {
+  .crp-wide {
+    display: block;
+  }
+  .crp .crp-number small,
+  .crp .crp-once small {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crp-dice span {
+    animation: none;
+  }
+}

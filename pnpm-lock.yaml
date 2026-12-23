@@ -44,6 +44,9 @@ importers:
       '@jackdaw/game-avalon':
         specifier: workspace:*
         version: link:../../packages/games/avalon
+      '@jackdaw/game-baccarat':
+        specifier: workspace:*
+        version: link:../../packages/games/baccarat
       '@jackdaw/game-backgammon':
         specifier: workspace:*
         version: link:../../packages/games/backgammon
@@ -71,6 +74,9 @@ importers:
       '@jackdaw/game-codenames':
         specifier: workspace:*
         version: link:../../packages/games/codenames
+      '@jackdaw/game-craps':
+        specifier: workspace:*
+        version: link:../../packages/games/craps
       '@jackdaw/game-crossword':
         specifier: workspace:*
         version: link:../../packages/games/crossword
@@ -164,6 +170,9 @@ importers:
       '@jackdaw/game-secret-hitler':
         specifier: workspace:*
         version: link:../../packages/games/secret-hitler
+      '@jackdaw/game-slots':
+        specifier: workspace:*
+        version: link:../../packages/games/slots
       '@jackdaw/game-snakes':
         specifier: workspace:*
         version: link:../../packages/games/snakes

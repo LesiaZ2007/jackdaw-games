@@ -100,7 +100,6 @@ const config: NextConfig = {
     '@jackdaw/game-mahjong',
     '@jackdaw/game-minigolf',
     '@jackdaw/game-balance',
-    '@jackdaw/game-roulette',
     '@jackdaw/game-spoons',
     '@jackdaw/game-war',
   ],

@@ -52,7 +52,6 @@ import { blocks4Ui } from '@jackdaw/game-blocks4/ui';
 import { mahjongUi } from '@jackdaw/game-mahjong/ui';
 import { minigolfUi } from '@jackdaw/game-minigolf/ui';
 import { balanceUi } from '@jackdaw/game-balance/ui';
-import { rouletteUi } from '@jackdaw/game-roulette/ui';
 import { spoonsUi } from '@jackdaw/game-spoons/ui';
 import { warUi } from '@jackdaw/game-war/ui';
 import type { GameAbout, GameArt, GameUi } from '@jackdaw/ui';
@@ -132,7 +131,6 @@ export const gameUis: Record<string, GameUi> = {
   mahjong: mahjongUi,
   minigolf: minigolfUi,
   balance: balanceUi,
-  roulette: rouletteUi,
   spoons: spoonsUi,
   war: warUi,
 };

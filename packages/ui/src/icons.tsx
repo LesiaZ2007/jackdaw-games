@@ -586,15 +586,6 @@ export const GLYPHS: Record<string, ReactNode> = {
       <circle cx="32" cy="18" r="3" fill="currentColor" stroke="none" />
     </g>
   ),
-  /** A medieval Wheel of Fortune with eight spokes and crown hub (Roulette). */
-  fortune: (
-    <g {...stroke(2.8)}>
-      <circle cx="32" cy="32" r="24" />
-      <circle cx="32" cy="32" r="10" fill="currentColor" fillOpacity="0.2" />
-      <path d="M32 8v14M32 42v14M8 32h14M42 32h14M15 15l10 10M39 39l10 10M49 15L39 25M25 39L15 49" />
-      <path d="M28 5l4 6 4-6" />
-    </g>
-  ),
   /** A carved Welsh wooden love spoon with heart cutout (Spoons). */
   lovespoon: (
     <g {...stroke(2.8)}>

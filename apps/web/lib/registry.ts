@@ -52,7 +52,6 @@ import { blocks4 } from '@jackdaw/game-blocks4';
 import { mahjong } from '@jackdaw/game-mahjong';
 import { minigolf } from '@jackdaw/game-minigolf';
 import { balance } from '@jackdaw/game-balance';
-import { roulette } from '@jackdaw/game-roulette';
 import { spoons } from '@jackdaw/game-spoons';
 import { war } from '@jackdaw/game-war';
 
@@ -115,7 +114,6 @@ export const games: GameRegistry = {
   [mahjong.meta.id]: mahjong,
   [minigolf.meta.id]: minigolf,
   [balance.meta.id]: balance,
-  [roulette.meta.id]: roulette,
   [spoons.meta.id]: spoons,
   [war.meta.id]: war,
 };

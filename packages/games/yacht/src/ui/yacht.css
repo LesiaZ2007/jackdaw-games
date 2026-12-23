@@ -340,21 +340,16 @@
 .ychsl-tray.is-stale .ychsl-die {
   opacity: 0.45;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .ychsl-slot .is-spun {
-    animation: ychsl-tumble 620ms calc(var(--i) * 55ms) cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
-  }
-  @keyframes ychsl-tumble {
-    from {
-      translate: -90% -70%;
-      rotate: -260deg;
-      opacity: 0;
-    }
-    60% {
-      translate: 4% 5%;
-      opacity: 1;
-    }
-  }
+/* Inside a throw, the die is as wide as the throw. */
+.ychsl-spot > .jd-throw {
+  --die: 100cqw;
+}
+.ychsl-spot {
+  display: block;
+  width: var(--die);
+  height: var(--die);
+  --die-core: #a97f4d;
+  --die-shadow: rgb(43 28 20 / 0.3);
 }
 .ychsl-acts {
   display: grid;

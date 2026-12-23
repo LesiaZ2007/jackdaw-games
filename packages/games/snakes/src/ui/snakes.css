@@ -274,25 +274,8 @@
 .snkpt-die-wrap {
   display: inline-block;
   flex: none;
+  --die-core: var(--snkpt-die-edge);
 }
-.snkpt-die-wrap.is-rolling {
-  animation: snkpt-tumble 420ms var(--ease-out);
-}
-@keyframes snkpt-tumble {
-  0% {
-    transform: rotate(-18deg) scale(0.88);
-  }
-  40% {
-    transform: rotate(16deg) scale(1.06);
-  }
-  75% {
-    transform: rotate(-6deg) scale(0.98);
-  }
-  100% {
-    transform: rotate(0deg) scale(1);
-  }
-}
-
 /* ── Phone (375x667 no scroll, 320x600 usable) ─────────────────────────── */
 .snkpt--phone {
   flex: 1;
@@ -666,8 +649,5 @@
 @media (prefers-reduced-motion: reduce) {
   .snkpt-piece {
     transition: none;
-  }
-  .snkpt-die-wrap.is-rolling {
-    animation: none;
   }
 }

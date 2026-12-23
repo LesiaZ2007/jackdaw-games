@@ -1,17 +1,18 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { prefersReducedMotion } from '@jackdaw/ui';
+import { prefersReducedMotion, RollingDie } from '@jackdaw/ui';
 import type { EventFace } from '../ck';
 import { Die, EventDie } from './common';
 import './roll.css';
 
 /**
- * A roll takes the screen: the two dice tumble big in the middle, settle on the numbers with the
- * total under them, then glide up and shrink into the dice in the turn strip (`target`, measured
+ * A roll takes the screen: the two dice are thrown in from both sides, bump in the middle and
+ * stop with the total under them, then glide up and shrink into the dice in the turn strip (`target`, measured
  * live, so it lands on the phone's strip and the TV's turn card alike). Tap to skip it; reduced
  * motion skips it altogether. `onDone` runs once it has landed.
  */
+/** The event die's six sides: three ships and a gate of each color. */
 const EVENTS: EventFace[] = ['ship', 'science', 'ship', 'trade', 'ship', 'politics'];
 
 export function RollMoment({
@@ -41,22 +42,15 @@ export function RollMoment({
   const root = useRef<HTMLDivElement>(null);
   const pair = useRef<HTMLDivElement>(null);
   const [glide, setGlide] = useState<CSSProperties>({});
-  // Faces flicker while the dice tumble, then settle on the roll. Deterministic per roll.
-  const [tick, setTick] = useState(0);
-  const TUMBLE = 9;
 
   useEffect(() => {
     if (prefersReducedMotion()) {
       done.current();
       return;
     }
-    const flicker = setInterval(() => setTick((k) => (k < TUMBLE ? k + 1 : k)), 75);
     // A fallback, should the browser never report the animation's end.
     const safety = setTimeout(() => done.current(), 3400);
-    return () => {
-      clearInterval(flicker);
-      clearTimeout(safety);
-    };
+    return () => clearTimeout(safety);
   }, []);
 
   // Where the strip's dice are, relative to where the big pair sits (in the overlay's own
@@ -76,8 +70,6 @@ export function RollMoment({
     } as CSSProperties);
   }, [target]);
 
-  const face = (i: number) =>
-    tick >= TUMBLE ? dice[i]! : ((seq * 5 + tick * (3 + i * 2) + i) % 6) + 1;
   const total = dice[0] + dice[1];
   return (
     <div
@@ -94,14 +86,37 @@ export function RollMoment({
         onAnimationEnd={(e) => e.animationName === 'ctn-roll-glide' && done.current()}
       >
         <span className="ctn-roll__die ctn-roll__die--a">
-          <Die n={face(0)} red={!!event} />
+          <RollingDie
+            value={dice[0]}
+            face={(n) => <Die n={n} red={!!event} />}
+            roll={seq}
+            from={[-3.2, -1]}
+            ms={1150}
+            show
+          />
         </span>
         <span className="ctn-roll__die ctn-roll__die--b">
-          <Die n={face(1)} red={!event} />
+          <RollingDie
+            value={dice[1]}
+            face={(n) => <Die n={n} red={!event} />}
+            roll={seq}
+            i={1}
+            from={[3.2, -1.4]}
+            ms={1150}
+            show
+          />
         </span>
         {event && (
           <span className="ctn-roll__die ctn-roll__die--c">
-            <EventDie face={tick >= TUMBLE ? event : EVENTS[(seq + tick) % 6]!} />
+            <RollingDie
+              value={EVENTS.indexOf(event) + 1}
+              face={(n) => <EventDie face={EVENTS[n - 1]!} />}
+              roll={seq}
+              i={2}
+              from={[3.6, 0.6]}
+              ms={1150}
+              show
+            />
           </span>
         )}
       </div>

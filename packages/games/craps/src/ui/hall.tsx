@@ -1,5 +1,6 @@
 'use client';
 
+import { RollingDie } from '@jackdaw/ui';
 import type { CSSProperties } from 'react';
 import type { Dice, Point } from '../rules';
 
@@ -84,7 +85,14 @@ export function Hall({
         >
           {dice.map((n, i) => (
             <span key={`${roll}-${i}`} style={at(i)}>
-              <Die n={n} />
+              <RollingDie
+                value={n}
+                face={(f) => <Die n={f} />}
+                roll={roll}
+                i={i}
+                from={[0, 0]}
+                ms={1200}
+              />
             </span>
           ))}
         </div>

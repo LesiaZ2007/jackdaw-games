@@ -13,7 +13,15 @@ import { getMap } from '../maps';
 import { battleMoment } from '../moments';
 import type { RiskTableView } from '../rules';
 import { armyColour } from './armies';
-import { Continents, DiceStrip, PHASE_LABEL, TurnClock, namer, strength } from './common';
+import {
+  Continents,
+  DiceStrip,
+  PHASE_LABEL,
+  TurnClock,
+  namer,
+  strength,
+  useTumble,
+} from './common';
 import { RiskMap } from './map';
 import './risk.css';
 
@@ -29,6 +37,8 @@ export const TvScreen: GameUi['TvScreen'] = ({
   const map = getMap(t.map);
   const name = namer(players);
   const [fresh, dismiss] = useMoment(t.battle?.ended ? t.battle.seq : 0);
+  // The banner waits until the dice have landed.
+  const rolling = useTumble(t.battle?.seq ?? null);
   const moment = fresh ? battleMoment(t.battle, null, map, name) : null;
   return (
     <div className="rk rk--tv">
@@ -92,7 +102,7 @@ export const TvScreen: GameUi['TvScreen'] = ({
         <DiceStrip battle={t.battle} map={map} players={players} seats={t.seats} />
         <Continents map={map} t={t} players={players} />
       </aside>
-      {moment && (
+      {moment && !rolling && (
         <VerdictMoment
           key={t.battle?.seq}
           size="tv"

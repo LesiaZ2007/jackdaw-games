@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from 'react';
 import type { Reaction } from '@jackdaw/engine';
-import { PlayerReaction, Token, type ScreenPlayer } from '@jackdaw/ui';
+import { PlayerReaction, RollingDie, Token, type ScreenPlayer } from '@jackdaw/ui';
 import { BONUS, BONUS_AT, bonusOf, BOXES, LOWER, NAMES, UPPER, upperOf, type Box } from '../score';
 import type { Cup, YachtView } from '../rules';
 
@@ -140,12 +140,21 @@ export function Tray({
             aria-label={face ? `${face}${on ? ', held' : ''}` : 'No die yet'}
             onClick={() => onHold?.(i)}
           >
-            <span
-              key={spun ? cup.rolls : 'kept'}
-              className={spun && face ? 'is-spun' : undefined}
-              style={{ '--i': i } as CSSProperties}
-            >
-              {face ? <Die face={face} /> : <span className="ychsl-die is-blank" />}
+            <span key={spun ? cup.rolls : 'kept'} className="ychsl-spot">
+              {face && spun ? (
+                <RollingDie
+                  value={face}
+                  face={(n) => <Die face={n} />}
+                  roll={cup.rolls + cup.dice.reduce((a, b) => a * 7 + b, 0)}
+                  i={i}
+                  from={[-1.4, -1]}
+                  ms={900}
+                />
+              ) : face ? (
+                <Die face={face} />
+              ) : (
+                <span className="ychsl-die is-blank" />
+              )}
             </span>
           </button>
         );

@@ -2,11 +2,12 @@
 
 import { helper } from './helper';
 import type { GameUi } from '@jackdaw/ui';
+import { LobbySeats } from './lobby';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
 import { TvScreen, WatchScreen } from './tv';
 
-/** Backgammon: the tables, a folding walnut case with ivory and ebony. It uses Jackdaw's lobby. */
+/** Backgammon: the tables, an inlaid case with bone and dark wood checkers, in the lobby as well. */
 export const backgammonUi: GameUi = {
   helper,
   art: { band: 'gules', field: 'paly', glyph: 'tables' },
@@ -25,7 +26,7 @@ export const backgammonUi: GameUi = {
     pictures: [
       {
         src: '/games/backgammon/phone.webp',
-        alt: 'Backgammon on a phone: the walnut tables with red and blue points, ivory and ebony checkers, both name plates with their pip counts, and Double and Roll below.',
+        alt: 'Backgammon on a phone: the tall inlaid board with bone and teal points, carved checkers, both name plates with their pip counts, and Double and Roll below.',
       },
       {
         src: '/games/backgammon/desktop.webp',
@@ -48,6 +49,8 @@ export const backgammonUi: GameUi = {
     turnTimer: 'Out of time, the table rolls or moves for you, and takes a cube offered to you.',
   },
   fit: true,
+  edge: true,
+  LobbySeats,
   PlayerScreen,
   TvScreen,
   WatchScreen,

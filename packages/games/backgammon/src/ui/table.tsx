@@ -1,13 +1,24 @@
 'use client';
 
-import { useId, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { pipOf, pointOf, type PlayedStep, type Position, type Side } from '../board';
 import type { TurnLog } from '../rules';
 
 /**
- * The tables: a folding walnut case with stringing inlaid along the frame and hinges on the bar,
- * a vellum field, and points printed in gules and azure with an engraved line inside each.
- * Checkers are turned ivory and ebony. Drawn as one SVG so it scales from a phone to a TV.
+ * The tables: a folding wooden case with a band of small triangles let into the frame and the bar,
+ * and points inlaid in bone and teal, each with its own line, dots and lozenge. Checkers are carved
+ * with a rosette, one side bone and the other dark wood. Drawn as one SVG.
+ *
+ * The case is as tall as the room it gets: long points on a phone held upright, the usual wide
+ * board on a laptop or a TV.
  *
  * The board turns to the viewer: their home board is always bottom right and their checkers
  * travel counterclockwise to it. A TV sees it from Ivory's side.
@@ -29,8 +40,15 @@ export const VB_H = 660;
 const F = 22; // frame
 const W = 64; // point width
 const R = 29; // checker radius
-const PH = 258; // point height
-const MID = VB_H / 2;
+const MAX_H = 1220;
+
+/** The case's measures at a given height: its middle and how long the points are. */
+interface Geo {
+  H: number;
+  MID: number;
+  PH: number;
+}
+const geo = (H: number): Geo => ({ H, MID: H / 2, PH: H / 2 - 72 });
 const BAR_X = 436;
 const TRAY_X = 902;
 const RIGHT0 = 466;
@@ -57,6 +75,7 @@ function stepFor(n: number, room: number): number {
 
 /** Center of the k-th checker (0 at the base) of a stack of n at a place. */
 function slot(
+  { H, MID, PH }: Geo,
   viewer: Side,
   key: LocKey,
   side: Side,
@@ -64,17 +83,17 @@ function slot(
   n: number,
 ): { x: number; y: number } {
   if (key === 'bar') {
-    const step = stepFor(Math.max(n, 1), 230);
+    const step = stepFor(Math.max(n, 1), MID - 100);
     const down = side === viewer;
     return { x: BAR_X, y: down ? MID + 44 + k * step : MID - 44 - k * step };
   }
   if (key === 'off') {
     const down = side === viewer;
-    return { x: TRAY_X, y: down ? VB_H - F - 12 - k * 16 : F + 12 + k * 16 };
+    return { x: TRAY_X, y: down ? H - F - 12 - k * 16 : F + 12 + k * 16 };
   }
   const { x, top } = place(viewer, Number(key.slice(1)));
   const step = stepFor(Math.max(n, 1), PH);
-  return { x, y: top ? F + R + k * step : VB_H - F - R - k * step };
+  return { x, y: top ? F + R + k * step : H - F - R - k * step };
 }
 
 function count(pos: Position, key: LocKey, side: Side): number {
@@ -172,6 +191,23 @@ export function Tables({
   className,
 }: TablesProps) {
   const uid = useId().replace(/:/g, '');
+  const svg = useRef<SVGSVGElement>(null);
+  const [H, setH] = useState(VB_H);
+  // Take the shape of the space around the board, between the usual wide one and a tall one.
+  useLayoutEffect(() => {
+    const box = svg.current?.parentElement;
+    if (!box) return;
+    const fit = () => {
+      const { clientWidth: w, clientHeight: h } = box;
+      if (w && h) setH(Math.round(Math.min(MAX_H, Math.max(VB_H, (VB_W * h) / w))));
+    };
+    fit();
+    const seen = new ResizeObserver(fit);
+    seen.observe(box);
+    return () => seen.disconnect();
+  }, []);
+  const g = geo(H);
+  const { MID, PH } = g;
   const other: Side = viewer === 0 ? 1 : 0;
 
   // Flights land on the top checkers of their destination, the latest highest.
@@ -186,13 +222,13 @@ export function Tables({
     const n = count(pos, key, side);
     const flying = landing.get(`${side}:${key}`) ?? [];
     for (let k = 0; k < n; k++) {
-      const { x, y } = slot(viewer, key, side, k, n);
+      const { x, y } = slot(g, viewer, key, side, k, n);
       const fromTop = n - 1 - k;
       const flight = flying[flying.length - 1 - fromTop];
       let style: CSSProperties | undefined;
       if (flight) {
         const fromN = count(pos, flight.from, flight.side);
-        const src = slot(viewer, flight.from, flight.side, fromN, fromN + 1);
+        const src = slot(g, viewer, flight.from, flight.side, fromN, fromN + 1);
         style = {
           '--fx': `${src.x - x}px`,
           '--fy': `${src.y - y}px`,
@@ -232,13 +268,14 @@ export function Tables({
           transform={`translate(${x} ${y})`}
         >
           <g className="bgm-ck__body">
-            <circle r={R} className="bgm-ck__disc" />
-            <circle r={R - 7} className="bgm-ck__ring" />
-            <circle r={7} className="bgm-ck__boss" />
+            <Carving />
             {top && n > 5 && (
-              <text className="bgm-ck__n" dy="0.36em">
-                {n}
-              </text>
+              <>
+                <circle r={R - 9} className="bgm-ck__plain" />
+                <text className="bgm-ck__n" dy="0.36em">
+                  {n}
+                </text>
+              </>
             )}
           </g>
         </g>,
@@ -263,15 +300,21 @@ export function Tables({
     const pip = pipOf(viewer, p);
     const col = top ? pip - 13 : 12 - pip;
     const tint = (col + (top ? 1 : 0)) % 2 === 0 ? 'a' : 'b';
-    const base = top ? F : VB_H - F;
-    const apex = top ? F + PH : VB_H - F - PH;
+    const base = top ? F : H - F;
+    const apex = top ? F + PH : H - F - PH;
     const inset = top ? 1 : -1;
     points.push(
       <g key={p} className={`bgm-pt bgm-pt--${tint}`}>
         <path d={`M${x - W / 2 + 2} ${base}L${x} ${apex}L${x + W / 2 - 2} ${base}Z`} />
         <path
           className="bgm-pt__line"
-          d={`M${x - W / 2 + 12} ${base + inset * 2}L${x} ${apex - inset * 34}L${x + W / 2 - 12} ${base + inset * 2}`}
+          d={`M${x - W / 2 + 12} ${base + inset * 7}L${x} ${apex - inset * 52}L${x + W / 2 - 12} ${base + inset * 7}Z`}
+        />
+        <circle className="bgm-pt__dot" cx={x} cy={base + inset * PH * 0.24} r={6} />
+        <circle className="bgm-pt__dot" cx={x} cy={base + inset * PH * 0.4} r={4} />
+        <path
+          className="bgm-pt__dot"
+          d={`M${x} ${apex - inset * 14}l-8 ${inset * 17} 8 ${inset * 17} 8 ${-inset * 17}Z`}
         />
       </g>,
     );
@@ -279,7 +322,7 @@ export function Tables({
     const target = targets?.has(key);
     if (target) {
       const n = count(pos, key, viewer);
-      const spot = slot(viewer, key, viewer, Math.min(n, 4), Math.min(n, 4) + 1);
+      const spot = slot(g, viewer, key, viewer, Math.min(n, 4), Math.min(n, 4) + 1);
       points.push(
         <circle key={`t${p}`} className="bgm-target" cx={spot.x} cy={spot.y} r={R - 3} />,
       );
@@ -299,7 +342,7 @@ export function Tables({
     }
     if (numbers) {
       labels.push(
-        <text key={`n${p}`} className="bgm-num" x={x} y={top ? F - 6 : VB_H - 5}>
+        <text key={`n${p}`} className="bgm-num" x={x} y={top ? F - 6 : H - 5}>
           {pip}
         </text>,
       );
@@ -322,38 +365,54 @@ export function Tables({
 
   return (
     <svg
+      ref={svg}
       className={`bgm-tables${className ? ` ${className}` : ''}`}
-      viewBox={`0 0 ${VB_W} ${VB_H}`}
+      viewBox={`0 0 ${VB_W} ${H}`}
       role="img"
       aria-label={label}
       preserveAspectRatio="xMidYMid meet"
     >
       <defs>
+        <pattern id={`${uid}-grain`} width={640} height={640} patternUnits="userSpaceOnUse">
+          <image href="/games/backgammon/grain.webp" width={640} height={640} />
+        </pattern>
+        <pattern id={`${uid}-band`} width={16} height={12} patternUnits="userSpaceOnUse">
+          <path className="bgm-band__a" d="M0 0L8 12 16 0Z" />
+          <path className="bgm-band__b" d="M0 0L8 12H-8ZM16 0L24 12H8Z" />
+        </pattern>
         <clipPath id={`${uid}-field`}>
-          <rect x={F} y={F} width={RIGHT0 + 6 * W - F} height={VB_H - 2 * F} />
+          <rect x={F} y={F} width={RIGHT0 + 6 * W - F} height={H - 2 * F} />
         </clipPath>
       </defs>
       {/* The case */}
-      <rect className="bgm-case" x={0} y={0} width={VB_W} height={VB_H} />
-      <rect className="bgm-string" x={6} y={6} width={VB_W - 12} height={VB_H - 12} />
+      <rect className="bgm-case" x={0} y={0} width={VB_W} height={H} />
       {/* The field, each half */}
-      <rect className="bgm-field" x={F} y={F} width={6 * W} height={VB_H - 2 * F} />
-      <rect className="bgm-field" x={RIGHT0} y={F} width={6 * W} height={VB_H - 2 * F} />
+      <rect className="bgm-field" x={F} y={F} width={6 * W} height={H - 2 * F} />
+      <rect className="bgm-field" x={RIGHT0} y={F} width={6 * W} height={H - 2 * F} />
+      <rect width={VB_W} height={H} fill={`url(#${uid}-grain)`} />
+      {!numbers &&
+        [0, H - F].map((y) => (
+          <rect
+            key={y}
+            width={VB_W}
+            height={12}
+            transform={`translate(0 ${y + 5})`}
+            fill={`url(#${uid}-band)`}
+          />
+        ))}
       <g clipPath={`url(#${uid}-field)`}>{points}</g>
+      <rect className="bgm-edge" x={F} y={F} width={6 * W} height={H - 2 * F} />
+      <rect className="bgm-edge" x={RIGHT0} y={F} width={6 * W} height={H - 2 * F} />
       {labels}
-      {/* The bar, with its hinges and a lozenge inlay */}
+      {/* The bar, with the same band let into it */}
       <rect
-        className="bgm-bar"
-        x={F + 6 * W}
-        y={F}
-        width={RIGHT0 - F - 6 * W}
-        height={VB_H - 2 * F}
+        width={H - 2 * F - 60}
+        height={12}
+        transform={`translate(${BAR_X + 6} ${F + 30}) rotate(90)`}
+        fill={`url(#${uid}-band)`}
       />
-      <rect className="bgm-hinge" x={BAR_X - 4} y={F + 70} width={8} height={46} />
-      <rect className="bgm-hinge" x={BAR_X - 4} y={VB_H - F - 116} width={8} height={46} />
-      <path className="bgm-inlay" d={`M${BAR_X} ${MID - 18}l12 18-12 18-12-18z`} />
       {/* The tray, for borne-off checkers and the cube */}
-      <rect className="bgm-tray" x={TRAY_X - 36} y={F} width={72} height={VB_H - 2 * F} />
+      <rect className="bgm-tray" x={TRAY_X - 36} y={F} width={72} height={H - 2 * F} />
       <path className="bgm-tray__rule" d={`M${TRAY_X - 36} ${MID}h72`} />
       {offTarget && (
         <rect
@@ -361,7 +420,7 @@ export function Tables({
           x={TRAY_X - 33}
           y={MID + 4}
           width={66}
-          height={VB_H - F - MID - 7}
+          height={H - F - MID - 7}
         />
       )}
       {showCube && (
@@ -533,6 +592,27 @@ export function DieIcon({ value, side, size = 28 }: { value: number; side: Side;
   );
 }
 
+const PETALS = Array.from({ length: 8 }, (_, i) => {
+  const at = (r: number, turn: number) => {
+    const t = ((i * 45 + turn) * Math.PI) / 180;
+    return `${(r * Math.sin(t)).toFixed(1)} ${(-r * Math.cos(t)).toFixed(1)}`;
+  };
+  return `M${at(5, 0)}Q${at(13, -24)} ${at(18, 0)}Q${at(13, 24)} ${at(5, 0)}Z`;
+}).join('');
+
+/** The checker's face: a turned rim and an eight-petal rosette. */
+function Carving() {
+  return (
+    <>
+      <circle r={R - 1} cy={3} className="bgm-ck__under" />
+      <circle r={R - 1.5} className="bgm-ck__disc" />
+      <circle r={R - 7} className="bgm-ck__ring" />
+      <path d={PETALS} className="bgm-ck__petals" />
+      <circle r={3.5} className="bgm-ck__petals" />
+    </>
+  );
+}
+
 /** A checker on its own, for name plates. */
 export function CheckerIcon({ side, size = 22 }: { side: Side; size?: number }) {
   return (
@@ -544,9 +624,7 @@ export function CheckerIcon({ side, size = 22 }: { side: Side; size?: number }) 
       aria-hidden="true"
     >
       <g className={`bgm-ck ${side === 0 ? 'bgm-ck--ivory' : 'bgm-ck--ebony'}`}>
-        <circle r={R} className="bgm-ck__disc" />
-        <circle r={R - 7} className="bgm-ck__ring" />
-        <circle r={7} className="bgm-ck__boss" />
+        <Carving />
       </g>
     </svg>
   );

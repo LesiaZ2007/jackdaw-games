@@ -282,7 +282,9 @@ export function TvResults({
           />
           <ol
             className={
-              result.winners.length > 1
+              // At a small table the steps below already raise the winners by name, and a third row
+              // of tokens would push their heads off the top.
+              result.winners.length > 1 && !(crowd && standings.length <= 6)
                 ? `tv-winners__row${crowd ? ' tv-winners__row--crowd' : ''}`
                 : 'sr-only'
             }

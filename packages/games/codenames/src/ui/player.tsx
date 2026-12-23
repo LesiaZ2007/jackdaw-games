@@ -166,7 +166,7 @@ function SpymasterDesk({
   if (!myTurn) {
     return (
       <p className="cn-act__wait">
-        You&rsquo;re {TEAM_NAME[v.myTeam!]}&rsquo;s spymaster. The colored corners are the key: only
+        You&rsquo;re {TEAM_NAME[v.myTeam!]}&rsquo;s spymaster. The colored flaps are the key: only
         you and {name(v.spymasters[v.myTeam === 'red' ? 'blue' : 'red'])} can see them.
         {v.phase === 'guess' && v.myTeam === v.turn
           ? ' Your team is guessing now. Keep a straight face.'
@@ -296,7 +296,7 @@ function OperativeDesk({
           title={guessed ? undefined : 'Make at least one guess first.'}
           onClick={() => void send({ type: 'pass' })}
         >
-          End our turn
+          End turn
         </button>
       </div>
     </>

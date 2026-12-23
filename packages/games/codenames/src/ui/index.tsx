@@ -27,11 +27,11 @@ export const codenamesUi: GameUi = {
     credit: 'Based on Codenames by Vlaada Chvátil, with our own word list and art.',
     pictures: [
       {
-        src: '/games/codenames/operative-phone.png',
-        alt: 'Codenames on a phone: the clue at the top and the 25 words, two already turned over.',
+        src: '/games/codenames/phone.webp',
+        alt: 'Codenames on a phone: the clue at the top and the 25 words on folded letters, some sealed with wax.',
       },
       {
-        src: '/games/codenames/desktop.png',
+        src: '/games/codenames/desktop.webp',
         alt: 'Codenames on a laptop: the board of words, the clue, both teams and the clues so far.',
         desktop: true,
       },
@@ -42,6 +42,8 @@ export const codenamesUi: GameUi = {
     newSpymasters:
       "Draw each team's spymaster at random every game instead of keeping the host's picks.",
   },
+  fit: true,
+  edge: true,
   PlayerScreen,
   TvScreen,
   WatchScreen,

@@ -4,7 +4,7 @@ import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Token, type ScreenPlayer } from '@jackdaw/ui';
 import type { Card } from '../rules';
 import { TEAM_NAME } from '../teams';
-import { CardMark } from './art';
+import { Flap, KeyMark, Seal } from './art';
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ');
@@ -82,7 +82,7 @@ export interface BoardProps {
   final?: boolean;
 }
 
-/** The 25 index cards. The same board on phones, the TV and the results screen. */
+/** The 25 letters. The same board on phones, the TV and the results screen. */
 export function Board({
   words,
   revealed,
@@ -126,10 +126,15 @@ export function Board({
           .join(', ');
         const body = (
           <>
+            <Flap />
             <span className="cn-card__word" style={vars({ '--len': Math.max(word.length, 5) })}>
               {word}
             </span>
-            {keyed && !shown && <span className="cn-card__key" aria-hidden="true" />}
+            {keyed && !shown && (
+              <span className="cn-card__key" aria-hidden="true">
+                <KeyMark card={keyed} />
+              </span>
+            )}
             {who.length > 0 && !shown && (
               <span className="cn-card__votes" aria-hidden="true">
                 {who.map((id) => {
@@ -143,11 +148,10 @@ export function Board({
             {shown && (
               <span
                 key={fresh ? `flip-${latest?.at}` : 'still'}
-                className={cx('cn-card__cover', fresh && 'cn-card__cover--fresh')}
+                className={cx('cn-card__seal', fresh && 'cn-card__seal--fresh')}
                 aria-hidden="true"
               >
-                <CardMark card={shown} size="42%" />
-                <span className="cn-card__covered-word">{word}</span>
+                <Seal card={shown} />
               </span>
             )}
             {holding === i && <span className="cn-card__hold" aria-hidden="true" />}

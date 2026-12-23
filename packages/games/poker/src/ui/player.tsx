@@ -153,7 +153,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       </section>
 
       {done ? (
-        <NextHand key={v.hand} t={v} me={v.me} send={send} now={now} />
+        <NextHand key={`next-${v.hand}`} t={v} me={v.me} send={send} now={now} />
       ) : v.toAct === v.me || inHand ? (
         <Betting
           key={`${v.hand}-${v.log.length}`}
@@ -169,7 +169,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
       {moment && (
         <VerdictMoment
-          key={v.last?.hand}
+          key={`moment-${v.last?.hand}`}
           outcome={moment.outcome}
           title={moment.title}
           detail={moment.detail}

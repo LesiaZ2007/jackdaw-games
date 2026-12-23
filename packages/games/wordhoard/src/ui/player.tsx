@@ -471,7 +471,7 @@ function Turn({
   const status = !myTurn
     ? v.over
       ? 'The game is over.'
-      : 'Plan your next word while you wait: drag tiles along the rack to rearrange them.'
+      : 'Plan ahead: drag your tiles to rearrange them.'
     : swapping
       ? `Pick the tiles to swap (${swapping.length} chosen).`
       : check
@@ -486,7 +486,7 @@ function Turn({
           ? 'Now tap a square on the board.'
           : partner
             ? `Your rack, shared with ${partner}. Either of you can play.`
-            : 'Drag a tile onto the board, or tap it and then a square. Drag tiles along the rack to rearrange them.';
+            : 'Drag a tile to the board, or tap it and then a square.';
 
   return (
     <>

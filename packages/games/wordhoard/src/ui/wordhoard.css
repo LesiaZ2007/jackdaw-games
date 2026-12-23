@@ -1,34 +1,85 @@
 /*
- * Letterhoard: a printed board in the compendium. Squares are paper ruled in ink; the bonus
- * squares are heraldic fills (gules triple word, tenné double word, azure triple letter, a pale
- * azure double letter); tiles are bone with the letter in Grenze and the value in the corner.
- * The fills and tiles are printed, so they're the same by day and in the dark.
+ * The crossword tile game: a gray-green board in a dark green border with a two-color braid, bone
+ * tiles with a thick edge, and a wooden rack. Bonus squares carry old border marks instead of
+ * flat colors alone: a knot doubles and an eight-point star triples, warm for words and blue for
+ * letters.
  */
 .wh {
-  --wh-bone: #efe4c6;
-  --wh-bone-edge: #c4b285;
-  --wh-tile-ink: #1d1d1c;
-  /* The pale double-letter square, mixed from azure and this paper white. */
-  --wh-dl-paper: #f7f7f5;
-  --wh-dl-ink: #1d1d1c;
+  --wh-bone: #d8c8a6;
+  --wh-bone-edge: #a48c62;
+  --wh-tile-ink: #231a14;
+  --wh-field: #9fb3a6;
+  --wh-grid: #5f7a6e;
+  --wh-border: #24483d;
+  --wh-tw: #7e3330;
+  --wh-tw-ink: #dfb1aa;
+  --wh-dw: #9c7040;
+  --wh-dw-ink: #f0dfbe;
+  --wh-tl: #2c4f7a;
+  --wh-tl-ink: #b4cbe3;
+  --wh-dl: #6189a0;
+  --wh-dl-ink: #e2edf0;
+  --wh-braid-x: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2210%22%3E%3Cg fill=%22none%22 stroke-width=%221.9%22%3E%3Cpath d=%22M0 3q6 6 12 0t12 0%22 stroke=%22%23b99d63%22/%3E%3Cpath d=%22M0 7q6-6 12 0t12 0%22 stroke=%22%23a65a4e%22/%3E%3C/g%3E%3C/svg%3E');
+  --wh-braid-y: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2210%22 height=%2224%22%3E%3Cg fill=%22none%22 stroke-width=%221.9%22%3E%3Cg transform=%22rotate(90) translate(0 -10)%22%3E%3Cpath d=%22M0 3q6 6 12 0t12 0%22 stroke=%22%23b99d63%22/%3E%3Cpath d=%22M0 7q6-6 12 0t12 0%22 stroke=%22%23a65a4e%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');
   /* An empty rack slot, dashed on the tray. */
-  --wh-slot-edge: rgba(246, 240, 225, 0.35);
-  /* Printed dark ink and gold that stay the same by day and in the dark. */
-  --wh-print: #1d1d1c;
-  --wh-gold: #d2aa5c;
-  /* The hoard: a tenné cloth pouch with a cream cord. */
-  --wh-pouch: var(--tenne);
-  --wh-cord: var(--on-fill);
-  /* The rack, a wooden tray drawn flat: a dark tenné mix, a lighter lip, a printed thickness. */
-  --wh-tray: color-mix(in srgb, var(--tenne) 35%, var(--sable));
-  --wh-tray-lip: color-mix(in srgb, var(--tenne) 60%, var(--on-fill));
-  --wh-tray-edge: color-mix(in srgb, var(--wh-tray) 55%, var(--shade-base));
+  --wh-slot-edge: rgba(216, 200, 166, 0.4);
+  --wh-print: #1d1511;
+  --wh-gold: #d9bd7e;
+  --wh-pouch: #7a4a33;
+  --wh-cord: #d8c8a6;
+  --wh-tray: #4b3324;
+  --wh-tray-lip: #7c5a42;
+  --wh-tray-edge: #2c1c13;
+  --wh-ground: #c3cdc8;
+  --paper: #dbe2de;
+  --ink: #1d2b26;
+  --ink-2: #43554e;
+  --rule: #84978f;
+  --vert: #24483d;
+  --or: #b8892f;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  max-width: 640px;
-  margin-inline: auto;
   width: 100%;
+  color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .wh {
+    --wh-bone: #c6b793;
+    --wh-bone-edge: #8c7650;
+    --wh-field: #2a3f39;
+    --wh-grid: #15231e;
+    --wh-border: #1b372f;
+    --wh-tw: #6e2d2b;
+    --wh-dw: #80592f;
+    --wh-tl: #274669;
+    --wh-dl: #41687d;
+    --wh-ground: #14201d;
+    --paper: #1e2e29;
+    --ink: #e1e8e4;
+    --ink-2: #a4b7ae;
+    --rule: #4c635a;
+    --vert: #34665a;
+    --or: #d9bd7e;
+  }
+}
+:root[data-theme='dark'] .wh {
+  --wh-bone: #c6b793;
+  --wh-bone-edge: #8c7650;
+  --wh-field: #2a3f39;
+  --wh-grid: #15231e;
+  --wh-border: #1b372f;
+  --wh-tw: #6e2d2b;
+  --wh-dw: #80592f;
+  --wh-tl: #274669;
+  --wh-dl: #41687d;
+  --wh-ground: #14201d;
+  --paper: #1e2e29;
+  --ink: #e1e8e4;
+  --ink-2: #a4b7ae;
+  --rule: #4c635a;
+  --vert: #34665a;
+  --or: #d9bd7e;
 }
 .wh__head h2 {
   font-size: var(--step-3);
@@ -118,8 +169,8 @@
   min-width: 26px;
   height: 32px;
   padding: 0 4px;
-  background: var(--sable);
-  color: var(--on-fill);
+  background: var(--wh-border);
+  color: #eef2ec;
   border: 2px solid var(--wh-print);
   box-shadow: 0 2px 0 var(--wh-print);
   font: 800 19px/1 var(--font-plaque);
@@ -142,7 +193,9 @@
 .wh--phone {
   flex: 1;
   min-height: 0;
-  max-width: 640px;
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  background: var(--wh-ground);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr) auto;
@@ -151,6 +204,50 @@
 .wh--phone .wh__head h2 {
   font-size: var(--step-2);
 }
+/* Short phones: the bag moves up beside the heading, and the key gives its room to the board (zoom
+   in and every bonus square spells itself out). */
+@container game (max-width: 699px) and (max-height: 680px) {
+  .wh--phone {
+    gap: 6px;
+    padding-block: 6px 8px;
+  }
+  .wh--phone:not(.wh--watch) .wh__head {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .wh--phone:not(.wh--watch) .wh__bag {
+    grid-area: 1 / 2;
+  }
+  .wh--phone:not(.wh--watch) .wh-ledgerbtn {
+    grid-area: 1 / 3;
+  }
+  .wh--phone .wh__bag p,
+  .wh--phone .wh-pouch__label,
+  .wh--phone .wh-legend {
+    display: none;
+  }
+  .wh--phone .wh-pouch__art {
+    width: 30px;
+    height: 30px;
+  }
+  .wh-stage .wh-boardwrap {
+    --wh-frame: 9px;
+    width: min(100cqw + 12px, 100cqh);
+  }
+  .wh--phone .wh-dock {
+    gap: 6px;
+  }
+  .wh--phone .wh-dock__status {
+    font-size: 15px;
+    line-height: 1.2;
+    min-height: 1.2em;
+  }
+  .wh--phone .wh-rack {
+    padding: 5px 8px;
+    grid-template-columns: repeat(7, minmax(0, 46px));
+    justify-content: center;
+  }
+}
+
 /* ── Scores ───────────────────────────────────────────────────────────── */
 .wh-scores {
   list-style: none;
@@ -294,32 +391,33 @@
   font: 800 24px var(--font-code);
   font-variant-numeric: tabular-nums;
 }
-/* Phones: name above the score, so four names still fit; the "To play" tag is a strip across the
-   foot of the plate. */
+/* Phones: the name across the plate, then the crest and the score, so four names still fit. The
+   green plate and the heading say whose move it is. */
 .wh--phone .wh-scores li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto auto;
   align-content: center;
   column-gap: 6px;
-  row-gap: 0;
-  padding: 5px 6px;
+  row-gap: 1px;
+  padding: 4px 6px;
 }
-.wh--phone .wh-scores__tag,
-.wh--phone .wh-scores__n {
-  order: 0;
-}
-.wh--phone .wh-scores__tag {
-  grid-column: 1 / -1;
-  grid-row: 3;
-  margin-top: 3px;
-  padding: 0;
-  font-size: 12px;
-  text-align: center;
+.wh--phone .wh-scores__name {
+  grid-area: 1 / 1 / 2 / -1;
 }
 .wh--phone .wh-scores__toks {
-  grid-row: 1 / 3;
-  align-self: center;
+  grid-area: 2 / 1;
+}
+.wh--phone .wh-scores__toks .jd-token {
+  --z: 24px !important;
+}
+.wh--phone .wh-scores__n {
+  order: 0;
+  grid-area: 2 / 2;
+  justify-self: end;
+}
+.wh--phone .wh-scores__tag {
+  display: none;
 }
 /* Pairs on a phone: two sides to a row, each pair's names stacked beside their crests. */
 .wh--phone .wh-scores--pairs {
@@ -327,17 +425,7 @@
   grid-template-columns: 1fr 1fr;
 }
 .wh--phone .wh-scores--pairs li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-rows: auto auto;
-  align-items: center;
   border-left: 0;
-}
-.wh--phone .wh-scores--pairs .wh-scores__toks {
-  grid-row: 1;
-}
-.wh--phone .wh-scores--pairs .wh-scores__tag {
-  grid-row: 2;
 }
 .wh--phone .wh-scores--pairs li:nth-child(even) {
   border-left: 1px solid var(--rule);
@@ -350,7 +438,9 @@
   line-height: 1.15;
 }
 .wh--phone .wh-scores__name {
-  font-size: 13px;
+  font: 700 14px/1.15 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
 }
 .wh--phone .wh-scores__name small {
   display: none;
@@ -372,13 +462,12 @@
 }
 /* The frame leaves room under the board for the legend row (about 34px). */
 .wh-stage .wh-boardwrap {
-  width: calc(min(100cqw, 100cqh - 34px) - 14px);
+  width: min(100cqw + 12px, 100cqh - 30px);
 }
-/* An illuminated page: a 2px ink frame, the guide's inner rule, and a fleuron in each corner. The
-   board scrolls inside it when zoomed; the frame and corners stay. */
+/* The border: dark green, with the braid run along all four sides. The board scrolls inside it when
+   zoomed; the border stays. */
 .wh-boardwrap {
-  --wh-frame: 9px;
-  --wh-co: -8px;
+  --wh-frame: 11px;
   position: relative;
   box-sizing: border-box;
   aspect-ratio: 1;
@@ -386,43 +475,23 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   padding: var(--wh-frame);
-  margin: 7px;
-  border: 2px solid var(--ink);
-  background: var(--paper);
+  border: 2px solid #101b17;
+  background:
+    var(--wh-braid-x) top / auto calc(var(--wh-frame) - 2px) repeat-x,
+    var(--wh-braid-x) bottom / auto calc(var(--wh-frame) - 2px) repeat-x,
+    var(--wh-braid-y) left / calc(var(--wh-frame) - 2px) auto repeat-y,
+    var(--wh-braid-y) right / calc(var(--wh-frame) - 2px) auto repeat-y,
+    var(--wh-border);
+  box-shadow: 0 4px 8px var(--shadow);
+}
+.wh-stage .wh-boardwrap {
+  margin-inline: -6px;
 }
 .wh-boardscroll {
   min-width: 0;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  outline: 1px solid var(--ink);
-  outline-offset: 3px;
-}
-.wh-corner {
-  position: absolute;
-  width: 18px;
-  height: 18px;
-  color: var(--ink);
-  pointer-events: none;
-}
-.wh-corner.tl {
-  top: var(--wh-co);
-  left: var(--wh-co);
-}
-.wh-corner.tr {
-  top: var(--wh-co);
-  right: var(--wh-co);
-  transform: scaleX(-1);
-}
-.wh-corner.bl {
-  bottom: var(--wh-co);
-  left: var(--wh-co);
-  transform: scaleY(-1);
-}
-.wh-corner.br {
-  bottom: var(--wh-co);
-  right: var(--wh-co);
-  transform: scale(-1);
 }
 /* The four bonus squares, in a row under the board. */
 .wh-legend {
@@ -462,7 +531,7 @@
   gap: 1px;
   width: 100%;
   aspect-ratio: 1;
-  background: var(--rule);
+  background: var(--wh-grid);
 }
 .wh-boardwrap.is-zoomed .wh-board {
   width: max(660px, 180%);
@@ -475,8 +544,8 @@
   aspect-ratio: 1;
   padding: 0;
   border: 0;
-  background: var(--paper);
-  color: var(--on-fill);
+  background: var(--wh-field);
+  color: var(--wh-border);
   font: inherit;
 }
 button.wh-sq {
@@ -488,26 +557,29 @@ button.wh-sq:focus-visible {
   z-index: 1;
 }
 .wh-sq--tw {
-  background: var(--gules);
+  background: var(--wh-tw);
+  color: var(--wh-tw-ink);
 }
 .wh-sq--dw {
-  background: var(--tenne);
+  background: var(--wh-dw);
+  color: var(--wh-dw-ink);
 }
 .wh-sq--tl {
-  background: var(--azure);
+  background: var(--wh-tl);
+  color: var(--wh-tl-ink);
 }
 .wh-sq--dl {
-  background: color-mix(in srgb, var(--azure) 42%, var(--wh-dl-paper));
+  background: var(--wh-dl);
   color: var(--wh-dl-ink);
 }
 /* A bonus square shows its engraved mark; zoomed in there's room to spell it out too. */
-.wh-sq--mark {
+.wh-boardwrap.is-zoomed .wh-sq--mark {
   place-content: center;
 }
 .wh-orn {
   display: block;
-  width: 68%;
-  height: 68%;
+  width: 76%;
+  height: 76%;
 }
 .wh-sq__label {
   display: none;
@@ -570,24 +642,26 @@ button.wh-sq:focus-visible {
   box-sizing: border-box;
   background: var(--wh-bone);
   color: var(--wh-tile-ink);
-  border-radius: 6%;
-  /* A printed bottom and right edge, flat, so it reads as a piece. */
-  --wh-lip: max(1.5px, 0.07em);
-  box-shadow: inset calc(var(--wh-lip) * -1) calc(var(--wh-lip) * -1) 0 var(--wh-bone-edge);
+  border-radius: 9%;
+  /* A thick bottom edge, flat, so it reads as a piece. */
+  --wh-lip: max(1.5px, 0.11em);
+  box-shadow:
+    inset 0 0 0 max(0.6px, 0.04em) var(--wh-print),
+    inset 0 calc(var(--wh-lip) * -1) 0 var(--wh-bone-edge);
   font-size: 4.2cqw;
 }
 .wh-tile__letter {
   font: 800 1em / 1 var(--font-code);
-  translate: -8% -6%;
+  translate: -6% -10%;
 }
 .wh-tile__value {
   position: absolute;
   right: 8%;
-  bottom: 6%;
+  bottom: 12%;
   font: 800 max(9px, 0.4em) / 1 var(--font-plaque);
 }
 .wh-tile--blank .wh-tile__letter {
-  color: var(--gules);
+  color: #8c2f2b;
 }
 .wh-tile--pending {
   outline: 2px solid var(--or);
@@ -639,10 +713,11 @@ button.wh-sq:focus-visible {
   grid-template-columns: repeat(7, 1fr);
   gap: 6px;
   padding: 8px;
-  background: var(--wh-tray);
+  background: linear-gradient(var(--wh-tray) 74%, var(--wh-tray-edge) 74%);
   border: 2px solid var(--wh-print);
-  border-top: 4px solid var(--wh-tray-lip);
-  box-shadow: 0 5px 0 var(--wh-tray-edge);
+  box-shadow:
+    inset 0 2px 0 var(--wh-tray-lip),
+    0 4px 6px var(--shadow);
 }
 .wh-rack__slot {
   aspect-ratio: 1;
@@ -712,7 +787,7 @@ button.wh-sq:focus-visible {
 }
 .wh-rack__slot.is-drop .wh-tile {
   box-shadow:
-    inset calc(var(--wh-lip) * -1) calc(var(--wh-lip) * -1) 0 var(--wh-bone-edge),
+    inset 0 calc(var(--wh-lip) * -1) 0 var(--wh-bone-edge),
     -6px 0 0 var(--or);
 }
 .wh-rack__slot.is-empty {
@@ -765,6 +840,7 @@ button.wh-sq:focus-visible {
   grid-template-columns: auto minmax(360px, 1fr);
   gap: calc(3 * var(--vw, 1vw));
   align-items: start;
+  background: var(--wh-ground);
   padding: calc(3 * var(--vh, 1vh)) calc(3 * var(--vw, 1vw));
   box-sizing: border-box;
 }
@@ -778,14 +854,8 @@ button.wh-sq:focus-visible {
   width: calc(calc(100 * var(--vh, 1vh)) - 340px);
 }
 .wh--tv .wh-boardwrap {
-  --wh-frame: 16px;
-  --wh-co: -18px;
-  margin: 14px;
+  --wh-frame: 22px;
   border-width: 3px;
-}
-.wh--tv .wh-corner {
-  width: 40px;
-  height: 40px;
 }
 .wh-tv__hoard {
   display: grid;
@@ -1084,7 +1154,7 @@ button.wh-sq:focus-visible {
 /* Wide and landscape (a laptop): the board on the left, everything else in a column beside it. */
 @container game (min-width: 700px) and (orientation: landscape) {
   .wh--phone {
-    max-width: 1180px;
+    padding: var(--space-3) var(--space-4);
     grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     column-gap: var(--space-5);
@@ -1113,7 +1183,17 @@ button.wh-sq:focus-visible {
     flex: 1;
     min-height: 0;
   }
+  .wh--phone .wh-scores__name {
+    font-size: 17px;
+  }
+  .wh--phone .wh-scores__toks .jd-token {
+    --z: 32px !important;
+  }
+  .wh--phone .wh-scores__toks {
+    order: -1;
+  }
   .wh--phone .wh-scores__tag {
+    display: block;
     order: 2;
     margin: 0;
     padding: 1px 6px;
@@ -1253,15 +1333,10 @@ button.wh-sq:focus-visible {
   box-sizing: border-box;
 }
 .wh-final--tv .wh-boardwrap {
-  --wh-frame: 14px;
-  --wh-co: -16px;
+  --wh-frame: 18px;
   width: calc(min(56cqw, 100cqh) - 40px);
   margin: 14px;
   border-width: 3px;
-}
-.wh-final--tv .wh-corner {
-  width: 36px;
-  height: 36px;
 }
 .wh-final--tv .wh-ledger {
   align-self: stretch;
@@ -1349,7 +1424,7 @@ button.wh-sq:focus-visible {
   display: grid;
   place-items: center;
   padding: 6px 0;
-  border-right: 3px double var(--gules);
+  border-right: 3px double var(--wh-tw);
 }
 .wh-ledger__word {
   display: flex;
@@ -1357,7 +1432,7 @@ button.wh-sq:focus-visible {
   gap: 8px;
   min-width: 0;
   padding: 6px 10px 4px;
-  font: 800 var(--led-word) / 1.05 var(--font-display);
+  font: 800 var(--led-word) / 1.05 var(--font-code);
   overflow-wrap: anywhere;
 }
 .wh-ledger__more {
@@ -1627,5 +1702,115 @@ button.wh-sq:focus-visible {
   .wh-mean--pop {
     left: 30%;
     width: min(52%, 440px);
+  }
+}
+
+/* ── The lobby: a word on the board, and a rack for every seat ─────────── */
+.wh-lobby {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 520px);
+  margin-inline: auto;
+}
+.wh-lobby__strip {
+  padding: 12px 0;
+  border: 2px solid #101b17;
+  background:
+    var(--wh-braid-x) top 1px left / auto 9px repeat-x,
+    var(--wh-braid-x) bottom 1px left / auto 9px repeat-x,
+    var(--wh-border);
+}
+.wh-lobby__cells {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 1px;
+  background: var(--wh-grid);
+}
+.wh-lobby__cells .wh-tile {
+  font-size: 7.6cqw;
+}
+.wh-lobby__seats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.wh-lobby__seat {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 5px 8px;
+  box-sizing: border-box;
+  border: 2px solid var(--wh-print);
+  background: linear-gradient(var(--wh-tray) 74%, var(--wh-tray-edge) 74%);
+  box-shadow: inset 0 2px 0 var(--wh-tray-lip);
+  color: #efe8d8;
+}
+.wh-lobby__seat .jd-token {
+  --z: 40px;
+}
+.wh-lobby__seat .jd-addseat {
+  color: #efe8d8;
+  place-items: center start;
+  padding-left: 6px;
+}
+.wh-lobby__seat .jd-addseat__ring {
+  width: 40px;
+  background: none;
+}
+.wh-lobby__open {
+  padding-left: 48px;
+}
+.wh-lobby__tok {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+}
+/* The name is a strip of the same bone as the tiles. */
+.wh-lobby__name {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 8px 9px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 3px;
+  background: var(--wh-bone);
+  box-shadow:
+    inset 0 0 0 1px var(--wh-print),
+    inset 0 -4px 0 var(--wh-bone-edge);
+  color: var(--wh-tile-ink);
+  font: 700 18px/1.1 var(--font-code);
+}
+.wh-lobby__seat--me .wh-lobby__name {
+  background: var(--wh-border);
+  box-shadow:
+    inset 0 0 0 1px var(--wh-print),
+    inset 0 -4px 0 #15291f;
+  color: #eef2ec;
+}
+.wh-lobby__tap {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.wh-lobby__tap:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
+.wh-lobby__open {
+  font: 700 15px/1.2 var(--font-body);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wh-lobby__seat--landing {
+    animation: wh-lay 320ms var(--ease-out) both;
   }
 }

@@ -64,3 +64,57 @@ export function Lens({ size = 22 }: { size?: number }) {
     </svg>
   );
 }
+
+/** What a seal carries: a crown for Red, a drop for Blue, a dot for a bystander, a cross for the assassin. */
+function Device({ card }: { card: Card }) {
+  switch (card) {
+    case 'red':
+      return <path d="M-8 7V-6L-4 0 0-8 4 0 8-6V7Z" fill="currentColor" />;
+    case 'blue':
+      return <path d="M0-10C8-2 8 4 0 9-8 4-8-2 0-10Z" fill="currentColor" />;
+    case 'assassin':
+      return <path d="M-6-6L6 6M6-6L-6 6" stroke="currentColor" strokeWidth="4.5" />;
+    default:
+      return <circle r="4.5" fill="currentColor" />;
+  }
+}
+
+/** The mark on a spymaster's key, without the wax. */
+export function KeyMark({ card }: { card: Card }) {
+  return (
+    <svg viewBox="-11 -11 22 22" aria-hidden="true">
+      <Device card={card} />
+    </svg>
+  );
+}
+
+/** Wax pressed over a letter's flap. */
+export function Seal({ card }: { card: Card }) {
+  return (
+    <svg className={`cn-seal--${card}`} viewBox="-25 -25 50 50" aria-hidden="true">
+      <path
+        className="cn-seal__edge"
+        d="M20 2Q23 9 16 13 13 21 5 19-2 24-9 19-19 19-18 9-24 2-19-6-19-16-9-17-2-23 6-18 16-18 17-8 23-4 20 2Z"
+        fill="var(--wax)"
+      />
+      <circle r="13.5" fill="none" stroke="var(--cut)" strokeWidth="2" />
+      <g color="var(--cut)" transform="scale(.9)">
+        <Device card={card} />
+      </g>
+    </svg>
+  );
+}
+
+/** The fold lines of a letter's flap, stretched to the card. */
+export function Flap() {
+  return (
+    <svg
+      className="cn-card__flap"
+      viewBox="0 0 100 50"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path d="M0 0L50 49L100 0Z" />
+    </svg>
+  );
+}

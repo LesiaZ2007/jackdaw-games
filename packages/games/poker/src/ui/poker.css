@@ -1,27 +1,57 @@
 /*
- * Poker: a printed card table in the compendium. The baize is heraldic vert on a sable rail with
- * a double rule; the cards are cream stock with charcoal ink and gules for hearts and diamonds,
- * and the same in day and dark (they're printed). Everything else comes from @jackdaw/ui tokens.
+ * Poker: cards on the carpet. In the 1500s and 1600s people laid Turkish carpets on their tables, and this is one: a
+ * "Lotto" carpet of 1600-1650 (Cleveland Museum of Art, CC0), rebuilt from one border medallion and
+ * one repeat of its field so it fits a table of any shape. The cards are plain white stock with ink
+ * and madder, the same day and dark; at night the lamp over the table is lower.
  */
 .pk,
 .pk-table {
-  --pk-card-ink: #1d1d1c;
-  --pk-card-stock: #f6f0e1;
-  /* Cream print on the baize, at a few strengths, and the dark wash under a bet. */
-  --pk-on-felt-rule: rgba(246, 240, 225, 0.55);
-  --pk-on-felt-dash: rgba(246, 240, 225, 0.4);
-  --pk-on-felt-faint: rgba(246, 240, 225, 0.75);
-  --pk-on-felt-soft: rgba(246, 240, 225, 0.85);
-  --pk-on-felt-open: rgba(246, 240, 225, 0.45);
-  --pk-bet-wash: rgba(20, 20, 19, 0.45);
+  --pk-card-ink: #1b2327;
+  --pk-card-stock: #eceeec;
+  --pk-card-red: #962f2c;
+  --pk-num: var(--ff-rozha, 'Rozha One'), Georgia, serif;
+  --pk-navy: #1c2733;
+  --pk-gilt: #d3bd84;
+  --pk-on: #eef0ec;
+  --paper: #e3e8e9;
+  --ink: #1b2327;
+  --ink-2: #43525a;
+  --rule: #8a9ba2;
+  --table: #e3e8e9;
+  --shadow: rgba(16, 22, 27, 0.45);
+  --or: #d3bd84;
+  --pk-ground: #9eadaf url('/games/poker/ground.webp');
+  --pk-lamp: 1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) :is(.pk, .pk-table) {
+    --paper: #1b262d;
+    --ink: #e0e6e8;
+    --ink-2: #a5b4bb;
+    --rule: #566a74;
+    --table: #1b262d;
+    --shadow: rgba(0, 0, 0, 0.55);
+    --pk-ground: #161e24 url('/games/poker/ground-dark.webp');
+    --pk-lamp: 0.78;
+  }
+}
+:root[data-theme='dark'] :is(.pk, .pk-table) {
+  --paper: #1b262d;
+  --ink: #e0e6e8;
+  --ink-2: #a5b4bb;
+  --rule: #566a74;
+  --table: #1b262d;
+  --shadow: rgba(0, 0, 0, 0.55);
+  --pk-ground: #161e24 url('/games/poker/ground-dark.webp');
+  --pk-lamp: 0.78;
 }
 .pk {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  max-width: 640px;
-  margin-inline: auto;
   width: 100%;
+  background: var(--pk-ground) center / 300px;
+  color: var(--ink);
 }
 /* On a phone or laptop it fits under the bar without scrolling: the heading, the table as big as
    the space left allows, your cards, then the betting dock. */
@@ -41,10 +71,21 @@
   place-items: start center;
   container-type: size;
 }
-/* Seats sit on the rim, so the bottom one's name hangs below the table: leave it room. */
+/* Seats sit on the rim, so the bottom one's name hangs below the table: leave it room. The carpet
+   takes whatever shape the space has. */
 .pk-stage .pk-table {
-  width: max(200px, min(100cqw - 24px, (100cqh - 64px) / 1.02));
-  margin: 14px auto 0;
+  width: max(200px, min(100cqw - 66px, 620px, (100cqh - 74px) * 1.5));
+  height: max(180px, min(100cqh - 74px, 620px, (100cqw - 66px) * 1.5));
+  aspect-ratio: auto;
+  margin: 22px auto 0;
+}
+.pk--phone > .pk__head {
+  padding: var(--space-2) var(--space-4);
+  background: var(--paper);
+  border-bottom: 2px solid var(--pk-card-ink);
+}
+.pk__head h2 {
+  margin: 0;
 }
 .pk__head h2 {
   font-size: var(--step-3);
@@ -76,17 +117,19 @@
     opacity 240ms;
 }
 .pk-card--red {
-  color: var(--gules);
+  color: var(--pk-card-red);
 }
 .pk-card__rank {
   position: absolute;
-  top: 4%;
-  left: 9%;
-  font: 800 calc(var(--w) * 0.36) / 1 var(--font-code);
+  top: 5%;
+  left: 8%;
+  font: 400 calc(var(--w) * 0.44) / 1 var(--pk-num);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.04em;
 }
 .pk-card__pip {
   position: absolute;
-  top: 40%;
+  top: 42%;
   left: 9%;
   width: 24%;
 }
@@ -102,14 +145,12 @@
   height: auto;
 }
 .pk-card--back {
-  background: var(--azure)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='16'%3E%3Cpath d='M6 0L12 8L6 16L0 8Z' fill='none' stroke='%23f6f0e1' stroke-opacity='.35' stroke-width='1.2'/%3E%3C/svg%3E");
-  background-size: calc(var(--w) * 0.24) auto;
-  outline: max(1px, calc(var(--w) * 0.025)) solid var(--on-fill);
-  outline-offset: calc(var(--w) * -0.1);
+  background: var(--pk-navy) url('/games/poker/back.webp') center / 128% auto;
+  outline: max(1px, calc(var(--w) * 0.05)) solid var(--pk-card-stock);
+  outline-offset: calc(var(--w) * -0.08);
 }
 .pk-card--dim {
-  opacity: 0.5;
+  filter: brightness(0.62);
 }
 .pk-card--lift {
   transform: translateY(calc(var(--w) * -0.12));
@@ -131,7 +172,7 @@
   gap: 4px;
   font: 800 var(--pk-chip-font, 14px) var(--font-plaque);
   letter-spacing: 0.03em;
-  color: var(--on-fill);
+  color: var(--pk-on);
 }
 .pk-chips__pile {
   position: relative;
@@ -144,15 +185,15 @@
   width: 1.15em;
   height: 0.5em;
   border-radius: 50%;
-  border: 1.5px solid var(--on-fill);
-  background: var(--gules);
+  border: 1.5px solid var(--pk-card-ink);
+  background: #e4dcc6;
 }
 .pk-chips__pile i:nth-child(1) {
   bottom: 0;
 }
 .pk-chips__pile i:nth-child(2) {
   bottom: 0.3em;
-  background: var(--azure);
+  background: #a84a42;
 }
 .pk-chips__pile i:nth-child(3) {
   bottom: 0.6em;
@@ -185,26 +226,24 @@
   margin: 12px auto 30px;
 }
 .pk-rail {
+  --rug: clamp(30px, 11.5cqw, 104px);
   position: absolute;
-  inset: 3% 2%;
-  border-radius: 50%;
-  background: var(--sable);
-  border: 2px solid var(--ink);
-  box-shadow: 0 18px 40px -24px var(--shadow);
+  inset: 0;
+  border: var(--rug) solid var(--pk-navy);
+  border-image: url('/games/poker/rug-frame.webp') 200 / var(--rug) round;
+  background: url('/games/poker/rug-field.webp') center / calc(var(--rug) * 2) round padding-box;
+  box-shadow: 0 6px 16px var(--shadow);
+  filter: brightness(var(--pk-lamp));
 }
 .pk-felt {
   position: absolute;
-  inset: 11% 10%;
-  border-radius: 50%;
-  background: var(--vert);
-  box-shadow:
-    inset 0 0 0 5px var(--vert),
-    inset 0 0 0 6.5px var(--pk-on-felt-rule);
+  /* A little low, clear of the top seat's stack. */
+  inset: 7% 0 0;
   display: grid;
   place-content: center;
   justify-items: center;
   gap: 3cqw;
-  color: var(--on-fill);
+  color: var(--pk-on);
   text-align: center;
 }
 .pk-board {
@@ -217,32 +256,38 @@
 .pk-slot {
   width: var(--pk-board-card);
   aspect-ratio: 5 / 7;
-  border: 1.5px dashed var(--pk-on-felt-dash);
+  border: 1.5px solid var(--pk-gilt);
+  outline: 1.5px dashed color-mix(in srgb, var(--pk-gilt) 60%, transparent);
+  outline-offset: calc(var(--pk-board-card) * -0.14);
   border-radius: calc(var(--pk-board-card) * 0.09);
+  background: var(--pk-navy);
 }
 .pk-pot {
   margin: 0;
   display: grid;
   gap: 2px;
-  max-width: 52cqw;
+  max-width: 60cqw;
+  padding: 0.2em 0.7em 0.25em;
+  background: var(--pk-navy);
+  border: 2px solid var(--pk-gilt);
   text-wrap: balance;
   overflow-wrap: anywhere;
   font: 800 clamp(16px, 5cqw, 30px) / 1.1 var(--font-plaque);
   letter-spacing: 0.03em;
 }
 .pk-pot .jd-label {
-  color: var(--pk-on-felt-faint);
+  color: var(--pk-gilt);
   font-size: 0.6em;
 }
 .pk-pot__line small {
   display: block;
   font: 700 clamp(13px, 3.4cqw, 20px) var(--font-body);
   letter-spacing: 0;
-  color: var(--pk-on-felt-soft);
+  color: color-mix(in srgb, var(--pk-on) 85%, transparent);
 }
 
 .pk-seat {
-  --ring-bg: var(--sable);
+  --ring-bg: var(--pk-navy);
   position: absolute;
   z-index: 2;
   width: calc(var(--pk-tok) * 2.1);
@@ -282,8 +327,8 @@
   font: 800 clamp(12px, 3.4cqw, 20px) / 1.1 var(--font-code);
   font-variant-numeric: tabular-nums;
   color: var(--ink);
-  background: color-mix(in srgb, var(--table) 80%, transparent);
-  padding: 0 4px;
+  background: var(--table);
+  padding: 1px 6px;
 }
 .pk-seat--me .pk-seat__name {
   background: var(--ink);
@@ -306,7 +351,7 @@
 }
 .pk-seat--out .pk-seat__tok,
 .pk-seat--out .pk-seat__name {
-  opacity: 0.5;
+  filter: saturate(0.4) brightness(0.72);
 }
 .pk-tag {
   position: absolute;
@@ -366,7 +411,8 @@
   translate: -50% -50%;
   --pk-chip-font: clamp(12px, 3.4cqw, 22px);
   padding: 1px 6px 1px 3px;
-  background: var(--pk-bet-wash);
+  background: var(--pk-navy);
+  border: 1.5px solid var(--pk-gilt);
   animation: pk-push 360ms var(--ease-out) both;
 }
 @keyframes pk-push {
@@ -378,30 +424,31 @@
 
 /* ── The lobby: everyone around the table before the deal ──────────────── */
 .pk-table--lobby {
-  width: min(100%, 560px);
-  margin: 18px auto 34px;
+  width: min(100% - 56px, 520px);
+  margin: 26px auto 44px;
 }
 .pk-lobby__blinds {
   display: block;
   font: 700 clamp(13px, 3.4cqw, 22px) var(--font-body);
   letter-spacing: 0;
-  color: var(--pk-on-felt-soft);
+  color: color-mix(in srgb, var(--pk-on) 85%, transparent);
 }
 .pk-open {
   display: block;
   width: var(--pk-tok);
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 2px dashed var(--pk-on-felt-open);
-  background: color-mix(in srgb, var(--sable) 70%, var(--vert));
+  border: 2px dashed var(--pk-gilt);
+  background: var(--pk-navy);
 }
 /* The host's "+" on an empty seat, printed on the baize like the empty seat it replaces. */
 .pk-seat .pk-addseat {
-  color: var(--pk-on-felt-faint);
+  color: var(--pk-gilt);
 }
 .pk-seat .pk-addseat .jd-addseat__ring {
   width: max(44px, var(--pk-tok));
-  background: color-mix(in srgb, var(--sable) 70%, var(--vert));
+  background: var(--pk-navy);
+  border-color: var(--pk-gilt);
 }
 /* the ring takes the empty seat's place (which stays, unseen, to keep the seat's size) */
 .pk-addseat + .pk-seat__tok {
@@ -411,21 +458,6 @@
   .pk-seat .pk-addseat:hover {
     color: var(--pk-card-stock);
   }
-}
-/* A computer player: a small plaque on the token's shoulder. */
-.pk-seat__bot {
-  position: absolute;
-  top: calc(var(--pk-tok) * -0.12);
-  right: calc(var(--pk-tok) * -0.3);
-  z-index: 1;
-  padding: 1px 5px;
-  background: var(--ink);
-  color: var(--paper);
-  border: 1.5px solid var(--paper);
-  font: 800 clamp(10px, 2.4cqw, 14px) / 1.2 var(--font-plaque);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  pointer-events: none;
 }
 .pk-seat__tap {
   position: absolute;
@@ -449,6 +481,24 @@
 }
 
 /* ── Your cards and the betting dock (phone) ──────────────────────────── */
+.pk--phone > .pk-me {
+  margin: 0;
+  padding: var(--space-2) var(--space-3) 0;
+  background: var(--paper);
+  border-top: 2px solid var(--pk-card-ink);
+}
+.pk--phone > .pk-dock {
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  background: var(--paper);
+}
+.pk--phone .pk-stepper {
+  min-height: 48px;
+}
+/* Cards and dock read as one tray, so the grid's gap stays out from between them. */
+.pk--phone > .pk-me + .pk-dock {
+  margin-top: calc(var(--space-2) * -1);
+}
 .pk-me {
   display: flex;
   align-items: center;
@@ -577,6 +627,7 @@
   grid-template-rows: auto minmax(0, 1fr);
   gap: 12px;
   padding: 22px 48px 26px;
+  background-size: 520px;
   box-sizing: border-box;
 }
 .pk--tv .pk__head {
@@ -606,21 +657,29 @@
 .pk-table--tv {
   --pk-tok: clamp(56px, 6.4cqw, 116px);
   --pk-board-card: min(8.4cqw, 160px);
-  aspect-ratio: 2.05 / 1;
+  aspect-ratio: auto;
   /* Room above and below for the seats that sit on the rim. */
-  width: min(100cqw, (100cqh - 170px) * 2.05);
+  width: min(100cqw - 120px, (100cqh - 190px) * 2.4);
+  height: calc(100cqh - 190px);
+  translate: 0 -10px;
   margin: 0;
 }
+.pk-table--tv .pk-rail {
+  --rug: 104px;
+}
+/* The pot sits beside the cards, so nobody's bet lands on it. */
 .pk-table--tv .pk-felt {
-  inset: 13% 9%;
-  gap: 1.6cqw;
+  inset: 0;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 2cqw;
 }
 .pk-table--tv .pk-board {
   gap: 0.8cqw;
 }
 .pk-table--tv .pk-pot {
+  max-width: 21cqw;
   font-size: clamp(28px, 3cqw, 56px);
-  max-width: 44cqw;
 }
 .pk-table--tv .pk-pot .jd-label {
   font-size: max(24px, 0.6em);
@@ -634,7 +693,6 @@
 .pk-table--tv .pk-seat__stack,
 .pk-table--tv .pk-tag,
 .pk-table--tv .pk-bet,
-.pk-table--tv .pk-seat__bot,
 .pk-table--tv .pk-seat .jd-outcome,
 .pk-table--tv .pk-seat [class*='jd-chip'] {
   font-size: clamp(24px, 1.9cqw, 34px);
@@ -644,11 +702,10 @@
 /* Wide and landscape (a laptop): the table on the left, your cards and the dock beside it. */
 @container game (min-width: 700px) and (orientation: landscape) {
   .pk--phone {
-    max-width: 1180px;
     grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
     grid-template-rows: auto auto minmax(0, 1fr) auto;
-    column-gap: var(--space-5);
-    row-gap: var(--space-3);
+    column-gap: 0;
+    row-gap: 0;
   }
   .pk--phone > .pk-stage {
     grid-column: 1;
@@ -662,14 +719,33 @@
   .pk--phone > .pk-dock {
     grid-row: 4;
   }
+  /* The column beside the table is one sheet. */
+  .pk--phone > .pk__head,
+  .pk--phone > .pk-me,
+  .pk--phone > .pk-dock {
+    margin: 0;
+    border: 0;
+    border-left: 2px solid var(--pk-card-ink);
+  }
   .pk--phone .pk__head h2 {
     font-size: var(--step-3);
   }
   .pk--phone .pk-stage {
     place-items: center;
   }
+  .pk--phone .pk-stage .pk-table {
+    width: min(100cqw - 110px, 920px);
+    height: min(100cqh - 120px, 700px);
+    margin: 0;
+  }
+  .pk--phone > .pk-me {
+    grid-row: 2 / 4;
+  }
   .pk--phone .pk-me {
-    align-self: start;
+    align-items: start;
+  }
+  .pk--phone .pk-me__cards .pk-card {
+    --w: 96px;
   }
 }
 
@@ -699,6 +775,19 @@
   }
   .pk--phone:not(.pk--watch) > .pk-me {
     grid-area: 1 / 2;
+    padding: var(--space-1) var(--space-3);
+    border-top: 0;
+    border-bottom: 2px solid var(--pk-card-ink);
+  }
+  .pk--phone:not(.pk--watch) > .pk-me:not(:has(.pk-me__cards)) {
+    width: 150px;
+  }
+  .pk--phone:not(.pk--watch) > .pk-me + .pk-dock {
+    margin-top: 0;
+  }
+  .pk--phone:not(.pk--watch) {
+    column-gap: 0;
+    row-gap: 0;
   }
   .pk--phone:not(.pk--watch) .pk-me__cards + .pk-me__what {
     position: absolute;
@@ -714,8 +803,23 @@
   .pk--phone .pk-stage .pk-table {
     --pk-tok: 30px;
     --pk-board-card: min(9cqw, 34px);
-    width: min(100cqw - 32px, (100cqh - 62px) * 1.6);
-    aspect-ratio: 1.6 / 1;
+    width: calc(100cqw - 70px);
+  }
+  /* The board clears the top seats' stacks, and a one-line pot clears the bets below it. */
+  .pk--phone .pk-felt {
+    inset: 37% 0 0;
+    place-content: start center;
+    gap: 4px;
+  }
+  .pk--phone .pk-pot:not(:has(.pk-pot__line)) {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    padding-block: 0;
+    font-size: 15px;
+  }
+  .pk--phone .pk-pot .jd-label {
+    font-size: 12px;
   }
   .pk--phone .pk-dock .jd-plaque {
     min-height: 44px;

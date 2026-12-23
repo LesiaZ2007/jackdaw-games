@@ -142,10 +142,11 @@ export function UnoTable({
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
         >
+          <ellipse cx="50" cy="50" rx="45.5" ry="45.5" strokeDasharray="4.2 2.6" />
           {Array.from({ length: 6 }, (_, i) => (
             <path
               key={i}
-              d="M50 4.5l3 2.2-3 2.2"
+              d="M48 1.4l5 3.100-5 3.100"
               transform={`rotate(${i * 60} 50 50)${t.dir === 1 ? '' : ' scale(-1 1) translate(-100 0)'}`}
             />
           ))}

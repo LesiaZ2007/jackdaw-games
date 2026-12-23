@@ -152,7 +152,7 @@ test('wordhoard: the waiting player rearranges their rack, which stays put, and 
       json: { words: w.map((word) => ({ word, senses: [{ part: 'noun', text: `A ${word}.` }] })) },
     });
   });
-  await expect(page.getByText('Plan your next word while you wait')).toBeVisible({
+  await expect(page.getByText('Plan ahead')).toBeVisible({
     timeout: 60_000,
   });
 

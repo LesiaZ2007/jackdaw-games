@@ -1,31 +1,53 @@
 /*
- * Backgammon: the tables. A folding walnut case with boxwood stringing, a vellum field, points
- * printed in gules and azure with an engraved line, turned ivory and ebony checkers and bone
- * dice. The case's colors live in this token block and follow the shell's day and dark through
- * data-look. Flat printed fills: no gradients, no glows. Jackdaw's bar is not restyled here.
+ * Backgammon: an inlaid case. Brown wood with bone and teal points, madder and straw lines, and a
+ * band of small triangles, after the marquetry boards made around the Mediterranean. The room is a
+ * quiet gray-green by day and near black at night. Colors live in this token block and follow the
+ * shell's day and dark through data-look. Flat fills only: no gradients, no glows.
  */
 
 .bgm {
-  --bgm-case: #5b3a22;
-  --bgm-string: #c9a46a;
-  --bgm-field: #ead9b6;
-  --bgm-tray: #4a2f1b;
-  --bgm-pt-a: var(--gules);
-  --bgm-pt-b: var(--azure);
-  --bgm-ivory: #f5eedc;
-  --bgm-ivory-edge: #3b2c1e;
-  --bgm-ebony: #26201c;
-  --bgm-ebony-edge: #d9c8a4;
-  --bgm-mark: var(--or);
+  --bgm-case: #5b3726;
+  --bgm-string: #d5c79c;
+  --bgm-field: #8f6040;
+  --bgm-tray: #3f261b;
+  --bgm-pt-a: #d9dcd2;
+  --bgm-pt-a-line: #8a3a36;
+  --bgm-pt-b: #2e5a5c;
+  --bgm-pt-b-line: #d5c79c;
+  --bgm-line: #1f1712;
+  --bgm-ivory: #e6e6dc;
+  --bgm-ivory-edge: #16110f;
+  --bgm-ivory-cut: #a09d88;
+  --bgm-ebony: #34262a;
+  --bgm-ebony-edge: #16110f;
+  --bgm-ebony-cut: #846360;
+  --bgm-pip: #6b2b2a;
+  --bgm-mark: #f0cf83;
+  --vert: #2e5a5c;
+  --paper: #dbe2df;
+  --ink: #1c2524;
+  --ink-2: #40504d;
+  --rule: #7d918c;
+  --bgm-ground: #a9b8b4;
   color: var(--ink);
 }
 .bgm[data-look='dark'] {
-  --bgm-case: #2e1f14;
-  --bgm-string: #8c6a3e;
-  --bgm-field: #3b2d21;
-  --bgm-tray: #22170f;
-  --bgm-ebony: #120e0b;
-  --bgm-ebony-edge: #cdb88f;
+  --bgm-case: #432a1e;
+  --bgm-field: #6d4932;
+  --bgm-tray: #2a1912;
+  --bgm-pt-a: #b9bcb3;
+  --bgm-pt-a-line: #7a322f;
+  --bgm-pt-b: #234749;
+  --bgm-pt-b-line: #b3a681;
+  --bgm-string: #b3a681;
+  --bgm-ivory: #d5d5cb;
+  --bgm-ebony: #2b1f23;
+  --vert: #35696b;
+  --paper: #202c2f;
+  --ink: #dfe6e4;
+  --ink-2: #a3b4b0;
+  --rule: #51666a;
+  --bgm-ground: #151f21;
 }
 
 /* ── Phone: fits under the bar ─────────────────────────────────────────── */
@@ -36,6 +58,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  box-sizing: border-box;
+  background: var(--bgm-ground);
   overflow: hidden;
 }
 .bgm-head {
@@ -82,20 +107,20 @@
   display: none;
 }
 .bgm-board {
-  flex: 0 1 auto;
+  flex: 1;
   min-height: 0;
   min-width: 0;
-  max-height: 100%;
-  aspect-ratio: 960 / 660;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-/* The last moves under the board on a phone, in the room the wide board leaves. */
+/* The last move under the board on a phone. */
 .bgm-below {
-  flex: 1;
-  min-height: 0;
+  flex: none;
   overflow: hidden;
+}
+.bgm-below .bgm-log li {
+  border: 0;
 }
 .bgm-tables {
   display: block;
@@ -135,7 +160,7 @@
   background: var(--paper);
 }
 .bgm-plate.is-turn {
-  background: color-mix(in srgb, var(--bgm-mark) 34%, var(--paper));
+  background: color-mix(in srgb, var(--vert) 30%, var(--paper));
   border-color: var(--ink);
   outline: 1px solid var(--ink);
   outline-offset: -5px;
@@ -179,6 +204,22 @@
   background: var(--ink);
   color: var(--paper);
   font: 900 22px/1.1 var(--font-plaque);
+}
+
+/* Small phones: the plate gives its room to the name and the count. */
+@container game (max-width: 350px) {
+  .bgm-plate:not(.bgm-plate--tv) {
+    gap: 5px;
+    padding: 4px 5px;
+  }
+  .bgm-plate:not(.bgm-plate--tv) .bgm-plate__tok {
+    display: none;
+  }
+  .bgm-plate:not(.bgm-plate--tv) .bgm-plate__score {
+    min-width: 26px;
+    padding: 2px 4px;
+    font-size: 18px;
+  }
 }
 
 /* The dock: Roll, Double, Undo, Done, Take, Drop. */
@@ -280,20 +321,11 @@
   .bgm-below {
     display: none;
   }
-  .bgm-main > .bgm-board {
-    flex: 1;
-    aspect-ratio: auto;
-  }
 }
 
 /* ── The tables (SVG) ───────────────────────────────────────────────────── */
 .bgm-case {
   fill: var(--bgm-case);
-}
-.bgm-string {
-  fill: none;
-  stroke: var(--bgm-string);
-  stroke-width: 3;
 }
 .bgm-field {
   fill: var(--bgm-field);
@@ -304,18 +336,34 @@
 .bgm-pt--b path:first-child {
   fill: var(--bgm-pt-b);
 }
+.bgm-pt path:first-child {
+  stroke: var(--bgm-line);
+  stroke-width: 2.5;
+}
+.bgm-pt--a {
+  --pl: var(--bgm-pt-a-line);
+}
+.bgm-pt--b {
+  --pl: var(--bgm-pt-b-line);
+}
 .bgm-pt__line {
   fill: none;
-  stroke: var(--bgm-field);
-  stroke-width: 2;
-  opacity: 0.5;
+  stroke: var(--pl);
+  stroke-width: 3;
 }
-.bgm-bar {
-  fill: var(--bgm-case);
+.bgm-pt__dot {
+  fill: var(--pl);
 }
-.bgm-hinge,
-.bgm-inlay {
+.bgm-edge {
+  fill: none;
+  stroke: var(--bgm-line);
+  stroke-width: 3;
+}
+.bgm-band__a {
   fill: var(--bgm-string);
+}
+.bgm-band__b {
+  fill: var(--bgm-pt-b);
 }
 .bgm-tray {
   fill: var(--bgm-tray);
@@ -333,10 +381,14 @@
 .bgm-ck--ivory {
   --ck: var(--bgm-ivory);
   --ck-edge: var(--bgm-ivory-edge);
+  --ck-cut: var(--bgm-ivory-cut);
+  --ck-n: var(--bgm-pip);
 }
 .bgm-ck--ebony {
   --ck: var(--bgm-ebony);
   --ck-edge: var(--bgm-ebony-edge);
+  --ck-cut: var(--bgm-ebony-cut);
+  --ck-n: var(--bgm-string);
 }
 .bgm-ck__disc,
 rect.bgm-ck {
@@ -344,14 +396,22 @@ rect.bgm-ck {
   stroke: var(--ck-edge);
   stroke-width: 2.5;
 }
-.bgm-ck__ring,
-.bgm-ck__boss {
+.bgm-ck__under {
+  fill: var(--bgm-line);
+}
+.bgm-ck__ring {
   fill: none;
-  stroke: var(--ck-edge);
-  stroke-width: 1.5;
+  stroke: var(--ck-cut);
+  stroke-width: 2;
+}
+.bgm-ck__petals {
+  fill: var(--ck-cut);
+}
+.bgm-ck__plain {
+  fill: var(--ck);
 }
 .bgm-ck__n {
-  fill: var(--ck-edge);
+  fill: var(--ck-n);
   font: 900 26px var(--font-plaque);
   text-anchor: middle;
 }
@@ -370,7 +430,7 @@ rect.bgm-ck {
 
 .bgm-target {
   fill: var(--bgm-mark);
-  fill-opacity: 0.28;
+  fill-opacity: 0.4;
   stroke: var(--bgm-mark);
   stroke-width: 3;
   stroke-dasharray: 7 5;
@@ -413,14 +473,14 @@ rect.bgm-ck {
   stroke: var(--bgm-ivory-edge);
 }
 .bgm-die--ivory circle {
-  fill: var(--bgm-ivory-edge);
+  fill: var(--bgm-pip);
 }
 .bgm-die--ebony rect {
   fill: var(--bgm-ebony);
   stroke: var(--bgm-ebony-edge);
 }
 .bgm-die--ebony circle {
-  fill: var(--bgm-ebony-edge);
+  fill: var(--bgm-string);
 }
 .bgm-die.is-spent {
   opacity: 0.3;
@@ -469,7 +529,8 @@ rect.bgm-ck {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: 16px;
-  padding: 12px 40px 28px;
+  padding: 20px 40px 28px;
+  background: var(--bgm-ground);
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -605,4 +666,72 @@ rect.bgm-ck {
 }
 .bgm-dieicon .bgm-die {
   animation: none;
+}
+
+/* ── The lobby: the case laid open, with a seat on each side ────────────── */
+.bgm-lobby {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 460px);
+  margin-inline: auto;
+}
+.bgm-lobby__case {
+  aspect-ratio: 960 / 660;
+}
+.bgm-lobby__seat {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 6px 12px;
+  box-sizing: border-box;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font: 800 20px/1.15 var(--font-plaque);
+  letter-spacing: 0.03em;
+}
+.bgm-lobby__seat .jd-token {
+  --z: 44px;
+}
+.bgm-lobby__tok {
+  position: relative;
+  display: inline-grid;
+}
+.bgm-lobby__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bgm-lobby__name small {
+  display: block;
+  color: var(--ink-2);
+  font: 700 15px/1.2 var(--font-body);
+  letter-spacing: 0;
+}
+.bgm-lobby__seat--open {
+  border-style: dashed;
+  color: var(--ink-2);
+}
+.bgm-lobby__tap {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.bgm-lobby__tap:focus-visible {
+  outline: 3px solid var(--bgm-pt-b);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bgm-lobby__seat--landing {
+    animation: bgm-seat 420ms var(--ease-out) both;
+  }
+}
+@keyframes bgm-seat {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
 }

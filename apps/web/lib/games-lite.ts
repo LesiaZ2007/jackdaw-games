@@ -200,7 +200,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   whereabouts: ['', 'Pin it on the map'],
   keystone: ['Plays like', 'Spelling Bee'],
   wavelength: ['', 'One clue, one dial'],
-  wordhoard: ['Plays like', 'Scrabble'],
+  wordhoard: ['', 'Cross words, claim bonuses'],
   zap: ['Plays like', 'LinkedIn’s Zip'],
 };
 

@@ -1,35 +1,7 @@
 'use client';
 
-import { useId, type CSSProperties, type ReactNode } from 'react';
-import { BirdMark } from '@jackdaw/ui';
+import type { CSSProperties } from 'react';
 import { cardName, cardOf, type Colour, type Face } from '../cards';
-
-/** The four quarters of a wild's shield, in the deck's color order. */
-function Quartered({ children }: { children?: ReactNode }) {
-  const clip = `uno-shield-${useId().replace(/:/g, '')}`;
-  return (
-    <svg className="uno-shield" viewBox="0 0 40 46" aria-hidden="true">
-      <defs>
-        <clipPath id={clip}>
-          <path d="M2 2h36v20c0 12-8 19-18 22C10 41 2 34 2 22z" />
-        </clipPath>
-      </defs>
-      <g clipPath={`url(#${clip})`}>
-        <rect x="0" y="0" width="20" height="23" fill="var(--uno-r)" />
-        <rect x="20" y="0" width="20" height="23" fill="var(--uno-b)" />
-        <rect x="0" y="23" width="20" height="23" fill="var(--uno-g)" />
-        <rect x="20" y="23" width="20" height="23" fill="var(--uno-y)" />
-      </g>
-      <path
-        d="M2 2h36v20c0 12-8 19-18 22C10 41 2 34 2 22z"
-        fill="none"
-        stroke="var(--uno-stock)"
-        strokeWidth="2.4"
-      />
-      {children}
-    </svg>
-  );
-}
 
 /** Skip: a ring struck through. Reverse: two arrows chasing round. */
 function Mark({ face }: { face: Face }) {
@@ -70,9 +42,9 @@ function Index({ face }: { face: Face }) {
 }
 
 /**
- * A printed card: cream stock with a field in its color (gules, or, vert, azure) inside a cream
- * double rule, the number or mark large in the middle and small in the corners. Wilds are sable
- * with a quartered shield. Face down it shows the sable back with the jackdaw. `w` is its width.
+ * A card cut from dyed cloth in its color, edged in white, with the number or mark in a tilted
+ * oval in the middle and small in the corners. A wild is black with an oval pieced from all four
+ * cloths. Face down it shows the black cloth and the game's name. `w` is its width.
  */
 export function GameCard({
   id,
@@ -108,7 +80,9 @@ export function GameCard({
         aria-label={label ?? 'A face-down card'}
       >
         <span className="uno-card__field">
-          <BirdMark className="uno-card__bird" />
+          <span className="uno-card__name" aria-hidden="true">
+            UNO
+          </span>
         </span>
       </span>
     );
@@ -131,18 +105,17 @@ export function GameCard({
         <span className="uno-card__corner" aria-hidden="true">
           <Index face={c.face} />
         </span>
-        <span className="uno-card__big" aria-hidden="true">
-          {wild ? (
-            <Quartered>
-              {c.face === 'wild4' && (
-                <text x="20" y="29" textAnchor="middle" className="uno-shield__n">
-                  +4
-                </text>
-              )}
-            </Quartered>
-          ) : (
-            <Index face={c.face} />
-          )}
+        <span
+          className={wild ? 'uno-card__oval uno-card__oval--wild' : 'uno-card__oval'}
+          aria-hidden="true"
+        >
+          {wild && [0, 1, 2, 3].map((k) => <i key={k} />)}
+        </span>
+        <span
+          className={c.face === 'draw2' ? 'uno-card__big uno-card__big--two' : 'uno-card__big'}
+          aria-hidden="true"
+        >
+          {c.face === 'wild' ? null : <Index face={c.face} />}
         </span>
         <span className="uno-card__corner uno-card__corner--end" aria-hidden="true">
           <Index face={c.face} />

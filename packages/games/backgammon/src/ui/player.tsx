@@ -185,7 +185,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           />
         </div>
         <div className="bgm-below">
-          <Log t={v} name={name} rows={3} />
+          <Log t={v} name={name} rows={1} />
         </div>
       </div>
 
@@ -250,7 +250,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           </>
         ) : (
           <p className="bgm-dock__line" role="status">
-            {lastLine(v.last, name)}
+            {v.toAct && v.toAct !== v.me ? `Waiting for ${name(v.toAct)}.` : lastLine(v.last, name)}
           </p>
         )}
       </footer>

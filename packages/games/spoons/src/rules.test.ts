@@ -158,6 +158,8 @@ describe('Spoons rules', () => {
         now,
         level: 'normal',
       });
+      // In a race a bot first waits out a person's reaction time.
+      if (!move && s.phase === 'grab' && now - s.grabStartedAt! < 1300) continue;
       expect(move).not.toBeNull();
       s = spoons.applyAction(s, pid, move!, rng, now);
     }
@@ -166,5 +168,77 @@ describe('Spoons rules', () => {
     const res = spoons.getResult(s);
     expect(res).not.toBeNull();
     expect(res!.winners.length).toBe(1);
+  });
+
+  const quads = (letters: '3' | '5' = '3') => {
+    const rng = createRng(5);
+    const s = spoons.setup({
+      playerIds: ['wren', 'rook', 'magpie'],
+      options: { beatSec: '8', letters },
+      rng,
+      now: 1000,
+    });
+    const hands = {
+      wren: ['9c', '9d', '9h', '9s'],
+      rook: ['2c', '3d', '4h', '5s'],
+      magpie: ['2d', '3c', '4s', '5h'],
+    };
+    return { rng, s: { ...s, hands } as SpoonsState };
+  };
+  const grab = { type: 'grab', round: 1, beat: 1, spoonIndex: 0 } as const;
+
+  it('charges one letter for a false grab, however often the tap is sent', () => {
+    const { rng, s } = quads();
+    const once = spoons.applyAction(s, 'rook', grab, rng, 1500);
+    expect(() => spoons.applyAction(once, 'rook', grab, rng, 1501)).toThrow(GameError);
+    expect(once.letters.rook).toBe(1);
+  });
+
+  it('gives no lucky win to a tap from before the race was seen', () => {
+    const { rng, s } = quads();
+    const race = spoons.applyAction(s, 'wren', grab, rng, 1500);
+    expect(() => spoons.applyAction(race, 'rook', grab, rng, 1510)).toThrow(GameError);
+    const seen = spoons.applyAction(race, 'rook', { ...grab, reactionMs: 400 }, rng, 2500);
+    expect(seen.grabs.at(-1)).toMatchObject({ playerId: 'rook', reactionMs: 400 });
+  });
+
+  it('saves nothing until a round or a false grab has counted', () => {
+    const { rng, s } = quads();
+    const race = spoons.applyAction(s, 'wren', grab, rng, 1500);
+    expect(spoons.partialResult!(race)).toBeNull();
+    expect(spoons.partialResult!(spoons.applyAction(s, 'rook', grab, rng, 1500))).not.toBeNull();
+  });
+
+  it('never credits a fast hand that came away without a spoon', () => {
+    const { rng, s } = quads();
+    let r = spoons.applyAction(s, 'wren', grab, rng, 1500);
+    r = spoons.applyAction(r, 'rook', { ...grab, reactionMs: 300 }, rng, 2500);
+    r = spoons.applyAction(r, 'magpie', { ...grab, reactionMs: 500 }, rng, 2600);
+    expect(r.fastestGrab).toEqual({ rook: 300 });
+  });
+
+  it('gives bots a reaction time a person could have', () => {
+    const { rng, s } = quads();
+    const race = spoons.applyAction(s, 'wren', grab, rng, 1500);
+    const ask = (level: 'easy' | 'normal' | 'hard', now: number) =>
+      spoons.bot!({
+        playerId: 'rook',
+        playerIds: race.ids,
+        view: spoons.getPlayerView(race, 'rook'),
+        tableView: spoons.getTableView(race),
+        rng,
+        now,
+        level,
+      });
+    expect(ask('hard', 1700)).toBeNull();
+    for (const [level, fastest] of [
+      ['hard', 260],
+      ['normal', 480],
+      ['easy', 900],
+    ] as const) {
+      const move = ask(level, 3800)!;
+      const after = spoons.applyAction(race, 'rook', move, rng, 3800);
+      expect(after.grabs.at(-1)!.reactionMs).toBeGreaterThanOrEqual(fastest);
+    }
   });
 });

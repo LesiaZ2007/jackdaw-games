@@ -39,6 +39,8 @@ export interface ClashSummary {
   initialCards: Record<string, Code>;
   /** Final deciding face-up cards (same as initial when no war occurred). */
   finalCards: Record<string, Code>;
+  /** Whose cards settled it. Anyone else flipped a card but fell before the last tie broke. */
+  deciders?: string[];
   /** Number of tie escalations (0 = normal clash, 1+ = war). */
   warDepth: number;
   /** Total cards in the pot won by winnerId. */
@@ -68,6 +70,8 @@ export interface WarState {
   biggestPot: { size: number; winnerId: string | null; clash: number };
   clashesWon: Record<string, number>;
   recap: RecapEvent[];
+  /** When armies that haven't marched are sent anyway; null until someone has marched. */
+  deadline?: number | null;
 }
 
 /** Public view safe for TV and every phone. Zero deck order, only counts! */
@@ -192,6 +196,7 @@ function resolveOneClash(s: WarState, rng: Rng): WarState {
       break;
     }
     if (nextContenders.length === 1) {
+      contenders = nextContenders;
       winnerId = nextContenders[0]!;
       break;
     }
@@ -228,6 +233,7 @@ function resolveOneClash(s: WarState, rng: Rng): WarState {
     clash: nextClash,
     initialCards,
     finalCards,
+    deciders: contenders,
     warDepth,
     potSize: pot.length,
     winnerId,
@@ -288,6 +294,19 @@ function drainQueuedClashes(s: WarState, rng: Rng): WarState {
   return cur;
 }
 
+/** How long the others wait for an army that hasn't marched before it marches by itself. */
+export const MARCH_MS = 20_000;
+
+/** The wait starts afresh with each clash, once somebody has marched. */
+function withDeadline(prev: WarState, next: WarState, now: number): WarState {
+  const waiting =
+    next.phase === 'march' &&
+    aliveOf(next.decks, next.ids).some((id) => (next.queued[id] ?? 0) > 0);
+  if (!waiting) return { ...next, deadline: null };
+  const same = prev.clash === next.clash && prev.deadline;
+  return { ...next, deadline: same ? prev.deadline : now + MARCH_MS };
+}
+
 function buildResult(s: WarState): GameResult | null {
   if (s.clash === 0) return null;
   const counts = countsOf(s.decks, s.ids);
@@ -323,7 +342,8 @@ function buildResult(s: WarState): GameResult | null {
   }
 
   return {
-    winners,
+    // All level is a draw, not a shared win.
+    winners: winners.length === s.ids.length ? [] : winners,
     summary:
       winners.length > 1
         ? `Tied at ${top} cards`
@@ -400,7 +420,7 @@ export const war: GameModule<WarState, WarAction, WarPlayerView, WarTableView, W
   getPlayerView: toPlayerView,
   getTableView: toTableView,
 
-  applyAction(s, playerId, action, rng) {
+  applyAction(s, playerId, action, rng, now) {
     if (s.phase === 'over') throw new GameError('GAME_OVER', 'This game is over.');
     if (!s.ids.includes(playerId)) throw new GameError('NOT_SEATED', 'You are not seated.');
     const alive = aliveOf(s.decks, s.ids);
@@ -419,7 +439,18 @@ export const war: GameModule<WarState, WarAction, WarPlayerView, WarTableView, W
         [playerId]: Math.min(5, Math.max(s.queued[playerId] ?? 0, action.count)),
       },
     };
-    return drainQueuedClashes(updated, rng);
+    return withDeadline(s, drainQueuedClashes(updated, rng), now);
+  },
+
+  // A phone that has gone dark must not hold up the battle.
+  nextTimer: (s) => (s.deadline ? { id: `march:${s.clash}`, at: s.deadline } : null),
+
+  onTimer(s, timerId, rng, now) {
+    if (!s.deadline || now < s.deadline || timerId !== `march:${s.clash}`) return s;
+    const queued = Object.fromEntries(
+      s.ids.map((id) => [id, (s.decks[id]?.length ?? 0) > 0 ? Math.max(1, s.queued[id] ?? 0) : 0]),
+    );
+    return withDeadline(s, drainQueuedClashes({ ...s, queued }, rng), now);
   },
 
   waitingOn(s) {

@@ -1,6 +1,13 @@
 import { createRng, GameError } from '@jackdaw/engine';
 import { describe, expect, it } from 'vitest';
-import { FULL_MAX_CLASHES, QUICK_MAX_CLASHES, TOTAL_CARDS, war, type WarState } from './rules';
+import {
+  FULL_MAX_CLASHES,
+  MARCH_MS,
+  QUICK_MAX_CLASHES,
+  TOTAL_CARDS,
+  war,
+  type WarState,
+} from './rules';
 import { helper } from './ui/helper';
 
 describe('War rules', () => {
@@ -111,5 +118,46 @@ describe('War rules', () => {
     expect(() =>
       war.applyAction(s, 'wren', { type: 'march', clash: s.clash, count: 1 }, rng, 99999),
     ).toThrow(GameError);
+  });
+
+  const start = (playerIds: string[], decks: Record<string, string[]>) => {
+    const rng = createRng(3);
+    const s = war.setup({ playerIds, options: { length: 'quick' }, rng, now: 1000 });
+    return { rng, s: { ...s, decks } as WarState };
+  };
+
+  it('marches for an army that has gone quiet, but never before someone marches', () => {
+    const { rng, s: fresh } = start(['wren', 'rook'], {
+      wren: ['9c', '8c', '7c'],
+      rook: ['2d', '3d', '4d'],
+    });
+    expect(war.nextTimer!(fresh)).toBeNull();
+    let s = war.applyAction(fresh, 'wren', { type: 'march', clash: 0, count: 1 }, rng, 2000);
+    const timer = war.nextTimer!(s)!;
+    expect(timer.at).toBe(2000 + MARCH_MS);
+    expect(war.onTimer!(s, timer.id, rng, timer.at - 1)).toBe(s);
+    s = war.onTimer!(s, timer.id, rng, timer.at);
+    expect(s.clash).toBe(1);
+    expect(war.nextTimer!(s)).toBeNull();
+  });
+
+  it('marks who was still in it when a tie broke', () => {
+    const { rng, s: fresh } = start(['wren', 'rook', 'magpie'], {
+      wren: ['As', '2c', '3c', '4c', '5c', '7c'],
+      rook: ['Ad', '2d', '3d', '4d', '6d', '7d'],
+      magpie: ['Kh', '2h', '3h'],
+    });
+    let s = fresh;
+    for (const id of fresh.ids)
+      s = war.applyAction(s, id, { type: 'march', clash: 0, count: 1 }, rng, 1100);
+    expect(s.lastClash!.winnerId).toBe('rook');
+    expect(s.lastClash!.deciders).toEqual(['wren', 'rook']);
+  });
+
+  it('calls it a draw, with no winners, when everyone holds the same', () => {
+    const { s } = start(['wren', 'rook'], { wren: ['9c'], rook: ['2d'] });
+    const result = war.getResult({ ...s, clash: 26, phase: 'over' })!;
+    expect(result.winners).toEqual([]);
+    expect(result.standings!.every((x) => x.outcome === 'draw')).toBe(true);
   });
 });

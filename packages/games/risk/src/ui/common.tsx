@@ -245,7 +245,9 @@ export function Continents({
             <span className="rk-continents__bonus">+{c.bonus}</span>
             <span className="rk-continents__holder">
               {p && <Token avatar={p.avatar} size={22} />}
-              {holder ? name(holder) : unseen ? 'In the fog' : 'Nobody'}
+              <span className="rk-continents__who">
+                {holder ? name(holder) : unseen ? 'In the fog' : 'Nobody'}
+              </span>
             </span>
           </li>
         );

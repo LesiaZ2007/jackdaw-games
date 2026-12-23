@@ -33,6 +33,7 @@ function Summary({ rv, players, tv }: { rv: StarsReveal; players: ScreenPlayer[]
           selected={null}
           staged={null}
           lastMove={rv.lastMove}
+          replay
           label="Final star position"
         />
       </div>

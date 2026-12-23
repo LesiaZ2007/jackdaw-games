@@ -1,0 +1,1142 @@
+/*
+ * Fish: the Roman fish mosaic from Pompeii. By day its ground is sea glass; at night it's the
+ * mosaic's own black. Unique prefix: fsh-.
+ */
+.fsh {
+  --fs-ground: #c5d0ca;
+  --fs-panel: #dbe3dd;
+  --fs-ink: #1f3231;
+  --fs-ink-2: #3f5653;
+  --fs-on: #f4f6f1;
+  --fs-line: #75908a;
+  --fs-frame: #3f6966;
+  --fs-frame-on: #eef3ee;
+  --fs-card: #f7f8f3;
+  --fs-card-ink: #1f2c2b;
+  --fs-card-red: #9c3524;
+  --fs-red: #8f2f1f;
+  --fs-octopus: #2f6d69;
+  --fs-lobster: #a8492f;
+  --fs-floor: url('/games/fish/floor-day.webp');
+  --fs-sets: url('/games/fish/sets-day.webp');
+
+  /* Shared component aliases */
+  --ink: var(--fs-ink);
+  --ink-2: var(--fs-ink-2);
+  --rule: var(--fs-line);
+
+  color: var(--fs-ink);
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .fsh {
+    --fs-ground: #24201d;
+    --fs-panel: #332d28;
+    --fs-ink: #efe6d2;
+    --fs-ink-2: #c0b49e;
+    --fs-on: #24201d;
+    --fs-line: #75695b;
+    --fs-frame: #51483e;
+    --fs-frame-on: #efe6d2;
+    --fs-card: #ece2cb;
+    --fs-card-ink: #292421;
+    --fs-card-red: #9f3b29;
+    --fs-red: #e29a80;
+    --fs-octopus: #7c6a47;
+    --fs-lobster: #a9553a;
+    --fs-floor: url('/games/fish/floor.webp');
+    --fs-sets: url('/games/fish/sets.webp');
+  }
+}
+:root[data-theme='dark'] .fsh {
+  --fs-ground: #24201d;
+  --fs-panel: #332d28;
+  --fs-ink: #efe6d2;
+  --fs-ink-2: #c0b49e;
+  --fs-on: #24201d;
+  --fs-line: #75695b;
+  --fs-frame: #51483e;
+  --fs-frame-on: #efe6d2;
+  --fs-card: #ece2cb;
+  --fs-card-ink: #292421;
+  --fs-card-red: #9f3b29;
+  --fs-red: #e29a80;
+  --fs-octopus: #7c6a47;
+  --fs-lobster: #a9553a;
+  --fs-floor: url('/games/fish/floor.webp');
+  --fs-sets: url('/games/fish/sets.webp');
+}
+.fsh i {
+  font-style: normal;
+}
+.fsh ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fsh p,
+.fsh h2 {
+  margin: 0;
+}
+
+/* ── The screen ─────────────────────────────────────────────────────── */
+.fsh--play,
+.fsh--watch,
+.fsh--tv {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--fs-ground);
+}
+.fsh--play {
+  --cell: clamp(26px, calc((100cqh - 324px) / var(--rows, 6) - 5px), 56px);
+  display: grid;
+  grid-template: minmax(44px, 1fr) repeat(6, auto) / minmax(0, 1fr);
+  grid-template-areas: 'floor' 'sets' 'rivals' 'said' 'tray' 'mates' 'act';
+}
+.fsh--watch {
+  display: grid;
+  grid-template: minmax(44px, 1fr) repeat(3, auto) / minmax(0, 1fr);
+}
+
+/* ── The floor and the score ────────────────────────────────────────── */
+.fsh-floor {
+  grid-area: floor;
+  position: relative;
+  min-height: 0;
+  background: var(--fs-floor) 45% 46% / cover;
+}
+.fsh--watch .fsh-floor,
+.fsh--tv .fsh-floor {
+  grid-area: auto;
+}
+.fsh-score {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 12px;
+  background: var(--fs-octopus);
+  color: #f7f4ea;
+  font: 800 19px/1 var(--font-plaque);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.fsh-score.is-lobster {
+  left: auto;
+  right: 0;
+  flex-direction: row-reverse;
+  background: var(--fs-lobster);
+  text-align: right;
+}
+.fsh-score strong {
+  font-size: 32px;
+}
+.fsh-score small {
+  display: block;
+  margin-top: 2px;
+  font: 700 12px/1 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ── The nine sets ──────────────────────────────────────────────────── */
+.fsh-creature {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--fs-sets) 0 50% / auto 100%;
+  background-size: 900% 100%;
+}
+.fsh-sets {
+  grid-area: sets;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px;
+  background: var(--fs-frame);
+}
+.fsh--watch .fsh-sets {
+  grid-area: auto;
+}
+.fsh .fsh-sets {
+  padding: 6px;
+}
+.fsh-sets li {
+  position: relative;
+  aspect-ratio: 1;
+  max-height: 56px;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  background: var(--fs-ground);
+  font: 800 14px/1 var(--font-plaque);
+  white-space: nowrap;
+}
+.fsh-sets .is-red {
+  color: var(--fs-red);
+}
+.fsh-sets .is-won {
+  outline: 3px solid var(--fs-octopus);
+  outline-offset: -3px;
+  animation: fsh-set 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fsh-sets .is-lobster {
+  outline-color: var(--fs-lobster);
+}
+.fsh-sets .is-won .fsh-creature {
+  position: absolute;
+  inset: 0;
+}
+.fsh-sets .is-won > :last-child {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2px 0;
+  background: var(--fs-octopus);
+  color: #f7f4ea;
+  font-size: 11px;
+  text-align: center;
+}
+.fsh-sets .is-lobster > :last-child {
+  background: var(--fs-lobster);
+}
+@keyframes fsh-set {
+  from {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+
+/* ── People ─────────────────────────────────────────────────────────── */
+.fsh-rivals {
+  grid-area: rivals;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px 8px 0;
+}
+.fsh-seat {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 48px;
+  margin: 0;
+  padding: 4px 7px;
+  border: 2px solid var(--fs-line);
+  border-radius: 0;
+  background: var(--fs-panel);
+  color: inherit;
+  font: 500 14px/1.1 var(--font-body);
+  text-align: left;
+}
+button.fsh-seat {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.fsh-seat__tok {
+  position: relative;
+  flex: none;
+}
+.fsh-seat__who {
+  min-width: 0;
+}
+.fsh-seat b,
+.fsh-seat small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fsh-seat b {
+  font-size: 16px;
+  font-weight: 800;
+}
+.fsh-seat small {
+  color: var(--fs-ink-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+.fsh-seat.is-turn {
+  border-color: var(--fs-ink);
+  box-shadow: inset 0 0 0 1px var(--fs-ink);
+}
+.fsh-seat.is-turn::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  translate: -50% 0;
+  rotate: 45deg;
+  background: var(--fs-ink);
+}
+.fsh-seat.is-out {
+  opacity: 0.6;
+}
+.fsh-seat.is-picked {
+  background: var(--fs-lobster);
+  border-color: var(--fs-ink);
+}
+.fsh-seat.is-picked.is-octopus {
+  background: var(--fs-octopus);
+}
+.fsh-seat.is-picked,
+.fsh-seat.is-picked small {
+  color: #f7f4ea;
+}
+/* Four rivals on a phone: the token above the name. */
+@container game (max-width: 480px) {
+  .fsh-rivals[style*='4'] .fsh-seat {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 4px 2px;
+    text-align: center;
+  }
+  .fsh-rivals[style*='4'] .fsh-seat__who {
+    max-width: 100%;
+  }
+}
+.fsh-mates {
+  grid-area: mates;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 2px 10px 4px;
+}
+.fsh-mates > span {
+  flex: none;
+  color: var(--fs-ink-2);
+  font-size: 14px;
+  font-weight: 700;
+}
+.fsh-mates .fsh-seat {
+  min-height: 0;
+  flex: 0 1 auto;
+  padding: 3px 5px;
+  border-width: 1.5px;
+  border-color: transparent;
+  background: none;
+}
+.fsh-mates .fsh-seat.is-turn {
+  border-color: var(--fs-ink);
+}
+.fsh-mates .fsh-seat.is-turn::after {
+  content: none;
+}
+.fsh-mates .fsh-seat b {
+  font-size: 14px;
+}
+.fsh-mates .fsh-seat small {
+  font-size: 12px;
+}
+
+.fsh-mates:has(> :nth-child(4)) {
+  gap: 4px;
+}
+.fsh-mates:has(> :nth-child(4)) > span {
+  display: none;
+}
+.fsh-mates:has(> :nth-child(4)) .fsh-seat {
+  flex: 1 1 0;
+}
+
+/* Short phones: everything but the cards gives up some height. */
+@container game (max-height: 560px) and (max-width: 819px) {
+  .fsh--play {
+    --cell: clamp(26px, calc((100cqh - 262px) / var(--rows, 6) - 5px), 44px);
+  }
+  .fsh--play .fsh-sets li {
+    aspect-ratio: auto;
+    height: 26px;
+  }
+  .fsh--play .fsh-seat {
+    min-height: 40px;
+  }
+  .fsh--play .fsh-mates .fsh-seat {
+    min-height: 0;
+    padding-block: 0;
+  }
+  .fsh--play .fsh-rivals {
+    padding-top: 6px;
+  }
+  .fsh--play .fsh-said {
+    min-height: 36px;
+    padding-block: 3px;
+    font-size: 15px;
+  }
+  .fsh--play .fsh-said .fsh-card {
+    height: 30px;
+    font-size: 18px;
+  }
+  .fsh--play .fsh-btn {
+    min-height: 44px;
+  }
+  .fsh--play .fsh-act {
+    padding-block: 2px 6px;
+  }
+  .fsh--play .fsh-tray :is(.fsh-card, .fsh-gap) {
+    font-size: 19px;
+  }
+  .fsh--play .fsh-tray .fsh-joker {
+    font-size: 12px;
+  }
+}
+
+/* ── What was just asked ────────────────────────────────────────────── */
+.fsh-said {
+  grid-area: said;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 50px;
+  padding: 5px 10px;
+  font-size: 17px;
+  line-height: 1.15;
+  text-align: center;
+}
+.fsh--watch .fsh-said {
+  grid-area: auto;
+  min-height: 64px;
+  font-size: 20px;
+}
+.fsh-said .fsh-card {
+  flex: none;
+  min-width: 42px;
+  height: 38px;
+  padding: 0 7px;
+}
+.fsh-said strong {
+  padding: 5px 9px 6px;
+  background: var(--fs-ink);
+  color: var(--fs-on);
+  font: 800 20px/1 var(--font-plaque);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.fsh-said.is-miss strong {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--fs-ink);
+  color: var(--fs-ink);
+}
+.fsh-said.is-ask {
+  animation: fsh-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fsh-said.is-ask strong {
+  animation: fsh-stamp 380ms 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes fsh-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes fsh-stamp {
+  from {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+/* ── Your cards, a row for each set ─────────────────────────────────── */
+.fsh-tray {
+  grid-area: tray;
+  display: grid;
+  gap: 5px;
+  padding: 0 8px 4px;
+}
+.fsh-tray__set {
+  display: grid;
+  grid-template-columns: var(--cell) repeat(6, minmax(0, 1fr));
+  grid-auto-rows: var(--cell);
+  gap: 5px;
+}
+.fsh-card,
+.fsh-gap {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  font: 800 22px/1 var(--font-plaque);
+  white-space: nowrap;
+}
+.fsh-card i,
+.fsh-gap i {
+  margin-left: 1px;
+  font-size: 0.92em;
+}
+.fsh-card {
+  background: var(--fs-card);
+  color: var(--fs-card-ink);
+  box-shadow: 0 0 0 1px var(--fs-line);
+}
+.fsh-card.is-red {
+  color: var(--fs-card-red);
+}
+.fsh-card.is-new {
+  animation: fsh-stamp 520ms 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fsh-gap {
+  border: 2px dashed var(--fs-line);
+  background: none;
+  color: var(--fs-ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.fsh-gap.is-red {
+  color: var(--fs-red);
+}
+.fsh-gap[aria-pressed='true'] {
+  border: 2px solid var(--fs-ink);
+  background: var(--fs-lobster);
+  color: #f7f4ea;
+}
+.fsh-joker {
+  font-size: 15px;
+  text-align: center;
+}
+.fsh-joker small {
+  display: block;
+  font: 700 11px/1 var(--font-body);
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────── */
+.fsh-act {
+  grid-area: act;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 4px 8px 10px;
+}
+.fsh-btn {
+  min-height: 52px;
+  padding: 4px 14px;
+  border: 2px solid var(--fs-ink);
+  border-radius: 0;
+  background: var(--fs-ink);
+  color: var(--fs-on);
+  font: 800 19px/1.05 var(--font-plaque);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fsh-btn--line {
+  background: none;
+  color: var(--fs-ink);
+}
+.fsh-btn:disabled {
+  border-color: var(--fs-line);
+  background: none;
+  color: var(--fs-ink-2);
+  cursor: default;
+}
+.fsh-btn.is-mine:disabled {
+  border-color: var(--fs-ink);
+  color: var(--fs-ink);
+}
+.fsh :is(button):focus-visible {
+  outline: 3px solid var(--fs-lobster);
+  outline-offset: 2px;
+}
+
+/* ── Declaring ──────────────────────────────────────────────────────── */
+.fsh-sheet {
+  position: absolute;
+  z-index: 5;
+  inset: auto 0 0;
+  max-height: 100%;
+  overflow-y: auto;
+  display: grid;
+  gap: 9px;
+  padding: 10px 12px 12px;
+  border-top: 6px solid var(--fs-frame);
+  background: var(--fs-ground);
+  outline: 0;
+  animation: fsh-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fsh-sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fsh-sheet h2 {
+  font: 800 24px/1 var(--font-plaque);
+  text-transform: uppercase;
+}
+.fsh-close {
+  width: 44px;
+  height: 44px;
+  margin: -6px -8px -6px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 700 32px/1 var(--font-body);
+  cursor: pointer;
+}
+.fsh-tabs {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 4px;
+}
+.fsh-tabs button {
+  position: relative;
+  height: 58px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: var(--fs-panel);
+  color: var(--fs-ink);
+  font: 800 14px/1 var(--font-plaque);
+  cursor: pointer;
+}
+.fsh-tabs .is-red {
+  color: var(--fs-red);
+}
+.fsh-tabs .fsh-creature {
+  height: 38px;
+  margin: 0 auto;
+  background-size: auto 100%;
+  max-width: 38px;
+}
+.fsh-tabs button > :last-child {
+  display: grid;
+  height: 20px;
+  place-items: center;
+  grid-auto-flow: column;
+  justify-content: center;
+}
+.fsh-tabs button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px var(--fs-ink);
+}
+.fsh-who {
+  display: grid;
+  gap: 4px;
+}
+.fsh-who__row {
+  display: grid;
+  grid-template-columns: 58px repeat(var(--n), minmax(0, 1fr));
+  gap: 5px;
+  height: 46px;
+}
+.fsh-who__head {
+  height: auto;
+}
+.fsh-who__head > span {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-width: 0;
+}
+.fsh-who__head b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.fsh-who__row button {
+  position: relative;
+  border: 0;
+  background: var(--fs-panel);
+  box-shadow: inset 0 0 0 1.5px var(--fs-line);
+  cursor: pointer;
+}
+.fsh-who__row button:disabled:not([aria-checked='true']) {
+  background: none;
+  opacity: 0.4;
+  cursor: default;
+}
+.fsh-who__row button[aria-checked='true'] {
+  background: var(--fs-ink);
+}
+.fsh-who__row button[aria-checked='true']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 9px;
+  height: 18px;
+  translate: -50% -50%;
+  rotate: 42deg;
+  border: solid var(--fs-on);
+  border-width: 0 4px 4px 0;
+}
+.fsh-warn {
+  color: var(--fs-ink-2);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ── A set on the table ─────────────────────────────────────────────── */
+.fsh .fsh-shown,
+.fsh-shown {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px auto 0;
+  padding: 0;
+  list-style: none;
+}
+.fsh-shown li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 52px;
+}
+.fsh-shown .fsh-card {
+  width: 52px;
+  height: 64px;
+}
+.fsh-shown b {
+  box-sizing: border-box;
+  max-width: 62px;
+  padding: 1px 5px;
+  overflow: hidden;
+  background: var(--fs-panel);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fs-ink);
+  font-size: 14px;
+}
+.fsh-shown .is-wrong .fsh-card {
+  box-shadow: 0 0 0 4px var(--fs-lobster);
+}
+.fsh-shown--tv {
+  gap: calc(1.6 * var(--vh, 1vh));
+}
+.fsh-shown--tv li {
+  width: calc(11 * var(--vh, 1vh));
+}
+.fsh-shown--tv .fsh-card {
+  width: 100%;
+  height: calc(13 * var(--vh, 1vh));
+  font-size: calc(5 * var(--vh, 1vh));
+}
+.fsh-shown--tv b {
+  max-width: 100%;
+  font-size: calc(2.7 * var(--vh, 1vh));
+}
+.fsh-shown--tv .fsh-joker,
+.fsh-shown--tv .fsh-joker small {
+  font-size: calc(2.7 * var(--vh, 1vh));
+}
+
+/* ── Watching ───────────────────────────────────────────────────────── */
+.fsh-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 8px 12px;
+}
+.fsh-sides section {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.fsh-sides .fsh-seat {
+  border-left: 7px solid var(--fs-octopus);
+}
+.fsh-sides .fsh-seat.is-lobster {
+  border-left-color: var(--fs-lobster);
+}
+.fsh-sides .fsh-seat.is-turn,
+.fsh-sides .fsh-seat.is-turn small {
+  background: var(--fs-ink);
+  color: var(--fs-on);
+}
+.fsh-sides .fsh-seat.is-turn::after {
+  content: none;
+}
+
+/* ── Laptops: the floor beside the cards ────────────────────────────── */
+@container game (min-width: 820px) {
+  .fsh--play {
+    --cell: clamp(26px, calc((100cqh - 360px) / var(--rows, 6) - 5px), 78px);
+    grid-template: auto auto auto minmax(0, 1fr) auto auto / minmax(300px, 40%) minmax(0, 1fr);
+    grid-template-areas:
+      'floor sets'
+      'floor rivals'
+      'floor said'
+      'floor tray'
+      'floor mates'
+      'floor act';
+  }
+  .fsh--play .fsh-floor {
+    border-right: 6px solid var(--fs-frame);
+    background-position: 38% 50%;
+  }
+  .fsh--play .fsh-score {
+    height: 64px;
+    font-size: 24px;
+  }
+  .fsh--play .fsh-score strong {
+    font-size: 46px;
+  }
+  .fsh--play .fsh-score small {
+    font-size: 15px;
+  }
+  .fsh-sets li {
+    max-height: 72px;
+    font-size: 19px;
+  }
+  .fsh-sets .is-won > :last-child {
+    font-size: 14px;
+  }
+  .fsh-rivals,
+  .fsh-tray,
+  .fsh-mates,
+  .fsh-act {
+    padding-inline: max(18px, calc((60cqw - 860px) / 2));
+  }
+  .fsh-rivals {
+    padding-top: 14px;
+  }
+  .fsh-seat b {
+    font-size: 19px;
+  }
+  .fsh-seat small {
+    font-size: 16px;
+  }
+  .fsh-said {
+    min-height: 66px;
+    font-size: 22px;
+  }
+  .fsh-tray {
+    align-content: center;
+  }
+  .fsh-card,
+  .fsh-gap {
+    font-size: 26px;
+  }
+  .fsh-mates > span,
+  .fsh-mates .fsh-seat b,
+  .fsh-mates .fsh-seat small {
+    font-size: 16px;
+  }
+  .fsh-act {
+    padding-bottom: 16px;
+  }
+  .fsh-gap:hover:not([aria-pressed='true']) {
+    background: var(--fs-panel);
+  }
+  .fsh-sheet {
+    inset: auto 0 0 40%;
+    padding-inline: max(20px, calc((60cqw - 700px) / 2));
+  }
+}
+
+/* ── TV ─────────────────────────────────────────────────────────────── */
+.fsh--tv {
+  --u: var(--vh, 1vh);
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 40%) minmax(0, 1fr);
+}
+.fsh--tv .fsh-floor {
+  grid-area: 1 / 1 / 4 / 2;
+  border-right: calc(1 * var(--u)) solid var(--fs-frame);
+  background-position: 38% 50%;
+}
+.fsh--tv .fsh-score {
+  height: calc(12 * var(--u));
+  padding: 0 calc(2 * var(--u));
+  gap: calc(2 * var(--u));
+  font-size: calc(4.4 * var(--u));
+}
+.fsh--tv .fsh-score strong {
+  font-size: calc(9 * var(--u));
+}
+.fsh--tv .fsh-said {
+  grid-area: 1 / 2;
+  height: calc(20 * var(--u));
+  padding: 0 calc(2 * var(--u));
+  gap: calc(2 * var(--u));
+  font-size: calc(4.6 * var(--u));
+}
+.fsh--tv .fsh-said .fsh-card {
+  min-width: calc(12 * var(--u));
+  height: calc(14 * var(--u));
+  padding: 0 calc(1.4 * var(--u));
+  font-size: calc(7 * var(--u));
+}
+.fsh--tv .fsh-said .fsh-joker,
+.fsh--tv .fsh-said .fsh-joker small {
+  font-size: calc(3.4 * var(--u));
+}
+.fsh--tv .fsh-said strong {
+  padding: calc(1 * var(--u)) calc(1.8 * var(--u)) calc(1.2 * var(--u));
+  font-size: calc(6 * var(--u));
+}
+.fsh--tv .fsh-sets {
+  grid-area: 2 / 2;
+  gap: calc(0.8 * var(--u));
+  padding: calc(1.2 * var(--u));
+}
+.fsh--tv .fsh-sets li {
+  max-height: none;
+  font-size: calc(3.6 * var(--u));
+}
+.fsh--tv .fsh-sets .is-won {
+  outline-width: calc(0.6 * var(--u));
+}
+.fsh--tv .fsh-sets .is-won > :last-child {
+  font-size: calc(2.7 * var(--u));
+}
+.fsh--tv .fsh-sides {
+  grid-area: 3 / 2;
+  min-height: 0;
+  gap: calc(2 * var(--u));
+  padding: calc(2.4 * var(--u));
+}
+.fsh--tv .fsh-sides section {
+  gap: calc(1.6 * var(--u));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+.fsh--tv .fsh-seat {
+  gap: calc(1.6 * var(--u));
+  flex: 0 1 calc(14 * var(--u));
+  min-height: 0;
+  padding: calc(0.6 * var(--u)) calc(1.6 * var(--u));
+  border-left-width: calc(1.4 * var(--u));
+}
+.fsh--tv .fsh-seat b {
+  font-size: calc(3.6 * var(--u));
+}
+.fsh--tv .fsh-seat small {
+  font-size: calc(2.7 * var(--u));
+}
+
+/* ── The end ────────────────────────────────────────────────────────── */
+.fsh-end {
+  background: var(--fs-ground);
+  container-type: inline-size;
+}
+.fsh-end ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+  padding: 6px;
+  background: var(--fs-frame);
+}
+.fsh-end li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  background: var(--fs-panel);
+  box-shadow: inset 0 -4px 0 var(--fs-line);
+}
+.fsh-end li.is-octopus {
+  box-shadow: inset 0 -4px 0 var(--fs-octopus);
+}
+.fsh-end li.is-lobster {
+  box-shadow: inset 0 -4px 0 var(--fs-lobster);
+}
+.fsh-end li:not([class*='is-']) .fsh-creature {
+  opacity: 0.3;
+}
+.fsh-end .fsh-creature {
+  height: 52px;
+}
+.fsh-end b,
+.fsh-end small {
+  display: block;
+  line-height: 1.15;
+}
+.fsh-end b {
+  font-size: 15px;
+}
+.fsh-end small {
+  color: var(--fs-ink-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+.fsh-end--tv {
+  height: 100%;
+}
+.fsh-end--tv ul {
+  height: 100%;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  gap: calc(1 * var(--vh, 1vh));
+  padding: calc(1 * var(--vh, 1vh));
+}
+.fsh-end--tv li {
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  justify-items: center;
+  gap: 0;
+  text-align: center;
+}
+.fsh-end--tv .fsh-creature {
+  width: auto;
+  height: 100%;
+  aspect-ratio: 1;
+}
+.fsh-end--tv li > :last-child {
+  padding: calc(0.6 * var(--vh, 1vh)) 4px calc(1.2 * var(--vh, 1vh));
+}
+.fsh-end--tv b {
+  font-size: calc(2.8 * var(--vh, 1vh));
+}
+.fsh-end--tv small {
+  font-size: calc(2.4 * var(--vh, 1vh));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fsh *,
+  .fsh-sheet {
+    animation: none !important;
+  }
+}
+
+/* ── Teams in the lobby ─────────────────────────────────────────────── */
+.fsh-pick {
+  display: grid;
+  gap: var(--space-3);
+}
+.fsh-pick__teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-3);
+}
+.fsh-pick__team,
+.fsh-pick__wait {
+  border: 2px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: -6px;
+  background: var(--paper);
+  padding: 0 12px 12px;
+}
+.fsh-pick__wait {
+  padding-top: 12px;
+}
+.fsh-pick__wait .jd-label {
+  margin: 0 0 var(--space-2);
+}
+.fsh-pick__head {
+  margin: 0 -12px 10px;
+  padding: 8px 14px;
+  display: flex;
+  justify-content: space-between;
+  color: var(--on-fill);
+  font: 900 22px var(--font-plaque);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.fsh-pick__team--octopus .fsh-pick__head {
+  background: var(--fs-octopus);
+}
+.fsh-pick__team--lobster .fsh-pick__head {
+  background: var(--fs-lobster);
+}
+.fsh-pick__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fsh-pick__p {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+}
+.fsh-pick__tok {
+  position: relative;
+}
+.fsh-pick__tap {
+  position: absolute;
+  inset: -4px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.fsh-pick__tap:focus-visible {
+  outline: 3px solid var(--or);
+}
+.fsh-pick__name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.fsh-pick__p.is-me .fsh-pick__name {
+  font-weight: 800;
+}
+.fsh-pick__both {
+  display: flex;
+  gap: 6px;
+}
+.fsh-pick__move {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--fs-ink);
+  color: var(--on-fill);
+  font: 800 15px var(--font-plaque);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.fsh-pick__move--octopus {
+  background: var(--fs-octopus);
+}
+.fsh-pick__move--lobster {
+  background: var(--fs-lobster);
+}
+.fsh-pick__move:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
+.fsh-pick__note {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+/* a computer player: a small inked tag after the name */
+.fsh-pick__bot {
+  margin-left: 8px;
+  padding: 2px 6px 3px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 800 11px/1 var(--font-plaque);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+/* the host's "+" at the foot of each team: an open place in the team's list */
+.fsh-pick__open .fsh-pick__tok {
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+.fsh-pick__add .jd-addseat__ring {
+  width: 44px;
+}
+.fsh-pick__name--open {
+  font-weight: 600;
+  color: var(--ink-2);
+}

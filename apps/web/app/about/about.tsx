@@ -107,6 +107,15 @@ export function About() {
             Werewolf). All are in the public domain.
           </li>
           <li>
+            <b>Fish&rsquo;s mosaic:</b> the fish catalogue from Pompeii, about 100 BC, in the
+            National Archaeological Museum, Naples. Photo by Carole Raddato, from Wikimedia Commons,
+            recolored for the game and used under{' '}
+            <a href="https://creativecommons.org/licenses/by-sa/2.0/" rel="noreferrer">
+              CC BY-SA 2.0
+            </a>
+            .
+          </li>
+          <li>
             <b>Player tokens:</b> twenty animals drawn for Jackdaw, five of them birds. Each has a
             crest in Avalon.
           </li>

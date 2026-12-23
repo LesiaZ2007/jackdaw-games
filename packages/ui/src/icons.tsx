@@ -321,6 +321,16 @@ export const GLYPHS: Record<string, ReactNode> = {
       <circle cx="50" cy="14" r="5" />
     </g>
   ),
+  /** An octopus, from the fish mosaic at Pompeii (Fish). */
+  octopus: (
+    <g {...stroke(3.2)}>
+      <path d="M20 34c-6-14 0-26 12-26s18 12 12 26" />
+      <path d="M20 34c-3 7-12 4-12-2M44 34c3 7 12 4 12-2" />
+      <path d="M23 36c0 10-6 17-14 14M41 36c0 10 6 17 14 14M29 38c1 10-1 16-7 19M35 38c-1 10 1 16 7 19" />
+      <circle cx="27" cy="27" r="2.4" fill="currentColor" stroke="none" />
+      <circle cx="37" cy="27" r="2.4" fill="currentColor" stroke="none" />
+    </g>
+  ),
   /** A fish printed in profile with a small seal square (Go Fish). */
   gyotaku: (
     <g {...stroke(3.2)}>

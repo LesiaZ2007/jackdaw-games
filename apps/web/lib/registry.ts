@@ -45,6 +45,7 @@ import { soundings } from '@jackdaw/game-soundings';
 import { whereabouts } from '@jackdaw/game-whereabouts';
 import { keystone } from '@jackdaw/game-keystone';
 import { peaks } from '@jackdaw/game-peaks';
+import { fish } from '@jackdaw/game-fish';
 import { gofish } from '@jackdaw/game-gofish';
 import { pyramid } from '@jackdaw/game-pyramid';
 import { landlord } from '@jackdaw/game-landlord';
@@ -111,6 +112,7 @@ export const games: GameRegistry = {
   [whereabouts.meta.id]: whereabouts,
   [keystone.meta.id]: keystone,
   [peaks.meta.id]: peaks,
+  [fish.meta.id]: fish,
   [gofish.meta.id]: gofish,
   [pyramid.meta.id]: pyramid,
   [landlord.meta.id]: landlord,

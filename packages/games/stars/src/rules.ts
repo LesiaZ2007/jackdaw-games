@@ -22,6 +22,7 @@ import {
   seatsForCount,
 } from './board';
 import { chooseMove } from './bot';
+import { flightMs } from './flight';
 import { meta } from './meta';
 
 export const optionsSchema = z.object({}).strict();
@@ -378,5 +379,7 @@ export const stars: GameModule<
     });
     return chosen ? { type: 'move', from: chosen.from, to: chosen.to } : null;
   },
-  botDelayMs: 900,
+  // Long enough for every screen to watch the last move land (a bot waits 0.8 to 1.8 times this).
+  botDelayMs: (s) =>
+    s.lastMove ? Math.max(900, Math.round((flightMs(s.lastMove.path) + 300) / 0.8)) : 900,
 };

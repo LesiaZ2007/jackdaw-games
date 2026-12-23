@@ -38,6 +38,7 @@
     "@jackdaw/game-fourrow": "workspace:*",
     "@jackdaw/game-fours": "workspace:*",
     "@jackdaw/game-go": "workspace:*",
+    "@jackdaw/game-fish": "workspace:*",
     "@jackdaw/game-gofish": "workspace:*",
     "@jackdaw/game-hearts": "workspace:*",
     "@jackdaw/game-inkling": "workspace:*",

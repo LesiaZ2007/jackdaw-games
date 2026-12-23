@@ -63,6 +63,7 @@
 
 /* ── Veneered marquetry tabletop & star ────────────────────────────────── */
 .strmq-board-wrap {
+  position: relative;
   width: 100%;
   height: 100%;
   display: grid;
@@ -156,6 +157,47 @@
   fill: none;
   stroke: var(--strmq-accent);
   stroke-width: 0.095;
+}
+/* A picked-up stone hangs over its hole, shadow below. */
+.strmq-shade {
+  fill: #1d120c;
+  opacity: 0.34;
+  transform: translate(0.1px, 0.12px);
+}
+.strmq-marble {
+  transition: transform 0.16s ease-out;
+}
+.strmq-hole.is-sel .strmq-marble {
+  transform: translate(0, -0.15px) scale(1.18);
+}
+/* The move being played out, drawn over the board. */
+.strmq-flight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.strmq-last-path {
+  animation: strmq-route 0.35s ease-out;
+}
+@keyframes strmq-route {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .strmq-hole.is-sel .strmq-marble {
+    animation: strmq-hover 1.5s ease-in-out 0.16s infinite alternate;
+  }
+}
+@keyframes strmq-hover {
+  from {
+    transform: translate(0, -0.15px) scale(1.18);
+  }
+  to {
+    transform: translate(0, -0.24px) scale(1.23);
+  }
 }
 .strmq-goal-tag text {
   font-family: var(--strmq-label);

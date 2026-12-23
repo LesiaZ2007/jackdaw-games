@@ -45,6 +45,7 @@ import { meta as soundings } from '@jackdaw/game-soundings/meta';
 import { meta as whereabouts } from '@jackdaw/game-whereabouts/meta';
 import { meta as keystone } from '@jackdaw/game-keystone/meta';
 import { meta as peaks } from '@jackdaw/game-peaks/meta';
+import { meta as fish } from '@jackdaw/game-fish/meta';
 import { meta as gofish } from '@jackdaw/game-gofish/meta';
 import { meta as pyramid } from '@jackdaw/game-pyramid/meta';
 import { meta as landlord } from '@jackdaw/game-landlord/meta';
@@ -165,6 +166,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   fandango: ['Plays like', 'LinkedIn’s Tango'],
   fictionary: ['Plays like', 'Fibbage'],
   fours: ['Plays like', 'Connections'],
+  fish: ['Also known as', 'Literature'],
   gofish: ['', 'Ask or go fish'],
   hearts: ['', 'Shoot the moon'],
   chess: ['', 'Checkmate'],
@@ -289,6 +291,7 @@ const BOXES: [GameMeta, Field, string][] = [
   [whereabouts, 'semee', 'route'],
   [peaks, 'semee', 'summit'],
   [keystone, 'semee', 'arch'],
+  [fish, 'wavy', 'octopus'],
   [gofish, 'wavy', 'gyotaku'],
   [pyramid, 'lozengy', 'pyramid'],
   [landlord, 'wavy', 'handscroll'],
@@ -355,6 +358,7 @@ export const SHELVES: Shelf[] = [
     title: 'Party games',
     games: [
       'mafia',
+      'fish',
       'whereabouts',
       'wavelength',
       'fictionary',
@@ -373,6 +377,7 @@ export const SHELVES: Shelf[] = [
     title: 'Card games',
     games: [
       'hearts',
+      'fish',
       'poker',
       'blackjack',
       'uno',

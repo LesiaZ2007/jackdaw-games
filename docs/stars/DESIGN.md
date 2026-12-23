@@ -18,6 +18,13 @@ when all 10 holes of their target triangle are occupied and at least one stone t
 selects the nearest), preview the path, and confirm with **Move it**. The previous move's route
 and landing rings remain visible on the board.
 
+**Motion.** A picked-up marble hovers over its hole. A move then plays out on a canvas over the board
+(`ui/flight.tsx`): the marble rolls a step, or leaps each marble in its way, turning as a real ball
+while its shadow falls behind. The marble underneath ducks, and each landing squashes and sends out a
+ring. Each leg is one whole turn, so it lands exactly as its still picture shows. Chains speed up as
+they get longer (`flight.ts`), and bots wait for the last move to land. The results replay the final
+move. With reduced motion, marbles simply change holes.
+
 **Bots.** Three strength levels (`easy`, `normal`, `hard`) evaluate forward progress, straggler
 penalties, home evacuation, and hop chains with an anti-reversal guard so bots never stall or loop.
 Hard adds a two-ply self-search across top candidate moves.

@@ -1,7 +1,6 @@
 'use client';
 
 import type { CSSProperties, PointerEvent, ReactNode } from 'react';
-import { Icon } from '@jackdaw/ui';
 import { CENTRE, PREMIUM, SIZE, VALUE, type Board, type Placement } from '../board';
 
 const PREMIUM_LABEL = { tw: '3W', dw: '2W', tl: '3L', dl: '2L' } as const;
@@ -15,44 +14,27 @@ const PREMIUM_NAME = {
 type Premium = keyof typeof PREMIUM_LABEL;
 
 /**
- * The engraved mark on a bonus square, drawn in the square's ink: a fleuron for a triple word, a
- * lozenge for a double word, three pips for a triple letter and two for a double letter.
+ * The mark on a bonus square, in the square's own light ink: an endless knot doubles and an
+ * eight-point star triples. Words and letters are told apart by color.
  */
 export function Ornament({ kind }: { kind: Premium }) {
   return (
-    <svg className="wh-orn" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      {kind === 'tw' && (
-        <g fill="currentColor">
-          <path d="M12 2c2.8 2.6 3.2 6.4 0 11-3.2-4.6-2.8-8.4 0-11z" />
-          <ellipse cx="6.6" cy="11.6" rx="2.3" ry="4.4" transform="rotate(-35 6.6 11.6)" />
-          <ellipse cx="17.4" cy="11.6" rx="2.3" ry="4.4" transform="rotate(35 17.4 11.6)" />
-          <rect x="6" y="15.6" width="12" height="2.4" />
-          <path d="M10.4 18h3.2L12 22.4z" />
-        </g>
-      )}
-      {kind === 'dw' && (
-        <g>
-          <path
-            d="M12 2.5 21.5 12 12 21.5 2.5 12z"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-          />
-          <path d="M12 7.6 16.4 12 12 16.4 7.6 12z" fill="currentColor" />
-        </g>
-      )}
-      {kind === 'tl' && (
-        <g fill="currentColor">
-          <circle cx="12" cy="6.6" r="3.4" />
-          <circle cx="6.2" cy="16.6" r="3.4" />
-          <circle cx="17.8" cy="16.6" r="3.4" />
-        </g>
-      )}
-      {kind === 'dl' && (
-        <g fill="currentColor">
-          <circle cx="6.4" cy="12" r="4" />
-          <circle cx="17.6" cy="12" r="4" />
-        </g>
+    <svg
+      className="wh-orn"
+      viewBox="-12 -12 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {kind === 'tw' || kind === 'tl' ? (
+        <>
+          <rect x="-7" y="-7" width="14" height="14" />
+          <rect x="-7" y="-7" width="14" height="14" transform="rotate(45)" />
+        </>
+      ) : (
+        <path d="M-9 0C-9-7.5 0-7.5 0 0S9 7.5 9 0 0-7.5 0 0-9 7.5-9 0Z" />
       )}
     </svg>
   );
@@ -81,8 +63,7 @@ export function Legend() {
 }
 
 /**
- * The board's printed frame: a 2px ink border, the inner rule, and a fleuron in each corner. The
- * board scrolls inside it (when zoomed); the frame and its corners stay put.
+ * The board's braided border. The board scrolls inside it (when zoomed); the border stays put.
  */
 export function BoardFrame({
   zoomed = false,
@@ -94,10 +75,6 @@ export function BoardFrame({
   return (
     <div className={zoomed ? 'wh-boardwrap is-zoomed' : 'wh-boardwrap'}>
       <div className="wh-boardscroll">{children}</div>
-      <Icon.fleuron className="wh-corner tl" />
-      <Icon.fleuron className="wh-corner tr" />
-      <Icon.fleuron className="wh-corner bl" />
-      <Icon.fleuron className="wh-corner br" />
     </div>
   );
 }

@@ -21,7 +21,8 @@ export const pokerUi: GameUi = {
       'The best five cards from your two and the middle five take the pot. Side pots are sorted out for you.',
       'Run out of chips and you’re out. When the hands run out, the biggest stack wins.',
     ],
-    credit: 'Texas Hold’em is a traditional card game. Cards and table drawn for Jackdaw.',
+    credit:
+      'Texas Hold’em is a traditional card game. The carpet is a Turkish one of 1600 to 1650 (Cleveland Museum of Art, CC0).',
     pictures: [
       {
         src: '/games/poker/phone.webp',
@@ -57,6 +58,7 @@ export const pokerUi: GameUi = {
     },
   },
   fit: true,
+  edge: true,
   LobbySeats,
   PlayerScreen,
   TvScreen,

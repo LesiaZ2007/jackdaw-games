@@ -52,6 +52,8 @@ import { meta as blocks4 } from '@jackdaw/game-blocks4/meta';
 import { meta as mahjong } from '@jackdaw/game-mahjong/meta';
 import { meta as minigolf } from '@jackdaw/game-minigolf/meta';
 import { meta as balance } from '@jackdaw/game-balance/meta';
+import { meta as spoons } from '@jackdaw/game-spoons/meta';
+import { meta as war } from '@jackdaw/game-war/meta';
 import type { Field, GameArt, Heraldic } from '@jackdaw/ui';
 
 /**
@@ -190,7 +192,9 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   scarecrow: ['', 'Guess it letter by letter'],
   solitaire: ['', 'Race to clear out'],
   soundings: ['', 'Mind the mines'],
+  spoons: ['', 'Match four, grab a spoon'],
   uno: ['', 'Match it and shout'],
+  war: ['', 'Turn cards, win the field'],
   whereabouts: ['', 'Pin it on the map'],
   keystone: ['Plays like', 'Spelling Bee'],
   wavelength: ['', 'One clue, one dial'],
@@ -281,6 +285,8 @@ const BOXES: [GameMeta, Field, string][] = [
   [mahjong, 'fretty', 'mjtile'],
   [minigolf, 'lozengy', 'chahar'],
   [balance, 'semee', 'scales'],
+  [spoons, 'paly', 'lovespoon'],
+  [war, 'checky', 'byobu'],
 ];
 
 /** Every playable game's box, by kind and then by name: the order of the full catalog. */
@@ -326,6 +332,7 @@ export const SHELVES: Shelf[] = [
       'go',
       'gofish',
       'blocks4',
+      'war',
     ],
   },
   {
@@ -342,6 +349,7 @@ export const SHELVES: Shelf[] = [
       'rps',
       'secret-hitler',
       'balance',
+      'spoons',
     ],
   },
   {
@@ -360,6 +368,8 @@ export const SHELVES: Shelf[] = [
       'solitaire',
       'cambio',
       'landlord',
+      'spoons',
+      'war',
     ],
   },
   {
@@ -407,6 +417,7 @@ export const SHELVES: Shelf[] = [
       'rps',
       'crossword',
       'minigolf',
+      'war',
     ],
   },
 ];

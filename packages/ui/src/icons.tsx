@@ -586,6 +586,26 @@ export const GLYPHS: Record<string, ReactNode> = {
       <circle cx="32" cy="18" r="3" fill="currentColor" stroke="none" />
     </g>
   ),
+  /** A carved Welsh wooden love spoon with heart cutout (Spoons). */
+  lovespoon: (
+    <g {...stroke(2.8)}>
+      <ellipse cx="32" cy="16" rx="9" ry="11" />
+      <path d="M32 27v6" />
+      <path
+        d="M32 39c-6-7-11 0-8 7l8 11 8-11c3-7-2-14-8-7z"
+        fill="currentColor"
+        fillOpacity="0.22"
+      />
+      <circle cx="32" cy="44" r="2.2" fill="currentColor" stroke="none" />
+    </g>
+  ),
+  /** A six-panel Japanese folding battle screen (War). */
+  byobu: (
+    <g {...stroke(2.8)}>
+      <path d="M6 16l9-5 8 5 9-5 8 5 9-5 9 5v32l-9-5-8 5-9-5-8 5-9-5-9 5z" />
+      <path d="M15 11v32M23 16v32M32 11v32M40 16v32M49 11v32" strokeWidth="1.8" />
+    </g>
+  ),
 };
 
 export function Glyph({ id, size }: { id: string; size?: number | string }) {

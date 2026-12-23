@@ -14,7 +14,15 @@ import { getMap } from '../maps';
 import { battleMoment } from '../moments';
 import type { RiskTableView } from '../rules';
 import { armyColour } from './armies';
-import { Continents, DiceStrip, PHASE_LABEL, TurnClock, namer, strength } from './common';
+import {
+  Continents,
+  DiceStrip,
+  PHASE_LABEL,
+  TurnClock,
+  namer,
+  strength,
+  useTumble,
+} from './common';
 import { RiskMap } from './map';
 import './risk.css';
 
@@ -36,6 +44,8 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
   const turnP = players.find((x) => x.id === t.turn);
   const [continents, setContinents] = useState(false);
   const [fresh, dismiss] = useMoment(t.battle?.ended ? t.battle.seq : 0);
+  // The banner waits until the dice have landed.
+  const rolling = useTumble(t.battle?.seq ?? null);
   const moment = fresh ? battleMoment(t.battle, null, map, name) : null;
 
   return (
@@ -140,7 +150,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
         </p>
         <Continents map={map} t={t} players={players} />
       </Sheet>
-      {moment && (
+      {moment && !rolling && (
         <VerdictMoment
           key={t.battle?.seq}
           outcome="reveal"

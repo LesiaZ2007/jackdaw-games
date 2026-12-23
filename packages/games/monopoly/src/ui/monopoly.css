@@ -694,18 +694,19 @@ button.mnp-sp {
   gap: calc(var(--die) * 0.3);
 }
 .mnp-die {
+  display: block;
   position: relative;
   width: var(--die);
   height: var(--die);
   background: var(--mnp-card);
   border: max(2px, calc(var(--die) * 0.05)) solid var(--mnp-ink);
   border-radius: 18%;
-  box-shadow: 0 calc(var(--die) * 0.07) 0 var(--mnp-ink);
-  animation: mnp-tumble 620ms var(--mnp-ease);
 }
-.mnp-die--1 {
-  animation-delay: 70ms;
-  animation-fill-mode: backwards;
+.mnp-throw {
+  width: var(--die);
+  height: var(--die);
+  --die-core: var(--mnp-ink);
+  --die-shadow: var(--mnp-ink);
 }
 .mnp-pip {
   position: absolute;
@@ -744,23 +745,6 @@ button.mnp-sp {
   left: 74%;
   top: 74%;
 }
-@keyframes mnp-tumble {
-  0% {
-    transform: translate(-120%, -90%) rotate(-280deg) scale(0.6);
-    opacity: 0;
-  }
-  55% {
-    transform: translate(8%, 6%) rotate(18deg) scale(1.08);
-    opacity: 1;
-  }
-  75% {
-    transform: translate(-3%, -2%) rotate(-6deg);
-  }
-  100% {
-    transform: none;
-  }
-}
-
 .mnp-card {
   width: 74cqmin;
   display: flex;

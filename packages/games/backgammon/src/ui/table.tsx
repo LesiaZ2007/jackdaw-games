@@ -1,5 +1,6 @@
 'use client';
 
+import { RollingSvgDie } from '@jackdaw/ui';
 import {
   useId,
   useLayoutEffect,
@@ -443,7 +444,8 @@ export function Tables({
           size={big}
           side={diceSide ?? 0}
           spent={i < spent}
-          delay={i * 70}
+          roll={Number(rollKey ?? 0)}
+          i={i}
         />
       ))}
       {hits}
@@ -550,7 +552,8 @@ export function Die({
   size,
   side,
   spent,
-  delay = 0,
+  roll,
+  i = 0,
 }: {
   value: number;
   x: number;
@@ -558,20 +561,30 @@ export function Die({
   size: number;
   side: Side;
   spent?: boolean;
-  delay?: number;
+  /** A throw's number: the die tumbles in. Left out, it lies still. */
+  roll?: number;
+  i?: number;
 }) {
   const s = size / 2;
   const off = size * 0.27;
+  const face = (n: number) => (
+    <>
+      <rect x={-s} y={-s} width={size} height={size} rx={size * 0.16} />
+      {(PIPS[n] ?? []).map(([px, py], k) => (
+        <circle key={k} cx={px * off} cy={py * off} r={size * 0.085} />
+      ))}
+    </>
+  );
   return (
     <g transform={`translate(${x} ${y})`}>
       <g
         className={`bgm-die bgm-die--${side === 0 ? 'ivory' : 'ebony'}${spent ? ' is-spent' : ''}`}
-        style={{ '--dd': `${delay}ms` } as CSSProperties}
       >
-        <rect x={-s} y={-s} width={size} height={size} rx={size * 0.16} />
-        {(PIPS[value] ?? []).map(([px, py], i) => (
-          <circle key={i} cx={px * off} cy={py * off} r={size * 0.085} />
-        ))}
+        {roll === undefined ? (
+          face(value)
+        ) : (
+          <RollingSvgDie value={value} face={face} size={size} roll={roll} i={i} />
+        )}
       </g>
     </g>
   );

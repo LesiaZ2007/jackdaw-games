@@ -405,6 +405,7 @@
 
 /* The dice: the attacker's on the left, the defender's on the right, each in their color. */
 .rk-dice {
+  overflow-x: clip;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -417,8 +418,10 @@
   gap: 4px;
 }
 .rk-die {
+  display: block;
   width: 28px;
   height: 28px;
+  --die-core: var(--ink);
 }
 .rk-die rect {
   stroke: var(--ink);
@@ -426,28 +429,6 @@
 }
 .rk-die__pip {
   fill: var(--on-fill);
-}
-/* Thrown: each die tumbles in from above and lands, a beat after the one before. */
-.rk-die.is-rolling {
-  animation: rk-tumble 720ms var(--ease-out) both;
-}
-@keyframes rk-tumble {
-  0% {
-    transform: translateY(-60%) rotate(-160deg) scale(0.7);
-    opacity: 0;
-  }
-  35% {
-    opacity: 1;
-  }
-  60% {
-    transform: translateY(8%) rotate(18deg) scale(1.05);
-  }
-  80% {
-    transform: translateY(-6%) rotate(-6deg);
-  }
-  100% {
-    transform: none;
-  }
 }
 /* Beaten: struck through and set back, so who lost what reads at a glance. */
 .rk-die {
@@ -1464,7 +1445,6 @@ td.rk-ledger__out {
   }
   .rk-terr,
   .rk-die,
-  .rk-die.is-rolling,
   .rk-orders,
   .rk-orders__wax,
   .rk-orders__mission,

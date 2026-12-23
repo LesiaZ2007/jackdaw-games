@@ -1,5 +1,5 @@
-/* The roll: a light veil over the screen, two big printed dice tumbling in the middle, the total
-   stamped under them, then the pair glides up into the turn strip. About 2.4s; taps go through
+/* The roll: a light veil over the screen, two big dice thrown in from the sides, the total
+   stamped under them, then the pair glides up into the turn strip. About 2.6s; taps go through
    to skip it. Colors are tokens; no glow, no gradient. */
 
 .ctn-roll {
@@ -12,7 +12,7 @@
   gap: 18px;
   background: transparent;
   cursor: pointer;
-  animation: ctn-roll-veil 2.4s linear both;
+  animation: ctn-roll-veil 2.6s linear both;
 }
 .ctn-roll--tv {
   position: absolute;
@@ -20,27 +20,32 @@
 }
 .ctn-roll__pair {
   display: flex;
-  gap: 22px;
-  animation: ctn-roll-glide 2.4s var(--ease-out) both;
-}
-.ctn-roll__die .ctn-die {
-  --d: 104px;
-  border-width: 3px;
-  box-shadow: 0 8px 0 var(--shadow);
-}
-.ctn-roll--tv .ctn-roll__die .ctn-die {
-  --d: 220px;
-  border-width: 6px;
-  box-shadow: 0 16px 0 var(--shadow);
+  gap: 34px;
+  animation: ctn-roll-glide 2.6s var(--ease-out) both;
 }
 .ctn-roll__die {
-  display: grid;
+  --d: 104px;
+  --die-core: var(--ctn-stock-ink);
+  width: var(--d);
+  height: var(--d);
 }
 .ctn-roll__die--a {
-  animation: ctn-roll-tumble-a 900ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  --knock: 9;
+  --lean: 26deg;
 }
 .ctn-roll__die--b {
-  animation: ctn-roll-tumble-b 900ms 60ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  --knock: -9;
+  --lean: -26deg;
+}
+.ctn-roll__die .ctn-die {
+  --d: inherit;
+  border-width: 3px;
+}
+.ctn-roll--tv .ctn-roll__die {
+  --d: 220px;
+}
+.ctn-roll--tv .ctn-roll__die .ctn-die {
+  border-width: 6px;
 }
 .ctn-roll__total {
   margin: 0;
@@ -55,7 +60,7 @@
   outline: 1px solid var(--ink);
   outline-offset: -7px;
   box-shadow: 0 8px 0 var(--shadow);
-  animation: ctn-roll-stamp 2.4s var(--ease-out) both;
+  animation: ctn-roll-stamp 2.6s var(--ease-out) both;
 }
 .ctn-roll__total b {
   font: 800 96px / 0.9 var(--font-code);
@@ -108,44 +113,20 @@
       scale(var(--gs, 0.3));
   }
 }
-@keyframes ctn-roll-tumble-a {
-  0% {
-    transform: translate(calc(-60 * var(--vw, 1vw)), calc(-20 * var(--vh, 1vh))) rotate(-540deg)
-      scale(0.4);
-  }
-  70% {
-    transform: translate(8px, 0) rotate(12deg) scale(1.08);
-  }
-  100% {
-    transform: none;
-  }
-}
-@keyframes ctn-roll-tumble-b {
-  0% {
-    transform: translate(calc(60 * var(--vw, 1vw)), calc(-24 * var(--vh, 1vh))) rotate(600deg)
-      scale(0.4);
-  }
-  70% {
-    transform: translate(-8px, 0) rotate(-10deg) scale(1.08);
-  }
-  100% {
-    transform: none;
-  }
-}
 @keyframes ctn-roll-stamp {
   0%,
-  34% {
+  42% {
     opacity: 0;
     transform: scale(1.6);
   }
-  42% {
+  49% {
     opacity: 1;
     transform: scale(1);
   }
-  62% {
+  66% {
     opacity: 1;
   }
-  72%,
+  74%,
   100% {
     opacity: 0;
     transform: scale(1);

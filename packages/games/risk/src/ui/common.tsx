@@ -1,6 +1,13 @@
 'use client';
 
-import { OutcomeChip, Token, clockSeconds, useCountdown, type ScreenPlayer } from '@jackdaw/ui';
+import {
+  OutcomeChip,
+  RollingDie,
+  Token,
+  clockSeconds,
+  useCountdown,
+  type ScreenPlayer,
+} from '@jackdaw/ui';
 import { useEffect, useState } from 'react';
 import { NEUTRAL, continentsHeld, territoriesOf } from '../board';
 import type { MapDef } from '../maps';
@@ -85,45 +92,63 @@ function Die({
   face,
   colour,
   lost,
+  roll,
   rolling,
   i,
+  from,
 }: {
   face: number;
   colour: string;
   lost: boolean;
+  /** The battle's number: every throw tumbles its own way. */
+  roll: number;
   rolling: boolean;
   i: number;
+  /** Which side it's thrown from, in die widths. */
+  from: number;
 }) {
-  const cls = ['rk-die', rolling && 'is-rolling', !rolling && lost && 'is-lost']
-    .filter(Boolean)
-    .join(' ');
+  if (rolling)
+    return (
+      <span className="rk-die" role="img" aria-label="Rolling">
+        <RollingDie
+          value={face}
+          face={(n) => <DieFace face={n} colour={colour} />}
+          roll={roll}
+          i={i}
+          ms={TUMBLE_MS - 260}
+          from={[from, -0.8]}
+        />
+      </span>
+    );
+  return <DieFace face={face} colour={colour} lost={lost} />;
+}
+
+function DieFace({ face, colour, lost }: { face: number; colour: string; lost?: boolean }) {
   return (
     <svg
       viewBox="0 0 100 100"
-      className={cls}
-      style={{ animationDelay: `${i * 70}ms` }}
+      className={lost ? 'rk-die is-lost' : 'rk-die'}
       role="img"
-      aria-label={rolling ? 'Rolling' : `${face}${lost ? ', beaten' : ''}`}
+      aria-label={`${face}${lost ? ', beaten' : ''}`}
     >
       <rect x="4" y="4" width="92" height="92" rx="14" style={{ fill: colour }} />
       {PIPS[face]!.map(([x, y], k) => (
         <circle key={k} cx={x} cy={y} r="9" className="rk-die__pip" />
       ))}
-      {!rolling && lost && <path d="M14 86L86 14" className="rk-die__strike" />}
+      {lost && <path d="M14 86L86 14" className="rk-die__strike" />}
     </svg>
   );
 }
 
-const TUMBLE_MS = 720;
+const TUMBLE_MS = 1200;
 
 /**
  * True for a moment after a new battle arrives (not on first sight, so a refresh doesn't roll
- * again), with a tick that turns the faces while the dice tumble. Reduced motion skips it.
+ * again), while the dice tumble. Reduced motion skips it.
  */
-function useTumble(seq: number | null): { rolling: boolean; tick: number } {
+export function useTumble(seq: number | null): boolean {
   const [seen, setSeen] = useState(seq);
   const [rolling, setRolling] = useState(false);
-  const [tick, setTick] = useState(0);
   if (seq !== seen) {
     setSeen(seq);
     if (seq !== null) setRolling(true);
@@ -131,14 +156,10 @@ function useTumble(seq: number | null): { rolling: boolean; tick: number } {
   useEffect(() => {
     if (!rolling) return;
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const turn = still ? null : setInterval(() => setTick((n) => n + 1), 90);
     const stop = setTimeout(() => setRolling(false), still ? 0 : TUMBLE_MS);
-    return () => {
-      if (turn) clearInterval(turn);
-      clearTimeout(stop);
-    };
+    return () => clearTimeout(stop);
   }, [rolling, seen]);
-  return { rolling, tick };
+  return rolling;
 }
 
 /**
@@ -156,12 +177,10 @@ export function DiceStrip({
   players: ScreenPlayer[];
   seats: readonly string[];
 }) {
-  const { rolling, tick } = useTumble(battle?.seq ?? null);
+  const rolling = useTumble(battle?.seq ?? null);
   if (!battle) return null;
   const name = namer(players);
   const lost = beaten(battle.attackDice, battle.defendDice);
-  // While tumbling, the faces turn over; they land on the real throw.
-  const shown = (face: number, i: number) => (rolling ? ((face + tick * (i + 2)) % 6) + 1 : face);
   return (
     <div className={`rk-dice${rolling ? ' is-rolling' : ''}`} aria-live="polite">
       <span className="rk-dice__side">
@@ -169,10 +188,12 @@ export function DiceStrip({
           <Die
             key={`${battle.seq}-a${i}`}
             i={i}
-            face={shown(f, i)}
+            face={f}
             colour={armyColour(battle.attacker, seats)}
             lost={lost.attack[i]!}
+            roll={battle.seq}
             rolling={rolling}
+            from={-1.8}
           />
         ))}
       </span>
@@ -201,10 +222,12 @@ export function DiceStrip({
           <Die
             key={`${battle.seq}-d${i}`}
             i={i + battle.attackDice.length}
-            face={shown(f, i + 3)}
+            face={f}
             colour={armyColour(battle.defender, seats)}
             lost={lost.defend[i]!}
+            roll={battle.seq}
             rolling={rolling}
+            from={1.8}
           />
         ))}
       </span>

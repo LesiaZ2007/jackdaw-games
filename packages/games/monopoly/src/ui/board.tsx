@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { prefersReducedMotion, Token, type ScreenPlayer } from '@jackdaw/ui';
+import { prefersReducedMotion, RollingDie, Token, type ScreenPlayer } from '@jackdaw/ui';
 import {
   ArtArrow,
   ArtBag,
@@ -432,10 +432,19 @@ export function Dice({
       aria-label={`Rolled ${dice[0]} and ${dice[1]}`}
     >
       {dice.map((n, k) => (
-        <span key={`${rolls}-${k}`} className={`mnp-die mnp-die--${k}`}>
-          {PIPS[n]!.map((p) => (
-            <span key={p} className={`mnp-pip mnp-pip--${p}`} />
-          ))}
+        <span key={`${rolls}-${k}`} className="mnp-throw">
+          <RollingDie
+            value={n}
+            face={(f) => (
+              <span className="mnp-die">
+                {PIPS[f]!.map((p) => (
+                  <span key={p} className={`mnp-pip mnp-pip--${p}`} />
+                ))}
+              </span>
+            )}
+            roll={rolls}
+            i={k}
+          />
         </span>
       ))}
     </span>

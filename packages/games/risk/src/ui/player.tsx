@@ -17,7 +17,7 @@ import { battleMoment, type Moment } from '../moments';
 import { seen } from '../fog';
 import type { RiskAction, RiskTableView, RiskView } from '../rules';
 import { CardsSheet, MissionSheet } from './cards';
-import { Continents, DiceStrip, PHASE_LABEL, TurnClock, namer } from './common';
+import { Continents, DiceStrip, PHASE_LABEL, TurnClock, namer, useTumble } from './common';
 import { armyColour } from './armies';
 import { AttackDock, FortifyDock, OccupyDock, PlaceDock, WaitDock } from './dock';
 import { RiskMap } from './map';
@@ -129,6 +129,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   // Results you can feel: a settled battle you were in, or being knocked out.
   const [freshBattle, dismissBattle] = useMoment(t.battle?.ended ? t.battle.seq : 0);
+  // The banner waits until the dice have landed.
+  const rolling = useTumble(t.battle?.seq ?? null);
   const [freshOut, dismissOut] = useMoment(t.eliminated.length);
   let moment: (Moment & { done: () => void }) | null = null;
   if (freshOut && me && t.eliminated[t.eliminated.length - 1] === me && t.phase !== 'over')
@@ -309,7 +311,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           onClose={closeOrders}
         />
       )}
-      {moment && (
+      {moment && !rolling && (
         <VerdictMoment
           key={`${t.battle?.seq}-${t.eliminated.length}`}
           outcome={moment.outcome}

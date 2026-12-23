@@ -31,6 +31,7 @@ import { useStartLook } from '@/lib/game-ui';
 import { games } from '@/lib/registry';
 import { useOptionsDraft } from '@/lib/use-options-draft';
 import type { Panel } from './bar';
+import { CasinoDoor, CasinoFloor, CasinoHouse } from './casino';
 import { NextUp } from './next-up';
 import { GameShelves } from '../../shelves';
 import '../lobby-table.css';
@@ -187,6 +188,7 @@ function blockerFor(s: LobbySnapshot): string | null {
     selectedGameId: s.selectedGameId,
     players: s.players,
     gameOptions: s.gameOptions,
+    casino: s.casino,
   } as unknown as Lobby;
   return startBlocker(lobbyish, { games });
 }
@@ -417,10 +419,25 @@ export function Waiting({
               )}
             </div>
           )}
+          {s.casino && !showPicker && <CasinoHouse snapshot={s} send={isHost ? send : undefined} />}
         </section>
       )}
 
-      {!themed && showPicker && (
+      {!themed && s.casino && showPicker && (
+        <div className="csn-room" data-host={isHost || undefined}>
+          <CasinoHouse snapshot={s} send={isHost ? send : undefined} />
+          <CasinoFloor
+            count={count}
+            selected={s.selectedGameId}
+            hostName={host?.name ?? 'The host'}
+            onChoose={isHost ? (id, cover) => void choose(id, cover) : undefined}
+          />
+        </div>
+      )}
+
+      {!themed && showPicker && !s.casino && isHost && <CasinoDoor send={send} />}
+
+      {!themed && showPicker && !s.casino && (
         <section className="lob-pick cab" aria-labelledby="home-shelves-title">
           <GameShelves
             title="Pick a game"
@@ -452,6 +469,8 @@ export function Waiting({
           isHost={isHost}
           hostName={host?.name ?? 'The host'}
           options={s.gameOptions}
+          hide={s.casino && picked?.casino?.hides}
+          casino={Boolean(s.casino)}
           onOptions={(o) => send({ type: 'setOptions', options: o })}
           onChange={() => fly(null, () => setPicking(true))}
         />

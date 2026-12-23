@@ -1,5 +1,6 @@
 export * from './animals';
 export * from './bots';
+export * from './casino';
 export * from './contract';
 export * from './errors';
 export * from './lobby';

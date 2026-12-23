@@ -95,6 +95,7 @@ export function OptionsPanel({
   onChange,
   help,
   groups,
+  hide,
 }: {
   schema: ZodType;
   options: Record<string, unknown>;
@@ -103,6 +104,8 @@ export function OptionsPanel({
   help?: Record<string, string | Record<string, string>>;
   /** Yes/no options to show together as a grid of toggle chips under one label. */
   groups?: OptionGroup[];
+  /** Options to leave out. */
+  hide?: string[];
   /** Sends the new options; may return the save's promise. */
   onChange: (next: Record<string, unknown>) => unknown;
 }) {
@@ -112,6 +115,7 @@ export function OptionsPanel({
   if (!shape || Object.keys(shape).length === 0) return null;
   // Only plain choices are drawn here; a game sets anything richer itself (Wavelength's teams).
   const fields = Object.entries(shape)
+    .filter(([key]) => !hide?.includes(key))
     .map(([key, f]) => [key, optionField(f)] as const)
     .filter(([, f]) => DRAWN.has((f as unknown as { def: { type: string } }).def.type));
 

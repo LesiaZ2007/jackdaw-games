@@ -308,7 +308,7 @@ export const boxes: BoxEntry[] = BOXES.map(([meta, field, glyph]) => ({
  * checks that every game is on one.
  */
 export interface Shelf {
-  id: 'two' | 'party' | 'cards' | 'boards' | 'quick';
+  id: 'two' | 'party' | 'cards' | 'casino' | 'boards' | 'quick';
   title: string;
   games: string[];
 }

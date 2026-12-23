@@ -1,6 +1,6 @@
 import type { GameHelper } from '@jackdaw/ui';
 import { book, count, pointsOf } from '../hand';
-import { active, type BlackjackView } from '../rules';
+import { active, owesBet, type BlackjackView } from '../rules';
 
 export const helper: GameHelper = {
   goal: 'Finish with the most counters by getting closer to 21 than the dealer, without going over.',
@@ -21,9 +21,7 @@ export const helper: GameHelper = {
   ],
   now(view: BlackjackView, me: string) {
     if (view.phase === 'bet')
-      return view.bets[me] === undefined
-        ? 'Choose how much to bet. You only lose what you put in.'
-        : null;
+      return owesBet(view, me) ? 'Choose how much to bet. You only lose what you put in.' : null;
     if (view.phase !== 'play') return null;
     const hand = view.hands[me]?.[active(view, me)];
     if (!hand) return null;

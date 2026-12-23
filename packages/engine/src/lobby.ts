@@ -7,6 +7,7 @@ import type {
   Standing,
 } from './contract';
 import { DEFAULT_BOT_LEVEL } from './bots';
+import { CASINO_MAX, casinoChips, casinoGiven, type Casino } from './casino';
 import { GameError } from './errors';
 import {
   CHAT_LIMIT,
@@ -104,6 +105,8 @@ export interface Lobby {
   botLevel?: BotLevel;
   /** The host's setting: play a move for someone whose phone has been away on their turn. */
   playForAway?: boolean;
+  /** Casino mode: chips that stay with their owners from game to game (see casino.ts). */
+  casino?: Casino;
   session: Session | null;
   results: (GameResult & { gameId: string }) | null;
   history: HistoryEntry[];
@@ -554,6 +557,87 @@ export function setPlayForAway(lobby: Lobby, hostId: string, on: boolean, ctx: C
   return touch({ ...lobby, playForAway: on }, ctx.now);
 }
 
+/** A casino with everyone at the table now written down, chips and all they were given. */
+function casinoBooks(lobby: Lobby, casino: Casino): Casino {
+  const ids = lobby.players.map((p) => p.id);
+  return {
+    ...casino,
+    chips: Object.fromEntries(ids.map((id) => [id, casinoChips(casino, id)])),
+    given: Object.fromEntries(ids.map((id) => [id, casinoGiven(casino, id)])),
+  };
+}
+
+/**
+ * The host opens the casino, deals everyone a fresh pool, or closes it (null). Between games only.
+ * A chosen game that can't be played for the lobby's chips is put back on the shelf.
+ */
+export function setCasino(lobby: Lobby, hostId: string, pool: number | null, ctx: Ctx): Lobby {
+  requireHost(lobby, hostId);
+  requireStatus(lobby, 'waiting');
+  if (pool === null) {
+    if (!lobby.casino) return lobby;
+    const { casino: _, ...rest } = lobby;
+    return say(touch(rest, ctx.now), ['The casino is closed.'], ctx.now);
+  }
+  const fits = lobby.selectedGameId === null || ctx.games[lobby.selectedGameId]?.casino;
+  const next = touch(
+    {
+      ...lobby,
+      ...(fits ? {} : { selectedGameId: null, gameOptions: {} }),
+      casino: { pool, refill: lobby.casino?.refill ?? false, chips: {}, given: {} },
+    },
+    ctx.now,
+  );
+  return say(next, [`Casino mode: everyone has ${pool} play chips.`], ctx.now);
+}
+
+/** Whether a player too short for the next game is staked again, or sits out until the host gives. */
+export function setCasinoRefill(lobby: Lobby, hostId: string, on: boolean, ctx: Ctx): Lobby {
+  requireHost(lobby, hostId);
+  const casino = lobby.casino ?? fail('BAD_REQUEST', 'The casino isn’t open.');
+  if (casino.refill === on) return lobby;
+  return touch({ ...lobby, casino: { ...casino, refill: on } }, ctx.now);
+}
+
+/** The host hands everyone more chips. Players in a running game get them at the table. */
+export function giveChips(lobby: Lobby, hostId: string, amount: number, ctx: Ctx): Lobby {
+  requireHost(lobby, hostId);
+  if (!lobby.casino) return fail('BAD_REQUEST', 'The casino isn’t open.');
+  const books = casinoBooks(lobby, lobby.casino);
+  const add = (from: Record<string, number>) =>
+    Object.fromEntries(
+      Object.entries(from).map(([id, n]) => [id, Math.min(CASINO_MAX, n + amount)]),
+    );
+  const casino: Casino = { ...books, chips: add(books.chips), given: add(books.given) };
+  const session = lobby.session;
+  const rules = session ? gameFor(ctx, session.gameId).casino : undefined;
+  const next = touch(
+    {
+      ...lobby,
+      casino,
+      // The seq moves on so every screen draws the new chips.
+      session:
+        session && rules
+          ? { ...session, state: rules.give(session.state, amount), seq: session.seq + 1 }
+          : session,
+    },
+    ctx.now,
+  );
+  return say(next, [`The house gave everyone ${amount} play chips.`], ctx.now);
+}
+
+/** The lobby's books with a table's chips handed back, as the game leaves it. */
+function cashOut(lobby: Lobby, ctx: Pick<Ctx, 'games'>): Casino | undefined {
+  const session = lobby.session;
+  const rules = session ? ctx.games[session.gameId]?.casino : undefined;
+  if (!lobby.casino || !session || !rules) return lobby.casino;
+  const books = casinoBooks(lobby, lobby.casino);
+  const purse = rules.purse(session.state);
+  const chips = { ...books.chips };
+  for (const id of session.playerIds) if (id in chips) chips[id] = purse[id] ?? chips[id]!;
+  return { ...books, chips };
+}
+
 /** Remove a player outright (leave or kick). Only outside games, so no game loses a seat. */
 function removePlayer(lobby: Lobby, playerId: string, ctx: Ctx): Lobby {
   let players = lobby.players.filter((p) => p.id !== playerId);
@@ -753,6 +837,8 @@ export function setGame(lobby: Lobby, hostId: string, gameId: string | null, ctx
   if (gameId === null) return touch({ ...lobby, selectedGameId: null, gameOptions: {} }, ctx.now);
   const game = gameFor(ctx, gameId);
   if (gameId === lobby.selectedGameId) return lobby;
+  if (lobby.casino && !game.casino)
+    fail('BAD_REQUEST', `${game.meta.name} isn’t played in the casino. Close the casino first.`);
   return touch(
     { ...lobby, selectedGameId: gameId, gameOptions: game.defaultOptions(lobby.players.length) },
     ctx.now,
@@ -798,7 +884,17 @@ export function startBlocker(lobby: Lobby, ctx: Pick<Ctx, 'games'>): string | nu
     return `${game.meta.name} can’t be played with computer players yet. Remove them first.`;
   const parsed = game.optionsSchema.safeParse(optionsWithDefaults(lobby, game));
   if (!parsed.success) return parsed.error.issues[0]?.message ?? 'Those options are not valid.';
-  return game.validateOptions?.(parsed.data, n) ?? null;
+  const wrong = game.validateOptions?.(parsed.data, n);
+  if (wrong) return wrong;
+  if (!lobby.casino) return null;
+  if (!game.casino) return `${game.meta.name} isn’t played in the casino.`;
+  const least = game.casino.least(parsed.data);
+  const casino = lobby.casino;
+  const able = lobby.players.filter((p) => casinoChips(casino, p.id) >= least).length;
+  if (casino.refill || able >= minPlayers) return null;
+  return minPlayers === 1
+    ? `Nobody has the ${least} chips it takes. The host can hand out more.`
+    : `Needs ${minPlayers} players with ${least} chips or more. The host can hand out more.`;
 }
 
 export interface StartInput {
@@ -824,7 +920,25 @@ function beginSession(lobby: Lobby, input: StartInput, ctx: Ctx): Lobby {
     fail('NOT_SET_UP', `${game.meta.name} isn't set up on this server yet.`);
   const rng = createRng(input.seed);
   const playerIds = lobby.players.map((p) => p.id);
-  const state = game.setup({ playerIds, options, rng, now: ctx.now, linked: input.linked });
+  let casino = lobby.casino && casinoBooks(lobby, lobby.casino);
+  if (casino?.refill && game.casino) {
+    const least = game.casino.least(options);
+    const stake = Math.max(least, Math.floor(casino.pool / 2));
+    const short = playerIds.filter((id) => casino!.chips[id]! < least);
+    const staked = (from: Record<string, number>) => ({
+      ...from,
+      ...Object.fromEntries(short.map((id) => [id, from[id]! + stake])),
+    });
+    casino = { ...casino, chips: staked(casino.chips), given: staked(casino.given) };
+  }
+  const state = game.setup({
+    playerIds,
+    options,
+    rng,
+    now: ctx.now,
+    linked: input.linked,
+    ...(casino ? { purse: { ...casino.chips } } : {}),
+  });
   const session: Session = {
     id: input.sessionId,
     gameId: game.meta.id,
@@ -836,7 +950,10 @@ function beginSession(lobby: Lobby, input: StartInput, ctx: Ctx): Lobby {
     movedAt: ctx.now,
   };
   const started = say(
-    touch({ ...lobby, status: 'in_game', session, results: null }, ctx.now),
+    touch(
+      { ...lobby, ...(casino ? { casino } : {}), status: 'in_game', session, results: null },
+      ctx.now,
+    ),
     [`${game.meta.name} started.`, ...(game.announce?.(null, state) ?? [])],
     ctx.now,
   );
@@ -1348,6 +1465,7 @@ export function endGame(lobby: Lobby, given: GameResult, ctx: Ctx): Lobby {
   const over = touch(
     {
       ...lobby,
+      ...(lobby.casino ? { casino: cashOut(lobby, ctx) } : {}),
       status: 'results',
       session: null,
       results: { ...result, gameId: session.gameId },
@@ -1385,7 +1503,12 @@ export function endGameEarly(lobby: Lobby, hostId: string, ctx: Ctx, save = fals
       : `Ended early. ${partial.summary}`;
     return endGame(lobby, { ...partial, summary }, ctx);
   }
-  const stopped = touch({ ...lobby, status: 'waiting', session: null, results: null }, ctx.now);
+  // Chips already won or lost stay that way; a bet still on the table goes back to its owner.
+  const casino = lobby.casino ? { casino: cashOut(lobby, ctx) } : {};
+  const stopped = touch(
+    { ...lobby, ...casino, status: 'waiting', session: null, results: null },
+    ctx.now,
+  );
   return say(stopped, ['The host ended the game early.'], ctx.now);
 }
 
@@ -1483,6 +1606,7 @@ export function snapshotFor(
   if (partialResultOf(lobby, ctx)) snapshot.canSave = true;
   if (lobby.locked) snapshot.locked = true;
   if (lobby.playForAway) snapshot.playForAway = true;
+  if (lobby.casino) snapshot.casino = casinoBooks(lobby, lobby.casino);
   if (viewerId !== null && viewerId === lobby.hostId) {
     const knocks = (lobby.knocks ?? []).filter((k) => ctx.now - k.at < KNOCK_TTL_MS);
     if (knocks.length > 0)

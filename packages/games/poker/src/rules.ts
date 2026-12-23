@@ -1,6 +1,7 @@
 import {
   GameError,
   buildStory,
+  casinoTable,
   raceStory,
   type GameStory,
   type StoryFact,
@@ -155,6 +156,10 @@ export interface PokerState {
   buyBackUntil?: number;
   /** Buy-backs each player has made. */
   buyIns?: Record<string, number>;
+  /** Casino mode: the chips each player sat down with, and any handed out since. */
+  brought?: Record<string, number>;
+  /** Casino mode: chips the host gave everyone in mid-hand, added when the next hand is dealt. */
+  gift?: number;
   /** The most anyone has won in one hand, for the night's awards. */
   biggest?: { player: string; amount: number; hand: number; with?: string };
   /** Hands won (a split counts for each) and the biggest single win, per player, for the recap. Older games don't have them. */
@@ -202,6 +207,8 @@ export interface PokerTableView {
   /** Busted players who may still buy back in. */
   canBuyBack: string[];
   buyIns: Record<string, number>;
+  /** Playing for chips kept between games. */
+  casino?: true;
 }
 
 export interface PokerPlayerView extends PokerTableView {
@@ -283,6 +290,9 @@ function needsToAct(s: PokerState, id: string): boolean {
   return !s.acted.includes(id) || bet < s.currentBet;
 }
 
+const plus = (from: Record<string, number>, n: number) =>
+  Object.fromEntries(Object.entries(from).map(([id, chips]) => [id, chips + n]));
+
 /** Put chips in for a player, capped at their stack. */
 function put(s: PokerState, id: string, amount: number): PokerState {
   const chips = Math.min(amount, s.stacks[id] ?? 0);
@@ -297,7 +307,8 @@ function put(s: PokerState, id: string, amount: number): PokerState {
 }
 
 /** Deal a new hand, or end the game if it's over. */
-function startHand(s: PokerState, rng: { shuffle<T>(xs: readonly T[]): T[] }): PokerState {
+function startHand(before: PokerState, rng: { shuffle<T>(xs: readonly T[]): T[] }): PokerState {
+  const s = before.gift ? { ...before, stacks: plus(before.stacks, before.gift), gift: 0 } : before;
   const seated = s.players.filter((id) => (s.stacks[id] ?? 0) > 0);
   if (seated.length < 2 || (s.handLimit > 0 && s.hand >= s.handLimit)) {
     return { ...s, phase: 'over', toAct: null };
@@ -627,6 +638,7 @@ function view(s: PokerState): PokerTableView {
     actBy: s.actBy ?? null,
     canBuyBack: buyBackers(s),
     buyIns: s.buyIns ?? {},
+    ...(s.brought ? { casino: true as const } : {}),
   };
 }
 
@@ -931,12 +943,15 @@ function pokerStory(s: PokerState, winners: string[]): GameStory | undefined {
 /** The game's result from these stacks: the most chips wins, a tie shares it. */
 function resultFrom(s: PokerState, stacks: Record<string, number>, summary: string): GameResult {
   const top = Math.max(...s.players.map((id) => stacks[id] ?? 0));
-  const winners = s.players.filter((id) => (stacks[id] ?? 0) === top);
+  const table = s.brought
+    ? casinoTable(s.players, (id) => (stacks[id] ?? 0) + (s.gift ?? 0) - (s.brought![id] ?? 0))
+    : null;
+  const winners = table?.winners ?? s.players.filter((id) => (stacks[id] ?? 0) === top);
   const ranked = [...s.players].sort((a, b) => (stacks[b] ?? 0) - (stacks[a] ?? 0));
   const reveal: PokerReveal = { players: ranked, stacks, hands: s.hand, last: s.last };
   return {
     winners,
-    summary,
+    summary: table?.summary ?? summary,
     reveal,
     recap: s.recap.map((e, i) => {
       // Pot events are logged before the winner is known; color them now, and the last is a turning point.
@@ -966,7 +981,13 @@ function resultFrom(s: PokerState, stacks: Record<string, number>, summary: stri
       : [],
     standings: s.players.map((id) => ({
       playerId: id,
-      outcome: winners.includes(id) ? (winners.length > 1 ? 'draw' : 'win') : 'loss',
+      outcome: table
+        ? table.standings.find((x) => x.playerId === id)!.outcome
+        : winners.includes(id)
+          ? winners.length > 1
+            ? 'draw'
+            : 'win'
+          : 'loss',
       role: `${stacks[id] ?? 0} chips${(s.buyIns?.[id] ?? 0) > 0 ? `, bought back in${s.buyIns![id]! > 1 ? ` ${s.buyIns![id]} times` : ''}` : ''}`,
     })),
   };
@@ -991,23 +1012,27 @@ export const poker: GameModule<
     buyBack: 'No',
   }),
 
-  setup({ playerIds, options, rng, now }) {
+  setup({ playerIds, options, rng, now, purse }) {
     const o = parseOptions(options);
+    const stacks = Object.fromEntries(
+      playerIds.map((id) => [id, purse ? (purse[id] ?? 0) : o.stack]),
+    );
     const base: PokerState = {
       startStack: o.stack,
       turnSecs: o.turnSecs,
-      buyBackLimit: o.buyBackLimit,
+      buyBackLimit: purse ? 0 : o.buyBackLimit,
+      ...(purse ? { brought: stacks } : {}),
       buyBackUntil: o.buyBackUntil,
       buyIns: {},
       players: playerIds,
-      stacks: Object.fromEntries(playerIds.map((id) => [id, o.stack])),
+      stacks,
       sb: o.sb,
       bb: o.bb,
       doubleEvery: o.doubleEvery,
       handLimit: o.handLimit,
       hand: 0,
       phase: 'done',
-      dealer: rng.pick(playerIds),
+      dealer: rng.pick(playerIds.filter((id) => stacks[id]! > 0)),
       sbSeat: null,
       bbSeat: playerIds[0]!,
       deck: [],
@@ -1027,6 +1052,28 @@ export const poker: GameModule<
       recap: [],
     };
     return stamp(null, startHand(base, rng), now);
+  },
+
+  casino: {
+    least: (o) => parseOptions(o).bb,
+    hides: ['stack', 'buyBack'],
+    purse: (s) => {
+      const inPlay = s.phase !== 'done' && s.phase !== 'over';
+      return Object.fromEntries(
+        s.players.map((id) => [
+          id,
+          (s.stacks[id] ?? 0) + (inPlay ? (s.committed[id] ?? 0) : 0) + (s.gift ?? 0),
+        ]),
+      );
+    },
+    // Chips can't join a hand that's being played, so they wait for the next deal.
+    give: (s, amount) => ({
+      ...s,
+      brought: plus(s.brought ?? {}, amount),
+      ...(s.phase === 'done' || s.phase === 'over'
+        ? { stacks: plus(s.stacks, amount) }
+        : { gift: (s.gift ?? 0) + amount }),
+    }),
   },
 
   getPlayerView(s, playerId) {

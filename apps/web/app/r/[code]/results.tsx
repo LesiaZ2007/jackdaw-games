@@ -18,6 +18,7 @@ import {
 } from '@jackdaw/ui';
 import { catalogEntry } from '@/lib/catalog';
 import { useStartLook } from '@/lib/game-ui';
+import { CasinoHouse } from './casino';
 import { Ornament, Ruled } from '../../parts';
 import '../results.css';
 
@@ -146,6 +147,7 @@ export function Results({
       </Lid>
 
       <div className="results__read">
+        <CasinoHouse snapshot={s} over />
         {Reveal ? (
           <Reveal result={result} players={players} me={s.me} />
         ) : (

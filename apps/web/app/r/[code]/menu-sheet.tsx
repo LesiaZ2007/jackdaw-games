@@ -6,6 +6,7 @@ import type { ClientMessage, LobbySnapshot } from '@jackdaw/engine';
 import { AvatarButton, Chits, Plaque, ReactionBar, Sheet, Token } from '@jackdaw/ui';
 import { forgetSeat } from '@/lib/identity';
 import { ThemeChoice } from '../../theme-toggle';
+import { CasinoGive } from './casino';
 import { HelperSwitch } from './helper';
 import { AlertSettings } from './alert-settings';
 
@@ -271,6 +272,14 @@ export function MenuSheet({
               }}
             />
           </div>
+        </section>
+      )}
+
+      {s.casino && s.hostId === s.me && (
+        <section className="menu__block">
+          <h3 className="jd-label">Casino chips</h3>
+          <CasinoGive send={send} />
+          {inGame && <p>In a poker hand, they arrive with the next deal.</p>}
         </section>
       )}
 

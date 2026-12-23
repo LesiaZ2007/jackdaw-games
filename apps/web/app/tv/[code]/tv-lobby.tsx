@@ -13,6 +13,7 @@ import { games } from '@/lib/registry';
 import { serverClock } from '@/lib/clock';
 import { siteUrl } from '@/lib/qr';
 import { useLobby } from '@/lib/use-lobby';
+import { CasinoLedger } from '../../r/[code]/casino';
 import { NightHint, TvNight } from './tv-night';
 import { TvResults } from './tv-results';
 import { TvStage, useWakeLock } from './tv-stage';
@@ -238,11 +239,18 @@ export function TvLobby({ code }: { code: string }) {
                   </p>
                 </div>
               </div>
-              {summary && <p className="tv-options">{summary}</p>}
+              {summary && !snapshot.casino && <p className="tv-options">{summary}</p>}
               <p className="tv-waiting">Waiting for {hostName} to start</p>
             </>
           ) : (
-            <p className="tv-waiting">{hostName} is choosing a game</p>
+            <p className="tv-waiting">
+              {hostName} is choosing {snapshot.casino ? 'a table' : 'a game'}
+            </p>
+          )}
+          {snapshot.casino && (
+            <div className="tv-casino tv-casino--lobby" data-many={count > 10 || undefined}>
+              <CasinoLedger snapshot={snapshot} />
+            </div>
           )}
         </section>
 

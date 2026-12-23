@@ -23,6 +23,17 @@ export const fictionaryUi: GameUi = {
       'Every lie and the truth are listed together. Pick the one you think is true, and like the lie you love.',
       'Each lie that fooled someone is stamped FIB, then the truth is stamped FACT. Round 2 doubles the points, and the Final Fib triples them.',
     ],
+    pictures: [
+      {
+        src: '/games/fictionary/phone.webp',
+        alt: 'Fictionary on a phone: a page of the book with a fact missing one word, and four answers to pick from.',
+      },
+      {
+        src: '/games/fictionary/desktop.webp',
+        alt: 'Fictionary on a laptop: an open book with the fact and scores on the left page, and the answers on the right.',
+        desktop: true,
+      },
+    ],
     credit:
       'Fictionary is the old parlor game, also called the Dictionary game, played here as bluffing trivia. Every fact, word and house lie in the book is Jackdaw’s own.',
   },

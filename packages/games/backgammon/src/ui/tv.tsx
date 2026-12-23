@@ -144,14 +144,9 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
           />
         </div>
         <div className="bgm-below">
-          <Log t={t} name={name} rows={3} />
+          <Log t={t} name={name} rows={1} />
         </div>
       </div>
-      <footer className="bgm-dock">
-        <p className="bgm-dock__line" role="status">
-          {lastLine(t.last, name)}
-        </p>
-      </footer>
       {ended && (
         <VerdictMoment
           key={`end-${ended.game}`}

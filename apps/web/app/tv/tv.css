@@ -535,6 +535,10 @@ html:has(.tv-viewport--scroll)::-webkit-scrollbar {
   text-align: center;
   position: relative;
 }
+/* up to six players stand on tall blocks below: the banner leaves room for their heads */
+.tv-winners .jd-verdict {
+  --vu: 1.62px;
+}
 /* shared wins and big tables: a smaller banner, so the standings keep their room */
 .tv-winners[data-tight] .jd-verdict {
   --vu: 1.55px;
@@ -740,14 +744,14 @@ html:has(.tv-viewport--scroll)::-webkit-scrollbar {
   .tv-standings[data-few]
   .tv-standing--win
   .tv-standing__outcome {
-  --up: 176px;
+  --up: 150px;
   font-size: 44px;
 }
 .tv-results:not(.tv-results--stats)
   .tv-standings[data-few]
   .tv-standing--draw
   .tv-standing__outcome {
-  --up: 120px;
+  --up: 108px;
 }
 
 /* ── Results, part two: the stats show ───────────────────────────────────── */

@@ -140,11 +140,15 @@ function Game(screen: Screen<Mancala>) {
     setSeen(t.ply);
     set(undefined);
   }
+  // The pit stays picked until the move is in, and nothing else can be sown meanwhile.
+  const [sending, setSending] = useState(false);
   const can = options(p.cells, p.turn);
   const ghost = mine && pick !== undefined ? sow(p.cells, p.turn, pick) : undefined;
-  const send = () => {
-    if (pick !== undefined) void sendAction?.({ type: 'move', to: pick });
-    set(undefined);
+  const send = async () => {
+    if (pick === undefined || !sendAction || sending) return;
+    setSending(true);
+    await sendAction({ type: 'move', to: pick });
+    setSending(false);
   };
   return (
     <Table
@@ -175,7 +179,7 @@ function Game(screen: Screen<Mancala>) {
       }
       controls={
         mine && (
-          <button disabled={pick === undefined} onClick={send}>
+          <button disabled={pick === undefined || sending} onClick={() => void send()}>
             Sow {pick !== undefined && p.cells[pick]}
           </button>
         )
@@ -186,7 +190,11 @@ function Game(screen: Screen<Mancala>) {
         revision={t.ply}
         near={me === t.ids[1] ? -1 : 1}
         picked={mine ? pick : undefined}
-        tap={mine ? (i) => (i === pick ? send() : can.includes(i) ? set(i) : undefined) : undefined}
+        tap={
+          mine && !sending
+            ? (i) => (i === pick ? void send() : can.includes(i) ? set(i) : undefined)
+            : undefined
+        }
       />
     </Table>
   );

@@ -332,6 +332,10 @@
 .is-sailing.is-show .wha-ask em {
   animation: wha-tell 300ms 2800ms backwards;
 }
+/* Tapped past the voyage: it's there now, so everything is told. */
+.is-sailing:has(.wha-ship.is-moored) :is(.wha-off > *, .wha-best, .wha-ask em) {
+  animation: none;
+}
 @keyframes wha-tell {
   from {
     opacity: 0;

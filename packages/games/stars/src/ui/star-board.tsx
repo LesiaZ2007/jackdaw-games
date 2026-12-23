@@ -1,8 +1,10 @@
 'use client';
 
-import { useRef, type MouseEvent } from 'react';
+import { prefersReducedMotion } from '@jackdaw/ui';
+import { useRef, useState, type MouseEvent } from 'react';
 import { HOLES, POINTS, POINT_TIPS, reachableMoves } from '../board';
 import type { StarsMove } from '../rules';
+import { Flight } from './flight';
 import { EngravedRing, stoneOf } from './stones';
 
 /** Star silhouette polygon points (six-pointed inlaid veneer outline). */
@@ -79,6 +81,7 @@ export function StarBoard({
   selected,
   staged,
   lastMove,
+  replay = false,
   onHoleTap,
   label = 'Chinese Checkers 121-hole star board',
 }: {
@@ -93,10 +96,20 @@ export function StarBoard({
   selected: number | null;
   staged: number | null;
   lastMove: StarsMove | null;
+  /** Play the last move out as the board first appears (the results). */
+  replay?: boolean;
   onHoleTap?: (holeIndex: number) => void;
   label?: string;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
+
+  // A move that arrives while the board is up is played out before its stone settles.
+  const [seen, setSeen] = useState(replay ? undefined : lastMove?.seq);
+  const [flying, setFlying] = useState<StarsMove | null>(null);
+  if (lastMove?.seq !== seen) {
+    setSeen(lastMove?.seq);
+    setFlying(prefersReducedMotion() ? null : lastMove);
+  }
 
   const reachable =
     selected !== null ? reachableMoves(board, selected) : new Map<number, number[]>();
@@ -196,7 +209,7 @@ export function StarBoard({
         })}
 
         {/* Last move landing rings and route */}
-        {lastMove && lastMove.path.length > 1 && (
+        {lastMove && !flying && lastMove.path.length > 1 && (
           <g className="strmq-last-path" aria-hidden="true">
             <polyline
               points={pathToPoints(lastMove.path)}
@@ -316,8 +329,13 @@ export function StarBoard({
 
               {/* Polished hardstone marble */}
               {occ >= 0 && (
-                <g className="strmq-stone">
+                <g
+                  className="strmq-stone"
+                  visibility={flying?.to === h.index ? 'hidden' : undefined}
+                >
+                  {isSelected && <circle r={STONE_R} className="strmq-shade" />}
                   <image
+                    className="strmq-marble"
                     href={stoneOf(occ).src}
                     x={-STONE_R}
                     y={-STONE_R}
@@ -332,6 +350,15 @@ export function StarBoard({
           );
         })}
       </svg>
+      {flying && (
+        <Flight
+          key={flying.seq}
+          move={flying}
+          board={svgRef}
+          radius={STONE_R}
+          onDone={() => setFlying(null)}
+        />
+      )}
     </div>
   );
 }

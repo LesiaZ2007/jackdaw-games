@@ -12,4 +12,11 @@ Simultaneous putting across nine Persian chahar-bagh garden carpets for one to e
 
 ## Art direction
 
-Each hole is a 17th-century Persian garden carpet seen from above: wide patterned border walls, woven sage/ivory field (deep indigo in dark mode), flower-bed roughs, rippling water channels with quiet carp silhouettes, scalloped cypress and blossom tree bumpers, directional slope chevrons, and an eight-pointed star medallion cup. Portrait phones show the hole upright; laptops and TVs rotate the same hole sideways (`-90°`).
+Each hole borrows the four gardens and crossing paths of a 17th-century Persian chahar bagh carpet. The illustrations are original studies of knotted wool and plant dyes. Each has a separate night palette.
+
+- **Field.** Mirrored cypresses, flowering almond branches, and birds leave a quiet lane through the center. A thin wash softens the sage or midnight indigo wool behind the ball and cup.
+- **Border.** A palmette and rosette strip repeats with its reflection. Four mitered lengths frame the playable field.
+- **Bed and tree.** The same carpet sampler supplies the madder tulip beds and two round motifs. The upper half of the tree sheet fills the cypress bumpers and the lower half fills the blossom bumpers.
+- **Cover.** An original print-style close-up places a dimpled ball on the lip of the eight-pointed cup. Both sizes use the same unlettered crop.
+
+The carpet and its SVG fallback rotate together for landscape play. Water, slopes, curbs, the gate, cup, ball, and aim line stay in the foreground at their course coordinates.

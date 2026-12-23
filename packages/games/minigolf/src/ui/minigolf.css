@@ -1,26 +1,17 @@
 /*
  * Mini Golf: 17th-century Persian chahar-bagh garden carpet.
  * Palette: madder rose, indigo, ivory trim, sage, muted walnut. No cream page backgrounds.
- * Light: sage and walnut surround with sage-ivory wool carpet. Dark: deep indigo carpet.
+ * Light: sage and walnut surround with sage wool carpet. Dark: deep indigo carpet.
  * Unique prefix: mgolf-.
- *
- * Art image slots (drop woven assets at /games/minigolf/{field,border,bed,tree}.webp;
- * today's SVG patterns render automatically when these remain `none`):
- *   --mgolf-field, --mgolf-border, --mgolf-bed, --mgolf-tree
  */
 .mgolf {
-  --mgolf-field: none;
-  --mgolf-border: none;
-  --mgolf-bed: none;
-  --mgolf-tree: none;
-
   --mg-ground: #b5beab;
   --mg-surface: #c8cfc0;
   --mg-text: #1e2326;
   --mg-text-2: #444d47;
   --mg-rule: color-mix(in srgb, #1e2326 24%, transparent);
 
-  --mg-field: #c2cbb2;
+  --mg-field: #83bca4;
   --mg-field-2: #b5bfa4;
   --mg-weave: #929d80;
   --mg-guide: #66735b;
@@ -98,8 +89,8 @@
     --mg-border: #2a201b;
     --mg-border-2: #3b2d26;
     --mg-border-line: #9a8d78;
-    --mg-walnut: #3b2c22;
-    --mg-wall-ridge: #735a47;
+    --mg-walnut: #705242;
+    --mg-wall-ridge: #c29a76;
     --mg-wall-shadow: #090c12;
 
     --mg-madder: #7d3f3e;
@@ -117,8 +108,8 @@
     --mg-cypress-2: #446552;
     --mg-stone: #57524b;
 
-    --mg-water: #132538;
-    --mg-water-line: #496d88;
+    --mg-water: #23516a;
+    --mg-water-line: #7ba5b6;
     --mg-fish-a: #b87b6f;
     --mg-fish-b: #b8c3c9;
 
@@ -154,8 +145,8 @@
   --mg-border: #2a201b;
   --mg-border-2: #3b2d26;
   --mg-border-line: #9a8d78;
-  --mg-walnut: #3b2c22;
-  --mg-wall-ridge: #735a47;
+  --mg-walnut: #705242;
+  --mg-wall-ridge: #c29a76;
   --mg-wall-shadow: #090c12;
 
   --mg-madder: #7d3f3e;
@@ -173,8 +164,8 @@
   --mg-cypress-2: #446552;
   --mg-stone: #57524b;
 
-  --mg-water: #132538;
-  --mg-water-line: #496d88;
+  --mg-water: #23516a;
+  --mg-water-line: #7ba5b6;
   --mg-fish-a: #b87b6f;
   --mg-fish-b: #b8c3c9;
 
@@ -264,8 +255,6 @@
   grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
   background-color: var(--mg-ground);
-  background-image: var(--mgolf-field);
-  background-size: cover;
 }
 
 .mgolf-stage {

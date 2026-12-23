@@ -1,8 +1,23 @@
 'use client';
 
-import { useId, type PointerEvent as ReactPointerEvent } from 'react';
+import { useId, useState, type SVGProps, type PointerEvent as ReactPointerEvent } from 'react';
+import { useTheme } from '@jackdaw/ui';
 import { BALL_R, BORDER, COURSE_H, COURSE_W, CUP_R, type HoleDef, type Point } from '../courses';
 import { gateSegment } from '../physics';
+
+/** Some browsers draw a broken-image icon over the woven fallback on error. */
+function Texture({ href, ...bounds }: SVGProps<SVGImageElement>) {
+  const [loaded, setLoaded] = useState('');
+  return (
+    <image
+      {...bounds}
+      href={href}
+      opacity={loaded === href ? 1 : 0}
+      onLoad={() => setLoaded(href ?? '')}
+      onError={() => setLoaded('')}
+    />
+  );
+}
 
 export interface GhostBall {
   id: string;
@@ -109,6 +124,10 @@ export function CarpetBoard({
   className,
 }: CarpetBoardProps) {
   const uid = useId().replace(/:/g, '');
+  const suffix = useTheme() === 'dark' ? '-dark' : '';
+  const texture = (name: string) => `/games/minigolf/${name}${suffix}.webp`;
+  const pTrim = `${uid}-trim`;
+  const pBed = `${uid}-bed`;
   const pWeave = `${uid}-weave`;
   const pBorder = `${uid}-border`;
   const pFlower = `${uid}-flower`;
@@ -206,6 +225,39 @@ export function CarpetBoard({
           />
         </pattern>
 
+        {/* A single repeat follows all four sides, including the mitered corners. */}
+        <pattern id={pTrim} width="200" height={BORDER} patternUnits="userSpaceOnUse">
+          <Texture
+            href={texture('border')}
+            width="200"
+            height={BORDER}
+            preserveAspectRatio="none"
+          />
+        </pattern>
+        <pattern id={pBed} width="156" height="208" patternUnits="userSpaceOnUse">
+          <rect width="156" height="208" fill={`url(#${pFlower})`} />
+          <Texture href={texture('bed')} width="156" height="208" preserveAspectRatio="none" />
+        </pattern>
+        {/* The two halves of the tree sheet share the original scalloped outlines. */}
+        {['cypress', 'blossom'].map((kind, row) => (
+          <pattern
+            key={kind}
+            id={`${uid}-${kind}`}
+            width="1"
+            height="1"
+            viewBox="0 0 1 1"
+            preserveAspectRatio="none"
+          >
+            <Texture
+              href={texture('tree')}
+              y={-row}
+              width="1"
+              height="2"
+              preserveAspectRatio="none"
+            />
+          </pattern>
+        ))}
+
         {/* Water channel woven ripple pattern */}
         <pattern id={pWater} width="32" height="24" patternUnits="userSpaceOnUse">
           <rect width="32" height="24" fill="var(--mg-water)" />
@@ -263,6 +315,15 @@ export function CarpetBoard({
           fill="var(--mg-madder)"
           opacity="0.82"
         />
+
+        {[COURSE_W, COURSE_H, COURSE_W, COURSE_H].map((length, side) => (
+          <path
+            key={side}
+            transform={`translate(${side === 1 || side === 2 ? COURSE_W : 0} ${side >= 2 ? COURSE_H : 0}) rotate(${side * 90})`}
+            d={`M0 0H${length}l-${BORDER} ${BORDER}H${BORDER}Z`}
+            fill={`url(#${pTrim})`}
+          />
+        ))}
 
         {/* Main woven garden carpet field */}
         <rect
@@ -430,6 +491,25 @@ export function CarpetBoard({
           ))}
         </g>
 
+        <Texture
+          href={texture('field')}
+          x={BORDER}
+          y={BORDER}
+          width={innerW}
+          height={innerH}
+          preserveAspectRatio="none"
+        />
+        <rect
+          x={BORDER}
+          y={BORDER}
+          width={innerW}
+          height={innerH}
+          fill="var(--mg-field)"
+          fillOpacity="0.28"
+          stroke="var(--mg-walnut)"
+          strokeWidth="3"
+        />
+
         {/* Flower-bed rough areas */}
         {hole.rough.map((r, i) => (
           <g key={`r-${i}`}>
@@ -438,7 +518,7 @@ export function CarpetBoard({
               y={r.y}
               width={r.w}
               height={r.h}
-              fill={`url(#${pFlower})`}
+              fill={`url(#${pBed})`}
               stroke="var(--mg-walnut)"
               strokeWidth="2"
             />
@@ -716,6 +796,14 @@ export function CarpetBoard({
                 />
                 <circle cx={b.x} cy={b.y} r="4" fill="var(--mg-ivory-trim)" />
               </>
+            )}
+            {b.kind !== 'stone' && (
+              <path
+                d={treePath(b.x, b.y, b.r, b.kind === 'cypress' ? 11 : 9)}
+                fill={`url(#${uid}-${b.kind})`}
+                stroke="var(--mg-ivory-trim)"
+                strokeWidth="1.4"
+              />
             )}
             {b.kind === 'stone' && (
               <>

@@ -2,17 +2,8 @@
  * On Balance: medieval balance scale on woven slate-green wool tapestry with quiet millefleurs.
  * Palette: slate green, pewter, cool oatmeal grey, muted plum. No beige or cream backgrounds.
  * Unique prefix: onbal-.
- *
- * Art image slots (drop illustrated assets at /games/balance/{ground,beam,pan,weight}.webp;
- * today's engraved SVG renders automatically when these remain `none`):
- *   --onbal-ground, --onbal-beam, --onbal-pan, --onbal-weight
  */
 .onbal {
-  --onbal-ground: none;
-  --onbal-beam: none;
-  --onbal-pan: none;
-  --onbal-weight: none;
-
   --ob-wool: #46584f;
   --ob-wool-2: #36453e;
   --ob-leaf: #687d6b;
@@ -31,7 +22,7 @@
   --ob-pewter: #879096;
   --ob-pewter-light: #adb4b9;
   --ob-pewter-dark: #586066;
-  --ob-chain: #3b4145;
+  --ob-chain: #d9c6a1;
   --ob-lead: #454a52;
   --ob-lead-rim: #98a0a8;
   --ob-lead-text: #eef0ee;
@@ -77,7 +68,7 @@
     --ob-pewter: #687076;
     --ob-pewter-light: #899197;
     --ob-pewter-dark: #43494e;
-    --ob-chain: #98a0a5;
+    --ob-chain: #b9c2ce;
     --ob-lead: #2b2f35;
     --ob-lead-rim: #777e86;
     --ob-lead-text: #eaedea;
@@ -112,7 +103,7 @@
   --ob-pewter: #687076;
   --ob-pewter-light: #899197;
   --ob-pewter-dark: #43494e;
-  --ob-chain: #98a0a5;
+  --ob-chain: #b9c2ce;
   --ob-lead: #2b2f35;
   --ob-lead-rim: #777e86;
   --ob-lead-text: #eaedea;
@@ -135,7 +126,7 @@
   height: 100%;
   max-width: 100%;
   max-height: 100%;
-  overflow: visible;
+  overflow: hidden;
 }
 
 .onbal-beam,
@@ -149,7 +140,10 @@
 }
 
 .onbal-plinth-label {
-  fill: var(--ob-ink);
+  fill: #efeee6;
+  stroke: #17241e;
+  stroke-width: 3px;
+  paint-order: stroke;
   font-family: var(--font-plaque);
   font-size: 13px;
   font-weight: 800;
@@ -329,8 +323,6 @@
   align-items: center;
   justify-content: center;
   background-color: var(--ob-wool);
-  background-image: var(--onbal-ground);
-  background-size: cover;
   overflow: hidden;
 }
 

@@ -15,4 +15,9 @@ A medieval balance-scale word-matching party game for three to ten players (bots
 
 ## Art direction
 
-A tall medieval balance scale inspired by a painted book of trades, rendered in layered engraved SVG over a quiet slate-green wool tapestry scattered with muted millefleurs blossoms. The describing word sits as a lead weight on one pan; played cards rest on the other. The beam tips smoothly toward the card under consideration and settles downward with the winning pan on reveal. Oatmeal card stock, pewter metalwork, and muted plum accents work cleanly in both light and dark themes.
+A merchant's hand balance hangs before a green millefleurs tapestry. The original illustrations borrow the fine hatching and hand coloring of a 16th-century book of trades.
+
+- **Ground.** Foxgloves, strawberries, and hares frame a quieter center in a study of woven verdure. The daylight version uses moss green and the night version uses deep pine. The tapestry crops to fill the stage.
+- **Beam and pan.** Separate transparent cutouts from a sheet of engraved metalwork show pewter with copper trim by day and blued steel with silver edges at night. The beam rotates around its flower boss. Each pan follows its own hook and stays level.
+- **Weight.** The same sheet supplies the suspension ring, handle, and blank lead face. Separate crops let the face grow on phones while the handle stays clear of the beam. The word, synonyms, and card text remain live. SVG drawings stand in for missing illustrations.
+- **Cover.** An original hand-colored woodcut-style illustration weighs a feather against an iron weight. Both sizes crop the sleeve and pans at the edges and omit lettering.

@@ -31,7 +31,7 @@ export const Reveal: NonNullable<GameUi['Reveal']> = ({ result, players, me }) =
       <section className="cn-reveal__board" aria-label="The whole key">
         <h3 className="cn-log__title">The key</h3>
         <p className="cn-reveal__note">
-          {TEAM_NAME[r.starting]} went first. Stamped words were guessed; the faded ones were never
+          {TEAM_NAME[r.starting]} went first. Sealed words were guessed; the others were never
           found.
         </p>
         <Board

@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 import { Token, useTheme, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import type { CodenamesReveal } from '../rules';
 import { other, TEAM_NAME, TEAMS, type Team } from '../teams';
-import { CardMark, Lens } from './art';
+import { Flap, KeyMark, Lens, Seal } from './art';
 import './codenames.css';
 import './tv-reveal.css';
 
@@ -94,8 +94,9 @@ export const TvReveal: NonNullable<GameUi['TvReveal']> = ({ result, players }) =
               style={vars({ '--i': i })}
               aria-label={`${word}: ${what}${found ? ', found' : ', never found'}`}
             >
+              <Flap />
               <span className="cn-rv__stamp" aria-hidden="true">
-                <CardMark card={card} size="64%" />
+                {found ? <Seal card={card} /> : <KeyMark card={card} />}
               </span>
             </li>
           );

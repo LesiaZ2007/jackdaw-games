@@ -18,23 +18,15 @@
   gap: 6px;
   aspect-ratio: 1;
   align-self: center;
-  background: var(--cn-desk);
-  border: 2px solid var(--cn-desk-line);
+  background: var(--cn-weave), var(--cn-desk);
+  border: 2px solid var(--cn-panel-edge);
 }
 .cn-rv__card {
   position: relative;
   min-width: 0;
   min-height: 0;
-  background: var(--cn-card);
-  box-shadow: 0 1px 0 var(--cn-panel-edge);
-}
-/* The red rule of an index card. */
-.cn-rv__card::before {
-  content: '';
-  position: absolute;
-  inset: 22% 0 auto;
-  height: 2px;
-  background: var(--cn-card-rule);
+  border: 1.5px solid #1b2220;
+  background: var(--wash, var(--cn-card));
 }
 .cn-rv__stamp {
   position: absolute;
@@ -42,33 +34,39 @@
   z-index: 1;
   display: grid;
   place-items: center;
-  background: var(--cn-cover);
-  color: var(--cn-cover-ink, var(--cn-on));
+  color: var(--cn-mark);
   animation: cn-rv-land 200ms var(--ease-out) both;
   animation-delay: calc(var(--i) * 40ms);
 }
+.cn-rv__stamp svg {
+  width: auto;
+  height: 74%;
+}
+.cn-rv__card.is-missed .cn-rv__stamp svg {
+  height: 40%;
+}
+.cn-rv__card .cn-card__flap {
+  z-index: 0;
+}
 .cn-rv__card.is-red {
-  --cn-cover: var(--cn-red);
+  --wash: var(--cn-red-wash);
+  --cn-mark: var(--cn-red);
 }
 .cn-rv__card.is-blue {
-  --cn-cover: var(--cn-blue);
+  --wash: var(--cn-blue-wash);
+  --cn-mark: var(--cn-blue);
 }
 .cn-rv__card.is-bystander {
-  --cn-cover: var(--cn-by);
-  --cn-cover-ink: var(--cn-by-ink);
+  --wash: var(--cn-by-wash);
+  --cn-mark: var(--cn-by);
 }
 .cn-rv__card.is-assassin {
-  --cn-cover: var(--cn-ass);
+  --wash: var(--cn-ass-wash);
+  --cn-mark: var(--cn-ass);
 }
-/* Never found: the stamp is only inked in outline on the bare card. */
-.cn-rv__card.is-missed .cn-rv__stamp {
-  background: var(--cn-card);
-  color: var(--cn-cover);
-  box-shadow: inset 0 0 0 3px var(--cn-cover);
-}
-.cn-rv__card.is-missed.is-bystander .cn-rv__stamp {
-  color: var(--cn-by-ink);
-  box-shadow: inset 0 0 0 3px var(--cn-by);
+/* Never found: no wax, only the mark in ink on the bare letter. */
+.cn-rv__card.is-missed {
+  --wash: var(--cn-card);
 }
 /* The assassin, ringed in red pen. */
 .cn-rv__card.is-ringed {
@@ -114,8 +112,7 @@
 }
 .cn-rv__line {
   margin: 0;
-  font: 700 26px/1.15 var(--font-plaque);
-  letter-spacing: 0.02em;
+  font: 700 30px/1.15 var(--font-display);
   color: var(--cn-text);
 }
 .cn-rv__file {
@@ -125,8 +122,6 @@
   overflow: hidden;
   padding: 8px 14px;
   border: 2px solid var(--cn-panel-edge);
-  border-top: 8px solid var(--cn-team);
-  border-radius: 2px 6px 4px 4px;
   background: var(--cn-panel);
   color: var(--cn-text);
 }
@@ -139,43 +134,36 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px 12px;
-  margin-bottom: 4px;
+  margin: -8px -14px 8px;
+  padding: 6px 14px;
+  background: var(--cn-team);
 }
 .cn-rv__tab h3 {
   margin: 0;
-  color: var(--cn-team);
-  font: 800 34px/1 var(--font-plaque);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  color: var(--cn-on);
+  font: 700 36px/1 var(--font-display);
 }
-/* The rubber stamp: team ink, double ruled, slightly crooked, pressed down. */
+/* The verdict, pressed on last. */
 .cn-rv__rubber {
-  padding: 4px 12px 2px;
-  border: 3px solid var(--cn-team);
-  border-radius: 4px;
-  box-shadow:
-    inset 0 0 0 2px var(--cn-panel),
-    inset 0 0 0 4px var(--cn-team);
+  padding: 2px 12px 5px;
+  background: var(--cn-on);
   color: var(--cn-team);
-  font: 800 32px/1 var(--font-plaque);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 700 30px/1 var(--font-display);
   white-space: nowrap;
-  transform: rotate(-4deg);
   animation: cn-rv-press 340ms var(--ease-out) 1250ms both;
 }
 @keyframes cn-rv-press {
   from {
     opacity: 0;
-    transform: rotate(-4deg) scale(1.7);
+    transform: scale(1.7);
   }
   60% {
     opacity: 1;
-    transform: rotate(-4deg) scale(0.94);
+    transform: scale(0.94);
   }
   to {
     opacity: 1;
-    transform: rotate(-4deg);
+    transform: none;
   }
 }
 .cn-rv__people {
@@ -207,7 +195,7 @@
 .cn-rv__spy {
   display: inline-flex;
   flex: none;
-  color: var(--cn-team);
+  color: var(--cn-team-ink);
 }
 @media (prefers-reduced-motion: reduce) {
   .cn-rv__stamp,

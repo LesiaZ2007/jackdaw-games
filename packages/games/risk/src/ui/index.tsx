@@ -28,7 +28,8 @@ export const riskUi: GameUi = {
       'Take at least one territory and you earn a card. Three of a kind, or one of each, trade in for armies.',
       'End with one move between connected territories. Complete your mission, or take everything, to win.',
     ],
-    credit: 'Based on Risk by Albert Lamorisse, with our own maps and pieces.',
+    credit:
+      'Based on Risk by Albert Lamorisse, with our own maps and pieces. The sea and the ship come from Abraham Ortelius’s chart of the Pacific, 1589 (public domain).',
     pictures: [
       {
         src: '/games/risk/phone.webp',

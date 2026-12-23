@@ -23,7 +23,7 @@ export const monopolyUi: GameUi = {
       'Trade deeds and mortgage to stay afloat. Last player not bankrupt wins, or the richest after the set rounds.',
     ],
     credit:
-      'Monopoly is a trademark of Hasbro. Played here by the classic rules on the classic board.',
+      'Monopoly is a trademark of Hasbro. Played here by the classic rules on the classic board. The town in the middle is London in 1572, by Braun and Hogenberg (public domain).',
     pictures: [
       {
         src: '/games/monopoly/phone.webp',

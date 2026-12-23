@@ -35,7 +35,7 @@ export const fictionaryUi: GameUi = {
       },
     ],
     credit:
-      'Fictionary is the old parlor game, also called the Dictionary game, played here as bluffing trivia. Every fact, word and house lie in the book is Jackdaw’s own.',
+      'Fictionary is the old parlor game, also called the Dictionary game, played here as bluffing trivia. Every fact, word and house lie in the book is Jackdaw’s own. The beasts are from the Northumberland Bestiary, about 1250 (public domain).',
   },
   optionHelp,
   fit: true,

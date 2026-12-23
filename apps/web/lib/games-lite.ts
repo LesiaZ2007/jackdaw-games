@@ -150,7 +150,7 @@ export const boxArt = (art: Pick<GameArt, 'field' | 'glyph'>, meta: GameMeta): G
  */
 export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   avalon: ['', 'Find the traitors'],
-  backgammon: ['', 'Race home first'],
+  backgammon: ['', 'Backgammon'],
   balance: ['Plays like', 'Apples to Apples'],
   battleship: ['Plays like', 'Battleship'],
   cambio: ['', 'Remember and swap'],
@@ -206,7 +206,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   whereabouts: ['', 'Pin it on the map'],
   keystone: ['Plays like', 'Spelling Bee'],
   wavelength: ['', 'One clue, one dial'],
-  wordhoard: ['', 'Cross words, claim bonuses'],
+  wordhoard: ['Plays like', 'Scrabble'],
   zap: ['Plays like', 'LinkedIn’s Zip'],
 };
 

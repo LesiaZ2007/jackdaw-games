@@ -3,7 +3,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Reaction } from '@jackdaw/engine';
 import {
-  Icon,
   PlayerReaction,
   Tally,
   Token,
@@ -82,8 +81,8 @@ export function Entry({
 }
 
 /**
- * The card as a page of the dictionary: its number in blackletter, the tab as a running head, the
- * entry, and a fleuron under it.
+ * The card as a page of the dictionary: its number in blackletter, the tab as a running head, and
+ * the entry.
  */
 export function Card({
   n,
@@ -107,9 +106,15 @@ export function Card({
         <span className="fic-card__cat">{catName(cat)}</span>
       </p>
       <Entry q={q} fill={fill} tone={tone} key={tone === 'mine' ? 'mine' : `${tone}:${fill}`} />
-      <span className="fic-fleuron" aria-hidden="true">
-        <Icon.fleuron />
-      </span>
+    </div>
+  );
+}
+
+/** The beast painted at the head of a page: the griffin and the elephant take turns, card by card. */
+export function Plate({ n }: { n: number }) {
+  return (
+    <div className={cx('fic-plate', n % 2 === 0 && 'fic-plate--elephant')} aria-hidden="true">
+      <span className="fic-plate__art" />
     </div>
   );
 }

@@ -108,6 +108,8 @@ describe('On Balance rules', () => {
     const bSlot = s.pile.findIndex((p) => p.by === 'b');
     const cSlot = s.pile.findIndex((p) => p.by === 'c');
     s = balance.applyAction(s, 'a', { type: 'pick', round: 1, slot: bSlot }, rng, 2500);
+    // Who a vote went to would give away whose card is whose at a table of three.
+    expect(balance.getPlayerView(s, 'c').consideringSlot).toBeNull();
     s = balance.applyAction(s, 'b', { type: 'pick', round: 1, slot: cSlot }, rng, 2600);
     s = balance.applyAction(s, 'c', { type: 'pick', round: 1, slot: aSlot }, rng, 2700);
 
@@ -140,6 +142,11 @@ describe('On Balance rules', () => {
     });
     let guard = 0;
     while (s.phase !== 'over' && guard++ < 400) {
+      if (s.phase === 'reveal') {
+        const timer = balance.nextTimer!(s)!;
+        s = balance.onTimer!(s, timer.id, rng, timer.at);
+        continue;
+      }
       const wait = balance.waitingOn!(s);
       expect(wait.length).toBeGreaterThan(0);
       const pid = wait[0]!;
@@ -160,5 +167,42 @@ describe('On Balance rules', () => {
     expect(res).not.toBeNull();
     expect(res!.winners.length).toBeGreaterThanOrEqual(1);
     expect(res!.story?.charts?.length).toBe(1);
+  });
+
+  it('moves on without someone who has gone, and shows no clock nobody asked for', () => {
+    const rng = createRng(19);
+    let s = balance.setup({
+      playerIds: ids,
+      options: { target: '3', mode: 'judge', timer: 'off' },
+      rng,
+      now: 1000,
+    });
+    expect(balance.getTableView(s).deadline).toBeNull();
+    for (const phase of ['pick', 'reveal', 'play']) {
+      const timer = balance.nextTimer!(s)!;
+      s = balance.onTimer!(s, timer.id, rng, timer.at);
+      expect(s.phase).toBe(phase);
+    }
+    expect(s.round).toBe(2);
+  });
+
+  it('never deals a card that somebody is already holding', () => {
+    const rng = createRng(4);
+    const ten = Array.from({ length: 10 }, (_, i) => `p${i}`);
+    let s = balance.setup({
+      playerIds: ten,
+      options: { target: '7', mode: 'vote', timer: 'off' },
+      rng,
+      now: 1000,
+    });
+    for (let round = 0; round < 120; round++) {
+      for (const _ of ['play', 'pick', 'reveal']) {
+        const timer = balance.nextTimer!(s)!;
+        s = balance.onTimer!(s, timer.id, rng, timer.at);
+      }
+      s = { ...s, scores: Object.fromEntries(ten.map((id) => [id, 0])) };
+      const held = Object.values(s.hands).flat();
+      expect(new Set(held).size).toBe(held.length);
+    }
   });
 });

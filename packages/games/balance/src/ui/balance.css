@@ -798,7 +798,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .onbal-beam,
-  .onbal-pan {
+  .onbal-pan,
+  .onbal-beam.is-settled,
+  .onbal-pan.is-settled {
     transition: none;
   }
 }

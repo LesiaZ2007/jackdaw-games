@@ -31,6 +31,8 @@ export const actionSchema = z.object({
     .max(MAX_STROKES - 1),
   angle: z.number().int().min(ANGLE_MIN).max(ANGLE_MAX),
   power: z.number().int().min(POWER_MIN).max(POWER_MAX),
+  /** Set by bots, which never start the countdown for people still playing. */
+  bot: z.literal(true).optional(),
 });
 export type MiniGolfAction = z.infer<typeof actionSchema>;
 
@@ -262,8 +264,23 @@ function buildResult(state: MiniGolfState): GameResult | null {
     });
   }
 
+  const standings: NonNullable<GameResult['standings']> = s.ids.map((playerId) => ({
+    playerId,
+    outcome:
+      s.ids.length === 1
+        ? best <= parTotal
+          ? 'win'
+          : 'draw'
+        : winners.length === s.ids.length
+          ? 'draw'
+          : winners.includes(playerId)
+            ? 'win'
+            : 'loss',
+  }));
+
   return {
-    winners,
+    // A draw, or a solo round over par, has no winner.
+    winners: standings.filter((x) => x.outcome === 'win').map((x) => x.playerId),
     summary:
       s.ids.length === 1
         ? `Finished in ${best} strokes (${parLabel})`
@@ -279,19 +296,7 @@ function buildResult(state: MiniGolfState): GameResult | null {
     } satisfies MiniGolfReveal,
     roundName: 'Hole',
     recap: s.recap,
-    standings: s.ids.map((playerId) => ({
-      playerId,
-      outcome:
-        s.ids.length === 1
-          ? best <= parTotal
-            ? 'win'
-            : 'draw'
-          : winners.length === s.ids.length
-            ? 'draw'
-            : winners.includes(playerId)
-              ? 'win'
-              : 'loss',
-    })),
+    standings,
     stats: {
       columns: ['Strokes', 'vs Par'],
       rows: ranked.map((id) => {
@@ -425,8 +430,8 @@ export const minigolf: GameModule<
     const completedSoFar = (s.scores[playerId] ?? []).reduce((sum, e) => sum + e.strokes, 0);
     const nextTotals = { ...s.totals, [playerId]: completedSoFar + nextStrokes };
 
-    // Record whether this action came from a bot (internal marker stripped from actionSchema).
-    const isBotAction = (action as { bot?: true }).bot === true;
+    // Record whether this action came from a bot (they mark their own).
+    const isBotAction = action.bot === true;
     const botIds = isBotAction && !s.botIds.includes(playerId) ? [...s.botIds, playerId] : s.botIds;
     const humanIds =
       !isBotAction && !s.humanIds.includes(playerId) ? [...s.humanIds, playerId] : s.humanIds;

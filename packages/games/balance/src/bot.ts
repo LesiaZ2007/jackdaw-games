@@ -64,16 +64,6 @@ export function chooseAction(
     return { type: 'pick', round: view.round, slot: pick.slot };
   }
 
-  if (view.phase === 'reveal') {
-    // Only the judge (or first seated player in vote mode) advances after viewing.
-    if (view.mode === 'judge' && view.judge === playerId) {
-      return { type: 'next', round: view.round };
-    }
-    if (view.mode === 'vote' && view.ids[0] === playerId) {
-      return { type: 'next', round: view.round };
-    }
-    return null;
-  }
-
+  // A result clears by itself, so bots leave it up for people to read.
   return null;
 }

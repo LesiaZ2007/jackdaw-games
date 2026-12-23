@@ -97,7 +97,7 @@ export function choosePutt(
     stroke: ball.strokes,
     angle: noisyAngle,
     power: noisyPower,
-    // Internal marker (omitted from actionSchema) so bots never trigger the human grace timer.
+    // So a bot never starts the countdown for people still playing.
     bot: true,
-  } as MiniGolfAction;
+  };
 }

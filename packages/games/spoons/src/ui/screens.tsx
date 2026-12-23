@@ -20,8 +20,13 @@ function useCountdown(deadline: number | null, nowFn: () => number): number | nu
   const [tickNow, setTickNow] = useState<number>(() => nowFn());
   useEffect(() => {
     if (deadline === null) return;
-    const id = window.setInterval(() => setTickNow(nowFn()), 300);
-    return () => window.clearInterval(id);
+    const tick = () => setTickNow(nowFn());
+    const first = window.setTimeout(tick, 0);
+    const id = window.setInterval(tick, 300);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(id);
+    };
   }, [deadline, nowFn]);
   if (deadline === null) return null;
   return Math.max(0, Math.ceil((deadline - tickNow) / 1000));

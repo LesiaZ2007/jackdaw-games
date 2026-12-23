@@ -21,3 +21,10 @@ A merchant's hand balance hangs before a green millefleurs tapestry. The origina
 - **Beam and pan.** Separate transparent cutouts from a sheet of engraved metalwork show pewter with copper trim by day and blued steel with silver edges at night. The beam rotates around its flower boss. Each pan follows its own hook and stays level.
 - **Weight.** The same sheet supplies the suspension ring, handle, and blank lead face. Separate crops let the face grow on phones while the handle stays clear of the beam. The word, synonyms, and card text remain live. SVG drawings stand in for missing illustrations.
 - **Cover.** An original hand-colored woodcut-style illustration weighs a feather against an iron weight. Both sizes crop the sleeve and pans at the edges and omit lettering.
+
+## When someone has gone
+
+- A result clears by itself after 10 seconds, or anyone at the table can press Next round.
+- With no clock chosen, a round still moves on after three minutes without a card, a vote or a judgment. No countdown is shown for it.
+- During a vote, nobody is told which card a vote went to: at a table of three it would give away whose card is whose.
+- Everyone level at the end is a draw, with no winners.

@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -10,7 +11,15 @@ import {
 } from 'react';
 import { Token, useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import { HOLES, type Point } from '../courses';
-import { normalizeAngle, POWER_MAX, POWER_MIN, simulatePutt, TICKS_PER_SEC } from '../physics';
+import {
+  CLOCK_TICKS,
+  clockTick,
+  normalizeAngle,
+  POWER_MAX,
+  POWER_MIN,
+  simulatePutt,
+  TICKS_PER_SEC,
+} from '../physics';
 import {
   MAX_STROKES,
   type LastPutt,
@@ -19,6 +28,7 @@ import {
   type MiniGolfView,
 } from '../rules';
 import { CarpetBoard, clientToCourse, type AimState, type GhostBall } from './carpet';
+import type { BallPose } from './solids';
 import './minigolf.css';
 
 const nameOf = (players: ScreenPlayer[], id: string, me?: string): string =>
@@ -73,51 +83,106 @@ function useCountdown(deadline: number | null, nowFn: () => number): number | nu
   return Math.max(0, Math.ceil((deadline - tickNow) / 1000));
 }
 
+const TICK_MS = 1000 / TICKS_PER_SEC;
+/** How long a ball takes to drop into the cup, or under the water. */
+const DROP_MS = 380;
+/** A TV runs this far behind, so a putt has arrived by the time its obstacles come round to it. */
+const TV_LAG_MS = 1800;
+
+/** The room's clock without the small jumps each poll gives it, so obstacles glide. */
+function useSteadyClock(now: () => number, lag = 0): () => number {
+  const off = useRef<number | null>(null);
+  return useCallback(() => {
+    const own = performance.now();
+    const want = now() - own;
+    if (off.current === null || Math.abs(want - off.current) > 600) off.current = want;
+    else off.current += (want - off.current) * 0.01;
+    return own + off.current - lag;
+  }, [now, lag]);
+}
+
 interface ActiveAnim {
   path: Point[];
+  /** How far the ball has rolled at each tick. */
+  rolled: number[];
   startMs: number;
-  durationMs: number;
   water: boolean;
   sunk: boolean;
-  endX: number;
-  endY: number;
-  stroke: number;
-  totalTicks: number;
 }
 
 function makeAnim(
   holeIdx: number,
-  fromX: number,
-  fromY: number,
-  angle: number,
-  power: number,
-  stroke: number,
-): ActiveAnim {
-  const hole = HOLES[holeIdx]!;
-  const sim = simulatePutt(hole, { fromX, fromY, angle, power, stroke }, true);
-  const durationMs = Math.max(260, Math.min(2600, Math.round((sim.ticks / TICKS_PER_SEC) * 1000)));
+  putt: Pick<LastPutt, 'fromX' | 'fromY' | 'angle' | 'power' | 'tick'>,
+  startMs = performance.now(),
+): ActiveAnim & { endX: number; endY: number } {
+  const { path, water, sunk, endX, endY } = simulatePutt(HOLES[holeIdx]!, putt, true);
+  const rolled = [0];
+  for (let i = 1; i < path.length; i++) {
+    const [a, b] = [path[i - 1]!, path[i]!];
+    rolled.push(rolled[i - 1]! + Math.hypot(b.x - a.x, b.y - a.y));
+  }
+  return { path, rolled, startMs, water, sunk, endX, endY };
+}
+
+const animMs = (a: ActiveAnim) => (a.path.length - 1) * TICK_MS + (a.sunk || a.water ? DROP_MS : 0);
+
+/** The ball at a moment of its roll, in real time and between ticks. */
+function sampleAnim(a: ActiveAnim, nowMs: number): { pose: BallPose; done: boolean } {
+  const elapsed = Math.max(0, nowMs - a.startMs);
+  const end = a.path.length - 1;
+  const at = Math.min(end, elapsed / TICK_MS);
+  const i = Math.min(Math.max(0, end - 1), Math.floor(at));
+  const p = a.path[i]!;
+  const q = a.path[i + 1] ?? p;
+  const t = at - i;
+  const sink = a.sunk || a.water ? Math.min(1, Math.max(0, elapsed - end * TICK_MS) / DROP_MS) : 0;
   return {
-    path: sim.path,
-    startMs: performance.now(),
-    durationMs,
-    water: sim.water,
-    sunk: sim.sunk,
-    endX: sim.endX,
-    endY: sim.endY,
-    stroke,
-    totalTicks: sim.ticks,
+    pose: {
+      x: p.x + (q.x - p.x) * t,
+      y: p.y + (q.y - p.y) * t,
+      rolled: a.rolled[i]! + ((a.rolled[i + 1] ?? a.rolled[i]!) - a.rolled[i]!) * t,
+      heading: Math.atan2(q.y - p.y, q.x - p.x),
+      sink,
+    },
+    done: elapsed >= animMs(a),
   };
 }
 
-function sampleAnim(anim: ActiveAnim, nowMs: number): { pt: Point; tick: number; done: boolean } {
-  const elapsed = nowMs - anim.startMs;
-  const frac = Math.max(0, Math.min(1, elapsed / anim.durationMs));
-  const idx = Math.min(anim.path.length - 1, Math.floor(frac * (anim.path.length - 1)));
-  return {
-    pt: anim.path[idx] ?? { x: anim.endX, y: anim.endY },
-    tick: Math.round(frac * anim.totalTicks),
-    done: elapsed >= anim.durationMs,
-  };
+/**
+ * The game as this screen shows it. The putt that ends a hole takes everyone to the next one
+ * the moment it's struck, so the old hole stays until that ball has been seen to roll and drop.
+ */
+function useShownGame(live: MiniGolfView, me: string | null, rolling: boolean, lag = 0) {
+  const [shown, setShown] = useState(live);
+  const ahead = live.holesDone > shown.holesDone;
+  if (!ahead && shown !== live) setShown(live);
+  const last = live.lastHoleSummary?.last;
+  const theirs = ahead && last && last.playerId !== me ? last : null;
+  const hold = theirs
+    ? animMs(makeAnim(shown.holeOrder[shown.hole] ?? 0, theirs.putt)) + lag + 700
+    : 450;
+  useEffect(() => {
+    if (!ahead || rolling) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const id = window.setTimeout(() => setShown(live), still ? 0 : hold);
+    return () => window.clearTimeout(id);
+    // Only the hole's end sets the timer: a later poll of the same hole must not restart it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ahead, rolling, live.holesDone]);
+  return useMemo(() => {
+    if (!theirs) return shown;
+    const { playerId, putt } = theirs;
+    const ball = {
+      ...shown.balls[playerId]!,
+      x: putt.toX,
+      y: putt.toY,
+      strokes: live.lastHoleSummary!.scores[playerId]!,
+      done: true,
+      sunk: putt.sunk,
+      lastPutt: putt,
+    };
+    return { ...shown, balls: { ...shown.balls, [playerId]: ball } };
+  }, [shown, theirs, live.lastHoleSummary]);
 }
 
 function HoleMoment({
@@ -158,7 +223,7 @@ function HoleMoment({
 }
 
 /** Shared hook to animate ghost balls whenever another player's `lastPutt.at` advances. */
-function useGhostAnims(v: MiniGolfView, excludeId: string | null) {
+function useGhostAnims(v: MiniGolfView, excludeId: string | null, clock?: () => number) {
   const holeIdx = v.holeOrder[v.hole] ?? 0;
   const seenAt = useRef<Record<string, number>>({});
   const animsRef = useRef<Record<string, ActiveAnim>>({});
@@ -176,14 +241,14 @@ function useGhostAnims(v: MiniGolfView, excludeId: string | null) {
         const hadPrev = seenAt.current[id] !== undefined;
         seenAt.current[id] = lp.at;
         if (hadPrev && !reduced) {
-          animsRef.current[id] = makeAnim(
-            holeIdx,
-            lp.fromX,
-            lp.fromY,
-            lp.angle,
-            lp.power,
-            lp.stroke,
-          );
+          // On a TV the roll starts when its obstacles stand where the player saw them.
+          let wait = 0;
+          if (clock) {
+            const off = (lp.tick ?? 0) - clockTick(clock());
+            const ticks = off - Math.round(off / CLOCK_TICKS) * CLOCK_TICKS;
+            if (Math.abs(ticks) < 4 * TICKS_PER_SEC) wait = ticks * TICK_MS;
+          }
+          animsRef.current[id] = makeAnim(holeIdx, lp, performance.now() + wait);
           added = true;
         }
       }
@@ -196,7 +261,7 @@ function useGhostAnims(v: MiniGolfView, excludeId: string | null) {
       let active = false;
       for (const k of Object.keys(animsRef.current)) {
         const a = animsRef.current[k]!;
-        if (now - a.startMs >= a.durationMs) {
+        if (now - a.startMs >= animMs(a)) {
           delete animsRef.current[k];
         } else {
           active = true;
@@ -207,7 +272,7 @@ function useGhostAnims(v: MiniGolfView, excludeId: string | null) {
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [v, excludeId, holeIdx]);
+  }, [v, excludeId, holeIdx, clock]);
 
   // Clear ghost anims on hole change.
   useEffect(() => {
@@ -222,15 +287,14 @@ function useGhostAnims(v: MiniGolfView, excludeId: string | null) {
         const b = v.balls[id]!;
         const p = players.find((x) => x.id === id);
         const anim = animsRef.current[id];
-        const pt = anim ? sampleAnim(anim, now).pt : { x: b.x, y: b.y };
+        const pose = anim ? sampleAnim(anim, now).pose : { x: b.x, y: b.y };
         return {
           id,
-          x: pt.x,
-          y: pt.y,
+          ...pose,
           tint: tintHex(p?.avatar.tint),
           label: p?.name.slice(0, 1).toUpperCase() ?? '?',
           done: b.done,
-          sunk: b.sunk,
+          sunk: b.sunk && !anim,
         };
       });
   };
@@ -243,7 +307,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   now: clockNow,
   ...props
 }) => {
-  const v = view as MiniGolfView;
+  const [localAnim, setLocalAnim] = useState<ActiveAnim | null>(null);
+  const v = useShownGame(view as MiniGolfView, me, localAnim !== null);
+  const clock = useSteadyClock(clockNow);
   const players = props.players as ScreenPlayer[];
   const landscape = useIsLandscape();
   const countdown = useCountdown(
@@ -267,12 +333,11 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const [power, setPower] = useState(55);
   const [dragging, setDragging] = useState(false);
   const [sending, setSending] = useState(false);
-  const [localAnim, setLocalAnim] = useState<ActiveAnim | null>(null);
-  const [animFrame, setAnimFrame] = useState<{ pt: Point; tick: number } | null>(null);
+  const [animFrame, setAnimFrame] = useState<BallPose | null>(null);
   const [waterFlash, setWaterFlash] = useState(false);
   const [trail, setTrail] = useState<Point[]>([]);
   // Where our putt came to rest, until the server has it: on a slow connection the ball stays put.
-  const [landed, setLanded] = useState<Point | null>(null);
+  const [landed, setLanded] = useState<BallPose | null>(null);
 
   const dragStartRef = useRef<Point | null>(null);
   const holdDelayRef = useRef<number | null>(null);
@@ -329,7 +394,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     let raf = 0;
     const step = () => {
       const s = sampleAnim(localAnim, performance.now());
-      setAnimFrame({ pt: s.pt, tick: s.tick });
+      setAnimFrame(s.pose);
       if (s.done) {
         if (localAnim.water) {
           setWaterFlash(true);
@@ -337,6 +402,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         }
         setLocalAnim(null);
         setAnimFrame(null);
+        // It lies the way it stopped, dimples and all.
+        if (!localAnim.water) setLanded(s.pose);
       } else {
         raf = requestAnimationFrame(step);
       }
@@ -354,11 +421,17 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     if (!myState || !canPutt) return;
     const a = normalizeAngle(puttAngle);
     const p = Math.max(POWER_MIN, Math.min(POWER_MAX, Math.round(puttPower)));
-    const nextStrokeNum = myState.strokes + 1;
+    const tick = clockTick(clock());
 
     // 1. Start local deterministic animation right away (zero wait).
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const anim = makeAnim(holeIdx, myState.x, myState.y, a, p, nextStrokeNum);
+    const anim = makeAnim(holeIdx, {
+      fromX: myState.x,
+      fromY: myState.y,
+      angle: a,
+      power: p,
+      tick,
+    });
     setTrail(anim.path);
     setLanded({ x: anim.endX, y: anim.endY });
     if (reduced) {
@@ -368,7 +441,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       }
     } else {
       setLocalAnim(anim);
-      setAnimFrame({ pt: { x: myState.x, y: myState.y }, tick: 0 });
+      setAnimFrame({ x: myState.x, y: myState.y });
     }
     setSending(true);
 
@@ -379,13 +452,14 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       stroke: myState.strokes,
       angle: a,
       power: p,
+      tick,
     };
     void Promise.resolve(sendAction(action))
       .catch(() => false)
       .then((saved) => {
         setSending(false);
-        setLanded(null);
         if (saved === false) {
+          setLanded(null);
           setTrail([]);
           setLocalAnim(null);
           setAnimFrame(null);
@@ -467,15 +541,27 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     }
   };
 
-  const shownBall: Point | null = animFrame
-    ? animFrame.pt
-    : (landed ?? (myState ? { x: myState.x, y: myState.y } : null));
+  const lie: BallPose | null = myState ? { x: myState.x, y: myState.y } : null;
+  // The pose it stopped in is kept while it's still lying there, or until the server has the putt.
+  const settled =
+    landed && lie && (sending || Math.hypot(landed.x - lie.x, landed.y - lie.y) < 2) ? landed : lie;
+  const shownBall = animFrame ?? settled;
 
-  const aim: AimState | null = canPutt ? { angle, power, active: dragging } : null;
-
-  // Deterministic idle gate tick preview for the current stroke.
-  const gateStroke = myState ? myState.strokes + (localAnim ? 0 : 1) : 1;
-  const gateTick = animFrame ? animFrame.tick : 0;
+  // Show the first stretch of the roll with its bounces. Moving obstacles are left to the player.
+  const line = useMemo(() => {
+    if (!canPutt || !myState) return [];
+    const { path } = simulatePutt(
+      { ...hole, movers: undefined },
+      { fromX: myState.x, fromY: myState.y, angle, power },
+    );
+    const reach = 60 + power * 3.2;
+    let end = 1;
+    for (let far = 0; end < path.length && far < reach; end++) {
+      far += Math.hypot(path[end]!.x - path[end - 1]!.x, path[end]!.y - path[end - 1]!.y);
+    }
+    return path.slice(0, end);
+  }, [canPutt, myState, hole, angle, power]);
+  const aim: AimState | null = canPutt ? { angle, power, active: dragging, line } : null;
 
   const statusText = v.over
     ? 'Round complete.'
@@ -523,8 +609,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             myBall={shownBall}
             myBallSunk={myState?.sunk && !localAnim}
             myBallWater={waterFlash}
-            gateStroke={gateStroke}
-            gateTick={gateTick}
+            clock={clock}
             ghosts={ghosts}
             aim={aim}
             trail={trail}
@@ -644,7 +729,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 };
 
 export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...props }) => {
-  const v = tableView as MiniGolfView;
+  const v = useShownGame(tableView as MiniGolfView, null, false, TV_LAG_MS);
+  const clock = useSteadyClock(clockNow, TV_LAG_MS);
   const players = props.players as ScreenPlayer[];
   const holeIdx = v.holeOrder[v.hole] ?? 0;
   const hole = HOLES[holeIdx]!;
@@ -652,7 +738,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...prop
     players.filter((p) => !p.bot).length > 1 ? v.holeDeadline : null,
     clockNow,
   );
-  const ghostFn = useGhostAnims(v, null);
+  const ghostFn = useGhostAnims(v, null, clock);
   const ghosts = ghostFn(players);
   const ranked = [...v.ids].sort((a, b) => (v.totals[a] ?? 0) - (v.totals[b] ?? 0));
 
@@ -663,8 +749,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...prop
           hole={hole}
           landscape
           myBall={null}
-          gateStroke={1}
-          gateTick={0}
+          clock={clock}
           ghosts={ghosts}
           className="mgolf-carpet--landscape mgolf-carpet--watch"
         />
@@ -699,12 +784,13 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...prop
   );
 };
 
-export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, players }) => {
-  const v = tableView as MiniGolfView;
+export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, players, now }) => {
+  const v = useShownGame(tableView as MiniGolfView, null, false, TV_LAG_MS);
+  const clock = useSteadyClock(now, TV_LAG_MS);
   const ps = players as ScreenPlayer[];
   const holeIdx = v.holeOrder[v.hole] ?? 0;
   const hole = HOLES[holeIdx]!;
-  const ghostFn = useGhostAnims(v, null);
+  const ghostFn = useGhostAnims(v, null, clock);
   const ghosts = ghostFn(ps);
 
   return (
@@ -727,8 +813,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, pla
           hole={hole}
           landscape={false}
           myBall={null}
-          gateStroke={1}
-          gateTick={0}
+          clock={clock}
           ghosts={ghosts}
           className="mgolf-carpet--watch"
         />

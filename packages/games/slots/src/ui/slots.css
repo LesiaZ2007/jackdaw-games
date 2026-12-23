@@ -14,6 +14,12 @@
   --cps-up: #2f5a45;
   --cps-down: #863329;
   --slt-reel: #bccac9;
+  --slt-reel-2: #afbfbf;
+  --slt-shade: #35454b;
+  --slt-edge: #2a3439;
+  --slt-floor: #6b858c;
+  --slt-brass: #98784a;
+  --slt-brass-2: #b39869;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .slt {
@@ -27,6 +33,12 @@
     --cps-up: #8fbf9f;
     --cps-down: #d99385;
     --slt-reel: #8b9c9f;
+    --slt-reel-2: #7e9093;
+    --slt-shade: #10191d;
+    --slt-edge: #0e1518;
+    --slt-floor: #1d2e35;
+    --slt-brass: #8a6c42;
+    --slt-brass-2: #a58b5f;
   }
 }
 :root[data-theme='dark'] .slt {
@@ -40,88 +52,327 @@
   --cps-up: #8fbf9f;
   --cps-down: #d99385;
   --slt-reel: #8b9c9f;
+  --slt-reel-2: #7e9093;
+  --slt-shade: #10191d;
+  --slt-edge: #0e1518;
+  --slt-floor: #1d2e35;
+  --slt-brass: #8a6c42;
+  --slt-brass-2: #a58b5f;
 }
 
 /* Everything on the machine is measured in --w, its width. */
 .slt-machine {
-  --w: min(98cqw, 86.5cqh);
+  --w: min(88cqw, 82cqh);
+  --rad: calc(var(--w) * 0.385);
   position: absolute;
-  bottom: 0;
+  bottom: 2.5cqh;
   left: 50%;
   width: var(--w);
   height: calc(var(--w) * 1.14);
-  transform: translateX(-50%);
+  margin-left: calc(var(--w) * -0.553);
+  perspective: calc(var(--w) * 2.6);
+  perspective-origin: 50% 30%;
 }
-.slt-machine > img {
+.slt-floor {
   position: absolute;
-  display: block;
+  bottom: -20cqh;
+  left: -100cqw;
+  width: 300cqw;
+  height: calc(20cqh + var(--w) * 0.12);
+  border-top: 3px solid var(--slt-edge);
+  background: var(--slt-floor);
 }
-.slt-tower {
-  inset: calc(var(--w) * 0.13) 0 auto;
+.slt-body,
+.slt-thick,
+.slt-bird,
+.slt-lever,
+.slt-arm {
+  transform-style: preserve-3d;
+}
+.slt-body {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(-7deg) rotateY(-17deg);
+}
+.slt-ground {
+  position: absolute;
+  bottom: calc(var(--w) * -0.1);
+  left: 8%;
+  width: 90%;
+  height: calc(var(--w) * 0.24);
+  border-radius: 50%;
+  background: var(--slt-shade);
+  transform: rotateX(90deg);
+}
+.slt-thick img {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
 }
+.slt-tower {
+  position: absolute;
+  top: calc(var(--w) * 0.13);
+  left: 0;
+  width: 100%;
+  height: calc(var(--w) * 0.623);
+}
 .slt-elephant {
+  position: absolute;
   bottom: 0;
   left: 6%;
   width: 88%;
+  height: calc(var(--w) * 0.4286);
 }
 .slt-bird {
+  position: absolute;
   top: 0;
   left: 50%;
   width: calc(var(--w) * 0.155);
+  height: calc(var(--w) * 0.155);
   margin-left: calc(var(--w) * -0.077);
+  transform: translateZ(calc(var(--w) * 0.03));
 }
 /* On the real clock the bird turned round every half hour. */
 .slt-bird[data-turn] {
   animation: slt-bird 1.7s cubic-bezier(0.3, 0, 0.3, 1);
 }
 @keyframes slt-bird {
+  from {
+    transform: translateZ(calc(var(--w) * 0.03));
+  }
   to {
-    transform: rotateY(1080deg);
+    transform: translateZ(calc(var(--w) * 0.03)) rotateY(1080deg);
   }
 }
 
 .slt-reels {
   position: absolute;
   top: calc(var(--w) * 0.24);
-  left: 3.6%;
+  left: 3.2%;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: 92.8%;
+  gap: calc(var(--w) * 0.03);
+  width: 93.6%;
   height: calc(var(--w) * 0.46);
-  background: var(--slt-reel);
+  background: var(--slt-shade);
 }
 .slt-reel {
+  position: relative;
   overflow: hidden;
+  perspective: calc(var(--w) * 1.5);
 }
-.slt-strip {
-  --t: calc(var(--w) * 0.25);
-  margin-top: calc(var(--w) * -0.13);
+/* The drum curves away from the light, in two flat steps. */
+.slt-reel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: solid color-mix(in srgb, var(--slt-shade) 34%, transparent);
+  border-width: calc(var(--w) * 0.065) 0 calc(var(--w) * 0.05);
+  box-shadow:
+    inset 0 calc(var(--w) * 0.05) 0 color-mix(in srgb, var(--slt-shade) 16%, transparent),
+    inset 0 calc(var(--w) * -0.04) 0 color-mix(in srgb, var(--slt-shade) 16%, transparent);
 }
-.slt-strip img {
+.slt-drum {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 0;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(0.16, 0.62, 0.28, 1.02);
+}
+.slt-face {
+  position: absolute;
+  top: calc(var(--w) * -0.1255);
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: calc(var(--w) * 0.251);
+  border-block: 1px solid color-mix(in srgb, var(--slt-shade) 45%, transparent);
+  background: var(--slt-reel);
+  backface-visibility: hidden;
+}
+.slt-face:nth-child(even) {
+  background: var(--slt-reel-2);
+}
+.slt-face img {
   display: block;
-  width: calc(var(--w) * 0.225);
-  height: calc(var(--w) * 0.225);
-  margin: 0 auto calc(var(--w) * 0.025);
+  width: calc(var(--w) * 0.212);
+  height: calc(var(--w) * 0.212);
 }
-.slt-strip img:not([data-line]) {
-  opacity: 0.55;
-}
-.slt-strip[data-turn] {
-  animation: slt-turn calc(1000ms + var(--r) * 400ms) cubic-bezier(0.2, 0.7, 0.25, 1) both;
-}
-@keyframes slt-turn {
-  from {
-    transform: translateY(calc(var(--n) * var(--t) * -1));
-  }
-}
-.slt-machine[data-win] .slt-strip img[data-line] {
-  animation: slt-win 0.55s ease-in-out 2;
+.slt-machine[data-win] .slt-face[data-line] img {
+  animation: slt-win 0.55s ease-in-out 3;
 }
 @keyframes slt-win {
   50% {
-    transform: scale(1.14);
+    transform: scale(1.16);
   }
+}
+
+/* The lever stands on the machine's right side. */
+.slt-lever {
+  position: absolute;
+  top: calc(var(--w) * 0.2);
+  right: calc(var(--w) * -0.115);
+  width: calc(var(--w) * 0.15);
+  min-width: 44px;
+  height: calc(var(--w) * 0.44);
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translateZ(calc(var(--w) * 0.06));
+  cursor: grab;
+  touch-action: none;
+}
+span.slt-lever {
+  cursor: default;
+}
+.slt-lever:focus-visible {
+  outline: 3px solid var(--cps-ink);
+}
+.slt-arm {
+  position: absolute;
+  inset: 0 0 calc(var(--w) * 0.05);
+  transform-origin: 50% 100%;
+}
+.slt-rod {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--w) * 0.022);
+  height: 62%;
+  margin-left: calc(var(--w) * -0.011);
+  border: solid var(--slt-edge);
+  border-width: 0 2px;
+  background: var(--slt-brass);
+}
+.slt-arm img {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(var(--w) * 0.2);
+  height: calc(var(--w) * 0.2);
+  margin-left: calc(var(--w) * -0.1);
+}
+.slt-hub {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--w) * 0.1);
+  height: calc(var(--w) * 0.1);
+  margin-left: calc(var(--w) * -0.05);
+  border: 2px solid var(--slt-edge);
+  border-radius: 50%;
+  background: var(--slt-shade);
+}
+.slt-hub.is-front {
+  bottom: calc(var(--w) * 0.02);
+  width: calc(var(--w) * 0.06);
+  height: calc(var(--w) * 0.06);
+  margin-left: calc(var(--w) * -0.03);
+  background: var(--slt-brass);
+  transform: translateZ(4px);
+}
+
+.slt-coins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.slt-coins i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--w) * 0.05);
+  height: calc(var(--w) * 0.05);
+  border: calc(var(--w) * 0.007) solid var(--slt-brass);
+  border-radius: 50%;
+  outline: 1.5px solid var(--slt-edge);
+  background: var(--slt-brass-2);
+  opacity: 0;
+}
+
+/* When the clock strikes, a ball drops from the bird and rings the plaque. */
+.slt-strike {
+  position: absolute;
+  top: calc(var(--w) * 0.015);
+  left: 62%;
+  margin: 0;
+}
+.slt-strike b {
+  display: block;
+  padding: 0.1em 0.5em;
+  border: 2px solid var(--slt-edge);
+  background: var(--cps-main);
+  color: var(--cps-on);
+  font-family: var(--font-code);
+  font-size: calc(var(--w) * 0.06);
+  line-height: 1.2;
+  transform-origin: 0 100%;
+  animation: slt-ring 0.6s 0.35s ease-out both;
+}
+.slt-strike i {
+  position: absolute;
+  top: calc(var(--w) * -0.045);
+  left: 40%;
+  width: calc(var(--w) * 0.045);
+  height: calc(var(--w) * 0.045);
+  border: 1.5px solid var(--slt-edge);
+  border-radius: 50%;
+  background: var(--slt-brass);
+  animation: slt-ball 0.9s ease-in both;
+}
+@keyframes slt-ball {
+  from {
+    transform: translate(calc(var(--w) * -0.16), calc(var(--w) * -0.08));
+  }
+  40% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  65% {
+    transform: translateY(calc(var(--w) * -0.05));
+    animation-timing-function: ease-in;
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes slt-ring {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: rotate(5deg) scale(1.08);
+  }
+  to {
+    transform: none;
+  }
+}
+.slt-gain {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  margin: 0;
+  color: var(--cps-ink);
+  font-family: var(--font-code);
+  font-size: 24px;
+  line-height: 1;
+  animation: slt-gain 0.5s ease-out both;
+}
+@keyframes slt-gain {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+.cps-tv .slt-gain {
+  top: 92px;
+  right: 44px;
+  font-size: 64px;
 }
 
 .slt-pot {
@@ -233,9 +484,14 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .slt-drum {
+    transition: none;
+  }
   .slt-bird[data-turn],
-  .slt-strip[data-turn],
-  .slt-machine[data-win] .slt-strip img[data-line] {
+  .slt-strike b,
+  .slt-strike i,
+  .slt-gain,
+  .slt-machine[data-win] .slt-face[data-line] img {
     animation: none;
   }
 }

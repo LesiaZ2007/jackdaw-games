@@ -73,11 +73,9 @@ export interface SlopeRect {
   ay: number;
 }
 
-/**
- * A single moving sluice gate sliding linearly between (x1, y1) and (x2, y2).
- * Phase depends only on the player's stroke number and simulation tick, never wall clock.
- */
-export interface MovingGate {
+/** A gate sliding back and forth between (x1, y1) and (x2, y2), easing at each end. */
+export interface SlidingGate {
+  kind: 'slide';
   x1: number;
   y1: number;
   x2: number;
@@ -86,11 +84,29 @@ export interface MovingGate {
   halfLen: number;
   /** Orientation of the gate bar itself (horizontal = along X, vertical = along Y). */
   axis: 'h' | 'v';
-  /** Full back-and-forth cycle length in simulation ticks (120 ticks = 1s). */
+  /** Full cycle in simulation ticks (120 = 1s). Must divide CLOCK_TICKS. */
   periodTicks: number;
-  /** Half-thickness of the gate bar. */
-  thick?: number;
+  /** Half-thickness of the bar. */
+  thick: number;
 }
+
+/** A water-mill paddle turning about (x, y): two crossed bars. */
+export interface PaddleWheel {
+  kind: 'spin';
+  x: number;
+  y: number;
+  /** Length of each arm from the hub. */
+  arm: number;
+  periodTicks: number;
+  thick: number;
+  reverse?: boolean;
+}
+
+/**
+ * Something that never stops moving. Where it is depends only on the shared clock, so every
+ * screen shows it in the same place and a putt meets it where the player saw it.
+ */
+export type Mover = SlidingGate | PaddleWheel;
 
 /** Decorative fish swimming quietly inside water channels (purely visual). */
 export interface FishMark {
@@ -112,7 +128,7 @@ export interface HoleDef {
   waterCircles: WaterCircle[];
   rough: RoughRect[];
   slopes: SlopeRect[];
-  gate?: MovingGate;
+  movers?: Mover[];
   /** Decorative elements placed in the border or non-playing margins. */
   ornaments?: Point[];
   fish?: FishMark[];
@@ -179,6 +195,19 @@ export const HOLES: readonly HoleDef[] = [
     id: 3,
     name: 'Canal Bridge',
     par: 3,
+    movers: [
+      {
+        kind: 'slide',
+        x1: 245,
+        y1: 345,
+        x2: 355,
+        y2: 345,
+        halfLen: 38,
+        axis: 'h',
+        periodTicks: 300,
+        thick: 9,
+      },
+    ],
     tee: { x: 195, y: 865 },
     cup: { x: 410, y: 165 },
     walls: [
@@ -237,6 +266,7 @@ export const HOLES: readonly HoleDef[] = [
     id: 5,
     name: 'Terraced Slope',
     par: 3,
+    movers: [{ kind: 'spin', x: 255, y: 470, arm: 54, periodTicks: 480, thick: 7 }],
     tee: { x: 155, y: 865 },
     cup: { x: 440, y: 175 },
     walls: [
@@ -254,7 +284,7 @@ export const HOLES: readonly HoleDef[] = [
     rough: [{ x: 350, y: 405, w: 170, h: 100 }],
     slopes: [
       // Gentle terrace nudging toward the upper right
-      { x: 215, y: 115, w: 290, h: 210, ax: 120, ay: -70 },
+      { x: 215, y: 115, w: 290, h: 210, ax: 204, ay: -119 },
     ],
     fish: [{ x: 108, y: 465, angle: 82 }],
   },
@@ -284,16 +314,19 @@ export const HOLES: readonly HoleDef[] = [
     waterCircles: [],
     rough: [{ x: 225, y: 615, w: 150, h: 90 }],
     slopes: [],
-    gate: {
-      x1: 225,
-      y1: 480,
-      x2: 375,
-      y2: 480,
-      halfLen: 46,
-      axis: 'h',
-      periodTicks: 240,
-      thick: 10,
-    },
+    movers: [
+      {
+        kind: 'slide',
+        x1: 225,
+        y1: 480,
+        x2: 375,
+        y2: 480,
+        halfLen: 46,
+        axis: 'h',
+        periodTicks: 240,
+        thick: 10,
+      },
+    ],
     fish: [
       { x: 102, y: 675, angle: -85, scale: 0.85 },
       { x: 495, y: 660, angle: 95, scale: 0.85 },
@@ -305,6 +338,7 @@ export const HOLES: readonly HoleDef[] = [
     id: 7,
     name: 'Switchback',
     par: 4,
+    movers: [{ kind: 'spin', x: 455, y: 398, arm: 54, periodTicks: 480, thick: 7, reverse: true }],
     tee: { x: 145, y: 865 },
     cup: { x: 455, y: 155 },
     walls: [
@@ -324,7 +358,7 @@ export const HOLES: readonly HoleDef[] = [
       { x: 270, y: 310, w: 120, h: 90 },
       { x: 74, y: 520, w: 120, h: 95 },
     ],
-    slopes: [{ x: 275, y: 500, w: 255, h: 175, ax: -80, ay: -110 }],
+    slopes: [{ x: 275, y: 500, w: 255, h: 175, ax: -136, ay: -187 }],
     fish: [{ x: 465, y: 868, angle: 165 }],
   },
 
@@ -333,6 +367,7 @@ export const HOLES: readonly HoleDef[] = [
     id: 8,
     name: 'Cross Channels',
     par: 4,
+    movers: [{ kind: 'spin', x: 212, y: 398, arm: 40, periodTicks: 360, thick: 7 }],
     tee: { x: 155, y: 860 },
     cup: { x: 445, y: 155 },
     walls: [
@@ -360,7 +395,7 @@ export const HOLES: readonly HoleDef[] = [
       { x: 74, y: 560, w: 110, h: 115 },
       { x: 416, y: 325, w: 110, h: 110 },
     ],
-    slopes: [{ x: 345, y: 550, w: 185, h: 145, ax: 0, ay: -120 }],
+    slopes: [{ x: 345, y: 550, w: 185, h: 145, ax: 0, ay: -204 }],
     fish: [
       { x: 298, y: 385, angle: 90, scale: 0.8 },
       { x: 112, y: 500, angle: 0, scale: 0.8 },
@@ -386,7 +421,6 @@ export const HOLES: readonly HoleDef[] = [
     bumpers: [
       { x: 170, y: 520, r: 23, kind: 'cypress' },
       { x: 430, y: 520, r: 23, kind: 'cypress' },
-      { x: 300, y: 530, r: 26, kind: 'stone' },
       { x: 185, y: 215, r: 20, kind: 'blossom' },
       { x: 415, y: 215, r: 20, kind: 'blossom' },
     ],
@@ -402,17 +436,21 @@ export const HOLES: readonly HoleDef[] = [
       { x: 74, y: 215, w: 72, h: 115 },
       { x: 454, y: 215, w: 72, h: 115 },
     ],
-    slopes: [{ x: 200, y: 185, w: 200, h: 145, ax: 0, ay: -135 }],
-    gate: {
-      x1: 220,
-      y1: 355,
-      x2: 380,
-      y2: 355,
-      halfLen: 44,
-      axis: 'h',
-      periodTicks: 220,
-      thick: 10,
-    },
+    slopes: [{ x: 200, y: 185, w: 200, h: 145, ax: 0, ay: -230 }],
+    movers: [
+      {
+        kind: 'slide',
+        x1: 220,
+        y1: 355,
+        x2: 380,
+        y2: 355,
+        halfLen: 44,
+        axis: 'h',
+        periodTicks: 240,
+        thick: 10,
+      },
+      { kind: 'spin', x: 300, y: 520, arm: 58, periodTicks: 480, thick: 8 },
+    ],
     fish: [
       { x: 108, y: 802, angle: -20, scale: 0.85 },
       { x: 492, y: 802, angle: 200, scale: 0.85 },

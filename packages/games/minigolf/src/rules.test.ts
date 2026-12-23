@@ -16,7 +16,7 @@ describe('minigolf rules', () => {
     const ball = s0.balls.wren!;
     const clientSim = simulatePutt(
       hole,
-      { fromX: ball.x, fromY: ball.y, angle: 2700, power: 72, stroke: 1 },
+      { fromX: ball.x, fromY: ball.y, angle: 2700, power: 72 },
       true,
     );
     const s1 = minigolf.applyAction(

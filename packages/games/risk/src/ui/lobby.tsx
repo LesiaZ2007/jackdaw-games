@@ -111,7 +111,7 @@ function Banner({
         style={tv ? undefined : { viewTransitionName: seatTransition(seat.id).name }}
       >
         {seat.bot && <span className="rk-banner__bot">Bot</span>}
-        {seat.me ? 'You' : seat.name}
+        {seat.me ? 'You' : seat.bot ? seat.name.replace(/^Bot /, '') : seat.name}
       </span>
       {onSeat && seat.action && (
         <button

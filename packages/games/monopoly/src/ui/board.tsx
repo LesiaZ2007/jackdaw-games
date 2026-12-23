@@ -215,7 +215,7 @@ const UNIT = 100 / TRACK;
 export function Board({ t, players, size, focus = null, onSpace, children }: BoardProps) {
   const walk = useWalk(t);
   const byId = new Map(players.map((p) => [p.id, p]));
-  const tokenSize = size === 'tv' ? 46 : size === 'wide' ? 28 : 16;
+  const tokenSize = size === 'tv' ? 38 : size === 'wide' ? 28 : 16;
 
   return (
     <div className={`mnp-board mnp-board--${size}`}>

@@ -78,6 +78,9 @@ function nameLines(name: string): string[] {
  * inked over an engraved sea with the cartographer's ornaments. Roundels and names keep the same
  * size on screen whatever the zoom.
  */
+/** Lettered above their roundels on the TV, where a neighbor's would cover the name below. */
+const NAME_ABOVE = new Set(['great-britain', 'yakutsk', 'eastern-australia']);
+
 export function RiskMap({
   map,
   owner,
@@ -282,16 +285,20 @@ export function RiskMap({
           const ta = map.territories.find((t) => t.id === a)!;
           const tb = map.territories.find((t) => t.id === b)!;
           return (
-            <line
-              key={`${a}-${b}`}
-              x1={ta.label[0]}
-              y1={ta.label[1]}
-              x2={tb.label[0]}
-              y2={tb.label[1]}
-              className="rk-lane"
-              strokeWidth={1.4 / px}
-              strokeDasharray={`${4 / px} ${4 / px}`}
-            />
+            <g key={`${a}-${b}`}>
+              {['rk-lane rk-lane--water', 'rk-lane'].map((cls, i) => (
+                <line
+                  key={cls}
+                  x1={ta.label[0]}
+                  y1={ta.label[1]}
+                  x2={tb.label[0]}
+                  y2={tb.label[1]}
+                  className={cls}
+                  strokeWidth={(i ? 2 : 5) / px}
+                  strokeDasharray={i ? `${5 / px} ${4 / px}` : undefined}
+                />
+              ))}
+            </g>
           );
         })}
         {map.territories.map((t) => {
@@ -387,7 +394,11 @@ export function RiskMap({
               {showName(x) && (
                 <text
                   x={nameX(x, lines(t.name))}
-                  y={y + r + font * 1.05}
+                  y={
+                    scale > 1 && NAME_ABOVE.has(t.id)
+                      ? y - r - font * (1.05 * lines(t.name).length - 0.65)
+                      : y + r + font * 1.05
+                  }
                   className="rk-name"
                   fontSize={font}
                 >

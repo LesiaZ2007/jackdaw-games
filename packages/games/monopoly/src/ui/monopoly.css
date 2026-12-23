@@ -24,7 +24,7 @@
   --mnp-util: #8a949a;
   --mnp-house: #3f7257;
   --mnp-hotel: #9f3c34;
-  --mnp-chance: #b8713c;
+  --mnp-chance: #925329;
   --mnp-chest: #35588a;
   /* Drawings */
   --mnp-wood: #9a6a45;
@@ -488,8 +488,9 @@ button.mnp-sp {
   min-width: 0;
   min-height: 0;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  padding: 14%;
+  padding: 8%;
 }
 .mnp-sp--corner .mnp-glyph {
   padding: 18%;

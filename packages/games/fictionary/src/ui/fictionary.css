@@ -545,6 +545,7 @@
 }
 .fic-slip__by {
   margin: 0;
+  padding-right: 92px;
   font: 800 16px var(--font-plaque);
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1120,7 +1121,7 @@
 .fic-track__chit {
   padding: 2px 8px;
   border: 2px solid var(--fic-rule);
-  color: var(--fic-rule);
+  color: var(--fic-ink-2);
   font: 800 13px var(--font-plaque);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -2063,6 +2064,7 @@
   }
   .fic-side--r > .fic-plate .fic-plate__art {
     border: 3px solid var(--fic-ink);
+    background-position-y: 5%;
   }
   .fic-side {
     min-height: 0;
@@ -2151,6 +2153,7 @@
   }
   .fic-choose > .fic-plate .fic-plate__art {
     border: 3px solid var(--fic-ink);
+    background-position-y: 5%;
   }
   .fic-choose > .fic-kicker {
     grid-row: 2;
@@ -2364,6 +2367,9 @@
   form.fic-dock {
     gap: var(--space-2);
   }
+  form.fic-dock .fic-desks--many {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2408,6 +2414,9 @@
   }
   .fic-plate {
     margin: -10px -12px 0;
+  }
+  .fic-page:not(.fic-page--write) > .fic-plate {
+    display: none;
   }
   .fic-page--write .fic-card .fic-entry {
     font-size: 19px;

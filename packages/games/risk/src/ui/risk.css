@@ -21,7 +21,7 @@
   --rk-land: #3a4544;
   --rk-coast: #0b1114;
   --rk-shoal: #93b0c4;
-  --rk-ship: invert(1) hue-rotate(180deg) saturate(0.7);
+  --rk-ship: brightness(0.82) saturate(0.75);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) :is(.rk-map, .rk-muster, .rk-tvmuster) {
@@ -30,7 +30,7 @@
     --rk-land: #3a4544;
     --rk-coast: #0b1114;
     --rk-shoal: #93b0c4;
-    --rk-ship: invert(1) hue-rotate(180deg) saturate(0.7);
+    --rk-ship: brightness(0.82) saturate(0.75);
   }
 }
 .rk-map {
@@ -70,9 +70,12 @@
   pointer-events: none;
 }
 .rk-lane {
-  stroke: var(--ink-2);
-  stroke-opacity: 0.7;
+  stroke: var(--ink);
   pointer-events: none;
+}
+/* The clear water a lane crosses, or the stippling would swallow its dashes. */
+.rk-lane--water {
+  stroke: var(--rk-sea);
 }
 
 .rk-terr__land {
@@ -174,7 +177,7 @@
 .rk-decor {
   pointer-events: none;
 }
-/* By night the ship is drawn in pale ink. */
+/* By night the ship is toned down, not turned to a negative. */
 .rk-ship {
   filter: var(--rk-ship);
 }

@@ -25,11 +25,11 @@ export const wordhoardUi: GameUi = {
       'A classic crossword tile game, with our own board and tile mix. Words come from ENABLE (public domain).',
     pictures: [
       {
-        src: '/games/wordhoard/game-phone.png',
+        src: '/games/wordhoard/phone.webp',
         alt: 'Scrabble on a phone: the pouch of tiles and the Ledger button, the scores with the player to move marked, the board with its ornamented bonus squares and their key, and your rack of seven tiles.',
       },
       {
-        src: '/games/wordhoard/desktop.png',
+        src: '/games/wordhoard/desktop.webp',
         alt: 'Scrabble on a laptop: the board, the scores, the ledger of words played with their meanings, and your rack and buttons.',
         desktop: true,
       },

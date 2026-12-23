@@ -24,11 +24,11 @@ export const backgammonUi: GameUi = {
       'Backgammon is a traditional game, played in Europe since the Middle Ages as tables. Played here by the usual modern rules: the doubling cube, gammons and backgammons, and the Crawford rule in matches.',
     pictures: [
       {
-        src: '/games/backgammon/game-phone.png',
+        src: '/games/backgammon/phone.webp',
         alt: 'Backgammon on a phone: the walnut tables with red and blue points, ivory and ebony checkers, both name plates with their pip counts, and Double and Roll below.',
       },
       {
-        src: '/games/backgammon/desktop.png',
+        src: '/games/backgammon/desktop.webp',
         alt: 'Backgammon on a laptop: the board beside both name plates and the last moves, with Double and Roll under it and table talk on the right.',
         desktop: true,
       },

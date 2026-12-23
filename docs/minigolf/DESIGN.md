@@ -20,3 +20,8 @@ Each hole borrows the four gardens and crossing paths of a 17th-century Persian 
 - **Cover.** An original print-style close-up places a dimpled ball on the lip of the eight-pointed cup. Both sizes use the same unlettered crop.
 
 The carpet and its SVG fallback rotate together for landscape play. Water, slopes, curbs, the gate, cup, ball, and aim line stay in the foreground at their course coordinates.
+
+## Countdown
+
+- Only a person finishing starts the hole's countdown. Bots mark their putts, so they never do.
+- On a slow connection the ball rests where it landed until the server has the putt.

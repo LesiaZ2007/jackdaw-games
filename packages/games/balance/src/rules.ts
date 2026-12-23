@@ -178,18 +178,30 @@ function drawUpTo(
   hand: number[],
   deck: number[],
   count: number,
+  /** Cards in anybody's hand, which a reshuffle must leave out. */
+  held: ReadonlySet<number>,
   rng: Rng,
 ): { hand: number[]; deck: number[] } {
   const nextHand = [...hand];
   let nextDeck = deck;
-  const pool = THING_CARDS.map((c) => c.id);
   while (nextHand.length < count) {
+    const pool = THING_CARDS.map((c) => c.id).filter(
+      (id) => !held.has(id) && !nextHand.includes(id),
+    );
     const d = drawOne(nextDeck, pool, rng);
     nextHand.push(d.id);
     nextDeck = d.deck;
   }
   return { hand: nextHand, deck: nextDeck };
 }
+
+/** Without a clock, how long a round waits for someone who has gone before it moves on. */
+export const BACKSTOP_MS = 180_000;
+/** How long a round's result stays up before the next begins by itself. */
+export const RESULT_MS = 10_000;
+
+const phaseEnd = (s: Pick<BalanceState, 'timed'>, now: number): number =>
+  now + (s.timed ? ROUND_TIMER_MS : BACKSTOP_MS);
 
 /** Players expected to submit a thing card in the current round. */
 function submitters(s: Pick<BalanceState, 'ids' | 'mode' | 'judgeIdx'>): string[] {
@@ -247,7 +259,8 @@ function toTableView(s: BalanceState): BalanceTableView {
     revealed,
     consideringSlot: s.consideringSlot,
     scores: { ...s.scores },
-    deadline: s.deadline,
+    // Only a clock people chose is shown; the safety net and the result's own timer aren't.
+    deadline: s.timed && s.phase !== 'reveal' ? s.deadline : null,
     resolvedCount: s.resolvedCount,
     lastOutcome: s.lastOutcome,
   };
@@ -281,12 +294,11 @@ function enterPickPhase(s: BalanceState, rng: Rng, now: number): BalanceState {
     pile,
     votes: {},
     consideringSlot: null,
-    deadline: s.timed ? now + ROUND_TIMER_MS : null,
+    deadline: phaseEnd(s, now),
   };
 }
 
 function resolveRound(s: BalanceState, winningSlots: number[], now: number): BalanceState {
-  void now;
   const desc = publicDesc(s.currentDescId)!;
   const winSet = new Set(winningSlots);
   const winners = s.pile.filter((_, idx) => winSet.has(idx)).map((e) => e.by);
@@ -338,7 +350,7 @@ function resolveRound(s: BalanceState, winningSlots: number[], now: number): Bal
     scores: nextScores,
     history: nextHistory,
     consideringSlot: firstWinSlot,
-    deadline: null,
+    deadline: anyoneHitTarget ? null : now + RESULT_MS,
     resolvedCount: s.resolvedCount + 1,
     lastOutcome: outcome,
     recap: [...s.recap, recapEvent],
@@ -347,9 +359,10 @@ function resolveRound(s: BalanceState, winningSlots: number[], now: number): Bal
 
 function startNextRound(s: BalanceState, rng: Rng, now: number): BalanceState {
   let thingDeck = s.thingDeck;
-  const nextHands: Record<string, number[]> = {};
+  const nextHands: Record<string, number[]> = { ...s.hands };
   for (const id of s.ids) {
-    const refilled = drawUpTo(s.hands[id] ?? [], thingDeck, HAND_SIZE, rng);
+    const held = new Set(Object.values(nextHands).flat());
+    const refilled = drawUpTo(s.hands[id] ?? [], thingDeck, HAND_SIZE, held, rng);
     nextHands[id] = refilled.hand;
     thingDeck = refilled.deck;
   }
@@ -371,7 +384,7 @@ function startNextRound(s: BalanceState, rng: Rng, now: number): BalanceState {
     pile: [],
     votes: {},
     consideringSlot: null,
-    deadline: s.timed ? now + ROUND_TIMER_MS : null,
+    deadline: phaseEnd(s, now),
   };
 }
 
@@ -403,7 +416,8 @@ function buildResult(s: BalanceState): GameResult | null {
   }
 
   return {
-    winners,
+    // All level is a draw, not a shared win.
+    winners: winners.length === s.ids.length ? [] : winners,
     summary:
       winners.length > 1
         ? `Tied at ${top} ${top === 1 ? 'round' : 'rounds'}`
@@ -465,7 +479,7 @@ export const balance: GameModule<
     let thingDeck = rng.shuffle(THING_CARDS.map((c) => c.id));
     const hands: Record<string, number[]> = {};
     for (const id of playerIds) {
-      const dealt = drawUpTo([], thingDeck, HAND_SIZE, rng);
+      const dealt = drawUpTo([], thingDeck, HAND_SIZE, new Set(Object.values(hands).flat()), rng);
       hands[id] = dealt.hand;
       thingDeck = dealt.deck;
     }
@@ -487,7 +501,7 @@ export const balance: GameModule<
       votes: {},
       consideringSlot: null,
       scores: Object.fromEntries(playerIds.map((id) => [id, 0])),
-      deadline: timed ? now + ROUND_TIMER_MS : null,
+      deadline: phaseEnd({ timed }, now),
       resolvedCount: 0,
       lastOutcome: null,
       recap: [],
@@ -533,7 +547,7 @@ export const balance: GameModule<
 
     if (action.type === 'hover') {
       if (s.phase !== 'pick' || s.mode !== 'judge' || playerId !== judge) {
-        return s;
+        throw new GameError('BAD_PHASE', 'Only the judge weighs the cards.');
       }
       const validSlot = action.slot === null || (action.slot >= 0 && action.slot < s.pile.length);
       if (!validSlot) return s;
@@ -559,7 +573,7 @@ export const balance: GameModule<
         throw new GameError('ALREADY_VOTED', 'You already voted.');
       }
       const nextVotes = { ...s.votes, [playerId]: action.slot };
-      const updated: BalanceState = { ...s, votes: nextVotes, consideringSlot: action.slot };
+      const updated: BalanceState = { ...s, votes: nextVotes };
       if (s.ids.every((id) => id in nextVotes)) {
         const counts = s.pile.map(
           (_, slot) => Object.values(nextVotes).filter((v) => v === slot).length,
@@ -582,15 +596,15 @@ export const balance: GameModule<
   },
 
   nextTimer(s): GameTimer | null {
-    if (!s.timed || s.deadline === null || s.phase === 'reveal' || s.phase === 'over') {
-      return null;
-    }
+    if (s.deadline === null || s.phase === 'over') return null;
     return { id: `${s.phase}:${s.round}`, at: s.deadline };
   },
 
   onTimer(s, timerId, rng, now) {
-    if (!s.timed || s.deadline === null || now < s.deadline) return s;
+    if (s.deadline === null || now < s.deadline) return s;
     if (timerId !== `${s.phase}:${s.round}`) return s;
+
+    if (s.phase === 'reveal') return startNextRound(s, rng, now);
 
     if (s.phase === 'play') {
       const nextHands = { ...s.hands };
@@ -643,9 +657,7 @@ export const balance: GameModule<
       if (s.mode === 'judge') return [s.ids[s.judgeIdx]!];
       return s.ids.filter((id) => !(id in s.votes));
     }
-    if (s.phase === 'reveal') {
-      return s.mode === 'judge' ? [s.ids[s.judgeIdx]!] : [s.ids[0]!];
-    }
+    // A result clears by itself.
     return [];
   },
 
@@ -653,6 +665,12 @@ export const balance: GameModule<
     if (!prev) return [];
     if (next.resolvedCount > prev.resolvedCount && next.lastOutcome) {
       const lo = next.lastOutcome;
+      if (lo.winners.length > 1) {
+        const tied = lo.entries.filter((e) => e.won);
+        return [
+          `“${lo.desc.word}”: a tie between ${tied.map((e) => `{${e.playerId}}’s “${e.cardText}”`).join(' and ')}.`,
+        ];
+      }
       return [
         `“${lo.desc.word}”: ${lo.winners.map((w) => `{${w}}`).join(' & ')} won with “${lo.winningCardText}”.`,
       ];

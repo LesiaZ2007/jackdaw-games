@@ -234,4 +234,22 @@ describe('minigolf rules', () => {
     });
     expect(minigolf.getPlayerView(s, 'wren')).toEqual(minigolf.getTableView(s));
   });
+
+  it('keeps a bot that finishes first from starting the countdown', () => {
+    const base = minigolf.setup({
+      playerIds: ['wren', 'rook'],
+      options: { holes: '3' },
+      rng: createRng(7),
+      now: 1000,
+    });
+    const last = { ...base.balls.rook!, strokes: 6 };
+    const s = { ...base, balls: { ...base.balls, rook: last } };
+    const putt = { type: 'putt', hole: 0, stroke: 6, angle: 0, power: 10 } as const;
+    const parsed = minigolf.actionSchema.parse({ ...putt, bot: true });
+    const byBot = minigolf.applyAction(s, 'rook', parsed, createRng(1), 2000);
+    expect(byBot.balls.rook!.done).toBe(true);
+    expect(minigolf.nextTimer!(byBot)).toBeNull();
+    const byPerson = minigolf.applyAction(s, 'rook', putt, createRng(1), 2000);
+    expect(minigolf.nextTimer!(byPerson)).not.toBeNull();
+  });
 });

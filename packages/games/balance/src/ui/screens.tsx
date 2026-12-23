@@ -26,8 +26,13 @@ function useCountdown(deadline: number | null, nowFn: () => number): number | nu
   const [tickNow, setTickNow] = useState<number>(() => nowFn());
   useEffect(() => {
     if (deadline === null) return;
-    const id = window.setInterval(() => setTickNow(nowFn()), 500);
-    return () => window.clearInterval(id);
+    const tick = () => setTickNow(nowFn());
+    const first = window.setTimeout(tick, 0);
+    const id = window.setInterval(tick, 500);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(id);
+    };
   }, [deadline, nowFn]);
   if (deadline === null) return null;
   return Math.max(0, Math.ceil((deadline - tickNow) / 1000));
@@ -54,7 +59,8 @@ function RoundMoment({
     lo.winners.length > 1
       ? `${lo.winners.map((w) => nameOf(players, w, me)).join(' & ')} tie!`
       : `${nameOf(players, lo.winners[0]!, me)} ${lo.winners[0] === me ? 'win' : 'wins'} the round`;
-  const detail = `“${lo.desc.word}” → “${lo.winningCardText}”`;
+  const cards = lo.entries.filter((e) => e.won).map((e) => `“${e.cardText}”`);
+  const detail = `“${lo.desc.word}” → ${cards.join(' and ')}`;
   return (
     <VerdictMoment
       key={fresh}
@@ -177,9 +183,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               ? `Vote cast. Waiting for ${v.ids.length - v.actedIds.length} more.`
               : 'Vote for the best card (not your own).';
 
-  const canAdvance =
-    v.phase === 'reveal' &&
-    ((v.mode === 'judge' && isJudge) || (v.mode === 'vote' && v.ids[0] === me));
+  const canAdvance = v.phase === 'reveal' && v.ids.includes(me);
 
   return (
     <div className={`onbal onbal--play${isWaitingForCards ? ' is-waiting' : ''}`}>

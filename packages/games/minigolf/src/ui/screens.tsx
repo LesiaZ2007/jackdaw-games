@@ -61,8 +61,13 @@ function useCountdown(deadline: number | null, nowFn: () => number): number | nu
   const [tickNow, setTickNow] = useState<number>(() => nowFn());
   useEffect(() => {
     if (deadline === null) return;
-    const id = window.setInterval(() => setTickNow(nowFn()), 500);
-    return () => window.clearInterval(id);
+    const tick = () => setTickNow(nowFn());
+    const first = window.setTimeout(tick, 0);
+    const id = window.setInterval(tick, 500);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(id);
+    };
   }, [deadline, nowFn]);
   if (deadline === null) return null;
   return Math.max(0, Math.ceil((deadline - tickNow) / 1000));
@@ -266,6 +271,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const [animFrame, setAnimFrame] = useState<{ pt: Point; tick: number } | null>(null);
   const [waterFlash, setWaterFlash] = useState(false);
   const [trail, setTrail] = useState<Point[]>([]);
+  // Where our putt came to rest, until the server has it: on a slow connection the ball stays put.
+  const [landed, setLanded] = useState<Point | null>(null);
 
   const dragStartRef = useRef<Point | null>(null);
   const holdDelayRef = useRef<number | null>(null);
@@ -299,6 +306,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   // Reset aim and animation cleanly when moving to a new hole (render-time reset).
   if (seenHole !== v.hole) {
     setSeenHole(v.hole);
+    // A drag begun on the last hole must not fire on this one.
+    setDragging(false);
+    setLanded(null);
     setLocalAnim(null);
     setAnimFrame(null);
     setTrail([]);
@@ -350,6 +360,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const anim = makeAnim(holeIdx, myState.x, myState.y, a, p, nextStrokeNum);
     setTrail(anim.path);
+    setLanded({ x: anim.endX, y: anim.endY });
     if (reduced) {
       if (anim.water) {
         setWaterFlash(true);
@@ -369,9 +380,17 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       angle: a,
       power: p,
     };
-    void sendAction(action).finally(() => {
-      setSending(false);
-    });
+    void Promise.resolve(sendAction(action))
+      .catch(() => false)
+      .then((saved) => {
+        setSending(false);
+        setLanded(null);
+        if (saved === false) {
+          setTrail([]);
+          setLocalAnim(null);
+          setAnimFrame(null);
+        }
+      });
   };
 
   // Pointer slingshot drag on the carpet SVG only.
@@ -450,9 +469,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   const shownBall: Point | null = animFrame
     ? animFrame.pt
-    : myState
-      ? { x: myState.x, y: myState.y }
-      : null;
+    : (landed ?? (myState ? { x: myState.x, y: myState.y } : null));
 
   const aim: AimState | null = canPutt ? { angle, power, active: dragging } : null;
 

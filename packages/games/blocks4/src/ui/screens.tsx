@@ -138,11 +138,13 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
   };
 
   const squareFromClient = (clientX: number, clientY: number): { x: number; y: number } | null => {
-    const el = boardWrapRef.current?.querySelector('.crnst-board');
-    if (!el) return null;
-    const rect = el.getBoundingClientRect();
-    const x = Math.floor(((clientX - rect.left) / rect.width) * v.size);
-    const y = Math.floor(((clientY - rect.top) / rect.height) * v.size);
+    // Through the drawing's own scale, which has a border round the squares.
+    const el = boardWrapRef.current?.querySelector<SVGSVGElement>('svg.crnst-board');
+    const toBoard = el?.getScreenCTM()?.inverse();
+    if (!toBoard) return null;
+    const at = new DOMPoint(clientX, clientY).matrixTransform(toBoard);
+    const x = Math.floor(at.x);
+    const y = Math.floor(at.y);
     if (x < 0 || y < 0 || x >= v.size || y >= v.size) return null;
     return { x, y };
   };

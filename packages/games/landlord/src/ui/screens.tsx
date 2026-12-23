@@ -92,7 +92,16 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const [guideOpen, setGuideOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  // Drop stale selections whenever cards leave hand or a new hand starts.
+  // A new deal starts with nothing picked, even if one of the same cards comes back.
+  const dealKey = `${v.handNumber}:${v.redeals}`;
+  const [seenDeal, setSeenDeal] = useState(dealKey);
+  if (seenDeal !== dealKey) {
+    setSeenDeal(dealKey);
+    setPicked([]);
+    setHintStep(0);
+  }
+
+  // Drop stale selections whenever cards leave hand.
   const handSet = new Set(v.hand);
   const selectedCards = picked.filter((c): c is CardCode => handSet.has(c as CardCode));
   const selectedSet = new Set(selectedCards);

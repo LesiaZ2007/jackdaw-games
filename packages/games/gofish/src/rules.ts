@@ -202,8 +202,16 @@ function result(s: GoFishState): GameResult | null {
   const hits: Record<string, number> = Object.fromEntries(s.ids.map((id) => [id, 0]));
   const asks: Record<string, number> = Object.fromEntries(s.ids.map((id) => [id, 0]));
   const fishedMatches: Record<string, number> = Object.fromEntries(s.ids.map((id) => [id, 0]));
-  const running: Record<string, number> = Object.fromEntries(s.ids.map((id) => [id, 0]));
-  const pointsMap: Record<string, number[]> = Object.fromEntries(s.ids.map((id) => [id, [0]]));
+  // Books dealt whole never appear in the log, so the chart starts from them.
+  const running: Record<string, number> = Object.fromEntries(
+    s.ids.map((id) => [
+      id,
+      score(id) - s.log.reduce((n, e) => n + (e.asker === id ? e.booksMade.length : 0), 0),
+    ]),
+  );
+  const pointsMap: Record<string, number[]> = Object.fromEntries(
+    s.ids.map((id) => [id, [running[id]!]]),
+  );
 
   for (const e of s.log) {
     asks[e.asker] = (asks[e.asker] ?? 0) + 1;
@@ -258,7 +266,8 @@ function result(s: GoFishState): GameResult | null {
 
   const second = order[1] ? score(order[1]) : 0;
   return {
-    winners,
+    // Everybody level is a draw, not a win they all share.
+    winners: winners.length === s.ids.length ? [] : winners,
     summary:
       winners.length > 1
         ? `${top} books each, a tie`

@@ -3,6 +3,7 @@
 import { face, label, marks, ranks, suit, type Code } from '@jackdaw/cards';
 import { Pip } from '@jackdaw/cards/ui';
 import type { Reaction } from '@jackdaw/engine';
+import { useState } from 'react';
 import { PlayerReaction, Token, type ScreenPlayer } from '@jackdaw/ui';
 import { FISH_BY_RANK, fishImage, rankFace, rankPlural } from '../fish';
 import type { AskEvent, GoFishTableView } from '../rules';
@@ -86,14 +87,22 @@ export function askSummary(e: AskEvent, players: ScreenPlayer[], me?: string): s
   const asker = nameOf(players, e.asker, me);
   const target = e.target === me ? 'you' : nameOf(players, e.target);
   const want = rankPlural(e.rank);
-  if (e.booksMade.length > 0)
-    return `${asker} printed the ${FISH_BY_RANK[e.booksMade[0]!].name.toLowerCase()}!`;
+  // What was asked matters to everyone, so a book is added to it rather than replacing it.
+  const printed = e.booksMade.length
+    ? ` ${e.booksMade.map((r) => FISH_BY_RANK[r].name).join(' and ')} printed!`
+    : '';
   if (e.got > 0)
-    return `${asker} took ${few[e.got]} ${e.got === 1 ? rankFace(e.rank) : want} from ${target}`;
+    return `${asker} took ${few[e.got]} ${e.got === 1 ? rankFace(e.rank) : want} from ${target}${printed && `.${printed}`}`;
   if (e.fishedMatch)
-    return `${asker} fished up ${want === '8s' || want === 'As' ? 'an' : 'a'} ${rankFace(e.rank)}!`;
-  if (e.fished) return `${asker} asked ${target} for ${want}. Go fish!`;
-  return `${asker} asked ${target} for ${want}. The pond is empty.`;
+    return `${asker} fished up ${want === '8s' || want === 'As' ? 'an' : 'a'} ${rankFace(e.rank)}!${printed}`;
+  if (e.fished) return `${asker} asked ${target} for ${want}. Go fish!${printed}`;
+  return `${asker} asked ${target} for ${want}. The pond is empty.${printed}`;
+}
+
+/** The table without its latest ask if that had already happened when this screen opened. */
+export function useLiveTable<V extends GoFishTableView>(v: V): V {
+  const [opened] = useState(v.lastEvent?.seq);
+  return opened !== undefined && v.lastEvent?.seq === opened ? { ...v, lastEvent: null } : v;
 }
 
 /** Compact opponent seat button (or display tile on TV/Watch). */

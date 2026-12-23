@@ -11,7 +11,7 @@ import {
   type GoFishTableView,
 } from '../rules';
 import type { Rank } from '../types';
-import { askSummary, CardFace, nameOf, PrintSheet, SeatCard } from './parts';
+import { askSummary, CardFace, nameOf, PrintSheet, SeatCard, useLiveTable } from './parts';
 import './gofish.css';
 
 function BookMoment({
@@ -27,7 +27,8 @@ function BookMoment({
 }) {
   const total = Object.values(v.books).reduce((n, list) => n + list.length, 0);
   const [fresh, dismiss] = useMoment(total);
-  const e = fresh && v.lastEvent?.booksMade.length ? v.lastEvent : null;
+  // Not just the last ask: they may have asked again before this screen heard.
+  const e = fresh ? v.log.filter((x) => x.booksMade.length > 0).at(-1) : null;
   if (!e) return null;
   const r = e.booksMade[0]!;
   const fish = FISH_BY_RANK[r];
@@ -61,6 +62,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   ...props
 }) => {
   const v = view as GoFishPlayerView;
+  const live = useLiveTable(v);
   const players = props.players as ScreenPlayer[];
   const others = v.ids.filter((id) => id !== me);
   const myTurn = !v.over && v.turn === me;
@@ -137,18 +139,18 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           {others.map((id) => (
             <SeatCard
               key={id}
-              v={v}
+              v={live}
               id={id}
               players={players}
               reactions={reactions}
               selected={myTurn && validTarget === id}
-              selectable={myTurn}
+              selectable={myTurn && !busy}
               onSelect={() => setPickedTarget(id)}
             />
           ))}
         </div>
 
-        <PrintSheet v={v} players={players} asking={validRank} />
+        <PrintSheet v={live} players={players} asking={validRank} />
       </section>
 
       <section className="gfsh-dock" aria-label="Your hand">
@@ -198,6 +200,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
 export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, ...props }) => {
   const v = tableView as GoFishTableView;
+  const live = useLiveTable(v);
   const players = props.players as ScreenPlayer[];
   const totalBooks = Object.values(v.books).reduce((n, list) => n + list.length, 0);
   const recentLog = v.log.slice(-6).reverse();
@@ -211,11 +214,11 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, ...props })
 
         <div className="gfsh-tv__seats" data-count={v.ids.length}>
           {v.ids.map((id) => (
-            <SeatCard key={id} v={v} id={id} players={players} reactions={reactions} tv />
+            <SeatCard key={id} v={live} id={id} players={players} reactions={reactions} tv />
           ))}
         </div>
 
-        <PrintSheet v={v} players={players} tv />
+        <PrintSheet v={live} players={players} tv />
       </div>
 
       <aside className="gfsh-tv__side">
@@ -244,6 +247,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
   reactions,
 }) => {
   const v = tableView as GoFishTableView;
+  const live = useLiveTable(v);
   const ps = players as ScreenPlayer[];
   const totalBooks = Object.values(v.books).reduce((n, list) => n + list.length, 0);
 
@@ -260,10 +264,10 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
       <section className="gfsh-stage">
         <div className="gfsh-seats" data-count={v.ids.length}>
           {v.ids.map((id) => (
-            <SeatCard key={id} v={v} id={id} players={ps} reactions={reactions} />
+            <SeatCard key={id} v={live} id={id} players={ps} reactions={reactions} />
           ))}
         </div>
-        <PrintSheet v={v} players={ps} />
+        <PrintSheet v={live} players={ps} />
       </section>
     </div>
   );

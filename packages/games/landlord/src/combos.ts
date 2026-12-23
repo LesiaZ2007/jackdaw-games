@@ -101,10 +101,14 @@ function findAirplane(
     if (wingMode === 'none') {
       ok = rem.size === 0;
     } else if (wingMode === 'singles') {
-      // Loose cards may not hide a bomb or the rocket.
+      // Loose cards may not hide a bomb or the rocket, nor finish a bomb begun in the plane.
       let remCount = 0;
       for (const cnt of rem.values()) remCount += cnt;
-      ok = remCount === k && ![...rem.values()].includes(4) && !(rem.has(16) && rem.has(17));
+      ok =
+        remCount === k &&
+        !slice.some((r) => rem.has(r)) &&
+        ![...rem.values()].includes(4) &&
+        !(rem.has(16) && rem.has(17));
     } else {
       // One real pair each; four of a kind is a bomb, not two pairs.
       ok = rem.size === k && [...rem.values()].every((cnt) => cnt === 2);
@@ -647,5 +651,9 @@ export function findBeatingPlays(hand: readonly CardCode[], lead: Combo): CardCo
   }
 
   // Loose cards picked from a thin hand can form a bomb or rocket, which isn't a legal play.
-  return results.filter((cards) => matchCombo(cards, lead) !== null);
+  // and some shapes read two ways (444455 55 is two bombs, not a plane), so each must truly beat it.
+  return results.filter((cards) => {
+    const combo = matchCombo(cards, lead);
+    return combo !== null && comboBeats(combo, lead);
+  });
 }

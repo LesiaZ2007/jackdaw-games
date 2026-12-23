@@ -81,7 +81,7 @@ export function Verdict({
           >
             {title}
           </h2>
-          {inside && detail && <p className="jd-verdict__line">{detail}</p>}
+          {inside && detail && <p className="jd-verdict__line">{whole(detail)}</p>}
         </div>
         {outcome === 'win' && <Burst />}
         <Medal>
@@ -95,12 +95,26 @@ export function Verdict({
             ))}
         </Medal>
       </div>
-      {!inside && detail && <p className="jd-verdict__detail">{detail}</p>}
+      {!inside && detail && <p className="jd-verdict__detail">{whole(detail)}</p>}
     </div>
   );
 }
 
 const HEM: Record<Outcome, Hem> = { win: 'raised', loss: 'point', draw: 'level', reveal: 'level' };
+
+/** Keeps a score like 5–2 on one row. */
+const whole = (detail: ReactNode) =>
+  typeof detail === 'string'
+    ? detail.split(/(\d+[–-]\d+)/).map((part, i) =>
+        i % 2 ? (
+          <span key={i} className="jd-verdict__score">
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )
+    : detail;
 
 /** The longest line the cloth takes in about two rows. */
 const DETAIL_FITS = 52;

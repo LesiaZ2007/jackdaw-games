@@ -167,6 +167,10 @@
   animation: jd-detail 420ms 760ms var(--ease-out) both;
 }
 
+.jd-verdict__score {
+  white-space: nowrap;
+}
+
 .jd-standard__medal {
   position: absolute;
   z-index: 2;

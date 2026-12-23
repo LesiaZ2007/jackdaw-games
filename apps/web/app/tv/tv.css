@@ -535,40 +535,12 @@ html:has(.tv-viewport--scroll)::-webkit-scrollbar {
   text-align: center;
   position: relative;
 }
+/* shared wins and big tables: a smaller banner, so the standings keep their room */
+.tv-winners[data-tight] .jd-verdict {
+  --vu: 1.55px;
+}
 .tv-winners .jd-verdict__detail {
   max-width: 40ch;
-}
-.tv-winners__row {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 24px 56px;
-}
-.tv-winner {
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-  animation: tv-rise 900ms var(--ease-out) both;
-}
-.tv-winner__name {
-  font: 800 40px/1 var(--font-plaque);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-/* three or more winners: a tighter row, name beside the token */
-.tv-winners__row--crowd {
-  gap: 12px 40px;
-}
-.tv-winners__row--crowd .tv-winner {
-  grid-auto-flow: column;
-  align-items: center;
-  gap: 12px;
-}
-.tv-winners__row--crowd .tv-winner__name {
-  font-size: 32px;
 }
 @keyframes tv-rise {
   from {
@@ -1005,7 +977,6 @@ html:has(.tv-viewport--scroll)::-webkit-scrollbar {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tv-winner,
   .tv-more svg,
   .tv-board__bar::after {
     animation: none;

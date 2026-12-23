@@ -33,7 +33,7 @@ function WarMoment({
     <VerdictMoment
       key={fresh}
       size={tv ? 'tv' : undefined}
-      outcome={!me ? 'reveal' : winner === me ? 'win' : 'loss'}
+      outcome={!me || !(me in v.lastClash.finalCards) ? 'reveal' : winner === me ? 'win' : 'loss'}
       title={`War! ${nameOf(players, winner, me)} ${winner === me ? 'take' : 'takes'} ${v.lastClash.potSize}`}
       detail={`Decided after ${v.lastClash.warDepth} ${v.lastClash.warDepth === 1 ? 'tie' : 'ties'}`}
       avatar={players.find((p) => p.id === winner)?.avatar}

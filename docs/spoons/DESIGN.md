@@ -20,3 +20,9 @@ A fast simultaneous-beat card race for three to eight players (bots fill open se
 A smoked oak banquet table viewed from above with a faded blue cloth runner, moss green accents, and pewter trim.
 
 - **Love spoons.** Seven distinct carved handle motifs inspired by 17th to 19th century Welsh wooden love spoons (heart, chain links, wheel, twin keys, twisted stem, diamond lattice, and anchor). They lie side by side across the runner, and on a phone each spoon is itself the button. They rattle once a grab starts, and a taken one lifts away and leaves its new owner's name.
+
+## Fair races
+
+- A tap sent before the phone had seen the race start doesn't count as a grab, unless that hand holds four of a kind too. It costs nothing.
+- A false grab costs one letter per beat, even if the tap is sent twice.
+- Every bot keeps its own clock (`realTime`) and waits out a person's reaction time, so none is late only because of the queue.

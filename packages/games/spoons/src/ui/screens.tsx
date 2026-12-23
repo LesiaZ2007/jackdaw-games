@@ -93,14 +93,16 @@ function GrabMoment({
       />
     );
   }
-  if ((v.phase === 'roundEnd' || v.phase === 'over') && v.lastOutcome) {
+  // Also in the next beat: someone else may deal on before a slow phone hears how the round ended.
+  if (v.lastOutcome) {
     const lo = v.lastOutcome;
     const lost = me ? lo.losers.includes(me) : false;
+    const played = me ? lo.order.some((e) => e.playerId === me) : false;
     return (
       <VerdictMoment
         key={`e-${fresh}`}
         size={tv ? 'tv' : undefined}
-        outcome={!me ? 'reveal' : lost ? 'loss' : 'win'}
+        outcome={!played ? 'reveal' : lost ? 'loss' : 'win'}
         title={
           lost
             ? 'You missed a spoon'
@@ -125,7 +127,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const v = view as SpoonsPlayerView;
   const players = props.players as ScreenPlayer[];
   const countdown = useCountdown(v.deadline, clockNow);
-  const [busy, setBusy] = useState(false);
+  // What this phone is sending, per beat: a pass still on its way must never block a grab.
+  const [sending, setSending] = useState<string | null>(null);
+  const busy = sending !== null;
 
   // Measure real reaction time from when this phone first shows the grab phase.
   const grabKey = v.phase === 'grab' ? `${v.round}:${v.beat}:${v.grabStarter}` : '';
@@ -145,18 +149,20 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const iGrabbed = v.grabs.some((g) => g.playerId === me);
   const canGrab = alive && ((v.phase === 'grab' && !iGrabbed) || v.phase === 'beat');
 
+  const grabbing = sending === 'grab';
+
   const send = async (action: SpoonsAction) => {
-    if (busy) return;
-    setBusy(true);
+    if (sending === action.type || (busy && action.type !== 'grab')) return;
+    setSending(action.type);
     try {
       await sendAction(action);
     } finally {
-      setBusy(false);
+      setSending((now) => (now === action.type ? null : now));
     }
   };
 
   const handleGrab = (spoonIndex: number) => {
-    if (!canGrab || busy) return;
+    if (!canGrab || grabbing) return;
     const reactionMs =
       v.phase === 'grab' && grabSeenAtRef.current !== null
         ? Math.max(0, Math.round(performance.now() - grabSeenAtRef.current))
@@ -214,7 +220,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           spoonsCount={v.spoonsCount}
           grabbedBy={grabbedBy}
           grabLive={v.phase === 'grab' || v.canStartGrab}
-          canGrab={canGrab && !busy}
+          canGrab={canGrab && !grabbing}
           onGrabSpoon={handleGrab}
         />
       </section>

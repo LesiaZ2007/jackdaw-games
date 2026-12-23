@@ -102,6 +102,8 @@ export interface SpoonsState {
   /** Stats tracked across the game. */
   spoonsGrabbed: Record<string, number>;
   falseGrabs: Record<string, number>;
+  /** The beat (`round:beat`) of each player's latest false grab: a tap sent twice costs one letter. */
+  falseBeat?: Record<string, string>;
   fastestGrab: Record<string, number>;
   lastOutcome: RoundOutcome | null;
   recap: RecapEvent[];
@@ -338,6 +340,7 @@ function settleGrab(s: SpoonsState, now: number): SpoonsState {
   for (const g of sorted) {
     if (
       g.playerId !== s.grabStarter &&
+      winnerIds.has(g.playerId) &&
       (nextFastest[g.playerId] === undefined || g.reactionMs < nextFastest[g.playerId]!)
     ) {
       nextFastest[g.playerId] = g.reactionMs;
@@ -393,7 +396,7 @@ function settleGrab(s: SpoonsState, now: number): SpoonsState {
 
 function buildResult(s: SpoonsState): GameResult | null {
   const alive = alivePlayers(s);
-  if (s.round === 1 && s.eventCount === 0 && s.falseGrabCount === 0) return null;
+  if (!s.lastOutcome && s.falseGrabCount === 0) return null;
 
   const ranked = [...s.ids].sort(
     (a, b) =>
@@ -427,7 +430,8 @@ function buildResult(s: SpoonsState): GameResult | null {
   }
 
   return {
-    winners,
+    // All level is a draw, not a shared win.
+    winners: winners.length === s.ids.length ? [] : winners,
     summary:
       winners.length === 1
         ? 'Last player standing with a spoon'
@@ -570,6 +574,11 @@ export const spoons: GameModule<
         }
 
         // False grab penalty: player takes a letter and play continues.
+        const beatKey = `${s.round}:${s.beat}`;
+        if (s.falseBeat?.[playerId] === beatKey) {
+          throw new GameError('ALREADY_GRABBED', 'You already took a letter for that.');
+        }
+        const falseBeat = { ...s.falseBeat, [playerId]: beatKey };
         const nextLetters = { ...s.letters, [playerId]: (s.letters[playerId] ?? 0) + 1 };
         const nextFalse = { ...s.falseGrabs, [playerId]: (s.falseGrabs[playerId] ?? 0) + 1 };
         const remaining = s.ids.filter((id) => (nextLetters[id] ?? 0) < s.maxLetters);
@@ -587,6 +596,7 @@ export const spoons: GameModule<
             phase: 'over',
             letters: nextLetters,
             falseGrabs: nextFalse,
+            falseBeat,
             falseGrabCount: s.falseGrabCount + 1,
             lastFalseGrabber: playerId,
             deadline: null,
@@ -610,6 +620,7 @@ export const spoons: GameModule<
             ...dealt,
             letters: nextLetters,
             falseGrabs: nextFalse,
+            falseBeat,
             falseGrabCount: s.falseGrabCount + 1,
             lastFalseGrabber: playerId,
             recap: [...s.recap, recapEvent],
@@ -620,6 +631,7 @@ export const spoons: GameModule<
           ...s,
           letters: nextLetters,
           falseGrabs: nextFalse,
+          falseBeat,
           falseGrabCount: s.falseGrabCount + 1,
           lastFalseGrabber: playerId,
           recap: [...s.recap, recapEvent],
@@ -629,6 +641,11 @@ export const spoons: GameModule<
       if (s.phase === 'grab') {
         if (s.grabs.some((g) => g.playerId === playerId)) {
           throw new GameError('ALREADY_GRABBED', 'You already grabbed a spoon.');
+        }
+        // Tapped before this phone had seen the race: a second four of a kind counts, a lucky false
+        // start doesn't. It costs nothing, and they can grab again once they see it.
+        if (action.reactionMs === undefined && !hasFourOfAKind(s.hands[playerId] ?? [])) {
+          throw new GameError('STALE', 'The race had only just started. Grab again!');
         }
         const elapsed = Math.max(MIN_REACTION_MS, now - (s.grabStartedAt ?? now));
         const reported = action.reactionMs;
@@ -719,6 +736,8 @@ export const spoons: GameModule<
   getResult: (s) => (s.phase === 'over' ? buildResult(s) : null),
   partialResult: buildResult,
 
+  // Everyone passes and grabs at once, so each bot keeps its own clock instead of taking turns.
+  realTime: true,
   botDelayMs: 400,
   bot: ({ view, playerId, level, rng, now }) => chooseAction(view, playerId, level, rng, now),
 };

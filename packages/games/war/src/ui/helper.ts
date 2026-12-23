@@ -6,7 +6,7 @@ export const helper: GameHelper = {
   steps: [
     {
       text: 'The six-panel screen shows each army holding space equal to its share of the 52 cards.',
-      at: '.wrr-byobu-wrap',
+      at: '.wrr-byobu',
     },
     {
       text: 'Tap March to flip your top card at the same time as everyone else. Highest card wins all.',

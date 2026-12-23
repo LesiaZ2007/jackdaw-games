@@ -1,11 +1,12 @@
 import { botSlips, type BotLevel, type Rng } from '@jackdaw/engine';
 import type { SpoonsAction, SpoonsPlayerView } from './rules';
 
-function reactionByLevel(level: BotLevel, rng: Rng): number {
-  if (level === 'hard') return 260 + rng.int(440);
-  if (level === 'normal') return 480 + rng.int(800);
-  return 900 + rng.int(1300);
-}
+/** A bot's reaction time in ms: from, and up to this much more. */
+const REACTION: Record<BotLevel, [from: number, spread: number]> = {
+  hard: [260, 440],
+  normal: [480, 800],
+  easy: [900, 1300],
+};
 
 export function chooseAction(
   view: SpoonsPlayerView,
@@ -22,13 +23,15 @@ export function chooseAction(
 
   if (view.phase === 'grab') {
     if (view.grabs.some((g) => g.playerId === playerId)) return null;
-    const targetMs = reactionByLevel(level, rng);
-    const elapsed = Math.max(120, now - (view.grabStartedAt ?? now));
+    // The rules never accept a reaction longer than the race has run, so wait out the slowest one
+    // first. Otherwise a bot asked early would look faster than any person.
+    const [from, spread] = REACTION[level];
+    if (now - (view.grabStartedAt ?? now) < from + spread) return null;
     return {
       type: 'grab',
       round: view.round,
       beat: view.beat,
-      reactionMs: Math.min(elapsed, targetMs),
+      reactionMs: from + rng.int(spread),
     };
   }
 

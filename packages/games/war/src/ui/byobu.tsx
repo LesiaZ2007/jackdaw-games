@@ -121,14 +121,15 @@ export function ByobuScreen({ ids, counts, names, lastClash }: ByobuProps) {
                   const s = suit(code);
                   const red = s === 'h' || s === 'd';
                   const won = lastClash.winnerId === id;
+                  const fell = lastClash.deciders ? !lastClash.deciders.includes(id) : false;
                   return (
                     <div
                       key={id}
-                      className={`wrr-clash-card${won ? ' is-win' : ''}${red ? ' is-red' : ''}`}
+                      className={`wrr-clash-card${won ? ' is-win' : ''}${fell ? ' is-fallen' : ''}${red ? ' is-red' : ''}`}
                     >
                       <span className="wrr-clash-card__who">
                         <ArmyMon idx={ids.indexOf(id) >= 0 ? ids.indexOf(id) : idx} size={16} />
-                        {names[id] ?? 'Army'}
+                        <span>{names[id] ?? 'Army'}</span>
                       </span>
                       <strong className="wrr-clash-card__rank">{face(code)}</strong>
                       <span className="wrr-clash-card__suit">{marks[s]}</span>

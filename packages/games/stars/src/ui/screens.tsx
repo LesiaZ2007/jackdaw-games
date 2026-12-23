@@ -63,17 +63,22 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, players, sendAction
   const names = Object.fromEntries(roster.map((p) => [p.id, p.name]));
   const name = (id: string) => (id === v.me ? 'You' : (byId.get(id)?.name ?? 'Someone'));
 
-  const confirmMove = () => {
-    if (selected === null || staged === null || !v.canMove) return;
+  // The stone stays put until the table answers, so a failed send loses nothing.
+  const [busy, setBusy] = useState(false);
+  const confirmMove = async () => {
+    if (selected === null || staged === null || !v.canMove || busy) return;
     const from = selected;
     const to = staged;
+    setBusy(true);
+    const ok = await sendAction({ type: 'move', from, to } satisfies StarsAction);
+    setBusy(false);
+    if (!ok) return;
     setSelected(null);
     setStaged(null);
-    void sendAction({ type: 'move', from, to } satisfies StarsAction);
   };
 
   const handleTap = (idx: number) => {
-    if (!v.canMove) return;
+    if (!v.canMove || busy) return;
     const occ = v.board[idx] ?? -1;
     if (occ === v.mySeat) {
       setSelected(idx === selected ? null : idx);
@@ -84,7 +89,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, players, sendAction
       const reach = reachableMoves(v.board, selected);
       if (reach.has(idx)) {
         if (staged === idx) {
-          confirmMove();
+          void confirmMove();
         } else {
           setStaged(idx);
         }
@@ -149,7 +154,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, players, sendAction
               type="button"
               className="strmq-btn strmq-btn--go"
               disabled={!ready}
-              onClick={confirmMove}
+              onClick={() => void confirmMove()}
             >
               {ready ? 'Move it' : v.winners.length ? 'Finished' : 'Pick a stone'}
             </button>

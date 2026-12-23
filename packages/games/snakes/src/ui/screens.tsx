@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Token, useTheme, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import type { SnakesAction, SnakesPlayerView, SnakesTableView } from '../rules';
 import { Board } from './board';
@@ -20,19 +21,20 @@ function describeStatus(
       main: t.turn === me ? 'Your turn. Roll to start.' : `${name(t.turn ?? '')} to roll`,
     };
   }
+  const again = m.again ? ' · rolls again' : '';
   if (m.jump) {
     const verb = m.jump.kind === 'ladder' ? 'climbs' : 'slides down';
     return {
-      main: `${name(m.playerId)} rolled ${m.die} and ${verb} ${m.jump.label} (${m.jump.from}→${m.jump.to})`,
+      main: `${name(m.playerId)} rolled ${m.die} and ${verb} ${m.jump.label} (${m.jump.from}→${m.jump.to})${again}`,
       moral: m.jump.note,
       tone: m.jump.kind,
     };
   }
   if (m.bounce) {
-    return { main: `${name(m.playerId)} rolled ${m.die}, bounced to ${m.landed}` };
+    return { main: `${name(m.playerId)} rolled ${m.die}, bounced to ${m.landed}${again}` };
   }
   return {
-    main: `${name(m.playerId)} rolled ${m.die} to ${m.landed}${m.again ? ' · rolls again' : ''}`,
+    main: `${name(m.playerId)} rolled ${m.die} to ${m.landed}${again}`,
   };
 }
 
@@ -74,6 +76,12 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, players, sendAction
   const byId = new Map(roster.map((p) => [p.id, p]));
   const name = (id: string) => (id === v.me ? 'You' : (byId.get(id)?.name ?? 'Someone'));
   const status = describeStatus(v, name, v.me);
+  const [busy, setBusy] = useState(false);
+  const roll = async () => {
+    setBusy(true);
+    await sendAction({ type: 'roll', seq: v.lastMove?.seq ?? 0 } satisfies SnakesAction);
+    setBusy(false);
+  };
 
   return (
     <div className="snkpt snkpt--phone" data-look={look}>
@@ -107,8 +115,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, players, sendAction
             <button
               type="button"
               className="snkpt-roll"
-              disabled={!v.canRoll}
-              onClick={() => void sendAction({ type: 'roll' } satisfies SnakesAction)}
+              disabled={!v.canRoll || busy}
+              onClick={() => void roll()}
             >
               {v.winners.length ? 'Finished' : v.canRoll ? 'Roll die' : 'Waiting…'}
             </button>

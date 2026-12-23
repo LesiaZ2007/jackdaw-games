@@ -62,7 +62,7 @@ function Scene({
   const paused = v.until !== null;
   const message = paused
     ? hit
-      ? `${names[v.captures.at(-1)!.face]} pair! ${mine ? 'Go again.' : `${name} goes again.`}`
+      ? `${names[v.captures.at(-1)!.face]} pair! ${v.captures.length * 2 === v.cards.length ? 'That was the last one.' : mine ? 'Go again.' : `${name} goes again.`}`
       : 'No match. Remember both.'
     : mine
       ? v.ply % 2

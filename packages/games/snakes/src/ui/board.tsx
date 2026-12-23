@@ -104,8 +104,11 @@ function useAnimatedPositions(
     traveling: Jump | null;
   } | null>(null);
 
+  // A move that was already made when this screen opened isn't walked again.
+  const [opened] = useState(lastMove?.seq);
+
   useEffect(() => {
-    if (!lastMove) return;
+    if (!lastMove || lastMove.seq === opened) return;
     const reduced =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

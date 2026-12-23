@@ -324,8 +324,9 @@ button.cn-card {
 
 /* ── Whose turn, and the clue stamp ──────────────────────────────────────── */
 .cn-turn {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  /* A long clue drops under the team's name rather than running off a narrow phone. */
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px 12px;
 }
@@ -343,7 +344,7 @@ button.cn-card {
 }
 .cn-turn__line,
 .cn-turn__flag {
-  grid-column: 1 / -1;
+  flex: 1 0 100%;
   margin: 0;
   font-size: 17px;
   color: var(--cn-text-2);
@@ -353,7 +354,9 @@ button.cn-card {
   color: var(--cn-text);
 }
 .cn-stamp {
-  justify-self: end;
+  margin-left: auto;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   display: inline-flex;
   align-items: baseline;
   gap: 10px;

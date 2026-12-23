@@ -275,3 +275,31 @@ describe('Go Fish rules', () => {
     expect(res.story).toBeDefined();
   });
 });
+
+describe('the score chart', () => {
+  it('starts from books that were dealt whole', () => {
+    const s = setup(['a', 'b']);
+    const done = { ...s, over: true, books: { a: ['A'], b: [] } } as GoFishState;
+    const asked: GoFishState = {
+      ...done,
+      books: { a: ['A'], b: ['2'] },
+      log: [
+        {
+          seq: 1,
+          asker: 'b',
+          target: 'a',
+          rank: '2',
+          got: 1,
+          fished: false,
+          fishedMatch: false,
+          booksMade: ['2'],
+        },
+      ] as GoFishState['log'],
+    };
+    const chart = gofish.getResult(asked)!.story!.charts![0]! as unknown as {
+      series: { playerId: string; points: number[] }[];
+    };
+    const points = Object.fromEntries(chart.series.map((x) => [x.playerId, x.points]));
+    expect(points).toEqual({ a: [1, 1], b: [0, 1] });
+  });
+});

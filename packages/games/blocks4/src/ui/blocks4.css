@@ -245,6 +245,14 @@
   font-weight: 600;
 }
 
+/* Someone watching has the header, the floor and the scores, one under the other. */
+.crnst-watch > .crnst-stage {
+  grid-row: 2;
+}
+.crnst-watch > .crnst-players {
+  grid-row: 3;
+}
+
 /* ── Main body (stacked on phone, split on laptop) ──────────────────── */
 .crnst-body {
   grid-row: 2;
@@ -302,6 +310,8 @@
   gap: 4px;
 }
 .crnst-players--watch {
+  /* Room for each name: two by two on a phone, in one row when there's space */
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   padding: 6px;
   background: var(--cs-surface);
   border-top: 2px solid var(--cs-accent);

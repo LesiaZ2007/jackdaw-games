@@ -679,6 +679,24 @@ describe('computer players', () => {
     expect(saved.scores.p1).toEqual({ wins: 1, losses: 0, played: 1 });
   });
 
+  it('records everybody level as a draw, with no winners', () => {
+    const level = {
+      ...botty,
+      partialResult: () => ({
+        winners: ['p1', 'b1'],
+        summary: 'Level',
+        reveal: null,
+        recap: [],
+        standings: ['p1', 'b1'].map((playerId) => ({ playerId, outcome: 'draw' as const })),
+      }),
+    };
+    const lctx = { now: 1_000, games: { counter: counterGame, botty: level } };
+    const playing = add(start(seated(), 'p1', { sessionId: 's1', seed: 1 }, lctx));
+    const saved = endGameEarly(playing, 'p1', lctx, true);
+    expect(saved.history[0]!.winners).toEqual([]);
+    expect(saved.history[0]!.standings!.every((x) => x.outcome === 'draw')).toBe(true);
+  });
+
   it('turn-based bots keep their pace: one at a time, a moment after anyone’s last move', () => {
     // Jay and two bots take turns; reads come every 100 ms.
     let lobby = addBot(seated(), 'p1', { newPlayerId: 'b2', palette }, bctx());

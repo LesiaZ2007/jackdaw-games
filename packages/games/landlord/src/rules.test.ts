@@ -2,7 +2,14 @@ import { createRng, type Rng } from '@jackdaw/engine';
 import { describe, expect, it } from 'vitest';
 import { decomposeHand } from './bot';
 import { BIG_JOKER, cardRank, SMALL_JOKER, type CardCode } from './cards';
-import { classify, comboBeats, describeCombo, explainSelection, findBeatingPlays } from './combos';
+import {
+  classify,
+  comboBeats,
+  describeCombo,
+  explainSelection,
+  findBeatingPlays,
+  matchCombo,
+} from './combos';
 import { landlord, type LandlordState } from './rules';
 
 const seeded = (word: string): Rng =>
@@ -292,5 +299,26 @@ describe('Landlord rules and flow', () => {
     expect(res.winners.length).toBeGreaterThanOrEqual(1);
     expect(res.story).toBeDefined();
     expect(res.recap?.length).toBe(Number(hands));
+  });
+});
+
+describe('combinations that read two ways', () => {
+  const four = (r: string) => ['c', 'd', 'h', 's'].map((x) => `${r}${x}`) as CardCode[];
+
+  it('never offers a play that does not beat the lead', () => {
+    const leads: CardCode[][] = [
+      ['3c', '3d', '3h', '4c', '4d', '4h', '7c', '7d'],
+      [...four('3'), '6c', '6d', '7c', '7d'],
+    ];
+    for (const cards of leads) {
+      const lead = classify(cards)!;
+      const plays = findBeatingPlays([...four('4'), ...four('5'), ...four('6')], lead);
+      expect(plays.length).toBeGreaterThan(0);
+      for (const play of plays) expect(comboBeats(matchCombo(play, lead)!, lead)).toBe(true);
+    }
+  });
+
+  it('refuses two bombs in a row as a plane with wings', () => {
+    expect(classify([...four('3'), ...four('4')])?.kind).not.toBe('airplane-singles');
   });
 });

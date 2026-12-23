@@ -275,6 +275,14 @@
   flex: none;
 }
 
+/* Someone watching has the header, the far edge and the table, one under the other. */
+.lndrd-watch > .lndrd-scroll {
+  grid-row: 2;
+}
+.lndrd-watch > .lndrd-center {
+  grid-row: 3;
+}
+
 /* ── Center table area ──────────────────────────────────────────────── */
 .lndrd-center {
   grid-row: 2;

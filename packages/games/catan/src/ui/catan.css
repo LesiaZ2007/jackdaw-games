@@ -1,69 +1,108 @@
-/* Catan: the island printed in Catan's own colors on Jackdaw's card stock. Terrain inks with
-   engraved motifs, cream number discs (red 6 and 8), wooden piers, the classic piece colors.
-   The board is printed, so it looks the same day and dark; the frame around it follows the
-   shell. Every color Catan adds is a token here. */
+/* Catan: the island on an old hand-colored sea chart (2026-12-23). Each land has one clear color
+   with a detail of a 1519 atlas painted over it and a badge for what it gives; the sea is vellum
+   green-blue with rhumb lines; panels are the same cool vellum, edged in chart ink. By night the
+   chart is read by lamplight: deep teal sea, lands a shade down. Every color Catan adds is a
+   token here. */
 
 .ctn,
 .ctn-board {
-  --ctn-forest: #3d6a39;
-  --ctn-forest-ink: #24451f;
-  --ctn-pasture: #8fb058;
-  --ctn-pasture-ink: #5b7a31;
-  --ctn-fields: #d8ab3c;
-  --ctn-fields-ink: #a07a22;
-  --ctn-hills: #b25732;
-  --ctn-hills-ink: #823a1e;
-  --ctn-mountains: #7b8086;
-  --ctn-mountains-ink: #4b4f55;
-  --ctn-desert: #d9c48f;
-  --ctn-desert-ink: #ad9862;
-  --ctn-sea: #2f6896;
-  --ctn-sea-line: #5f8fb8;
-  --ctn-shallow: #4f86b0;
+  --ctn-forest: #24694a;
+  --ctn-forest-ink: #143d2b;
+  --ctn-pasture: #9dbb5c;
+  --ctn-pasture-ink: #4d6524;
+  --ctn-fields: #dcab45;
+  --ctn-fields-ink: #7d5611;
+  --ctn-hills: #b05238;
+  --ctn-hills-ink: #6d2817;
+  --ctn-mountains: #7389a8;
+  --ctn-mountains-ink: #35475f;
+  --ctn-desert: #cdc7b2;
+  --ctn-desert-ink: #8b8468;
+  --ctn-sea: #a3b9b8;
+  --ctn-sea-line: #5f8a89;
+  --ctn-shallow: #6d9a96;
   /* number discs, card stock, piers */
-  --ctn-stock: #f1ead8;
-  --ctn-stock-ink: #2a2620;
-  --ctn-wood: #9b7146;
-  --ctn-seam: #1d1d1c;
+  --ctn-stock: #e9ebe1;
+  --ctn-stock-ink: #1b2325;
+  --ctn-wood: #7a5a3c;
+  --ctn-seam: #1b2a2c;
   --ctn-shade: rgba(29, 29, 28, 0.32);
   /* the classic piece colors, printed */
   --ctn-pc-red: var(--gules);
   --ctn-pc-blue: var(--azure);
-  --ctn-pc-white: #efe9da;
+  --ctn-pc-white: #eef0ea;
   --ctn-pc-orange: #c8702a;
   --ctn-pc-green: #3f7a48;
   --ctn-pc-brown: #6a4a30;
-  /* Catan's own furniture (2026-11-09: "more of a Catan aesthetic"): sand-gold card rims and
-     the island's frame, walnut edges, a cream ribbon for names. */
-  --ctn-sand: #e8d29a;
-  --ctn-sand-2: #d2ac5c;
-  --ctn-walnut: #5d3f22;
-  --ctn-walnut-2: #7d5732;
-  --ctn-ribbon: #f8efd4;
+  /* The chart's own furniture: a madder rule inside an ink frame, slate-green trays. */
+  --ctn-sand: #8a3834;
+  --ctn-sand-2: #1b2a2c;
+  --ctn-walnut: #1b2a2c;
+  --ctn-walnut-2: #33525c;
+  --ctn-ribbon: #d5ddd7;
   --ctn-card-motif: rgba(29, 29, 28, 0.2);
   --ctn-card-shade: rgba(45, 28, 10, 0.35);
 }
 
-/* Panels and buttons: parchment by day, walnut by night. */
+/* Panels and buttons: cool vellum by day, slate by night. */
+.ctn,
+.ctn-board {
+  --ctn-paint: none;
+  --ctn-rhumbs: url('/games/catan/rhumbs.svg');
+}
 .ctn {
-  --ctn-panel: #fbf3dc;
-  --ctn-panel-2: #f1e2b8;
-  --ctn-frame: var(--ctn-walnut);
-  --ctn-frame-2: var(--ctn-walnut-2);
+  --ctn-panel: #d5ddd7;
+  --ctn-panel-2: #c1ccc6;
+  --ctn-frame: #1b2a2c;
+  --ctn-frame-2: #4a6468;
 }
 @media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .ctn,
+  :root:not([data-theme='light']) .ctn-board {
+    --ctn-forest: #1f5a40;
+    --ctn-pasture: #87a251;
+    --ctn-fields: #c4943c;
+    --ctn-hills: #9c4630;
+    --ctn-mountains: #667b98;
+    --ctn-desert: #a39d8a;
+    --ctn-sea: #1b3138;
+    --ctn-sea-line: #4d7478;
+    --ctn-shallow: #3d6968;
+    --ctn-sand: #7b2f2c;
+    --ctn-ribbon: #24363a;
+    --ctn-paint: brightness(0.8);
+    --ctn-rhumbs: url('/games/catan/rhumbs-dark.svg');
+  }
   :root:not([data-theme='light']) .ctn {
-    --ctn-panel: #2e261c;
-    --ctn-panel-2: #3a2f20;
-    --ctn-frame: #b48a4a;
-    --ctn-frame-2: #8a6a3a;
+    --ctn-panel: #1f2f33;
+    --ctn-panel-2: #293c40;
+    --ctn-frame: #78969a;
+    --ctn-frame-2: #4d696d;
+    --ctn-walnut-2: #1d3036;
   }
 }
+:root[data-theme='dark'] .ctn,
+:root[data-theme='dark'] .ctn-board {
+  --ctn-forest: #1f5a40;
+  --ctn-pasture: #87a251;
+  --ctn-fields: #c4943c;
+  --ctn-hills: #9c4630;
+  --ctn-mountains: #667b98;
+  --ctn-desert: #a39d8a;
+  --ctn-sea: #1b3138;
+  --ctn-sea-line: #4d7478;
+  --ctn-shallow: #3d6968;
+  --ctn-sand: #7b2f2c;
+  --ctn-ribbon: #24363a;
+  --ctn-paint: brightness(0.8);
+  --ctn-rhumbs: url('/games/catan/rhumbs-dark.svg');
+}
 :root[data-theme='dark'] .ctn {
-  --ctn-panel: #2e261c;
-  --ctn-panel-2: #3a2f20;
-  --ctn-frame: #b48a4a;
-  --ctn-frame-2: #8a6a3a;
+  --ctn-panel: #1f2f33;
+  --ctn-panel-2: #293c40;
+  --ctn-frame: #78969a;
+  --ctn-frame-2: #4d696d;
+  --ctn-walnut-2: #1d3036;
 }
 
 .ctn {
@@ -120,14 +159,9 @@
   text-anchor: middle;
   pointer-events: none;
 }
+/* The sea is the chart behind the board: its color and its rhumb lines. */
 .ctn-sea {
-  fill: var(--ctn-sea);
-}
-.ctn-wave {
   fill: none;
-  stroke: var(--ctn-sea-line);
-  stroke-width: 0.018;
-  opacity: 0.8;
 }
 .ctn-shallow {
   fill: var(--ctn-shallow);
@@ -137,6 +171,60 @@
 }
 .ctn-shadow {
   fill: var(--ctn-shade);
+}
+
+/* The painting laid over a land's color: enough to see, never enough to hide which land it is. */
+.ctn-paint {
+  opacity: 0.62;
+  filter: var(--ctn-paint);
+}
+.ctn-paint--forest {
+  opacity: 0.5;
+  filter: brightness(0.8);
+}
+.ctn-paint--pasture,
+.ctn-paint--fields {
+  opacity: 0.6;
+}
+.ctn-paint--hills {
+  opacity: 0.4;
+  filter: contrast(1.3);
+}
+.ctn-paint--desert {
+  opacity: 0.85;
+}
+
+/* What a tile gives, on the land's own ink. */
+.ctn-gives {
+  color: var(--ctn-stock);
+  pointer-events: none;
+}
+.ctn-gives__disc {
+  fill: var(--ctn-gives);
+  stroke: var(--ctn-seam);
+  stroke-width: 0.03;
+}
+.ctn-gives__any {
+  font: 800 0.32px var(--font-code);
+  fill: var(--ctn-stock);
+}
+.ctn-gives--forest {
+  --ctn-gives: var(--ctn-forest-ink);
+}
+.ctn-gives--pasture {
+  --ctn-gives: var(--ctn-pasture-ink);
+}
+.ctn-gives--fields {
+  --ctn-gives: var(--ctn-fields-ink);
+}
+.ctn-gives--hills {
+  --ctn-gives: var(--ctn-hills-ink);
+}
+.ctn-gives--mountains {
+  --ctn-gives: var(--ctn-mountains-ink);
+}
+.ctn-gives--gold {
+  --ctn-gives: var(--ctn-seam);
 }
 
 .ctn-motif {

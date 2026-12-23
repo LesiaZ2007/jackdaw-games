@@ -14,7 +14,7 @@
 .ctn-tv__board {
   min-height: 0;
   display: grid;
-  background: var(--ctn-sea);
+  background: var(--ctn-sea) var(--ctn-rhumbs) center / cover;
   border: 3px solid var(--ink);
   outline: 1.5px solid var(--ctn-stock);
   outline-offset: -10px;
@@ -264,7 +264,7 @@
   aspect-ratio: 1;
   max-height: calc(70 * var(--vh, 1vh));
   display: grid;
-  background: var(--ctn-sea);
+  background: var(--ctn-sea) var(--ctn-rhumbs) center / cover;
   border: 2px solid var(--ink);
 }
 .ctn-scores {
@@ -318,4 +318,27 @@
 }
 .ctn-reveal--tv .ctn-scores__total {
   font-size: 40px;
+}
+
+/* The scores on a phone: every column in view, the points above all. */
+@media (max-width: 480px) {
+  .ctn-reveal:not(.ctn-reveal--tv) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ctn-reveal:not(.ctn-reveal--tv) .ctn-scores {
+    width: 100%;
+    table-layout: auto;
+  }
+  .ctn-reveal:not(.ctn-reveal--tv) .ctn-scores :is(th, td) {
+    padding-inline: 2px;
+  }
+  .ctn-reveal:not(.ctn-reveal--tv) .ctn-scores th {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .ctn-reveal:not(.ctn-reveal--tv) .ctn-scores__who {
+    flex-wrap: wrap;
+    gap: 2px 5px;
+    overflow-wrap: anywhere;
+  }
 }

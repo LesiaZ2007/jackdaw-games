@@ -6,13 +6,15 @@ import type { Buildings, Roads } from '../build';
 import type { Knight, Track } from '../ck';
 import { layout } from '../geometry';
 import { YIELD, type Board, type Terrain } from '../types';
+import { tileArt } from './chart';
 import { CITY, SETTLEMENT, resourceArt } from './glyphs';
 import { seatColour } from './palette';
 import './catan.css';
 import './expansions.css';
 
 /**
- * The island, printed: tiles in their terrain inks with an engraved motif, shallows and an inked
+ * The island as an old hand-colored sea chart: tiles in their land's color with a painting from a
+ * 1519 atlas over it and the resource they give, shallows and an inked
  * seam around the coast, wooden piers to each harbor, cream number discs (red 6 and 8) with the
  * odds as dots, the robber, then everyone's roads, settlements and cities in their seat colors.
  * When a move is being chosen only the legal spots are drawn, and a tap snaps to the nearest one.
@@ -84,6 +86,10 @@ const TERRAIN_NAME: Record<Terrain, string> = {
   sea: 'Sea',
   gold: 'Gold field',
 };
+
+/** The number sits a little low on its tile, leaving room above for what the tile gives. */
+const DISC_Y = 0.11;
+const BADGE_Y = -0.53;
 
 /** How close (in CSS px) a tap must land to an offered spot to pick it. */
 const SNAP_PX = 28;
@@ -337,12 +343,22 @@ export function CatanBoard({
             </g>
           </pattern>
         ))}
-        <pattern id={`${uid}-sea`} patternUnits="userSpaceOnUse" width=".5" height=".28">
-          <path d="M0 .14q.125-.09.25 0t.25 0" className="ctn-wave" />
-        </pattern>
+        {TERRAINS.map((t) => {
+          const art = tileArt(t);
+          return art ? (
+            <pattern
+              key={`a${t}`}
+              id={`${uid}-art-${t}`}
+              width="1"
+              height="1"
+              patternContentUnits="objectBoundingBox"
+            >
+              <image href={art} width="1" height="1" preserveAspectRatio="xMidYMid slice" />
+            </pattern>
+          ) : null;
+        })}
       </defs>
       <rect x={vb[0]} y={vb[1]} width={vb[2]} height={vb[3]} className="ctn-sea" />
-      <rect x={vb[0]} y={vb[1]} width={vb[2]} height={vb[3]} fill={`url(#${uid}-sea)`} />
       {L.tiles.map((_, i) =>
         land(i) ? <polygon key={`sh${i}`} points={poly(i, 1.28)} className="ctn-shallow" /> : null,
       )}
@@ -408,7 +424,15 @@ export function CatanBoard({
         land(i) ? (
           <g key={`t${i}`}>
             <polygon points={poly(i, 0.965)} className={`ctn-tile ctn-fill--${t.terrain}`} />
-            <polygon points={poly(i, 0.965)} fill={`url(#${uid}-${t.terrain})`} />
+            {tileArt(t.terrain) ? (
+              <polygon
+                points={poly(i, 0.965)}
+                fill={`url(#${uid}-art-${t.terrain})`}
+                className={`ctn-paint ctn-paint--${t.terrain}`}
+              />
+            ) : (
+              <polygon points={poly(i, 0.965)} fill={`url(#${uid}-${t.terrain})`} />
+            )}
             <title>{tileName(i)}</title>
           </g>
         ) : null,
@@ -417,9 +441,32 @@ export function CatanBoard({
         <polygon key={`p${roll!.seq}-${i}`} points={poly(i, 0.86)} className="ctn-paying" />
       ))}
 
+      {/* What each tile gives: the same drawing as on the cards, above its number. */}
+      {board.tiles.map((t, i) => {
+        const res = YIELD[t.terrain];
+        if (!land(i) || (!res && t.terrain !== 'gold')) return null;
+        const { x } = L.tiles[i]!;
+        const y = L.tiles[i]!.y + BADGE_Y;
+        return (
+          <g key={`y${i}`} className={`ctn-gives ctn-gives--${t.terrain}`}>
+            <circle cx={x} cy={y} r=".235" className="ctn-gives__disc" />
+            {res ? (
+              <g transform={`translate(${x - 0.165} ${y - 0.165}) scale(${0.33 / 24})`}>
+                {resourceArt(res)}
+              </g>
+            ) : (
+              <text x={x} y={y + 0.11} className="ctn-gives__any">
+                ?
+              </text>
+            )}
+          </g>
+        );
+      })}
+
       {board.tiles.map((t, i) => {
         if (!t.number) return null;
-        const { x, y } = L.tiles[i]!;
+        const { x } = L.tiles[i]!;
+        const y = L.tiles[i]!.y + DISC_Y;
         const red = t.number === 6 || t.number === 8;
         const n = pips(t.number);
         return (
@@ -445,7 +492,7 @@ export function CatanBoard({
 
       {robber >= 0 && (
         <g
-          transform={`translate(${L.tiles[robber]!.x + (board.tiles[robber]!.number ? 0.38 : 0)} ${L.tiles[robber]!.y - 0.02})`}
+          transform={`translate(${L.tiles[robber]!.x + (board.tiles[robber]!.number ? 0.38 : 0)} ${L.tiles[robber]!.y + (board.tiles[robber]!.number ? DISC_Y : 0) - 0.02})`}
           className="ctn-robber"
         >
           <ellipse cx="0" cy=".3" rx=".2" ry=".06" className="ctn-shadow" />

@@ -1,13 +1,13 @@
-/* Catan's seats: the island faint on a chart, each player a ship moored round it with their
-   crest on a sail in the color they'll build in; empty moorings wait for the rest. */
+/* Catan's seats: the island on a sea chart, each player a painted ship moored round it with their
+   crest on the sail, flying the color they'll build in; empty moorings wait for the rest. */
 
 .ctn-muster {
   display: grid;
   gap: var(--space-2);
   padding: var(--space-3);
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  outline: 1px solid var(--ink);
+  background: var(--ctn-sea) var(--ctn-rhumbs) center / cover;
+  border: 2px solid var(--ctn-frame);
+  outline: 1px solid var(--ctn-frame);
   outline-offset: -7px;
 }
 .ctn-muster__title {
@@ -36,18 +36,25 @@
 }
 .ctn-chart {
   position: absolute;
-  inset: 16% 22% 10%;
-  width: 56%;
-  height: 74%;
+  inset: 17% 0 auto;
+  width: 40%;
+  height: 66%;
+  margin: 0 auto;
 }
 .ctn-chart__sea {
-  fill: color-mix(in srgb, var(--azure) 14%, var(--paper));
+  fill: var(--ctn-shallow);
 }
 .ctn-chart__tile {
-  opacity: 0.3;
-  stroke: var(--ink);
-  stroke-opacity: 0.35;
-  stroke-width: 0.03;
+  stroke: var(--ctn-seam);
+  stroke-width: 0.05;
+}
+.ctn-compass {
+  position: absolute;
+  left: 50%;
+  bottom: -1%;
+  width: 15%;
+  translate: -50% 0;
+  filter: var(--ctn-paint);
 }
 
 .ctn-ships {
@@ -61,48 +68,54 @@
   position: absolute;
   left: var(--x);
   top: var(--y);
-  width: clamp(76px, 22cqi, 140px);
+  width: clamp(76px, 28cqi, 150px);
   display: grid;
   justify-items: center;
   transform: translate(-50%, -50%);
 }
-.ctn-ship__hull {
+.ctn-ships .ctn-ship__hull {
   width: 100%;
-  height: auto;
-  overflow: visible;
+  aspect-ratio: 1;
+  object-fit: contain;
+  object-position: 50% 100%;
+  filter: var(--ctn-paint);
+  user-select: none;
+  -webkit-user-drag: none;
 }
-.ctn-ship__mast {
-  stroke: var(--ink);
-  stroke-width: 4;
-}
-.ctn-ship__pennant {
-  fill: var(--gules);
-}
-.ctn-ship__sail {
-  fill: var(--ctn-own);
-  stroke: var(--ink);
-  stroke-width: 3.5;
-  stroke-linejoin: round;
-}
-.ctn-ship__body {
-  fill: var(--ctn-wood);
-  stroke: var(--ink);
-  stroke-width: 3.5;
-  stroke-linejoin: round;
-}
-.ctn-ship__plank {
-  stroke: var(--ink);
-  stroke-opacity: 0.45;
-  stroke-width: 2;
+.ctn-ship__hull.is-turned {
+  transform: scaleX(-1);
 }
 .ctn-ship__tok {
   position: absolute;
-  top: 18%;
+  top: 26%;
   display: grid;
 }
+/* The seat's color, flown from a pole behind the crest. */
+.ctn-ship__flag {
+  position: absolute;
+  left: 58%;
+  bottom: 84%;
+  width: 62%;
+  overflow: visible;
+}
+.ctn-ship__pole {
+  fill: none;
+  stroke: var(--ctn-seam);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.ctn-ship__pennant {
+  fill: var(--ctn-own);
+  stroke: var(--ctn-seam);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
 .ctn-ship__name {
+  position: relative;
   max-width: 100%;
-  margin-top: 2px;
+  margin-top: -4px;
+  padding: 0 5px;
+  background: var(--ctn-sea);
   font: 800 clamp(13px, 3.4cqi, 18px) / 1.1 var(--font-plaque);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -127,7 +140,7 @@
 .ctn-ship__mooring {
   width: 28%;
   aspect-ratio: 1;
-  border: 2px dashed var(--rule);
+  border: 2px dashed var(--ctn-frame);
   border-radius: 50%;
 }
 .ctn-ship--open .ctn-ship__name {
@@ -188,7 +201,7 @@
 .ctn-addseat .jd-addseat__ring {
   width: 48%;
   min-width: 36px;
-  background: color-mix(in srgb, var(--azure) 14%, var(--paper));
+  background: var(--ctn-sea);
 }
 .ctn-addseat:focus-visible {
   outline: 3px solid var(--or);
@@ -205,13 +218,19 @@
   align-items: center;
   padding: 48px 72px;
   color: var(--ink);
-  background: color-mix(in srgb, var(--azure) 8%, var(--paper));
+  background: color-mix(in srgb, var(--ctn-sea) 45%, var(--paper));
 }
 .ctn-tvmuster__sea {
   min-height: 0;
   height: 100%;
+  box-sizing: border-box;
+  padding: 34px;
   display: grid;
   align-items: center;
+  background: var(--ctn-sea) var(--ctn-rhumbs) center / cover;
+  border: 3px solid var(--ctn-frame);
+  outline: 3px solid var(--ctn-sand);
+  outline-offset: -18px;
 }
 .ctn-harbourmap--tv {
   max-height: none;
@@ -219,16 +238,16 @@
   aspect-ratio: auto;
 }
 .ctn-harbourmap--tv .ctn-ship {
-  width: 220px;
+  width: 290px;
 }
 .ctn-harbourmap--tv .ctn-ship--open {
   width: 150px;
 }
+.ctn-harbourmap--tv .ctn-ship__tok {
+  top: 34%;
+}
 .ctn-harbourmap--tv .ctn-ship__name {
   font-size: 34px;
-}
-.ctn-harbourmap--tv .ctn-chart__tile {
-  opacity: 0.42;
 }
 .ctn-tvmuster__side {
   display: grid;

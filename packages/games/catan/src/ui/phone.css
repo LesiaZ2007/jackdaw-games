@@ -14,7 +14,7 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  background: var(--ctn-sea);
+  background: var(--ctn-sea) var(--ctn-rhumbs) center / cover;
   border: 2px solid var(--ink);
   outline: 1px solid var(--ctn-stock);
   outline-offset: -6px;
@@ -338,9 +338,9 @@
 /* None of a kind: its place on the tray, the card only printed faintly into the wood. */
 .ctn-rcard--slot {
   background: transparent;
-  border: 1px solid color-mix(in srgb, var(--ctn-sand) 30%, var(--ctn-walnut));
+  border: 1px solid color-mix(in srgb, var(--ctn-stock) 30%, var(--ctn-walnut));
   box-shadow: none;
-  color: color-mix(in srgb, var(--ctn-sand) 40%, var(--ctn-walnut));
+  color: color-mix(in srgb, var(--ctn-stock) 40%, var(--ctn-walnut));
 }
 .ctn-rcard--slot .ctn-rcard__art {
   background: var(--ctn-walnut-2);
@@ -483,9 +483,9 @@
   place-items: center;
   grid-template-rows: 1fr;
   background: none;
-  border: 1px solid color-mix(in srgb, var(--ctn-sand) 30%, var(--ctn-walnut));
+  border: 1px solid color-mix(in srgb, var(--ctn-stock) 30%, var(--ctn-walnut));
   box-shadow: none;
-  color: color-mix(in srgb, var(--ctn-sand) 55%, var(--ctn-walnut));
+  color: color-mix(in srgb, var(--ctn-stock) 55%, var(--ctn-walnut));
   font: 600 13px/1.1 var(--font-body);
   text-align: center;
   animation: none;
@@ -519,7 +519,7 @@
   position: absolute;
   inset: 0;
   border-radius: 3px;
-  border: 1px solid var(--ctn-sand);
+  border: 1px solid color-mix(in srgb, var(--ctn-stock) 55%, var(--ctn-walnut));
   background: var(--dk);
 }
 .ctn-deck__card {
@@ -1382,5 +1382,59 @@
     min-width: 26px;
     height: 26px;
     font-size: 16px;
+  }
+}
+
+/* Rivals on a phone: the name has the whole line beside the crest, and the points sit under it
+   beside the card counts, so a long name is never covered. */
+@container game (max-width: 560px) {
+  .ctn--phone .ctn-opp {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 6px;
+    row-gap: 0;
+    padding: 3px 5px 4px;
+  }
+  .ctn--phone .ctn-opp__tok {
+    grid-row: 1 / 3;
+  }
+  .ctn--phone .ctn-opp__body {
+    display: contents;
+  }
+  .ctn--phone .ctn-opp__name {
+    font-size: 15px;
+  }
+  .ctn--phone .ctn-opp__meta {
+    grid-column: 2;
+    grid-row: 2;
+    gap: 5px;
+    padding-right: 26px;
+    overflow: hidden;
+  }
+  .ctn--phone .ctn-opp .ctn-opp__pts {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    min-width: 23px;
+    height: 23px;
+    border-width: 1.5px;
+    font-size: 14px;
+  }
+}
+
+/* Five rivals on a narrow phone: two short rows, names before crests, so the island keeps its room. */
+@container game (max-width: 350px) {
+  .ctn--phone .ctn-rail[data-count='5'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ctn--phone .ctn-rail[data-count='5'] .ctn-opp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ctn--phone .ctn-rail[data-count='5'] .ctn-opp__tok {
+    display: none;
+  }
+  .ctn--phone .ctn-rail[data-count='5'] .ctn-opp > * > :is(.ctn-opp__name, .ctn-opp__meta),
+  .ctn--phone .ctn-rail[data-count='5'] .ctn-opp .ctn-opp__pts {
+    grid-column: 1;
   }
 }

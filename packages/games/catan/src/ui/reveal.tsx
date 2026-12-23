@@ -110,7 +110,7 @@ export const Reveal: NonNullable<GameUi['Reveal']> = ({ result, players }) => {
           metros={r.metros}
           merchant={r.merchant ?? null}
           label="The island at the end"
-          pad={0.9}
+          pad={1}
         />
       </div>
     </div>
@@ -136,7 +136,7 @@ export const TvReveal: NonNullable<GameUi['TvReveal']> = ({ result, players }) =
           metros={r.metros}
           merchant={r.merchant ?? null}
           label="The island at the end"
-          pad={0.8}
+          pad={1}
         />
       </div>
       <Scores r={r} players={players} />

@@ -25,12 +25,12 @@ export const unoUi: GameUi = {
       'UNO is a trademark of Mattel. Played here by its published rules, with Jackdaw’s own cards.',
     pictures: [
       {
-        src: '/games/uno/game-phone.png',
-        alt: 'UNO on a phone: the table from your seat with the draw pile and the discard pile ringed in the color in play, a Skip stamp across it, and your hand along the bottom.',
+        src: '/games/uno/phone.webp',
+        alt: 'UNO on a phone: the table from your seat with the draw pile and the discard pile ringed in the color in play, and your hand along the bottom.',
       },
       {
-        src: '/games/uno/tv.png',
-        alt: 'UNO on a TV: the table printed in the color in play, the piles large in the middle, every player’s hand fanned face down around it with the count on a chit, and the play by play.',
+        src: '/games/uno/desktop.webp',
+        alt: 'UNO on a laptop: the table printed in the color in play, the piles in the middle, every player’s card count around it, and your hand below.',
         desktop: true,
       },
     ],

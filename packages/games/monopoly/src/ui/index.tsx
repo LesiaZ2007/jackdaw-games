@@ -26,12 +26,12 @@ export const monopolyUi: GameUi = {
       'Monopoly is a trademark of Hasbro. Played here by the classic rules on the classic board.',
     pictures: [
       {
-        src: '/games/monopoly/game-phone.png',
+        src: '/games/monopoly/phone.webp',
         alt: 'Monopoly on a phone: the printed board with its color bands and tokens, everyone’s cash and bank notes below, and the Roll the dice plaque.',
       },
       {
-        src: '/games/monopoly/tv.png',
-        alt: 'Monopoly on a TV: the whole board with every street named and each player’s cash beside it.',
+        src: '/games/monopoly/desktop.webp',
+        alt: 'Monopoly on a laptop: the whole board with every street named, and each player’s cash, your deeds and your bank notes beside it.',
         desktop: true,
       },
     ],

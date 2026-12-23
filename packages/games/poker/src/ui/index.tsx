@@ -24,11 +24,11 @@ export const pokerUi: GameUi = {
     credit: 'Texas Hold’em is a traditional card game. Cards and table drawn for Jackdaw.',
     pictures: [
       {
-        src: '/games/poker/game-phone.png',
+        src: '/games/poker/phone.webp',
         alt: 'Poker on a phone: the table from your seat, the pot in the middle, your two cards and the betting buttons.',
       },
       {
-        src: '/games/poker/desktop.png',
+        src: '/games/poker/desktop.webp',
         alt: 'Poker on a laptop: the whole table with every seat, the cards in the middle and the pot.',
         desktop: true,
       },

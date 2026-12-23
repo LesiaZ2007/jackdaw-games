@@ -31,11 +31,11 @@ export const riskUi: GameUi = {
     credit: 'Based on Risk by Albert Lamorisse, with our own maps and pieces.',
     pictures: [
       {
-        src: '/games/risk/game-phone.png',
+        src: '/games/risk/phone.webp',
         alt: 'Risk on a phone: the map zoomed in on a few territories with their armies, and whose turn it is.',
       },
       {
-        src: '/games/risk/desktop.png',
+        src: '/games/risk/desktop.webp',
         alt: 'Risk on a laptop: the whole map with every army, and whose turn it is beside it.',
         desktop: true,
       },

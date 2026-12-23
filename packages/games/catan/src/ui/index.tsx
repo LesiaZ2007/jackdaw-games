@@ -32,11 +32,11 @@ export const catanUi: GameUi = {
       'Based on CATAN by Klaus Teuber. CATAN is a trademark of CATAN GmbH; this is a fan version for friends, with our own art.',
     pictures: [
       {
-        src: '/games/catan/game-phone.png',
+        src: '/games/catan/phone.webp',
         alt: 'Catan on a phone: the island, everyone’s cards and points along the top, and your tray of resource cards below.',
       },
       {
-        src: '/games/catan/desktop.png',
+        src: '/games/catan/desktop.webp',
         alt: 'Catan on a laptop: the island large, with whose turn it is, everyone’s cards and your tray beside it.',
         desktop: true,
       },

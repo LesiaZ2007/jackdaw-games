@@ -22,7 +22,13 @@ export const optionsSchema = z
   .strict();
 export type SnakesOptions = z.infer<typeof optionsSchema>;
 
-export const actionSchema = z.object({ type: z.literal('roll') }).strict();
+export const actionSchema = z
+  .object({
+    type: z.literal('roll'),
+    /** The rolls so far as this player saw them, so a double tap never spends a six's extra roll. */
+    seq: z.number().int().nonnegative().optional(),
+  })
+  .strict();
 export type SnakesAction = z.infer<typeof actionSchema>;
 
 export interface SnakesMove {
@@ -272,6 +278,8 @@ export const snakes: GameModule<
     if (action.type !== 'roll') throw new GameError('INVALID_ACTION', 'Roll the die on your turn.');
     if (s.winners.length > 0) throw new GameError('GAME_OVER', 'The game is already over.');
     if (s.players[s.turn] !== playerId) throw new GameError('NOT_YOUR_TURN', 'Wait for your turn.');
+    if (action.seq !== undefined && action.seq !== s.seq)
+      throw new GameError('STALE', 'That roll already happened.');
 
     const die = rng.int(6) + 1;
     const from = s.positions[playerId] ?? 0;

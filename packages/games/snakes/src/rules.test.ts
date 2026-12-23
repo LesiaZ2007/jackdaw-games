@@ -106,4 +106,17 @@ describe('snakes rules', () => {
       expect(() => snakes.applyAction(s, 'p1', { type: 'roll' }, rng, 999999)).toThrow();
     }
   });
+
+  it('a double tap never spends the extra roll of a six', () => {
+    let s = snakes.setup({
+      playerIds: ['a', 'b'],
+      options: { ...snakes.defaultOptions(2), sixAgain: true },
+      rng: createRng(1),
+      now: 0,
+    });
+    const six = { int: () => 5 } as unknown as ReturnType<typeof createRng>;
+    s = snakes.applyAction(s, 'a', { type: 'roll', seq: 0 }, six, 1);
+    expect(snakes.getTableView(s).turn).toBe('a');
+    expect(() => snakes.applyAction(s, 'a', { type: 'roll', seq: 0 }, six, 2)).toThrow('already');
+  });
 });

@@ -127,6 +127,8 @@ export function StarBoard({
     let nearest = -1;
     let bestDist = 1.25;
     for (const h of HOLES) {
+      // Only holes that would do something, so a near miss never lands on a dead one.
+      if (board[h.index] !== mySeat && !reachable.has(h.index)) continue;
       const d = Math.hypot(h.x - local.x, h.y - local.y);
       if (d < bestDist) {
         bestDist = d;

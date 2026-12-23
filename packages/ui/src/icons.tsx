@@ -606,6 +606,15 @@ export const GLYPHS: Record<string, ReactNode> = {
       <path d="M15 11v32M23 16v32M32 11v32M40 16v32M49 11v32" strokeWidth="1.8" />
     </g>
   ),
+  /** Fortune's wheel, a crown at the top (Roulette). */
+  fortune: (
+    <g {...stroke(2.8)}>
+      <circle cx="32" cy="38" r="19" />
+      <circle cx="32" cy="38" r="5" />
+      <path d="M32 33V19M32 43v14M27.700 35.500L15.500 28.500M36.300 40.500l12.200 7M36.300 35.500l12.200-7M27.700 40.500l-12.200 7" />
+      <path d="M25 14l-2-9 5 4 4-6 4 6 5-4-2 9z" fill="currentColor" strokeWidth="1.500" />
+    </g>
+  ),
 };
 
 export function Glyph({ id, size }: { id: string; size?: number | string }) {

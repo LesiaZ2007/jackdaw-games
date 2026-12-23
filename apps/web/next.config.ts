@@ -102,6 +102,7 @@ const config: NextConfig = {
     '@jackdaw/game-balance',
     '@jackdaw/game-spoons',
     '@jackdaw/game-war',
+    '@jackdaw/game-roulette',
   ],
   // Put metadata in <head> for every client so link previews work.
   htmlLimitedBots: /.*/,

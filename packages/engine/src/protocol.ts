@@ -109,6 +109,8 @@ export const ClientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('setBotLevel'), level: BotLevel }),
   // Added 2026-11 (security review): the host closes the lobby to new players, or reopens it.
   z.object({ type: z.literal('setLocked'), locked: z.boolean() }),
+  // Added 2026-12: play a move for someone whose phone has been away on their turn, or wait.
+  z.object({ type: z.literal('setPlayForAway'), on: z.boolean() }),
   // The host answers a removed player who is asking to come back (see `LobbySnapshot.knocks`).
   z.object({
     type: z.literal('answerKnock'),
@@ -237,6 +239,8 @@ export interface LobbySnapshot {
   results?: GameResult & { gameId: string };
   /** Present (true) when the host has locked the lobby to new players. */
   locked?: true;
+  /** Present (true) when the table plays for people who are away on their turn. */
+  playForAway?: true;
   /** Host only: removed players asking to come back; answer with `answerKnock`. */
   knocks?: { id: string; name: string; avatar: Avatar }[];
   /** The caller's own active rejoin code, if they made one. */

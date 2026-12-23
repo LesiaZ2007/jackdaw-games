@@ -56,6 +56,8 @@ export interface Session {
   movedAt?: number;
   /** Real-time games (GameModule.realTime): when each bot last moved, by id. */
   botAt?: Record<string, number>;
+  /** When the table last played for someone who's away, by id (see Lobby.playForAway). */
+  awayAt?: Record<string, number>;
   /** Bots whose move the game refused at this seq: they sit it out until the game moves on. */
   botFailed?: { seq: number; ids: string[] };
   /** The game's timer threw at this seq: it isn't tried again until the game moves on. */
@@ -100,6 +102,8 @@ export interface Lobby {
   gameOptions: Record<string, unknown>;
   /** How well every bot at the table plays; absent means Normal (lobbies saved before levels). */
   botLevel?: BotLevel;
+  /** The host's setting: play a move for someone whose phone has been away on their turn. */
+  playForAway?: boolean;
   session: Session | null;
   results: (GameResult & { gameId: string }) | null;
   history: HistoryEntry[];
@@ -132,6 +136,9 @@ export const ALLOWED_LIMIT = 5;
 /** A repeated knock only rewrites the lobby when its time is this old (clients retry often). */
 const KNOCK_REFRESH_MS = 60_000;
 export const ONLINE_WINDOW_MS = 45_000;
+/** With `playForAway`: how long a turn waits for someone who's away, and each one after that. */
+export const AWAY_TURN_MS = 3 * 60_000;
+export const AWAY_NEXT_MS = 8_000;
 export const REJOIN_CODE_TTL_MS = 10 * 60_000;
 export const HISTORY_LIMIT = 200;
 /** How many recent games each poll carries. */
@@ -143,7 +150,12 @@ export type Presence = Record<string, number>;
 export interface Ctx {
   now: number;
   games: GameRegistry;
+  /** Who was last seen when, for `playForAway`. Without it nobody counts as away. */
+  presence?: Presence;
 }
+
+/** What asking for the next deadline needs. */
+type TimerCtx = Pick<Ctx, 'games' | 'presence'> & { now?: number };
 
 const fail = (code: string, message: string): never => {
   throw new GameError(code, message);
@@ -530,6 +542,16 @@ export function setBotLevel(lobby: Lobby, hostId: string, level: BotLevel, ctx: 
   requireHost(lobby, hostId);
   if ((lobby.botLevel ?? DEFAULT_BOT_LEVEL) === level) return lobby;
   return touch({ ...lobby, botLevel: level }, ctx.now);
+}
+
+/**
+ * The host decides what happens on the turn of someone whose phone has gone dark: wait for them
+ * (the default), or have the table play for them (see `nextAway`). Any time, mid-game too.
+ */
+export function setPlayForAway(lobby: Lobby, hostId: string, on: boolean, ctx: Ctx): Lobby {
+  requireHost(lobby, hostId);
+  if (Boolean(lobby.playForAway) === on) return lobby;
+  return touch({ ...lobby, playForAway: on }, ctx.now);
 }
 
 /** Remove a player outright (leave or kick). Only outside games, so no game loses a seat. */
@@ -941,13 +963,16 @@ function botMove(
   ctx: Ctx,
   /** Only ask this bot (a real-time game's bot whose moment has come). */
   only?: string,
+  /** Decide for these people instead of the bots (they're away; see `nextAway`). */
+  away?: string[],
 ): { id: string; action: unknown; rng: Rng } | null {
   const session = lobby.session;
   if (lobby.status !== 'in_game' || !session) return null;
   const game = ctx.games[session.gameId];
   if (!game?.bot) return null;
-  const bots = new Set(lobby.players.filter((p) => p.bot).map((p) => p.id));
-  const level = lobby.botLevel ?? DEFAULT_BOT_LEVEL;
+  const bots = new Set(away ?? lobby.players.filter((p) => p.bot).map((p) => p.id));
+  // Nobody wants to come back to a careless move, so it plays its best for a person.
+  const level = away ? 'hard' : (lobby.botLevel ?? DEFAULT_BOT_LEVEL);
   const failed = session.botFailed?.seq === session.seq ? session.botFailed.ids : [];
   const tableView = game.getTableView(session.state);
   for (const id of only !== undefined ? [only] : session.playerIds) {
@@ -1004,8 +1029,12 @@ function botHasMoveAt(lobby: Lobby, ctx: Pick<Ctx, 'games'>, time: number): bool
   return has;
 }
 
-/** When a bot will next move (server time), or null if none has anything to do. */
-function nextBotAt(lobby: Lobby, ctx: Pick<Ctx, 'games'> & { now?: number }): number | null {
+/**
+ * When a bot will next move (server time), or null if none has anything to do. Before that moment
+ * (in a game that isn't real-time) it's given whether or not some bot has a move: this time is
+ * sent to every screen, and "a bot is about to claim that tile" would give away its hand.
+ */
+function nextBotAt(lobby: Lobby, ctx: TimerCtx): number | null {
   const session = lobby.session;
   if (lobby.status !== 'in_game' || !session) return null;
   const game = ctx.games[session.gameId];
@@ -1026,26 +1055,112 @@ function nextBotAt(lobby: Lobby, ctx: Pick<Ctx, 'games'> & { now?: number }): nu
     return botHasMoveAt(lobby, ctx, Math.max(at, ctx.now ?? 0)) ? at : null;
   }
   const at = (session.movedAt ?? session.startedAt) + botDelay(game, session);
+  if (ctx.now !== undefined && at > ctx.now) return at;
   return botHasMoveAt(lobby, ctx, Math.max(at, ctx.now ?? 0)) ? at : null;
 }
 
 /**
- * When the running game next needs a nudge (server time): its next timer, or a bot's move,
- * whichever comes first. Null if it has neither.
+ * Whose turn the table will play for them, and when (see Lobby.playForAway): people the game is
+ * waiting on whose phones have been gone for `AWAY_TURN_MS`, on a turn that has waited as long.
+ * Once it has played for someone, their next turns wait only `AWAY_NEXT_MS` until they're back.
+ * Only while someone else is here, so a table everyone left is still there when they return, and
+ * never in a race, where it would solve their puzzle for them.
  */
-export function nextTimerAt(
-  lobby: Lobby,
-  ctx: Pick<Ctx, 'games'> & { now?: number },
-): number | null {
+function nextAway(lobby: Lobby, ctx: TimerCtx): { at: number; ids: string[] } | null {
+  const session = lobby.session;
+  const seen = ctx.presence;
+  if (!lobby.playForAway || lobby.status !== 'in_game' || !session || !seen) return null;
+  const game = ctx.games[session.gameId];
+  if (!game?.bot || !game.waitingOn || game.realTime || game.playForAway === false) return null;
+  const now = ctx.now ?? 0;
+  const people = lobby.players.filter((p) => !p.bot && session.playerIds.includes(p.id));
+  if (!people.some((p) => now - (seen[p.id] ?? 0) <= ONLINE_WINDOW_MS)) return null;
+  const failed = session.botFailed?.seq === session.seq ? session.botFailed.ids : [];
+  // A game that won't say whom it waits on (who could claim a tile is a secret) may wait on anyone.
+  const named = game.waitingOn(session.state);
+  const moved = session.movedAt ?? session.startedAt;
+  const due = people
+    .filter((p) => !failed.includes(p.id) && (!named.length || named.includes(p.id)))
+    .map((p) => {
+      const last = seen[p.id] ?? 0;
+      const again = (session.awayAt?.[p.id] ?? -1) > last;
+      return {
+        id: p.id,
+        at: again ? moved + AWAY_NEXT_MS : Math.max(last, moved) + AWAY_TURN_MS,
+      };
+    });
+  if (!due.length) return null;
+  const at = Math.min(...due.map((d) => d.at));
+  if (at > now) return { at, ids: [] };
+  const ids = due.filter((d) => d.at <= now).map((d) => d.id);
+  if (botMove(lobby, { games: ctx.games, now }, undefined, ids)) return { at, ids };
+  // They have nothing to do; someone else's time may still be coming.
+  const later = due.filter((d) => d.at > now).map((d) => d.at);
+  return later.length ? { at: Math.min(...later), ids: [] } : null;
+}
+
+/** Plays one move for someone who's away, if it's time to, and says so the first time. */
+function runAway(lobby: Lobby, ctx: Ctx): Lobby {
+  const away = nextAway(lobby, ctx);
+  const move = away?.ids.length ? botMove(lobby, ctx, undefined, away.ids) : null;
+  if (!move) return lobby;
+  const session = lobby.session!;
+  const named = waitingFor(lobby, ctx).includes(move.id);
+  const first = (session.awayAt?.[move.id] ?? -1) <= (ctx.presence?.[move.id] ?? 0);
+  const noted = {
+    ...lobby,
+    session: { ...session, awayAt: { ...session.awayAt, [move.id]: ctx.now } },
+  };
+  return playBot(
+    named && first
+      ? say(noted, [`{${move.id}} is away, so the table is playing for them.`], ctx.now)
+      : noted,
+    move,
+    ctx,
+  );
+}
+
+/**
+ * When the running game next needs a nudge (server time): its next timer, a bot's move, or a move
+ * for someone who's away, whichever comes first. Null if it has none.
+ */
+export function nextTimerAt(lobby: Lobby, ctx: TimerCtx): number | null {
   const session = lobby.session;
   if (lobby.status !== 'in_game' || !session) return null;
   const timer =
     session.timerFailed?.seq === session.seq
       ? null
       : (ctx.games[session.gameId]?.nextTimer?.(session.state)?.at ?? null);
-  const bot = nextBotAt(lobby, ctx);
-  if (timer === null) return bot;
-  return bot === null ? timer : Math.min(timer, bot);
+  const times = [timer, nextBotAt(lobby, ctx), nextAway(lobby, ctx)?.at ?? null];
+  const known = times.filter((t): t is number => t !== null);
+  return known.length ? Math.min(...known) : null;
+}
+
+/** How late a read may come and still let bots have moved before the timer that has passed. */
+const CATCH_UP_MS = 10_000;
+
+/**
+ * A bot whose moment came before a timer that is now due moves first, as if someone had been
+ * looking: screens poll seconds apart, and its claim shouldn't be lost to the gap. Every bot that
+ * still owes something before that same timer gets its go.
+ */
+function botsBefore(lobby: Lobby, timer: { id: string; at: number }, ctx: Ctx): Lobby {
+  const session = lobby.session!;
+  const game = gameFor(ctx, session.gameId);
+  if (game.realTime || ctx.now - timer.at > CATCH_UP_MS) return lobby;
+  const then = { ...ctx, now: Math.max(timer.at - 1, session.movedAt ?? session.startedAt) };
+  if (then.now >= timer.at) return lobby;
+  const first = nextBotAt(lobby, then);
+  if (first === null || first > then.now) return lobby;
+  let out = lobby;
+  for (let i = 0; i < TIMER_BURST; i++) {
+    const same = out.session?.id === session.id && game.nextTimer?.(out.session.state);
+    if (out.status !== 'in_game' || !same || same.id !== timer.id || same.at !== timer.at) break;
+    const move = botMove(out, then);
+    if (!move) break;
+    out = playBot(out, move, then);
+  }
+  return out;
 }
 
 /**
@@ -1064,12 +1179,18 @@ export function runTimers(lobby: Lobby, ctx: Ctx): Lobby {
     if (session.timerFailed?.seq === session.seq) break;
     const timer = game.nextTimer?.(session.state);
     if (!timer || timer.at > ctx.now || !game.onTimer) break;
+    const caughtUp = botsBefore(out, timer, ctx);
+    if (caughtUp !== out) {
+      out = caughtUp;
+      continue;
+    }
     const rng = createRng(session.rngState);
     const state = game.onTimer(session.state, timer.id, rng, ctx.now);
     if (state === session.state) break;
     out = finishIfOver(moved(out, game, state, rng.state, ctx), ctx);
   }
-  return runBot(out, ctx);
+  const played = runBot(out, ctx);
+  return played === out ? runAway(out, ctx) : played;
 }
 
 /**
@@ -1190,10 +1311,13 @@ function standingsFor(playerIds: string[], result: GameResult): Standing[] {
 }
 
 /** Move to results: record history and scores, keep the selected game and options. */
-export function endGame(lobby: Lobby, result: GameResult, ctx: Ctx): Lobby {
+export function endGame(lobby: Lobby, given: GameResult, ctx: Ctx): Lobby {
   requireStatus(lobby, 'in_game');
   const session = lobby.session!;
-  const standings = standingsFor(session.playerIds, result);
+  const standings = standingsFor(session.playerIds, given);
+  // Everyone level is a draw. Games name all of them as winners, which would read as a win.
+  const level = standings.length > 1 && standings.every((s) => s.outcome === 'draw');
+  const result = level && given.winners.length ? { ...given, winners: [] } : given;
   const scores = { ...lobby.scores };
   for (const s of standings) {
     const line = scores[s.playerId] ?? { wins: 0, losses: 0, played: 0 };
@@ -1349,11 +1473,12 @@ export function snapshotFor(
       : null,
     serverNow: ctx.now,
   };
-  const timerAt = nextTimerAt(lobby, ctx);
+  const timerAt = nextTimerAt(lobby, { ...ctx, presence });
   if (timerAt !== null) snapshot.timerAt = timerAt;
   if (lobby.status === 'in_game') snapshot.waitingOn = waitingFor(lobby, ctx);
   if (partialResultOf(lobby, ctx)) snapshot.canSave = true;
   if (lobby.locked) snapshot.locked = true;
+  if (lobby.playForAway) snapshot.playForAway = true;
   if (viewerId !== null && viewerId === lobby.hostId) {
     const knocks = (lobby.knocks ?? []).filter((k) => ctx.now - k.at < KNOCK_TTL_MS);
     if (knocks.length > 0)

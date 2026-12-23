@@ -290,6 +290,23 @@ export function MenuSheet({
         </section>
       )}
 
+      {s.hostId === s.me && s.players.filter((p) => !p.bot).length > 1 && (
+        <section className="menu__block">
+          <div className="menu__toggle">
+            <h3 className="jd-label">When someone’s away</h3>
+            <Plaque small onClick={() => void send({ type: 'setPlayForAway', on: !s.playForAway })}>
+              {s.playForAway ? 'Wait for them' : 'Play for them'}
+            </Plaque>
+          </div>
+          <p>
+            {s.playForAway
+              ? 'If someone’s phone has been away for 3 minutes on their turn, the table makes a move for them until they’re back.'
+              : 'The game waits for anyone who’s away, however long that is.'}{' '}
+            Races always wait.
+          </p>
+        </section>
+      )}
+
       {me && <AlertSettings code={code} />}
 
       <section className="menu__block">

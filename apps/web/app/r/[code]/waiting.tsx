@@ -144,6 +144,42 @@ function BotLevel({
   );
 }
 
+/** What happens on the turn of someone whose phone has been away for three minutes. */
+function AwayTurns({
+  on,
+  send,
+}: {
+  on: boolean;
+  /** Only the host's copy can change it. */
+  send?: (m: ClientMessage) => Promise<LobbySnapshot | null>;
+}) {
+  const id = useId();
+  return (
+    <div className="bot-level">
+      <span className="jd-label" id={id}>
+        If someone’s away 3 minutes
+      </span>
+      {send ? (
+        <span className="options__choices" role="radiogroup" aria-labelledby={id}>
+          {[false, true].map((v) => (
+            <button
+              key={String(v)}
+              type="button"
+              role="radio"
+              aria-checked={on === v}
+              onClick={() => void send({ type: 'setPlayForAway', on: v })}
+            >
+              {v ? 'Play for them' : 'Wait'}
+            </button>
+          ))}
+        </span>
+      ) : (
+        <b>{on ? 'The table plays for them' : 'The game waits'}</b>
+      )}
+    </div>
+  );
+}
+
 /** Mirror the server's start check, so the button explains itself before anyone taps it. */
 function blockerFor(s: LobbySnapshot): string | null {
   const lobbyish = {
@@ -187,6 +223,7 @@ export function Waiting({
   const host = s.players.find((p) => p.id === s.hostId);
   const blocker = blockerFor(s);
   const count = s.players.length;
+  const humans = s.players.filter((p) => !p.bot).length;
   const showPicker = picking || !entry;
   // A game can seat everyone its own way in Jackdaw's lobby (poker: around the card table; Risk:
   // the war council's banners), drawn once that game is chosen. Otherwise the seat track, with as
@@ -362,10 +399,13 @@ export function Waiting({
               />
             </div>
           )}
-          {(s.players.some((p) => p.bot) || (isHost && count > 1)) && (
+          {(count > 1 || s.players.some((p) => p.bot)) && (
             <div className="lob-tools">
               {s.players.some((p) => p.bot) && (
                 <BotLevel level={s.botLevel} send={isHost ? send : undefined} />
+              )}
+              {humans > 1 && (
+                <AwayTurns on={Boolean(s.playForAway)} send={isHost ? send : undefined} />
               )}
               {isHost && count > 1 && (
                 <button type="button" className="lob-tool" onClick={() => setManaging(true)}>

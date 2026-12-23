@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   BOT_DELAY_MS,
+  AWAY_NEXT_MS,
+  AWAY_TURN_MS,
   addBot,
   applyGameAction,
   backToLobby,
@@ -8,6 +10,7 @@ import {
   createLobby,
   createRejoinCode,
   endGameEarly,
+  endGame,
   join,
   kick,
   leave,
@@ -22,6 +25,7 @@ import {
   setGame,
   setBotLevel,
   setOptions,
+  setPlayForAway,
   snapshotFor,
   start,
   startBlocker,
@@ -586,8 +590,12 @@ describe('computer players', () => {
 
   it('a bot moves a moment after the last move, from its own view', () => {
     let lobby = start(seated(), 'p1', { sessionId: 's1', seed: 3 }, bctx(1_000));
-    // Jay goes first, so no bot is due yet.
-    expect(snapshotFor(lobby, 'p1', {}, bctx(1_000)).timerAt).toBeUndefined();
+    // Jay goes first. Screens still get a time to look, so having one never says a bot has a move;
+    // once it passes with nothing to do, there's none.
+    const look = snapshotFor(lobby, 'p1', {}, bctx(1_000)).timerAt!;
+    expect(look).toBeGreaterThan(1_000);
+    expect(snapshotFor(lobby, 'p1', {}, bctx(look)).timerAt).toBeUndefined();
+    expect(runTimers(lobby, bctx(look))).toBe(lobby);
     lobby = add(lobby, 2_000);
     // A person's uneven pace: 0.8 to 1.8 times the delay, the same on every read.
     const at = snapshotFor(lobby, 'p1', {}, bctx(2_000)).timerAt!;
@@ -599,6 +607,138 @@ describe('computer players', () => {
     expect((after.session!.state as S).log).toEqual(['p1', 'b1']);
     expect(after.session!.movedAt).toBe(at);
   });
+
+  it('a bot due before a timer still gets its move when nobody looked in between', () => {
+    // Everyone may answer until a deadline; the bot answers, then the timer closes the window.
+    type W = { answers: string[]; until: number | null; closed: boolean };
+    const gate = {
+      ...counterGame,
+      meta: { ...counterGame.meta, id: 'gate' },
+      validateOptions: () => null,
+      setup: ({ now }: { now: number }): W => ({ answers: [], until: now + 10_000, closed: false }),
+      getPlayerView: (s: W, id: string) => ({ asked: !s.closed && !s.answers.includes(id) }),
+      getTableView: (s: W) => ({ closed: s.closed }),
+      applyAction: (s: W, id: string, _a: unknown, _r: unknown, now: number) => {
+        if (s.until === null || now >= s.until) throw new Error('late');
+        return { ...s, answers: [...s.answers, id] };
+      },
+      nextTimer: (s: W) => (s.until === null ? null : { id: 'close', at: s.until }),
+      onTimer: (s: W) => ({ ...s, until: null, closed: true }),
+      announce: () => [],
+      getResult: () => null,
+      partialResult: undefined,
+      bot: ({ view }: { view: { asked: boolean } }) =>
+        view.asked ? { type: 'add' as const } : null,
+    };
+    const c = (now: number): Ctx => ({ now, games: { gate } as unknown as Ctx['games'] });
+    const open = () => {
+      let lobby = setGame(lobbyWith(1), 'p1', 'gate', c(0));
+      for (const id of ['b1', 'b2'])
+        lobby = addBot(lobby, 'p1', { newPlayerId: id, palette }, c(0));
+      return start(lobby, 'p1', { sessionId: 's1', seed: 3 }, c(0));
+    };
+    const late = runTimers(open(), c(12_000)).session!.state as W;
+    expect(late).toEqual({ answers: ['b1', 'b2'], until: null, closed: true });
+    // After a long gap the window has simply closed.
+    expect((runTimers(open(), c(60_000)).session!.state as W).answers).toEqual([]);
+  });
+
+  describe('playing for someone who is away', () => {
+    const wait = { ...botty, waitingOn: (s: S) => [s.players[s.turn]!] };
+    const c = (now: number, seen: Record<string, number>): Ctx => ({
+      now,
+      games: { counter: counterGame, botty: wait },
+      presence: seen,
+    });
+    const two = (on = true) => {
+      let lobby = setGame(lobbyWith(2), 'p1', 'botty', c(0, {}));
+      lobby = setOptions(lobby, 'p1', { target: 9 }, c(0, {}));
+      if (on) lobby = setPlayForAway(lobby, 'p1', true, c(0, {}));
+      return start(lobby, 'p1', { sessionId: 's1', seed: 3 }, c(0, {}));
+    };
+    const log = (l: Lobby) => (l.session!.state as S).log;
+    const [first, other] = ['p1', 'p2'];
+
+    it('is the host’s to set, off until then, and shown in the snapshot', () => {
+      const lobby = two(false);
+      expect(snapshotFor(lobby, 'p2', {}, c(0, {})).playForAway).toBeUndefined();
+      expect(() => setPlayForAway(lobby, 'p2', true, c(0, {}))).toThrow(/host/);
+      const on = setPlayForAway(lobby, 'p1', true, c(0, {}));
+      expect(snapshotFor(on, 'p2', {}, c(0, {})).playForAway).toBe(true);
+      const seen = { p1: 0, p2: 900_000 };
+      expect(runTimers(lobby, c(900_000, seen))).toBe(lobby);
+    });
+
+    it('waits three minutes from when they were last here, then plays and says so', () => {
+      const lobby = two();
+      const seen = (now: number) => ({ [first!]: 20_000, [other!]: now });
+      const due = 20_000 + AWAY_TURN_MS;
+      expect(nextTimerAt(lobby, c(due - 1, seen(due - 1)))).toBe(due);
+      expect(runTimers(lobby, c(due - 1, seen(due - 1)))).toBe(lobby);
+      const played = runTimers(lobby, c(due, seen(due)));
+      expect(log(played)).toEqual([first]);
+      expect(played.chat.some((m) => m.text.includes(`{${first}} is away`))).toBe(true);
+
+      // Their next turn is quick, and isn't announced again.
+      const back = applyGameAction(
+        played,
+        other!,
+        { sessionId: 's1', seq: played.session!.seq, action: { type: 'add' } },
+        c(due + 1_000, seen(due + 1_000)),
+      );
+      const soon = due + 1_000 + AWAY_NEXT_MS;
+      expect(runTimers(back, c(soon - 1, seen(soon - 1)))).toBe(back);
+      const again = runTimers(back, c(soon, seen(soon)));
+      expect(log(again)).toEqual([first, other, first]);
+      expect(again.chat.filter((m) => m.text.includes('is away'))).toHaveLength(1);
+      // Once they're back, it's theirs again.
+      expect(runTimers(back, c(soon, { [first!]: soon, [other!]: soon }))).toBe(back);
+    });
+
+    it('never plays for someone who is here, or when nobody is', () => {
+      const lobby = two();
+      expect(runTimers(lobby, c(900_000, { p1: 880_000, p2: 900_000 }))).toBe(lobby);
+      expect(runTimers(lobby, c(900_000, { p1: 0, p2: 0 }))).toBe(lobby);
+      expect(nextTimerAt(lobby, c(900_000, { p1: 0, p2: 0 }))).toBeNull();
+    });
+
+    it('leaves races alone', () => {
+      const lobby = two();
+      const race = { ...c(900_000, { p1: 0, p2: 900_000 }) };
+      race.games = { botty: { ...wait, realTime: true } } as unknown as Ctx['games'];
+      expect(runTimers(lobby, race)).toBe(lobby);
+    });
+  });
+
+  it('everyone finishing level is a draw with no winners', () => {
+    const level = endGame(
+      two2(),
+      {
+        winners: ['p1', 'p2'],
+        summary: 'Level',
+        reveal: null,
+        recap: [],
+        standings: ['p1', 'p2'].map((playerId) => ({ playerId, outcome: 'draw' as const })),
+      },
+      bctx(),
+    );
+    expect(level.results!.winners).toEqual([]);
+    expect(level.history[0]!.winners).toEqual([]);
+    // A game everyone won together stays won.
+    const won = endGame(
+      two2(),
+      { winners: ['p1', 'p2'], summary: 'Solved', reveal: null, recap: [] },
+      bctx(),
+    );
+    expect(won.results!.winners).toEqual(['p1', 'p2']);
+  });
+  const two2 = () =>
+    start(
+      setGame(lobbyWith(2), 'p1', 'counter', bctx()),
+      'p1',
+      { sessionId: 's1', seed: 3 },
+      bctx(),
+    );
 
   it('draws bot names at random from the free birds', () => {
     const named = (pick: number) =>
@@ -697,7 +837,9 @@ describe('computer players', () => {
       const u = createRng(mixSeed(session.rngState, session.seq + 1)).next();
       const due = session.movedAt! + Math.round(BOT_DELAY_MS * (0.8 + u));
       const human = s.players[s.turn] === 'p1';
-      expect(snapshotFor(lobby, 'p1', {}, bctx(now)).timerAt).toBe(human ? undefined : due);
+      expect(snapshotFor(lobby, 'p1', {}, bctx(now)).timerAt).toBe(
+        human && now >= due ? undefined : due,
+      );
       const next = runTimers(lobby, bctx(now));
       if (next === lobby) {
         expect(human || now < due).toBe(true);

@@ -17,7 +17,8 @@ test('Go Fish: ask a bot for a rank and fit every viewport', async ({ browser })
 
   const hand = page.getByRole('group', { name: 'Your cards' });
   await expect(hand.getByRole('button').first()).toBeVisible({ timeout: 15_000 });
-  await hand.getByRole('button').first().click();
+  // The last card is never tucked under another of its rank, whatever the deal.
+  await hand.getByRole('button').last().click();
 
   const askBtn = page.getByRole('button', { name: /^(Ask .+ for |Pick |Waiting for )/ });
   await expect(askBtn).toBeEnabled();

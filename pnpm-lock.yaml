@@ -95,6 +95,9 @@ importers:
       '@jackdaw/game-fictionary':
         specifier: workspace:*
         version: link:../../packages/games/fictionary
+      '@jackdaw/game-fish':
+        specifier: workspace:*
+        version: link:../../packages/games/fish
       '@jackdaw/game-fourrow':
         specifier: workspace:*
         version: link:../../packages/games/fourrow

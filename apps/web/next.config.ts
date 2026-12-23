@@ -94,6 +94,7 @@ const config: NextConfig = {
     '@jackdaw/game-whereabouts',
     '@jackdaw/game-keystone',
     '@jackdaw/game-peaks',
+    '@jackdaw/game-fish',
     '@jackdaw/game-gofish',
     '@jackdaw/game-pyramid',
     '@jackdaw/game-landlord',

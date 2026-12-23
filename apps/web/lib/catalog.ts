@@ -45,6 +45,7 @@ import { soundingsUi } from '@jackdaw/game-soundings/ui';
 import { whereaboutsUi } from '@jackdaw/game-whereabouts/ui';
 import { keystoneUi } from '@jackdaw/game-keystone/ui';
 import { peaksUi } from '@jackdaw/game-peaks/ui';
+import { fishUi } from '@jackdaw/game-fish/ui';
 import { gofishUi } from '@jackdaw/game-gofish/ui';
 import { pyramidUi } from '@jackdaw/game-pyramid/ui';
 import { landlordUi } from '@jackdaw/game-landlord/ui';
@@ -128,6 +129,7 @@ export const gameUis: Record<string, GameUi> = {
   whereabouts: whereaboutsUi,
   keystone: keystoneUi,
   peaks: peaksUi,
+  fish: fishUi,
   gofish: gofishUi,
   pyramid: pyramidUi,
   landlord: landlordUi,

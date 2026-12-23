@@ -360,7 +360,8 @@ export const fours: GameModule<
     const slip = { easy: 0.45, normal: 0.27, hard: 0.1 }[level];
     if (left.length > 1 && rng.next() < slip) {
       const other = left[1 + Math.floor(rng.next() * (left.length - 1))]!;
-      const out = Math.floor(rng.next() * 4);
+      // A different word left out each turn, so a slip never repeats an earlier one.
+      const out = c.turns % 4;
       drawers = [
         ...pick.drawers.filter((_, i) => i !== out),
         other.drawers[Math.floor(rng.next() * 4)]!,

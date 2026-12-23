@@ -29,6 +29,9 @@ import {
   setGame,
   setLocked,
   setPlayForAway,
+  setCasino,
+  setCasinoRefill,
+  giveChips,
   setOptions,
   settleLinked,
   markTimerFailed,
@@ -765,6 +768,12 @@ export function createRoomRuntime(opts: RuntimeOptions) {
         return setLocked(lobby, me, msg.locked, c);
       case 'setPlayForAway':
         return setPlayForAway(lobby, me, msg.on, c);
+      case 'setCasino':
+        return setCasino(lobby, me, msg.pool, c);
+      case 'setCasinoRefill':
+        return setCasinoRefill(lobby, me, msg.on, c);
+      case 'giveChips':
+        return giveChips(lobby, me, msg.amount, c);
       case 'answerKnock':
         return answerKnock(lobby, me, msg.id, msg.allow, c);
     }

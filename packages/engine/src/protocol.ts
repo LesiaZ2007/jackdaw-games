@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Casino } from './casino';
 import type { GameResult, Reaction, Standing, Highlight } from './contract';
 
 /**
@@ -111,6 +112,17 @@ export const ClientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('setLocked'), locked: z.boolean() }),
   // Added 2026-12: play a move for someone whose phone has been away on their turn, or wait.
   z.object({ type: z.literal('setPlayForAway'), on: z.boolean() }),
+  // Added 2026-12: casino mode. `pool` deals everyone that many chips afresh; null ends it.
+  z.object({
+    type: z.literal('setCasino'),
+    pool: z.union([z.literal(500), z.literal(1000), z.literal(2500), z.literal(5000)]).nullable(),
+  }),
+  z.object({ type: z.literal('setCasinoRefill'), on: z.boolean() }),
+  /** The host hands everyone more chips, in a game or between them. */
+  z.object({
+    type: z.literal('giveChips'),
+    amount: z.union([z.literal(100), z.literal(500), z.literal(1000)]),
+  }),
   // The host answers a removed player who is asking to come back (see `LobbySnapshot.knocks`).
   z.object({
     type: z.literal('answerKnock'),
@@ -241,6 +253,8 @@ export interface LobbySnapshot {
   locked?: true;
   /** Present (true) when the table plays for people who are away on their turn. */
   playForAway?: true;
+  /** Casino mode: everyone's chips between games (a running game shows its own). */
+  casino?: Casino;
   /** Host only: removed players asking to come back; answer with `answerKnock`. */
   knocks?: { id: string; name: string; avatar: Avatar }[];
   /** The caller's own active rejoin code, if they made one. */

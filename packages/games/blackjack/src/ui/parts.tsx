@@ -6,7 +6,7 @@ import type { Reaction } from '@jackdaw/engine';
 import { PlayerReaction, Token, type ScreenPlayer } from '@jackdaw/ui';
 import type { CSSProperties } from 'react';
 import { count } from '../hand';
-import { active, type BlackjackView, type Hand, type Outcome } from '../rules';
+import { active, owesBet, type BlackjackView, type Hand, type Outcome } from '../rules';
 
 export const nameOf = (players: ScreenPlayer[], id: string, me?: string): string =>
   id === me ? 'You' : (players.find((p) => p.id === id)?.name ?? 'Someone');
@@ -55,12 +55,15 @@ export function totalText(cards: readonly Code[], done = false): string {
   return soft && !done && total < 21 ? `${total - 10} or ${total}` : String(total);
 }
 
-export const COUNTERS = [
-  { worth: 5, art: 'round' },
-  { worth: 10, art: 'scallop' },
-  { worth: 25, art: 'oblong' },
-  { worth: 50, art: 'octagon' },
-] as const;
+const ARTS = ['round', 'scallop', 'oblong', 'octagon'] as const;
+/** The four counters that suit an amount: a casino purse can run to thousands. */
+export const countersFor = (amount: number) =>
+  (amount >= 4000
+    ? [25, 100, 500, 1000]
+    : amount >= 400
+      ? [10, 25, 100, 250]
+      : [5, 10, 25, 50]
+  ).map((worth, i) => ({ worth, art: ARTS[i]! }));
 export function Counter({ art, worth }: { art: string; worth?: number }) {
   return (
     <span className={`bljmq-counter is-${art}`}>
@@ -73,7 +76,7 @@ export function Counter({ art, worth }: { art: string; worth?: number }) {
 export function Stack({ amount }: { amount: number }) {
   const out: string[] = [];
   let left = amount;
-  for (const c of [...COUNTERS].reverse())
+  for (const c of countersFor(amount).reverse())
     while (left >= c.worth && out.length < 5) {
       out.push(c.art);
       left -= c.worth;
@@ -148,7 +151,7 @@ export function Table({
               seats.length === 1 ? 90 : 90 + spread / 2 - (spread * k) / (seats.length - 1);
             const rad = (turn * Math.PI) / 180;
             const hands = v.hands[id] ?? [];
-            const waiting = v.phase === 'bet' ? v.bets[id] === undefined : active(v, id) >= 0;
+            const waiting = v.phase === 'bet' ? owesBet(v, id) : active(v, id) >= 0;
             const bet = v.phase === 'bet' ? v.bets[id] : undefined;
             return (
               <li

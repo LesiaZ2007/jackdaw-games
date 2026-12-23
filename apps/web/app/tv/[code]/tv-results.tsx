@@ -1,5 +1,6 @@
 'use client';
 
+import { CasinoLedger } from '../../r/[code]/casino';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { LobbySnapshot, RecapEvent, Standing } from '@jackdaw/engine';
 import {
@@ -139,6 +140,17 @@ export function TvResults({
       id: `bars-${b.title}`,
       title: b.title,
       node: <StoryBarsView bars={b} ctx={ctx} />,
+    });
+  }
+  if (snapshot.casino) {
+    panels.push({
+      id: 'casino',
+      title: 'Chips on the night',
+      node: (
+        <div className="tv-casino">
+          <CasinoLedger snapshot={snapshot} />
+        </div>
+      ),
     });
   }
   const stats = result.stats;

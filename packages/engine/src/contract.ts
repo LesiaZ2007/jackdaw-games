@@ -33,6 +33,27 @@ export interface SetupContext<Options> {
   now: number;
   /** For a linked game: what its `GameLink.start` returned (e.g. the other app's room). */
   linked?: unknown;
+  /**
+   * Casino mode only: the play chips each player brings to this table. The game starts them with
+   * exactly these (never a starting stack of its own) and lends nothing.
+   */
+  purse?: Record<string, number>;
+}
+
+/**
+ * Casino mode: how a game plays with chips that stay with their owners from game to game. The
+ * lobby hands them over in `SetupContext.purse` and takes them back when the game ends, however
+ * it ends.
+ */
+export interface CasinoRules<State, Options> {
+  /** The fewest chips that get a player dealt in with these options. */
+  least(options: Options): number;
+  /** Everyone's chips now, with any bet still on the table counted as theirs. */
+  purse(state: State): Record<string, number>;
+  /** Options that mean nothing here, such as a starting stack; the lobby hides them. */
+  hides?: string[];
+  /** The host hands everyone this many more. A game in mid-hand may hold them for the next one. */
+  give(state: State, amount: number): State;
 }
 
 /** A timer a game wants fired: `onTimer(state, id, now)` runs once server time reaches `at`. */
@@ -283,6 +304,9 @@ export interface GameModule<State, Action, View, TableView, Options> {
    * (Lobby.playForAway) would solve the puzzle for them. Real-time games are always left alone.
    */
   playForAway?: false;
+
+  /** Optional: this game can be played in casino mode, for chips kept between games. */
+  casino?: CasinoRules<State, Options>;
 
   /** Played in another app through a `GameLink` registered with the runtime (see GameLink). */
   linked?: boolean;

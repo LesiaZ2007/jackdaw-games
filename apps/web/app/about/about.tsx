@@ -63,6 +63,10 @@ export function About() {
           ))}
         </ul>
         <p className="cat-credit">
+          Casino mode&rsquo;s king, scribe and arcade are from the Book of Dice in Alfonso X&rsquo;s
+          Book of Games (Seville, 1283; public domain).
+        </p>
+        <p className="cat-credit">
           Game names and rules belong to their creators. Where a game&rsquo;s credit above names
           someone else&rsquo;s word list or art, it&rsquo;s used under the license given there;
           everything else was made for Jackdaw.

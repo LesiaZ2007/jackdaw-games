@@ -1,5 +1,6 @@
 import { deck, type Code } from '@jackdaw/cards';
 import {
+  casinoTable,
   GameError,
   raceStory,
   type GameModule,
@@ -75,10 +76,15 @@ export interface BlackjackState {
   hands: Record<string, Hand[]>;
   dealer: Code[];
   log: Entry[];
+  /** Casino mode: the chips each player sat down with. Nothing is lent. */
+  brought?: Record<string, number>;
 }
 export type BlackjackView = BlackjackState;
 
 export const worth = (s: BlackjackState, id: string): number => s.chips[id]! - s.owed[id]!;
+/** Still to place a bet. In the casino, someone who can't cover the least bet sits the hand out. */
+export const owesBet = (s: BlackjackState, id: string): boolean =>
+  s.phase === 'bet' && s.bets[id] === undefined && (!s.brought || s.chips[id]! >= LEAST);
 export const active = (s: BlackjackState, id: string): number =>
   (s.hands[id] ?? []).findIndex((h) => !h.done);
 export const canDouble = (s: BlackjackState, id: string, h: Hand): boolean =>
@@ -111,6 +117,10 @@ function settle(s: BlackjackState, rng: Rng): BlackjackState {
   const hands: Record<string, Hand[]> = {};
   const log = [...s.log];
   for (const id of s.ids) {
+    if (!s.hands[id]!.length) {
+      hands[id] = [];
+      continue;
+    }
     const first = s.hands[id]![0]!;
     const base = first.doubled ? first.bet / 2 : first.bet;
     hands[id] = s.hands[id]!.map((h, i) => {
@@ -129,7 +139,7 @@ function settle(s: BlackjackState, rng: Rng): BlackjackState {
       chips[id]! += h.bet + net;
       return { ...h, done: true, outcome, net };
     });
-    if (chips[id]! < LEAST && s.round + 1 < Number(s.options.rounds)) {
+    if (!s.brought && chips[id]! < LEAST && s.round + 1 < Number(s.options.rounds)) {
       chips[id]! += LOAN;
       owed[id]! += LOAN;
     }
@@ -157,7 +167,8 @@ function settle(s: BlackjackState, rng: Rng): BlackjackState {
     log,
     bets: {},
     round: next,
-    phase: next >= Number(s.options.rounds) ? 'over' : 'bet',
+    phase:
+      next >= Number(s.options.rounds) || s.ids.every((id) => chips[id]! < LEAST) ? 'over' : 'bet',
   };
 }
 
@@ -166,15 +177,27 @@ const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 function result(s: BlackjackState): GameResult | null {
   if (!s.log.length) return null;
   // A hand still being played when the host stops is handed back.
-  const at = (id: string) => s.log.filter((e) => e.id === id).at(-1)?.worth ?? START;
+  const at = (id: string) =>
+    s.log.filter((e) => e.id === id).at(-1)?.worth ?? s.brought?.[id] ?? START;
   const order = [...s.ids].sort((a, b) => at(b) - at(a));
   const top = at(order[0]!);
   const solo = s.ids.length === 1;
-  const winners = solo ? (top > START ? s.ids : []) : s.ids.filter((id) => at(id) === top);
+  const won = (id: string) => s.log.reduce((n, e) => n + (e.id === id ? e.net : 0), 0);
+  const table = s.brought ? casinoTable(s.ids, won) : null;
+  const winners = table
+    ? table.winners
+    : solo
+      ? top > START
+        ? s.ids
+        : []
+      : s.ids.filter((id) => at(id) === top);
   const race = raceStory({
     series: s.ids.map((playerId) => ({
       playerId,
-      points: [START, ...s.log.filter((e) => e.id === playerId).map((e) => e.worth)],
+      points: [
+        s.brought?.[playerId] ?? START,
+        ...s.log.filter((e) => e.id === playerId).map((e) => e.worth),
+      ],
     })),
     winners,
     step: 'hand',
@@ -225,9 +248,11 @@ function result(s: BlackjackState): GameResult | null {
   };
   return {
     winners,
-    summary: solo
-      ? `${top} counters, ${top > START ? `up ${top - START}` : top < START ? `down ${START - top}` : 'even'}`
-      : `${top} counters${winners.length > 1 ? ', a tie' : ` to ${at(order[1]!)}`}`,
+    summary: table
+      ? table.summary
+      : solo
+        ? `${top} counters, ${top > START ? `up ${top - START}` : top < START ? `down ${START - top}` : 'even'}`
+        : `${top} counters${winners.length > 1 ? ', a tie' : ` to ${at(order[1]!)}`}`,
     reveal: s,
     roundName: 'Hand',
     recap: s.log.map((e): RecapEvent => ({
@@ -241,17 +266,19 @@ function result(s: BlackjackState): GameResult | null {
       ...(e.net > 0 ? { tone: 'good' as const } : e.net < 0 ? { tone: 'bad' as const } : {}),
       ...(e.outcomes[0] === 'blackjack' ? { key: true } : {}),
     })),
-    standings: s.ids.map((playerId) => ({
-      playerId,
-      outcome:
-        solo && top === START
-          ? 'draw'
-          : !solo && winners.length === s.ids.length
+    standings:
+      table?.standings ??
+      s.ids.map((playerId) => ({
+        playerId,
+        outcome:
+          solo && top === START
             ? 'draw'
-            : winners.includes(playerId)
-              ? 'win'
-              : 'loss',
-    })),
+            : !solo && winners.length === s.ids.length
+              ? 'draw'
+              : winners.includes(playerId)
+                ? 'win'
+                : 'loss',
+      })),
     stats: {
       columns: ['Counters', 'Won', 'Tied', 'Over 21'],
       rows: order.map((id) => ({
@@ -295,18 +322,35 @@ export const blackjack: GameModule<
   actionSchema,
   defaultOptions: () => ({ rounds: '10' }),
 
-  setup: ({ playerIds, options }) => ({
+  setup: ({ playerIds, options, purse }) => ({
     ids: playerIds,
     options,
     round: 0,
     phase: 'bet',
-    chips: Object.fromEntries(playerIds.map((id) => [id, START])),
+    chips: Object.fromEntries(playerIds.map((id) => [id, purse ? (purse[id] ?? 0) : START])),
     owed: Object.fromEntries(playerIds.map((id) => [id, 0])),
     bets: {},
     hands: {},
     dealer: [],
     log: [],
+    ...(purse ? { brought: Object.fromEntries(playerIds.map((id) => [id, purse[id] ?? 0])) } : {}),
   }),
+
+  casino: {
+    least: () => LEAST,
+    purse: (s) =>
+      Object.fromEntries(
+        s.ids.map((id) => [
+          id,
+          s.chips[id]! +
+            (s.phase === 'play' ? s.hands[id]!.reduce((n, h) => n + h.bet, 0) : (s.bets[id] ?? 0)),
+        ]),
+      ),
+    give: (s, amount) => ({
+      ...s,
+      chips: Object.fromEntries(s.ids.map((id) => [id, s.chips[id]! + amount])),
+    }),
+  },
 
   getPlayerView: (s) => s,
   getTableView: (s) => s,
@@ -321,9 +365,11 @@ export const blackjack: GameModule<
       if (a.amount > s.chips[id]!) throw new GameError('TOO_MUCH', "You don't have that many.");
       const bets = { ...s.bets, [id]: a.amount };
       const chips = { ...s.chips, [id]: s.chips[id]! - a.amount };
-      if (s.ids.some((x) => bets[x] === undefined)) return { ...s, bets, chips };
+      const placed = { ...s, bets, chips };
+      if (s.ids.some((x) => owesBet(placed, x))) return placed;
       const hands = Object.fromEntries(
         s.ids.map((x) => {
+          if (bets[x] === undefined) return [x, []];
           const cards = [draw(rng), draw(rng)];
           return [x, [{ cards, bet: bets[x]!, done: isNatural(cards) }]];
         }),
@@ -375,7 +421,7 @@ export const blackjack: GameModule<
 
   waitingOn: (s) =>
     s.phase === 'bet'
-      ? s.ids.filter((id) => s.bets[id] === undefined)
+      ? s.ids.filter((id) => owesBet(s, id))
       : s.phase === 'play'
         ? s.ids.filter((id) => active(s, id) >= 0)
         : [],
@@ -392,13 +438,16 @@ export const blackjack: GameModule<
   botDelayMs: 900,
   bot({ view: s, playerId: id, level, rng }) {
     if (s.phase === 'bet') {
-      if (s.bets[id] !== undefined) return null;
+      if (!owesBet(s, id)) return null;
       const have = s.chips[id]!;
       const last = s.round + 1 === Number(s.options.rounds);
       const lead = Math.max(...s.ids.filter((x) => x !== id).map((x) => worth(s, x)), 0);
       let amount = 5 + 5 * rng.int(level === 'easy' ? 6 : 3);
+      // With a casino purse, a bet is a like share of it.
+      if (s.brought) amount *= Math.max(1, Math.round(have / 200));
       // Behind on the last hand, a sharp player bets enough to win.
-      if (last && level !== 'easy' && lead >= worth(s, id)) amount = lead - worth(s, id) + 1;
+      if (last && !s.brought && level !== 'easy' && lead >= worth(s, id))
+        amount = lead - worth(s, id) + 1;
       return {
         type: 'bet',
         round: s.round,

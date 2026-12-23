@@ -1,0 +1,376 @@
+/*
+ * Casino mode. The arcade, the king who keeps the house and the scribe who keeps its books are
+ * from the Book of Dice in Alfonso X's Book of Games (Seville, 1283; public domain). One arch is
+ * cut from it and repeated, a game standing under each. Prefix `csn-`.
+ */
+:root {
+  --csn-court: url(/casino/court.webp);
+  --csn-arch: url(/casino/arch.webp);
+  --csn-column: url(/casino/column.webp);
+  --csn-blue: #29407b;
+  --csn-plate: #ddd8d2;
+  --csn-plate-ink: #25201f;
+  --csn-edge: #23201f;
+  --csn-up: #245c40;
+  --csn-down: #93352d;
+}
+:root[data-theme='dark'] {
+  --csn-court: url(/casino/court-dark.webp);
+  --csn-arch: url(/casino/arch-dark.webp);
+  --csn-column: url(/casino/column-dark.webp);
+  --csn-blue: #202f56;
+  --csn-plate: #35322f;
+  --csn-plate-ink: #e2ddd6;
+  --csn-edge: #0e0d0d;
+  --csn-up: #8cc3a2;
+  --csn-down: #e09a8f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --csn-court: url(/casino/court-dark.webp);
+    --csn-arch: url(/casino/arch-dark.webp);
+    --csn-column: url(/casino/column-dark.webp);
+    --csn-blue: #202f56;
+    --csn-plate: #35322f;
+    --csn-plate-ink: #e2ddd6;
+    --csn-edge: #0e0d0d;
+    --csn-up: #8cc3a2;
+    --csn-down: #e09a8f;
+  }
+}
+
+.csn-court {
+  display: block;
+  background: var(--csn-blue) var(--csn-court) 50% 46% / cover;
+  border: 2px solid var(--csn-edge);
+}
+
+/* ── The way in, above the shelves ── */
+.csn-door {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-bottom: 4px double var(--frame);
+  padding-bottom: var(--space-4);
+}
+.csn-door .csn-court {
+  aspect-ratio: 5 / 2;
+}
+.csn-door > div {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+}
+.csn-door h3,
+.csn-house h2,
+.csn-floor h2 {
+  margin: 0;
+  font-size: clamp(32px, 4vw, 46px);
+  line-height: 1;
+}
+.csn-door p {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 18px;
+  line-height: 1.35;
+}
+@media (min-width: 768px) {
+  .csn-door {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: var(--space-6);
+  }
+  .csn-door .csn-court {
+    aspect-ratio: 5 / 2;
+  }
+}
+
+/* ── The floor: one arcade, a game under every arch ── */
+.csn-floor {
+  min-width: 0;
+}
+.csn-floor header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.csn-floor header p {
+  margin: 0;
+  color: var(--ink-2);
+}
+.csn-floor ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(134px, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 2px solid var(--csn-edge);
+  border-bottom-width: 10px;
+  background: var(--csn-blue);
+}
+.csn-floor li {
+  container-type: inline-size;
+  min-width: 0;
+}
+.csn-arch {
+  appearance: none;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 5cqi;
+  width: 100%;
+  height: 100%;
+  padding: 50cqi 11cqi 7cqi;
+  color: var(--csn-plate-ink);
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  background:
+    var(--csn-arch) 50% 0 / 100% auto no-repeat,
+    var(--csn-column) 50% 0 / 100% auto repeat-y;
+  border: 0;
+  cursor: pointer;
+}
+.csn-arch .cab-box {
+  width: 100%;
+  transition: translate 220ms var(--ease-out);
+}
+.csn-arch .cab-box > svg {
+  stroke: var(--csn-plate);
+}
+.csn-plate {
+  display: grid;
+  gap: 1px;
+  width: 100%;
+  padding: 6px 4px 7px;
+  background: var(--csn-plate);
+  border: 1.5px solid var(--csn-edge);
+}
+.csn-plate b {
+  font: 700 clamp(19px, 12cqi, 27px) / 1.05 var(--font-code);
+}
+.csn-plate small {
+  font-size: 15px;
+  line-height: 1.15;
+}
+.csn-arch[data-unfit] .jd-coverart {
+  filter: grayscale(0.9) opacity(0.55);
+}
+.csn-floor [data-selected] .csn-plate {
+  background: var(--csn-plate-ink);
+  color: var(--csn-plate);
+}
+.csn-arch:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: -6px;
+}
+@media (hover: hover) {
+  .csn-arch:hover .cab-box {
+    translate: 0 -5px;
+  }
+}
+
+/* ── The books ── */
+.csn-house {
+  margin-top: var(--space-5);
+  min-width: 0;
+}
+.csn-house .csn-court {
+  aspect-ratio: 5 / 2;
+  background-position: 50% 46%;
+}
+.csn-house header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 var(--space-2);
+}
+.csn-house header span,
+.csn-note {
+  color: var(--ink-2);
+  font-size: 17px;
+}
+.csn-note {
+  margin: var(--space-3) 0 0;
+}
+.csn-ledger {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 4px double var(--frame);
+}
+.csn-ledger li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto minmax(3.4em, auto);
+  align-items: center;
+  gap: var(--space-3);
+  padding: 7px 0;
+  font-size: 19px;
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 65%, transparent);
+}
+.csn-ledger li[data-me] .csn-who {
+  font-weight: 700;
+}
+.csn-who {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.csn-net {
+  color: var(--ink-2);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.csn-net[data-net='up'] {
+  color: var(--csn-up);
+}
+.csn-net[data-net='down'] {
+  color: var(--csn-down);
+}
+.csn-ledger b {
+  font: 700 23px/1 var(--font-code);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.csn-give {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) 0;
+  font-weight: 700;
+  font-size: 18px;
+}
+.csn-give small {
+  width: 100%;
+  color: var(--ink-2);
+  font-weight: 400;
+  font-size: 16px;
+}
+.csn-give .options__choices {
+  gap: 0;
+}
+.csn-give .options__choices button {
+  min-height: var(--tap);
+  margin-left: -1px;
+  padding-inline: 13px;
+  background: var(--wash, transparent);
+  border: 1px solid var(--frame, var(--rule));
+  border-radius: 0;
+  font: 700 17px/1.1 var(--font-body);
+  text-transform: none;
+}
+.csn-give .options__choices button[aria-checked='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--table);
+}
+.csn-rules {
+  border-top: 1px solid var(--rule);
+  border-bottom: 4px double var(--frame);
+}
+.csn-rules summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  font: 700 18px var(--font-body);
+  cursor: pointer;
+}
+.csn-rules > .lob-tool {
+  margin-bottom: var(--space-3);
+}
+.csn-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  margin-bottom: var(--space-3);
+  background: var(--wash);
+  border: 1.5px solid var(--frame);
+}
+.csn-ask p {
+  width: 100%;
+  margin: 0;
+}
+
+/* While choosing on a laptop: the books beside the floor */
+@media (min-width: 900px) {
+  .lob--picking .csn-room {
+    display: grid;
+    grid-template-columns: minmax(300px, 4fr) minmax(0, 8fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+  .csn-room .csn-house {
+    margin-top: 0;
+  }
+  .csn-floor ul {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+}
+.csn-room {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+  padding-bottom: var(--space-5);
+}
+@media (max-width: 899px) {
+  /* The host is here to pick, so the tables come first */
+  .csn-room[data-host] .csn-floor {
+    order: -1;
+  }
+}
+
+/* Once a table is chosen the books are enough */
+.lob-table .csn-court {
+  display: none;
+}
+.results .csn-house {
+  margin-top: 0;
+}
+
+/* ── The TV ── */
+.tv-casino .csn-ledger {
+  border-top: 5px double var(--frame);
+}
+.tv-casino .csn-ledger li {
+  grid-template-columns: 48px minmax(0, 1fr) auto minmax(4em, auto);
+  gap: 20px;
+  padding: 7px 0;
+  font-size: 32px;
+}
+.tv-casino .csn-net {
+  font-size: 28px;
+}
+.tv-casino .csn-ledger b {
+  font-size: 38px;
+}
+.tv-casino--lobby .csn-ledger {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 36px;
+}
+.tv-casino--lobby[data-many] .csn-ledger {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 24px;
+}
+.tv-casino--lobby .csn-ledger li {
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 26px;
+}
+.tv-casino--lobby .csn-net {
+  display: none;
+}
+.tv-casino--lobby .csn-ledger b {
+  font-size: 30px;
+}
+/* Ten players and their chips still leave room for the seats */
+.tv-next:has(.tv-casino) .cab-box {
+  width: 200px;
+}

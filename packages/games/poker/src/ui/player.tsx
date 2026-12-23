@@ -145,7 +145,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         ) : null}
         <p className="pk-me__what">
           {v.hole.length < 2
-            ? 'You’re out of chips. Watch the rest of the game.'
+            ? v.casino
+              ? 'You’re out of chips until the host gives more.'
+              : 'You’re out of chips. Watch the rest of the game.'
             : folded
               ? 'You folded this hand.'
               : (hand ?? 'Your two cards. Nobody else sees them.')}

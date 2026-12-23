@@ -23,7 +23,9 @@ import {
 import { FortuneWheel } from './wheel';
 import './roulette.css';
 
-const CHIP_VALUES = [1, 5, 10, 25] as const;
+/** Chip sizes that suit how much there is to bet: a casino purse can run to thousands. */
+const chipValues = (chips: number): readonly number[] =>
+  chips >= 4000 ? [25, 100, 500, 1000] : chips >= 400 ? [5, 25, 100, 250] : [1, 5, 10, 25];
 
 const nameOf = (players: ScreenPlayer[], id: string, me?: string): string =>
   id === me ? 'You' : (players.find((p) => p.id === id)?.name ?? 'Someone');
@@ -219,7 +221,7 @@ function BettingBoard({
 
       <div className="rlt-board-top">
         <div className="rlt-chips" role="group" aria-label="Play chip size">
-          {CHIP_VALUES.map((val) => (
+          {chipValues(maxChips).map((val) => (
             <button
               key={val}
               type="button"
@@ -271,7 +273,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const countdown = useCountdown(v.deadline, clockNow);
 
   const [draft, setDraft] = useState<Map<BetSpot, number>>(() => new Map());
-  const [chipSize, setChipSize] = useState<number>(5);
+  const [picked, setChipSize] = useState<number>(5);
   const [tab, setTab] = useState<'outside' | 'numbers'>('outside');
   const [busy, setBusy] = useState(false);
 
@@ -286,6 +288,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   }
 
   const myChips = v.chips[me] ?? 0;
+  const sizes = chipValues(myChips);
+  const chipSize = sizes.includes(picked) ? picked : sizes[1]!;
   const isOut = Boolean(v.out[me]);
   const locked = v.myBets !== null;
   const betting = v.phase === 'bet' && !isOut && !locked;
@@ -345,7 +349,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         : v.phase === 'result' && v.lastOutcome
           ? `Landed on ${v.lastOutcome.pocket} (${v.lastOutcome.color === 'green' ? 'zero' : v.lastOutcome.color}).`
           : isOut
-            ? 'Out of play chips. Watching.'
+            ? v.casino
+              ? 'Out of chips until the host gives more.'
+              : 'Out of play chips. Watching.'
             : locked
               ? `Bets placed. Waiting for ${activeIds.filter((id) => !v.submittedIds.includes(id)).length} more.`
               : draftTotal > 0

@@ -20,6 +20,8 @@ export function NextUp({
   isHost,
   hostName,
   options,
+  hide,
+  casino,
   onOptions,
   onChange,
 }: {
@@ -28,6 +30,10 @@ export function NextUp({
   isHost: boolean;
   hostName: string;
   options: Record<string, unknown>;
+  /** Options that mean nothing here (casino mode: a starting stack). */
+  hide?: string[];
+  /** Casino mode: played for the chips everyone already has. */
+  casino?: boolean;
   onOptions: (o: Record<string, unknown>) => unknown;
   onChange: () => void;
 }) {
@@ -79,12 +85,17 @@ export function NextUp({
           <p className="lob-game__host">{hostName} picks the game and the options.</p>
         )}
       </div>
-      <p className="lob-game__blurb">{about.description}</p>
+      <p className="lob-game__blurb">
+        {casino
+          ? 'Everyone plays with their own casino chips and keeps what they win. Whoever wins the most here takes the table, and if nobody comes out ahead, the house does.'
+          : about.description}
+      </p>
       <div className="lob-game__more">
         {schema && (
           <OptionsPanel
             schema={schema}
             options={options}
+            hide={hide}
             editable={isHost}
             onChange={onOptions}
             help={entry.ui?.optionHelp}

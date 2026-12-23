@@ -1,5 +1,6 @@
 import {
   buildStory,
+  casinoTable,
   GameError,
   raceStory,
   type GameModule,
@@ -208,6 +209,8 @@ export interface RouletteState {
   bestGain: Record<string, number>;
   /** Public recap log. */
   recap: RecapEvent[];
+  /** Casino mode: the chips each player sat down with, and any handed out since. */
+  brought?: Record<string, number>;
 }
 
 /** Public view safe for TV and every phone. Never contains unrevealed spin outcomes or other players' bets during betting. */
@@ -226,6 +229,8 @@ export interface RouletteTableView {
   lastOutcome: SpinOutcome | null;
   settledCount: number;
   deadline: number | null;
+  /** Playing for chips kept between games: no loans, and out only until the host gives more. */
+  casino?: true;
 }
 
 /** Private player view adds only this player's own submitted bets and prior spin's bets. */
@@ -271,6 +276,7 @@ function toTableView(s: RouletteState): RouletteTableView {
     lastOutcome: s.lastOutcome,
     settledCount: s.settledCount,
     deadline: s.deadline,
+    ...(s.brought ? { casino: true as const } : {}),
   };
 }
 
@@ -311,7 +317,7 @@ function resolveSpin(s: RouletteState, rng: Rng, now: number): RouletteState {
     let finalChips = afterChips;
 
     if (!isOut && finalChips <= 0) {
-      if (!nextLoaned[id]) {
+      if (!nextLoaned[id] && !s.brought) {
         nextLoaned[id] = true;
         finalChips = HOUSE_LOAN;
         gotLoan = true;
@@ -401,7 +407,10 @@ function buildResult(s: RouletteState): GameResult | null {
   if (s.settledCount === 0) return null;
   const ranked = [...s.ids].sort((a, b) => (s.chips[b] ?? 0) - (s.chips[a] ?? 0));
   const top = s.chips[ranked[0]!] ?? 0;
-  const winners = s.ids.filter((id) => (s.chips[id] ?? 0) === top);
+  const table = s.brought
+    ? casinoTable(s.ids, (id) => (s.chips[id] ?? 0) - (s.brought![id] ?? 0))
+    : null;
+  const winners = table?.winners ?? s.ids.filter((id) => (s.chips[id] ?? 0) === top);
 
   const race = raceStory({
     series: s.ids.map((playerId) => ({
@@ -435,7 +444,9 @@ function buildResult(s: RouletteState): GameResult | null {
 
   return {
     winners,
-    summary: winners.length > 1 ? `Tied at ${top} play chips` : `Won with ${top} play chips`,
+    summary:
+      table?.summary ??
+      (winners.length > 1 ? `Tied at ${top} play chips` : `Won with ${top} play chips`),
     reveal: {
       ids: s.ids,
       chips: { ...s.chips },
@@ -446,11 +457,13 @@ function buildResult(s: RouletteState): GameResult | null {
     } satisfies RouletteReveal,
     roundName: 'Spin',
     recap: s.recap,
-    standings: s.ids.map((playerId) => ({
-      playerId,
-      outcome:
-        winners.length === s.ids.length ? 'draw' : winners.includes(playerId) ? 'win' : 'loss',
-    })),
+    standings:
+      table?.standings ??
+      s.ids.map((playerId) => ({
+        playerId,
+        outcome:
+          winners.length === s.ids.length ? 'draw' : winners.includes(playerId) ? 'win' : 'loss',
+      })),
     stats: {
       columns: ['Play chips', 'Best spin'],
       rows: ranked.map((id) => ({
@@ -495,10 +508,11 @@ export const roulette: GameModule<
   actionSchema,
   defaultOptions: () => ({ spins: '10', betTime: 'off' }),
 
-  setup({ playerIds, options, now }) {
+  setup({ playerIds, options, now, purse }) {
     if (playerIds.length < 1 || playerIds.length > 10) {
       throw new GameError('BAD_PLAYER_COUNT', 'Roulette takes 1 to 10 players.');
     }
+    const start = (id: string) => (purse ? (purse[id] ?? 0) : START_CHIPS);
     const betTimeSec = options.betTime === 'off' ? 0 : Number(options.betTime);
     return {
       ids: [...playerIds],
@@ -506,19 +520,36 @@ export const roulette: GameModule<
       betTimeSec,
       spin: 1,
       phase: 'bet',
-      chips: Object.fromEntries(playerIds.map((id) => [id, START_CHIPS])),
+      chips: Object.fromEntries(playerIds.map((id) => [id, start(id)])),
       loaned: Object.fromEntries(playerIds.map((id) => [id, false])),
-      out: Object.fromEntries(playerIds.map((id) => [id, false])),
+      out: Object.fromEntries(playerIds.map((id) => [id, start(id) <= 0])),
       currentBets: {},
       lastBets: {},
       wheelHistory: [],
       lastOutcome: null,
       settledCount: 0,
       deadline: betTimeSec > 0 ? now + betTimeSec * 1000 : null,
-      chipHistory: Object.fromEntries(playerIds.map((id) => [id, [START_CHIPS]])),
+      chipHistory: Object.fromEntries(playerIds.map((id) => [id, [start(id)]])),
       bestGain: Object.fromEntries(playerIds.map((id) => [id, 0])),
       recap: [],
+      ...(purse ? { brought: Object.fromEntries(playerIds.map((id) => [id, start(id)])) } : {}),
     };
+  },
+
+  casino: {
+    least: () => 1,
+    // Bets aren't taken from the count until the wheel stops.
+    purse: (s) => s.chips,
+    give(s, amount) {
+      const add = (from: Record<string, number>) =>
+        Object.fromEntries(s.ids.map((id) => [id, (from[id] ?? 0) + amount]));
+      return {
+        ...s,
+        chips: add(s.chips),
+        brought: add(s.brought ?? {}),
+        out: Object.fromEntries(s.ids.map((id) => [id, false])),
+      };
+    },
   },
 
   getPlayerView: toPlayerView,

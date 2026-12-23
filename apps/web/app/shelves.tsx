@@ -460,6 +460,20 @@ const CRESTS: Record<Shelf['id'], ReactNode> = {
       </g>
     </>
   ),
+  casino: (
+    <>
+      <path className="cab-solid" d="M4 27h22v11H4Z" />
+      <path d="M4 32.500h22M9 27v5.500M15 27v5.500M21 27v5.500M9 32.500V38M15 32.500V38M21 32.500V38" />
+      <g transform="rotate(12 27 16)">
+        <path className="cab-solid" d="M18 6h19v19H18Z" />
+        <path
+          d="M23 11h.1M32 11h.1M27.500 15.500h.1M23 20h.1M32 20h.1"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+      </g>
+    </>
+  ),
   boards: (
     <>
       <path d="M22 3 39 12.5V31.5L22 41 5 31.5V12.5ZM22 7.5 35 14.800V29.200L22 36.5 9 29.200V14.800Z" />

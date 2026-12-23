@@ -8,13 +8,14 @@ import {
   canSplit,
   LEAST,
   LOAN,
+  owesBet,
   worth,
   type BlackjackAction,
   type BlackjackView,
 } from '../rules';
 import {
   Counter,
-  COUNTERS,
+  countersFor,
   dealerWait,
   Fan,
   Ledger,
@@ -86,11 +87,15 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const settled = useDealt(v);
   const first = v.hands[me]?.[0];
   // The same again is one tap; what a double or a split added isn't part of it.
-  const again = Math.min(chips, lastBet && first ? first.bet / (first.doubled ? 2 : 1) : 10);
+  const again = Math.min(
+    chips,
+    lastBet && first ? first.bet / (first.doubled ? 2 : 1) : chips >= 400 ? 50 : 10,
+  );
   const [stake, setStake] = useState<{ round: number; amount: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const amount = stake?.round === v.round ? stake.amount : Math.floor(again);
-  const mayBet = v.phase === 'bet' && v.bets[me] === undefined;
+  const mayBet = owesBet(v, me);
+  const broke = v.phase === 'bet' && v.bets[me] === undefined && !mayBet;
   const betting = mayBet && settled;
   const i = v.phase === 'play' ? active(v, me) : -1;
   const hands = v.phase === 'bet' && v.bets[me] !== undefined ? [] : (v.hands[me] ?? []);
@@ -108,22 +113,24 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   const slow = (
     v.phase === 'bet'
-      ? v.ids.filter((id) => v.bets[id] === undefined)
+      ? v.ids.filter((id) => owesBet(v, id))
       : v.ids.filter((id) => active(v, id) >= 0)
   ).filter((id) => id !== me);
   const waitFor =
     slow.length > 2
       ? `${slow.length} players`
       : slow.map((id) => nameOf(players, id)).join(' and ');
-  const say = mayBet
-    ? lastBet?.lent
-      ? `Out of counters. The house lent you ${LOAN}.`
-      : 'Place your bet.'
-    : h
-      ? hands.length > 1
-        ? `Playing hand ${i + 1} of 2.`
-        : 'Your move.'
-      : `Waiting for ${waitFor || 'the dealer'}.`;
+  const say = broke
+    ? 'Out of counters until the host gives more.'
+    : mayBet
+      ? lastBet?.lent
+        ? `Out of counters. The house lent you ${LOAN}.`
+        : 'Place your bet.'
+      : h
+        ? hands.length > 1
+          ? `Playing hand ${i + 1} of 2.`
+          : 'Your move.'
+        : `Waiting for ${waitFor || 'the dealer'}.`;
 
   return (
     <div className="bljmq bljmq--play">
@@ -166,7 +173,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         {v.phase === 'bet' ? (
           <>
             <div className="bljmq-tray" role="group" aria-label="Add to your bet">
-              {COUNTERS.map((c) => (
+              {countersFor(chips).map((c) => (
                 <button
                   key={c.worth}
                   type="button"
@@ -201,7 +208,13 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                 disabled={!betting || busy || amount < LEAST}
                 onClick={() => void send({ type: 'bet', round: v.round, amount })}
               >
-                {mayBet ? (amount < LEAST ? `At least ${LEAST}` : `Bet ${amount}`) : 'Bet placed'}
+                {broke
+                  ? 'Sitting out'
+                  : mayBet
+                    ? amount < LEAST
+                      ? `At least ${LEAST}`
+                      : `Bet ${amount}`
+                    : 'Bet placed'}
               </button>
             </div>
           </>
@@ -259,7 +272,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, ...props })
   const order = [...v.ids].sort((a, b) => has(b) - has(a));
   const slow =
     v.phase === 'bet'
-      ? v.ids.filter((id) => v.bets[id] === undefined)
+      ? v.ids.filter((id) => owesBet(v, id))
       : v.ids.filter((id) => active(v, id) >= 0);
   return (
     <div

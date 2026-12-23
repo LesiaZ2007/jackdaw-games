@@ -16,11 +16,11 @@ export const peaksUi: GameUi = {
     pictures: [
       {
         src: '/games/peaks/phone.webp',
-        alt: 'TriPeaks on a phone: three mountains made of cards under a sun with the card to match on it.',
+        alt: 'TriPeaks on a phone: three peaks of cards, partly cleared, in front of ink-painted mountains, with the card to match below.',
       },
       {
         src: '/games/peaks/desktop.webp',
-        alt: 'TriPeaks on a laptop: three mountains made of cards under a sun with the card to match on it.',
+        alt: 'TriPeaks on a laptop: three peaks of cards, partly cleared, in front of ink-painted mountains, with the card to match below.',
         desktop: true,
       },
     ],

@@ -264,11 +264,11 @@ export const eightsUi: GameUi = {
     pictures: [
       {
         src: '/games/eights/phone.webp',
-        alt: 'Crazy Eights on a phone: the deck and the card to match over a desert railway, a carriage for each player, and your hand below.',
+        alt: 'Crazy Eights on a phone: the deck and the card to match over a mountain railway, a carriage for each player, and your hand below.',
       },
       {
         src: '/games/eights/desktop.webp',
-        alt: 'Crazy Eights on a laptop: the deck and the card to match over a desert railway, a carriage for each player, and your hand below.',
+        alt: 'Crazy Eights on a laptop: the deck and the card to match over a mountain railway, a carriage for each player, and your hand below.',
         desktop: true,
       },
     ],

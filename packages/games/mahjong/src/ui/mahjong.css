@@ -420,8 +420,12 @@
 .mjong-hand__mine {
   padding: 0 4px 2px;
 }
+/* Shown sets sit beside the hand, and drop under it when a phone is too narrow for both. */
+.mjong-hand__row.has-melds {
+  flex-wrap: wrap;
+}
 .mjong-hand__mine .mjong-melds {
-  flex-wrap: nowrap;
+  justify-content: center;
 }
 @media (max-width: 359px) {
   .mjong {

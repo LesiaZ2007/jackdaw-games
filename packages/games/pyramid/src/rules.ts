@@ -58,6 +58,8 @@ export const actionSchema = z.discriminatedUnion('type', [
     board: z.number().int().min(0).max(MAX_BOARDS),
     /** Expected current move count so duplicate undo taps never pop twice. */
     from: z.number().int().min(1).max(400),
+    /** Marks this undo, so a copy that arrives late never takes back a newer move. */
+    key: z.string().min(1).max(40).optional(),
   }),
 ]);
 export type PyramidAction = z.infer<typeof actionSchema>;
@@ -67,6 +69,8 @@ export interface PyramidState {
   maxPasses: number;
   deals: Deal[];
   moves: Record<string, number[][]>;
+  /** The key of the last undo that was played. */
+  undone?: string;
 }
 
 export interface BoardView {
@@ -272,14 +276,14 @@ export const pyramid: GameModule<
       if (s.run.players.length !== 1) {
         throw new GameError('NO_UNDO', 'Undo is only available in solo play.');
       }
-      if (action.from !== had.length) {
+      if (action.from !== had.length || (action.key && action.key === s.undone)) {
         return s;
       }
       const moves = {
         ...s.moves,
         [id]: [...s.moves[id]!.slice(0, n), had.slice(0, -1)],
       };
-      return { ...s, moves };
+      return { ...s, moves, undone: action.key };
     }
 
     if (action.from > had.length) throw new GameError('GAP', 'Some moves went missing.');
@@ -348,6 +352,8 @@ export const pyramid: GameModule<
   getResult: (s) => (s.run.over ? result(s, false) : null),
   partialResult: (s) => result(s, !s.run.over),
 
+  // Everyone races on their own board, so each computer player keeps its own clock.
+  realTime: true,
   botDelayMs: 1200,
   bot({ view, playerId, now, level, rng }) {
     const c = view.current;

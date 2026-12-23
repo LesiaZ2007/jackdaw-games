@@ -279,6 +279,8 @@ export const sudoku: GameModule<
   getResult: (s) => (s.run.over ? result(s, false) : null),
   partialResult: (s) => result(s, !s.run.over),
 
+  // Everyone races on their own board, so each computer player keeps its own clock.
+  realTime: true,
   botDelayMs: 4000,
   bot({ view, playerId, now, level }) {
     if (view.run.over || finished(view.run, view.me)) return null;

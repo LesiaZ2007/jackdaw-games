@@ -389,6 +389,8 @@ export const scarecrow: GameModule<
   getResult: (s) => (s.run.over ? result(s, false) : null),
   partialResult: (s) => result(s, !s.run.over),
 
+  // Everyone races on their own board, so each computer player keeps its own clock.
+  realTime: true,
   botDelayMs: 1200,
   bot({ view, playerId, now, level, rng }) {
     const p = view.phrase;

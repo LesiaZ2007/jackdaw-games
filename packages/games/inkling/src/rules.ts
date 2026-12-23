@@ -269,6 +269,8 @@ export const inkling: GameModule<
   getResult: (s) => (s.run.over ? result(s, false) : null),
   partialResult: (s) => result(s, !s.run.over),
 
+  // Everyone races on their own board, so each computer player keeps its own clock.
+  realTime: true,
   botDelayMs: 1500,
   bot({ view, playerId, now, level, rng }) {
     if (view.run.over || view.board >= view.run.count) return null;

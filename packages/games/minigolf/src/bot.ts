@@ -1,6 +1,6 @@
 import type { BotLevel, Rng } from '@jackdaw/engine';
 import { HOLES } from './courses';
-import { normalizeAngle, simulatePutt } from './physics';
+import { clockTick, normalizeAngle, rollDistance, simulatePutt } from './physics';
 import type { MiniGolfAction, MiniGolfView } from './rules';
 
 /** Distance helper. */
@@ -16,6 +16,7 @@ export function choosePutt(
   playerId: string,
   level: BotLevel,
   rng: Rng,
+  now = 0,
 ): MiniGolfAction | null {
   if (view.over) return null;
   const ball = view.balls[playerId];
@@ -24,14 +25,14 @@ export function choosePutt(
   const hole = holeIdx === undefined ? undefined : HOLES[holeIdx];
   if (!hole) return null;
 
-  const nextStroke = ball.strokes + 1;
+  const tick = clockTick(now);
   const directRad = Math.atan2(hole.cup.y - ball.y, hole.cup.x - ball.x);
   const directAngle = normalizeAngle(Math.round((directRad * 1800) / Math.PI));
   const dToCup = dist(ball.x, ball.y, hole.cup.x, hole.cup.y);
 
-  // Estimate power needed for straight roll on flat green (d ≈ v^2 / 780).
-  const targetV = Math.sqrt(Math.max(0, dToCup * 780));
-  const estPower = Math.max(8, Math.min(95, Math.round((targetV - 100) / 8)));
+  // The power that would roll just past the cup on open green.
+  let estPower = 8;
+  while (estPower < 95 && rollDistance(estPower) < dToCup + 25) estPower++;
 
   const candidates: { angle: number; power: number }[] = [];
 
@@ -60,7 +61,7 @@ export function choosePutt(
   for (const c of candidates) {
     const res = simulatePutt(
       hole,
-      { fromX: ball.x, fromY: ball.y, angle: c.angle, power: c.power, stroke: nextStroke },
+      { fromX: ball.x, fromY: ball.y, angle: c.angle, power: c.power, tick },
       false,
     );
     let score: number;
@@ -97,6 +98,7 @@ export function choosePutt(
     stroke: ball.strokes,
     angle: noisyAngle,
     power: noisyPower,
+    tick,
     // So a bot never starts the countdown for people still playing.
     bot: true,
   };

@@ -14,7 +14,7 @@ export const minigolfUi: GameUi = {
       'Pick 3, 6, or 9 woven garden carpet holes in the lobby.',
       'Drag back anywhere on the carpet to aim and set power, then let go to putt. Arrow buttons and Putt work too.',
       'Avoid the water channels (plus one stroke and back to where you putted) and flower-bed rough (slows the ball).',
-      'Some carpets add sloped terraces or a moving carved sluice gate whose cycle depends only on your stroke count.',
+      'Some carpets have slopes the ball rolls down, sliding gates and turning paddles. They never stop, so time your putt.',
       'A hole ends after 7 strokes, when everyone sinks into the star cup, or 60 seconds after the first finishes.',
     ],
     credit: 'Styled after 17th-century Persian chahar-bagh garden carpets.',

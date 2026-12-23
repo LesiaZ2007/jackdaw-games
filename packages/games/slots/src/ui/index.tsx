@@ -11,9 +11,10 @@ export const slotsUi: GameUi = {
     description:
       'A slot machine built into a medieval elephant clock. Everyone has the same number of pulls at their own pace, with play chips and no real money. Line up three alike, let an elephant stand in for anything, and race your friends to the shared pot. Whoever won the most at the end takes the game.',
     steps: [
-      'Everyone starts with 200 play chips. Pick a stake and pull the lever.',
-      'Three alike on the middle row pay from 2 to 100 times your stake. Two alike from the left give it back.',
+      'Everyone starts with 200 play chips. Pick a stake, then drag the falcon lever down or press Pull.',
+      'Three alike on the middle row pay from 2 to 80 times your stake. Two alike from the left give it back.',
       'An elephant stands for any symbol.',
+      'One pull in ten the clock strikes, and that pull pays double.',
       'Part of every stake goes into a pot everyone shares. Two elephants on your line take it all.',
       'When everyone has used their pulls, the player who won the most chips wins. If nobody is ahead, the house does.',
     ],

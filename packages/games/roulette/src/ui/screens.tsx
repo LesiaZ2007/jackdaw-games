@@ -12,7 +12,10 @@ import {
 import {
   mergeBets,
   pocketColor,
+  WHEEL_ORDER,
   spotLabel,
+  spotOdds,
+  spotWins,
   type BetItem,
   type BetSpot,
   type RouletteAction,
@@ -145,6 +148,12 @@ function HistoryStrip({ history }: { history: number[] }) {
   );
 }
 
+/** The pockets a set of bets would win on. */
+const coverOf = (spots: BetSpot[]): ReadonlySet<number> =>
+  new Set(WHEEL_ORDER.filter((n) => spots.some((s) => spotWins(s, n))));
+
+const pays = (spot: BetSpot) => `${spotOdds(spot)} to 1`;
+
 function BettingBoard({
   draft,
   chipSize,
@@ -164,95 +173,118 @@ function BettingBoard({
   tab: 'outside' | 'numbers';
   onTab: (t: 'outside' | 'numbers') => void;
 }) {
-  const draftTotal = [...draft.values()].reduce((s, n) => s + n, 0);
-  const canAdd = !disabled && draftTotal + chipSize <= maxChips;
-  const spotCell = (spot: BetSpot, label: string, cls = '') => {
+  const left = maxChips - [...draft.values()].reduce((s, n) => s + n, 0);
+  const sizes = chipValues(maxChips);
+  const spotCell = (
+    spot: BetSpot,
+    label: string,
+    cls = '',
+    { note, style }: { note?: string; style?: CSSProperties } = {},
+  ) => {
     const amt = draft.get(spot) ?? 0;
+    // The pile wears the color of the largest chip it holds, and grows as chips are added.
+    const kind = Math.max(0, sizes.filter((n) => n <= amt).length - 1);
     return (
       <button
         key={spot}
         type="button"
         className={`rlt-spot${cls ? ` ${cls}` : ''}${amt > 0 ? ' is-bet' : ''}`}
-        disabled={disabled || (!canAdd && amt === 0)}
+        style={style}
+        disabled={disabled || left <= 0}
         onClick={() => onAddSpot(spot)}
-        aria-label={amt > 0 ? `${label}, ${amt} play chips staked` : `${label}`}
+        aria-label={amt > 0 ? `${label}, ${amt} play chips staked` : label}
       >
         <span className="rlt-spot__label">{label}</span>
-        {amt > 0 && <span className="rlt-spot__amt">{amt}</span>}
+        {note && <small>{note}</small>}
+        {amt > 0 && (
+          <span
+            key={amt}
+            className={`rlt-pile is-${kind}`}
+            style={{ '--tall': Math.min(4, Math.ceil(amt / sizes[kind]!)) } as CSSProperties}
+          >
+            {amt}
+          </span>
+        )}
       </button>
     );
   };
+  const evens = (
+    <>
+      {spotCell('low', '1 to 18')}
+      {spotCell('even', 'Even')}
+      {spotCell('red', 'Red', 'is-red is-dyed')}
+      {spotCell('black', 'Black', 'is-black is-dyed')}
+      {spotCell('odd', 'Odd')}
+      {spotCell('high', '19 to 36')}
+    </>
+  );
+  const DOZENS = ['d1', 'd2', 'd3'] as const;
+  const COLUMNS = ['c1', 'c2', 'c3'] as const;
 
   return (
     <div className="rlt-board" aria-label="Betting board">
-      <div className={`rlt-grid-outside${tab === 'outside' ? ' is-active' : ''}`}>
-        <div className="rlt-row-4">
-          {spotCell('red', 'Red', 'is-red')}
-          {spotCell('black', 'Black', 'is-black')}
-          {spotCell('odd', 'Odd')}
-          {spotCell('even', 'Even')}
-        </div>
-        <div className="rlt-row-2">
-          {spotCell('low', '1 to 18')}
-          {spotCell('high', '19 to 36')}
-        </div>
-        <div className="rlt-row-3">
-          {spotCell('d1', '1st 12')}
-          {spotCell('d2', '2nd 12')}
-          {spotCell('d3', '3rd 12')}
-        </div>
-        <div className="rlt-row-3">
-          {spotCell('c1', 'Col 1')}
-          {spotCell('c2', 'Col 2')}
-          {spotCell('c3', 'Col 3')}
-        </div>
+      <div className={`rlt-cloth rlt-nums${tab === 'numbers' ? ' is-active' : ''}`}>
+        {spotCell('n0', '0', 'is-zero', { note: pays('n0') })}
+        {Array.from({ length: 36 }, (_, i) => {
+          const n = i + 1;
+          // Sixes on a phone, two rows to a dozen; threes going up on a laptop, as on a table.
+          const style = {
+            '--row': Math.ceil(n / 6),
+            '--col': 2 + (i % 6),
+            '--wide-row': 3 - (i % 3),
+            '--wide-col': 2 + Math.floor(i / 3),
+          } as CSSProperties;
+          return spotCell(`n${n}` as BetSpot, `${n}`, `is-num is-${pocketColor(n)}`, { style });
+        })}
+        {DOZENS.map((d, i) =>
+          spotCell(d, spotLabel(d), 'is-dozen', {
+            note: pays(d),
+            style: { '--row': i * 2 + 1, '--wide-col': i * 4 + 2 } as CSSProperties,
+          }),
+        )}
+        {COLUMNS.map((c, i) =>
+          spotCell(c, spotLabel(c), 'is-column', {
+            style: { '--wide-row': 3 - i } as CSSProperties,
+          }),
+        )}
       </div>
 
-      <div className={`rlt-grid-numbers${tab === 'numbers' ? ' is-active' : ''}`}>
-        <div className="rlt-nums">
-          {Array.from({ length: 36 }, (_, i) => {
-            const n = i + 1;
-            const c = pocketColor(n);
-            return spotCell(`n${n}` as BetSpot, `${n}`, c === 'red' ? 'is-red' : 'is-black');
-          })}
-          {spotCell('n0', '0', 'is-zero')}
-        </div>
+      <div className={`rlt-cloth rlt-groups${tab === 'outside' ? ' is-active' : ''}`}>
+        {evens}
+        {DOZENS.map((d) => spotCell(d, spotLabel(d), 'is-third', { note: pays(d) }))}
+        {COLUMNS.map((c, i) =>
+          spotCell(c, `Column ${i + 1}`, 'is-third', { note: `${i + 1}, ${i + 4}, ${i + 7}…` }),
+        )}
       </div>
 
       <div className="rlt-board-top">
         <div className="rlt-chips" role="group" aria-label="Play chip size">
-          {chipValues(maxChips).map((val) => (
+          {sizes.map((val, i) => (
             <button
               key={val}
               type="button"
-              className={`rlt-chip${chipSize === val ? ' is-on' : ''}`}
+              className={`rlt-chip is-${i}${chipSize === val ? ' is-on' : ''}`}
               aria-pressed={chipSize === val}
-              disabled={disabled || val > maxChips}
+              disabled={disabled || val > left}
               onClick={() => onPickChip(val)}
             >
-              +{val}
+              <span>{val}</span>
             </button>
           ))}
         </div>
         <div className="rlt-tabs" role="tablist" aria-label="Bet types">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'outside'}
-            className={tab === 'outside' ? 'is-on' : ''}
-            onClick={() => onTab('outside')}
-          >
-            Outside
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'numbers'}
-            className={tab === 'numbers' ? 'is-on' : ''}
-            onClick={() => onTab('numbers')}
-          >
-            Numbers
-          </button>
+          {(['outside', 'numbers'] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={tab === t}
+              className={tab === t ? 'is-on' : ''}
+              onClick={() => onTab(t)}
+            >
+              {t === 'outside' ? 'Groups' : 'Numbers'}
+            </button>
+          ))}
         </div>
       </div>
     </div>
@@ -272,7 +304,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const players = props.players as ScreenPlayer[];
   const countdown = useCountdown(v.deadline, clockNow);
 
-  const [draft, setDraft] = useState<Map<BetSpot, number>>(() => new Map());
+  // Every step of the bet being laid, so the last chip can be taken back.
+  const [steps, setSteps] = useState<Map<BetSpot, number>[]>(() => [new Map()]);
+  const draft = steps[steps.length - 1]!;
   const [picked, setChipSize] = useState<number>(5);
   const [tab, setTab] = useState<'outside' | 'numbers'>('outside');
   const [busy, setBusy] = useState(false);
@@ -283,7 +317,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   if (seenKey !== spinKey) {
     setSeenKey(spinKey);
     if (v.phase === 'bet') {
-      setDraft(new Map());
+      setSteps([new Map()]);
     }
   }
 
@@ -315,14 +349,12 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   const addSpot = (spot: BetSpot) => {
     if (!betting) return;
-    setDraft((prev) => {
-      const next = new Map(prev);
-      const currentTotal = [...next.values()].reduce((s, n) => s + n, 0);
-      const remaining = myChips - currentTotal;
-      if (remaining <= 0) return prev;
+    setSteps((past) => {
+      const prev = past[past.length - 1]!;
+      const remaining = myChips - [...prev.values()].reduce((s, n) => s + n, 0);
+      if (remaining <= 0) return past;
       const add = Math.min(chipSize, remaining);
-      next.set(spot, (next.get(spot) ?? 0) + add);
-      return next;
+      return [...past, new Map(prev).set(spot, (prev.get(spot) ?? 0) + add)];
     });
   };
 
@@ -332,8 +364,13 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     for (const b of mergeBets(v.myLastBets)) {
       next.set(b.spot, b.chips);
     }
-    setDraft(next);
+    setSteps((past) => [...past, next]);
   };
+
+  const covered = useMemo(
+    () => (v.phase === 'bet' ? coverOf(v.myBets?.map((b) => b.spot) ?? [...draft.keys()]) : null),
+    [v.phase, v.myBets, draft],
+  );
 
   const activeIds = v.ids.filter((id) => !v.out[id] && (v.chips[id] ?? 0) > 0);
   const lastSpin = v.spin >= v.totalSpins || activeIds.length === 0;
@@ -355,7 +392,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             : locked
               ? `Bets placed. Waiting for ${activeIds.filter((id) => !v.submittedIds.includes(id)).length} more.`
               : draftTotal > 0
-                ? `Staked ${draftTotal} of ${myChips} play chips.`
+                ? `${draftTotal} of ${myChips} chips on ${covered?.size ?? 0} of 37 numbers.`
                 : 'Tap spots to bet play chips, or pass.';
 
   return (
@@ -382,6 +419,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           spinning={v.phase === 'result'}
           landed={landed}
           myStanding={myStanding}
+          covered={covered ?? undefined}
         />
         <HistoryStrip history={landed ? v.wheelHistory : v.wheelHistory.slice(0, -1)} />
       </section>
@@ -415,8 +453,16 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               <button
                 type="button"
                 className="rlt-btn"
+                disabled={steps.length < 2 || busy}
+                onClick={() => setSteps((past) => past.slice(0, -1))}
+              >
+                Undo
+              </button>
+              <button
+                type="button"
+                className="rlt-btn"
                 disabled={draftTotal === 0 || busy}
-                onClick={() => setDraft(new Map())}
+                onClick={() => setSteps((past) => [...past, new Map()])}
               >
                 Clear
               </button>

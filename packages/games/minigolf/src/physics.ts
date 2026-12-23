@@ -5,7 +5,8 @@
  * integer arithmetic inside the substep loop so results agree identically across
  * every browser and server runtime.
  *
- * No Math.random, no Date. Moving gate phase depends only on `stroke` and tick.
+ * No Math.random, no Date. A putt carries the clock tick it was struck at, and that alone says
+ * where the gates and paddle wheels are while it rolls.
  */
 
 import {
@@ -16,7 +17,7 @@ import {
   PLAY_MIN_X,
   PLAY_MIN_Y,
   type HoleDef,
-  type MovingGate,
+  type Mover,
   type Point,
   type WallSeg,
 } from './courses';
@@ -28,7 +29,13 @@ const TRIG = 10000;
 
 export const TICKS_PER_SEC = 120;
 export const SUBSTEPS = 4;
-export const MAX_TICKS = 6 * TICKS_PER_SEC; // 6 seconds max roll
+export const MAX_TICKS = 8 * TICKS_PER_SEC;
+/** The obstacles' clock comes round every five minutes; every period divides it. */
+export const CLOCK_TICKS = 300 * TICKS_PER_SEC;
+
+/** The clock tick at a moment in (server) time. */
+export const clockTick = (nowMs: number): number =>
+  Math.floor((nowMs * TICKS_PER_SEC) / 1000) % CLOCK_TICKS;
 
 /** Angle is bounded integer tenths of a degree [0, 3599]. 0 = +X, 900 = +Y, 2700 = -Y. */
 export const ANGLE_MIN = 0;
@@ -44,17 +51,33 @@ const MAX_XI = PLAY_MAX_X * U - BALL_RI;
 const MIN_YI = PLAY_MIN_Y * U + BALL_RI;
 const MAX_YI = PLAY_MAX_Y * U - BALL_RI;
 
-/** Speed thresholds in micro-units/sec. */
-const MIN_SPEED_LAUNCH = 100 * U;
-const SPEED_PER_POWER = 8 * U; // power 100 => 900 u/s
-const STOP_SPEED = 14 * U;
-const MAX_SINK_SPEED = 450 * U;
+/** Rolling to a stop: a steady drag plus one that grows with speed, so the ball eases out. */
+const GREEN_DRAG = (140 * U) / (TICKS_PER_SEC * SUBSTEPS);
+const ROUGH_DRAG = (560 * U) / (TICKS_PER_SEC * SUBSTEPS);
+const SPEED_DRAG = 0.72 / (TICKS_PER_SEC * SUBSTEPS);
+const ROUGH_SPEED_DRAG = 2.2 / (TICKS_PER_SEC * SUBSTEPS);
+const RESTITUTION_PCT = 72;
+const BUMPER_RESTITUTION_PCT = 80;
+/** What a glancing knock keeps of its speed along the wall. */
+const SLIDE_PCT = 96;
 
-/** Deceleration per second (micro-units/s²), divided cleanly by DT * SUBSTEPS. */
-const GREEN_FRICTION_PER_SUB = Math.round((390 * U) / (TICKS_PER_SEC * SUBSTEPS)); // ~813
-const ROUGH_FRICTION_PER_SUB = Math.round((1050 * U) / (TICKS_PER_SEC * SUBSTEPS)); // ~2188
-const RESTITUTION_PCT = 78; // 0.78 bounce off walls
-const BUMPER_RESTITUTION_PCT = 82; // 0.82 bounce off cypress / stone
+/** The cup takes a slow ball anywhere and a quicker one only near the middle. */
+const SINK_SPEED = 400 * U;
+const SINK_SPEED_MIDDLE = 700 * U;
+/** Its edge pulls: a fast ball bends or spins out, one dying on the lip tips in. */
+const CUP_PULL = (3400 * U) / (TICKS_PER_SEC * SUBSTEPS);
+const LIP_PULL = (420 * U) / (TICKS_PER_SEC * SUBSTEPS);
+const LIP_RI = CUP_RI + 7 * U;
+const LIP_SPEED = 260 * U;
+
+/** Launch speed in micro-units/s: gentle at the low end, where short putts need the finesse. */
+const launchSpeed = (power: number) => Math.round((80 + 4.6 * power + 0.066 * power * power) * U);
+
+/** How far a putt rolls on open green, in course units. */
+export function rollDistance(power: number): number {
+  const v = launchSpeed(power) / U;
+  return v / 0.72 - (140 / 0.72 ** 2) * Math.log(1 + (0.72 * v) / 140);
+}
 
 /** Precomputed integer cos/sin table for 0..3599 tenths of a degree. */
 const COS_Q: Int16Array = (() => {
@@ -89,66 +112,52 @@ export function normalizeAngle(angle: number): number {
   return a < 0 ? a + 3600 : a;
 }
 
-/** Triangle-wave gate center at a given stroke and simulation tick (in course units). */
-export function gateCenter(gate: MovingGate, stroke: number, tick: number): Point {
-  const period = gate.periodTicks;
-  // Deterministic stroke-based phase offset (never uses clock or randomness).
-  const offset = (Math.abs(stroke) * 7919) % period;
-  const pos = (offset + tick) % period;
-  const half = period / 2;
-  // Linear ping-pong in [0, 1]
-  const t = pos <= half ? pos / half : (period - pos) / half;
-  return {
-    x: gate.x1 + (gate.x2 - gate.x1) * t,
-    y: gate.y1 + (gate.y2 - gate.y1) * t,
-  };
+interface Bar {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  thick: number;
 }
 
-/** Gate bar endpoints at a given stroke and tick, in course units. */
-export function gateSegment(gate: MovingGate, stroke: number, tick: number): WallSeg {
-  const c = gateCenter(gate, stroke, tick);
-  if (gate.axis === 'h') {
-    return {
-      x1: c.x - gate.halfLen,
-      y1: c.y,
-      x2: c.x + gate.halfLen,
-      y2: c.y,
-      thick: gate.thick ?? 10,
-    };
+/** A mover's bars at a clock tick, in micro-units. */
+function barsInt(m: Mover, tick: number): Bar[] {
+  const at = ((tick % m.periodTicks) + m.periodTicks) % m.periodTicks;
+  const turn = Math.floor((at * 3600) / m.periodTicks);
+  if (m.kind === 'slide') {
+    // Half a cosine each way, so the gate slows into each end.
+    const t = TRIG - COS_Q[turn]!;
+    const cx = Math.round(m.x1 * U + ((m.x2 - m.x1) * U * t) / (2 * TRIG));
+    const cy = Math.round(m.y1 * U + ((m.y2 - m.y1) * U * t) / (2 * TRIG));
+    const [hx, hy] = m.axis === 'h' ? [m.halfLen * U, 0] : [0, m.halfLen * U];
+    return [{ x1: cx - hx, y1: cy - hy, x2: cx + hx, y2: cy + hy, thick: m.thick * U }];
   }
-  return {
-    x1: c.x,
-    y1: c.y - gate.halfLen,
-    x2: c.x,
-    y2: c.y + gate.halfLen,
-    thick: gate.thick ?? 10,
-  };
+  return [0, 900].map((quarter) => {
+    const a = normalizeAngle((m.reverse ? -turn : turn) + quarter);
+    const dx = Math.round((m.arm * U * COS_Q[a]!) / TRIG);
+    const dy = Math.round((m.arm * U * SIN_Q[a]!) / TRIG);
+    const [x, y] = [m.x * U, m.y * U];
+    return { x1: x - dx, y1: y - dy, x2: x + dx, y2: y + dy, thick: m.thick * U };
+  });
 }
 
-/** Integer-scaled gate segment endpoints at (stroke, tick). */
-function gateSegmentInt(gate: MovingGate, stroke: number, tick: number) {
-  const period = gate.periodTicks;
-  const offset = (Math.abs(stroke) * 7919) % period;
-  const pos = (offset + tick) % period;
-  const half = period >> 1;
-  const num = pos <= half ? pos : period - pos;
-  const cx = Math.round(gate.x1 * U + ((gate.x2 - gate.x1) * U * num) / half);
-  const cy = Math.round(gate.y1 * U + ((gate.y2 - gate.y1) * U * num) / half);
-  const hli = gate.halfLen * U;
-  const thickI = (gate.thick ?? 10) * U;
-  if (gate.axis === 'h') {
-    return { x1: cx - hli, y1: cy, x2: cx + hli, y2: cy, thick: thickI };
-  }
-  return { x1: cx, y1: cy - hli, x2: cx, y2: cy + hli, thick: thickI };
-}
+/** A mover's bars at a clock tick, in course units. */
+export const moverBars = (m: Mover, tick: number): WallSeg[] =>
+  barsInt(m, tick).map((b) => ({
+    x1: b.x1 / U,
+    y1: b.y1 / U,
+    x2: b.x2 / U,
+    y2: b.y2 / U,
+    thick: b.thick / U,
+  }));
 
 export interface PuttInput {
   fromX: number;
   fromY: number;
   angle: number;
   power: number;
-  /** Stroke number (1-indexed for the putt being taken) used for moving gate phase. */
-  stroke: number;
+  /** The clock tick the ball was struck at, which places the moving obstacles. */
+  tick?: number;
 }
 
 export interface PuttResult {
@@ -157,92 +166,63 @@ export interface PuttResult {
   sunk: boolean;
   water: boolean;
   ticks: number;
-  /** Optional sampled trajectory points in course units for smooth animation. */
+  /** Where the ball was at every tick, in course units (empty unless asked for). */
   path: Point[];
 }
 
-/**
- * Push ball (x, y, vx, vy) out of capsule segment (x1, y1)-(x2, y2) with half-thickness `thick`
- * and reflect velocity with integer arithmetic.
- */
-function collideSegment(
-  state: { x: number; y: number; vx: number; vy: number },
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  thick: number,
-  restPct: number,
-): void {
-  const sdx = x2 - x1;
-  const sdy = y2 - y1;
-  const lenSq = sdx * sdx + sdy * sdy;
-  let px = x1;
-  let py = y1;
-  if (lenSq > 0) {
-    // Project using scaled ratio in [0, 1024] to stay safely below MAX_SAFE_INTEGER.
-    const rawDot = (state.x - x1) * sdx + (state.y - y1) * sdy;
-    const t = rawDot <= 0 ? 0 : rawDot >= lenSq ? 1024 : Math.round((rawDot * 1024) / lenSq);
-    px = x1 + Math.round((sdx * t) / 1024);
-    py = y1 + Math.round((sdy * t) / 1024);
-  }
-  const dx = state.x - px;
-  const dy = state.y - py;
-  const minDist = BALL_RI + thick;
-  const distSq = dx * dx + dy * dy;
-  if (distSq >= minDist * minDist || distSq === 0) {
-    if (distSq === 0) {
-      // Degenerate center overlap: push vertically off segment.
-      state.y += minDist;
-      state.vy = Math.abs(state.vy);
-    }
-    return;
-  }
-  const dist = isqrt(distSq);
-  if (dist === 0) return;
-
-  // Normal scaled by 10000.
-  const nx = Math.round((dx * 10000) / dist);
-  const ny = Math.round((dy * 10000) / dist);
-  const overlap = minDist - dist;
-  state.x += Math.round((nx * overlap) / 10000);
-  state.y += Math.round((ny * overlap) / 10000);
-
-  const vn = Math.round((state.vx * nx + state.vy * ny) / 10000);
-  if (vn < 0) {
-    const impulse = Math.round(((100 + restPct) * vn) / 100);
-    state.vx -= Math.round((impulse * nx) / 10000);
-    state.vy -= Math.round((impulse * ny) / 10000);
-  }
+interface Body {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
 }
 
-function collideCircle(
-  state: { x: number; y: number; vx: number; vy: number },
-  cx: number,
-  cy: number,
-  cr: number,
+/**
+ * Push the ball out along the normal (dx, dy) and bounce it. The bounce is taken against the
+ * surface's own speed (wx, wy), so a moving gate knocks the ball on and a retreating one gives.
+ */
+function bounce(
+  s: Body,
+  dx: number,
+  dy: number,
+  minDist: number,
   restPct: number,
+  wx = 0,
+  wy = 0,
 ): void {
-  const dx = state.x - cx;
-  const dy = state.y - cy;
-  const minDist = BALL_RI + cr;
   const distSq = dx * dx + dy * dy;
-  if (distSq >= minDist * minDist || distSq === 0) return;
+  if (distSq >= minDist * minDist) return;
   const dist = isqrt(distSq);
-  if (dist === 0) return;
+  const nx = dist ? dx / dist : 0;
+  const ny = dist ? dy / dist : 1;
+  s.x += Math.round(nx * (minDist - dist));
+  s.y += Math.round(ny * (minDist - dist));
+  const rx = s.vx - wx;
+  const ry = s.vy - wy;
+  const vn = rx * nx + ry * ny;
+  if (vn >= 0) return;
+  const tx = rx - vn * nx;
+  const ty = ry - vn * ny;
+  s.vx = Math.round(wx + (tx * SLIDE_PCT) / 100 - (vn * nx * restPct) / 100);
+  s.vy = Math.round(wy + (ty * SLIDE_PCT) / 100 - (vn * ny * restPct) / 100);
+}
 
-  const nx = Math.round((dx * 10000) / dist);
-  const ny = Math.round((dy * 10000) / dist);
-  const overlap = minDist - dist;
-  state.x += Math.round((nx * overlap) / 10000);
-  state.y += Math.round((ny * overlap) / 10000);
-
-  const vn = Math.round((state.vx * nx + state.vy * ny) / 10000);
-  if (vn < 0) {
-    const impulse = Math.round(((100 + restPct) * vn) / 100);
-    state.vx -= Math.round((impulse * nx) / 10000);
-    state.vy -= Math.round((impulse * ny) / 10000);
+/** Against a capsule: a segment with round ends. `was` is where a moving one stood a tick ago. */
+function collideBar(s: Body, w: Bar, restPct: number, was?: Bar): void {
+  const sdx = w.x2 - w.x1;
+  const sdy = w.y2 - w.y1;
+  const lenSq = sdx * sdx + sdy * sdy;
+  const dot = (s.x - w.x1) * sdx + (s.y - w.y1) * sdy;
+  const t = lenSq === 0 || dot <= 0 ? 0 : dot >= lenSq ? 1 : dot / lenSq;
+  const dx = s.x - (w.x1 + sdx * t);
+  const dy = s.y - (w.y1 + sdy * t);
+  let wx = 0;
+  let wy = 0;
+  if (was) {
+    wx = ((w.x1 - was.x1) * (1 - t) + (w.x2 - was.x2) * t) * TICKS_PER_SEC;
+    wy = ((w.y1 - was.y1) * (1 - t) + (w.y2 - was.y2) * t) * TICKS_PER_SEC;
   }
+  bounce(s, dx, dy, BALL_RI + w.thick, restPct, wx, wy);
 }
 
 /**
@@ -253,7 +233,7 @@ function collideCircle(
 export function simulatePutt(hole: HoleDef, input: PuttInput, recordPath = true): PuttResult {
   const angle = normalizeAngle(input.angle);
   const power = Math.max(POWER_MIN, Math.min(POWER_MAX, Math.round(input.power)));
-  const startSpeed = MIN_SPEED_LAUNCH + power * SPEED_PER_POWER;
+  const startSpeed = launchSpeed(power);
 
   const state = {
     x: Math.round(input.fromX * U),
@@ -299,12 +279,18 @@ export function simulatePutt(hole: HoleDef, input: PuttInput, recordPath = true)
 
   const cupX = hole.cup.x * U;
   const cupY = hole.cup.y * U;
-  const cupRSq = CUP_RI * CUP_RI;
   const subDenom = TICKS_PER_SEC * SUBSTEPS;
 
-  const path: Point[] = recordPath
-    ? [{ x: Math.round(state.x / U), y: Math.round(state.y / U) }]
-    : [];
+  const here = (): Point => ({
+    x: Math.round(state.x / 100) / 10,
+    y: Math.round(state.y / 100) / 10,
+  });
+  const path: Point[] = recordPath ? [here()] : [];
+  const movers = hole.movers ?? [];
+  const struck = input.tick ?? 0;
+  let bars = movers.map((m) => barsInt(m, struck));
+  // Where the ball was a quarter second ago: a ball going nowhere is at rest, even on a slope.
+  let [restX, restY] = [state.x, state.y];
 
   let sunk = false;
   let water = false;
@@ -312,33 +298,22 @@ export function simulatePutt(hole: HoleDef, input: PuttInput, recordPath = true)
 
   for (let tick = 1; tick <= MAX_TICKS; tick++) {
     finalTick = tick;
-    const gateInt = hole.gate ? gateSegmentInt(hole.gate, input.stroke, tick) : null;
+    const before = bars;
+    bars = movers.map((m) => barsInt(m, struck + tick));
 
     for (let sub = 0; sub < SUBSTEPS; sub++) {
       // 1. Advance position.
       state.x += Math.round(state.vx / subDenom);
       state.y += Math.round(state.vy / subDenom);
 
-      // 2. Static walls & moving gate.
-      for (const w of walls) {
-        collideSegment(state, w.x1, w.y1, w.x2, w.y2, w.thick, RESTITUTION_PCT);
-      }
-      if (gateInt) {
-        collideSegment(
-          state,
-          gateInt.x1,
-          gateInt.y1,
-          gateInt.x2,
-          gateInt.y2,
-          gateInt.thick,
-          RESTITUTION_PCT,
-        );
-      }
-
-      // 3. Circular bumpers (cypress trunks, fountain stones).
+      // 2. Walls, trees and stones, then whatever is moving.
+      for (const w of walls) collideBar(state, w, RESTITUTION_PCT);
       for (const b of bumpers) {
-        collideCircle(state, b.x, b.y, b.r, BUMPER_RESTITUTION_PCT);
+        bounce(state, state.x - b.x, state.y - b.y, BALL_RI + b.r, BUMPER_RESTITUTION_PCT);
       }
+      bars.forEach((set, i) =>
+        set.forEach((bar, j) => collideBar(state, bar, RESTITUTION_PCT, before[i]![j])),
+      );
 
       // 4. Outer carpet border clamp + bounce (guarantees ball never escapes).
       if (state.x < MIN_XI) {
@@ -357,12 +332,10 @@ export function simulatePutt(hole: HoleDef, input: PuttInput, recordPath = true)
       }
 
       // 5. Slopes (terrace acceleration).
-      let inSlope = false;
       for (const s of slopes) {
         if (state.x >= s.x1 && state.x <= s.x2 && state.y >= s.y1 && state.y <= s.y2) {
           state.vx += s.axSub;
           state.vy += s.aySub;
-          inSlope = true;
         }
       }
 
@@ -374,17 +347,13 @@ export function simulatePutt(hole: HoleDef, input: PuttInput, recordPath = true)
           break;
         }
       }
-      const speedSq = state.vx * state.vx + state.vy * state.vy;
-      const speed = isqrt(speedSq);
-      const decel = inRough ? ROUGH_FRICTION_PER_SUB : GREEN_FRICTION_PER_SUB;
-      if (speed <= decel) {
-        state.vx = 0;
-        state.vy = 0;
-      } else {
-        const nextSpeed = speed - decel;
-        state.vx = Math.round((state.vx * nextSpeed) / speed);
-        state.vy = Math.round((state.vy * nextSpeed) / speed);
-      }
+      const speed = isqrt(state.vx * state.vx + state.vy * state.vy);
+      const decel = inRough
+        ? ROUGH_DRAG + speed * ROUGH_SPEED_DRAG
+        : GREEN_DRAG + speed * SPEED_DRAG;
+      const keep = speed <= decel ? 0 : (speed - decel) / speed;
+      state.vx = Math.round(state.vx * keep);
+      state.vy = Math.round(state.vy * keep);
 
       // 7. Water hazard check (ball center inside channel/pool).
       for (const w of waters) {
@@ -405,46 +374,31 @@ export function simulatePutt(hole: HoleDef, input: PuttInput, recordPath = true)
       }
       if (water) break;
 
-      // 8. Cup check (sinks if ball center inside star medallion and not blasting over).
-      const cdx = state.x - cupX;
-      const cdy = state.y - cupY;
-      if (cdx * cdx + cdy * cdy <= cupRSq && speed <= MAX_SINK_SPEED) {
-        sunk = true;
-        state.x = cupX;
-        state.y = cupY;
-        state.vx = 0;
-        state.vy = 0;
-        break;
-      }
-
-      // 9. Rest check.
-      if (!inSlope && speed <= STOP_SPEED && state.vx === 0 && state.vy === 0) {
-        break;
-      }
-    }
-
-    if (recordPath && (tick % 3 === 0 || sunk || water)) {
-      path.push({ x: Math.round(state.x / U), y: Math.round(state.y / U) });
-    }
-
-    if (water || sunk) break;
-    const endSpeedSq = state.vx * state.vx + state.vy * state.vy;
-    if (endSpeedSq <= STOP_SPEED * STOP_SPEED) {
-      let onSlope = false;
-      for (const s of slopes) {
-        if (state.x >= s.x1 && state.x <= s.x2 && state.y >= s.y1 && state.y <= s.y2) {
-          onSlope = true;
+      // 8. The cup: in, or tugged at by its edge.
+      const cdx = cupX - state.x;
+      const cdy = cupY - state.y;
+      const away = isqrt(cdx * cdx + cdy * cdy);
+      if (away <= CUP_RI) {
+        if (speed <= SINK_SPEED || (away <= CUP_RI * 0.45 && speed <= SINK_SPEED_MIDDLE)) {
+          sunk = true;
+          state.x = cupX;
+          state.y = cupY;
           break;
         }
+        state.vx += Math.round((cdx * CUP_PULL) / Math.max(1, away));
+        state.vy += Math.round((cdy * CUP_PULL) / Math.max(1, away));
+      } else if (away <= LIP_RI && speed <= LIP_SPEED) {
+        state.vx += Math.round((cdx * LIP_PULL) / away);
+        state.vy += Math.round((cdy * LIP_PULL) / away);
       }
-      if (!onSlope) {
-        state.vx = 0;
-        state.vy = 0;
-        if (recordPath) {
-          path.push({ x: Math.round(state.x / U), y: Math.round(state.y / U) });
-        }
-        break;
-      }
+    }
+
+    if (recordPath) path.push(here());
+    if (water || sunk) break;
+    if (state.vx === 0 && state.vy === 0) break;
+    if (tick % 30 === 0) {
+      if (Math.abs(state.x - restX) < U && Math.abs(state.y - restY) < U) break;
+      [restX, restY] = [state.x, state.y];
     }
   }
 

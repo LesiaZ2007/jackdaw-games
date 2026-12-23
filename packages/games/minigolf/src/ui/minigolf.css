@@ -290,6 +290,56 @@
   touch-action: auto;
 }
 
+/* The flag leans in a light wind and is pulled when a ball comes near. */
+.mgolf-flag {
+  transition:
+    translate 320ms ease-out,
+    opacity 320ms ease-out;
+}
+.mgolf-flag.is-out {
+  translate: 0 -46px;
+  opacity: 0;
+}
+.mgolf-flag__cloth {
+  transform-origin: 0 -78px;
+  animation: mgolf-wave 2.6s ease-in-out infinite alternate;
+}
+@keyframes mgolf-wave {
+  from {
+    transform: skewY(-5deg) scaleX(1);
+  }
+  to {
+    transform: skewY(6deg) scaleX(0.9);
+  }
+}
+.mgolf-splash circle {
+  fill: none;
+  stroke: var(--mg-ivory-trim);
+  stroke-width: 3;
+  animation: mgolf-ring 750ms ease-out both;
+}
+.mgolf-splash circle + circle {
+  animation-delay: 120ms;
+}
+@keyframes mgolf-ring {
+  from {
+    transform: scale(0.3);
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mgolf-flag {
+    transition: none;
+  }
+  .mgolf-flag__cloth,
+  .mgolf-splash circle {
+    animation: none;
+  }
+}
+
 /* Side panel (desktop) & bottom controls (phone) */
 .mgolf-panel {
   grid-row: 3;

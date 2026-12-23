@@ -21,7 +21,9 @@ A European single-zero Roulette table game for one to ten players, using play ch
 
 An illuminated-manuscript Wheel of Fortune set on a dusky blue-green vellum ground (never beige or cream).
 
-- **Wheel.** Fortune sits at the hub of a six-spoke wheel. Six riders keep the places the painter gave them: one reigns, two climb, two lose their hold and one has fallen. Your chips decide which rider wears the halo and is you; nobody does while the table is level.
+- **Wheel.** A carved bowl seen from in front and above, drawn flat in one SVG: circles become ellipses and heights move up the page, so it stays sharp and cheap to turn. Fortune sits on a stepped throne in the middle. Six riders stand around the rim like figures in a pop-up book: one reigns, two climb, two lose their hold and one has fallen. Your chips decide which rider wears the halo and is you; nobody does while the table is level.
+- **Ball.** It runs against the wheel, drops off the track and hops into its pocket, which always stops at the front, nearest the player.
+- **Table.** A dyed cloth with its layout in pale line, red and black as lozenges. Round chips pile up on the spots. A laptop shows the full table (threes going up, dozens and columns around them); a phone has Groups and Numbers. Every number your bets cover gets a brass stud on the wheel.
 - **Painted pieces** live in `/games/roulette/`: Fortune, the six riders and the diapered ground (light and dark). Figures are cut from the Wheel of Fortune in the 12th-century _Hortus Deliciarum_, known from a 19th-century copy (public domain, Wikimedia Commons). Pockets, numbers and wood stay drawn, so they are always sharp.
 - **The wheel first.** Nothing gives the number away before the wheel on that screen stops: the banner, chips, chat line and moment all wait for it. Every result, the last spin too, stays up for 9 seconds or until someone taps on.
-- **On a phone** the wheel fills the width from the reigning king down, so the number under the pointer always shows.
+- **On a phone** the wheel fills the width, centered, so the winning pocket at the front always shows.

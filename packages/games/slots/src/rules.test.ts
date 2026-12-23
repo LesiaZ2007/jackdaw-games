@@ -1,6 +1,16 @@
 import { createRng } from '@jackdaw/engine';
 import { describe, expect, it } from 'vitest';
-import { REEL, potOf, score, slots, takesPot, type SlotsState, type Symbol } from './rules';
+import {
+  PAYS,
+  REEL,
+  STRIKES,
+  potOf,
+  score,
+  slots,
+  takesPot,
+  type SlotsState,
+  type Symbol,
+} from './rules';
 
 const setup = (n = 2, purse?: Record<string, number>): SlotsState =>
   slots.setup({
@@ -16,10 +26,10 @@ const pull = (s: SlotsState, id: string, stake = 5, seed = 3) =>
 describe('Slots', () => {
   it('pays three alike, two from the left, and lets an elephant stand for anything', () => {
     const at = (...l: Symbol[]) => score(l as [Symbol, Symbol, Symbol]);
-    expect(at('dragon', 'dragon', 'dragon')).toEqual({ times: 40, as: 'dragon', alike: 3 });
-    expect(at('elephant', 'bird', 'bird')).toEqual({ times: 16, as: 'bird', alike: 3 });
+    expect(at('dragon', 'dragon', 'dragon')).toEqual({ times: 30, as: 'dragon', alike: 3 });
+    expect(at('elephant', 'bird', 'bird')).toEqual({ times: 15, as: 'bird', alike: 3 });
     expect(at('elephant', 'elephant', 'tassel').as).toBe('tassel');
-    expect(at('elephant', 'elephant', 'elephant').times).toBe(100);
+    expect(at('elephant', 'elephant', 'elephant').times).toBe(80);
     expect(at('lotus', 'lotus', 'fruit')).toEqual({ times: 1, as: 'lotus', alike: 2 });
     expect(at('lotus', 'elephant', 'fruit')).toEqual({ times: 1, as: 'lotus', alike: 2 });
     expect(at('elephant', 'fruit', 'lotus').as).toBe('fruit');
@@ -36,9 +46,23 @@ describe('Slots', () => {
           if (takesPot([a, b, c])) pots++;
         }
     const all = REEL.length ** 3;
-    expect(back / all + 1 / 20).toBeGreaterThan(0.9);
-    expect(back / all + 1 / 20).toBeLessThan(0.98);
+    // One pull in ten pays double, and a twentieth comes back through the pot.
+    const rate = (back / all) * (1 + 1 / STRIKES) + 1 / 20;
+    expect(rate).toBeGreaterThan(0.93);
+    expect(rate).toBeLessThan(0.98);
     expect(pots / all).toBeGreaterThan(0.02);
+  });
+
+  it('pays double when the clock strikes, about one pull in ten', () => {
+    let struck = 0;
+    for (let i = 0; i < 1000; i++) {
+      const got = pull(setup(), 'wren', 10, i).last.wren!;
+      if (got.struck) struck++;
+      expect(got.paid).toBe(10 * score(got.line).times * (got.struck ? 2 : 1));
+    }
+    expect(struck).toBeGreaterThan(60);
+    expect(struck).toBeLessThan(140);
+    expect(PAYS.elephant).toBe(80);
   });
 
   it('feeds the shared pot from everyone, and hands it over whole', () => {

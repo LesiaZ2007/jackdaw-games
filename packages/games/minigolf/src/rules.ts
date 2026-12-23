@@ -10,7 +10,7 @@ import {
 import { z } from 'zod';
 import { choosePutt } from './bot';
 import { courseIndices, HOLES } from './courses';
-import { ANGLE_MAX, ANGLE_MIN, POWER_MAX, POWER_MIN, simulatePutt } from './physics';
+import { ANGLE_MAX, ANGLE_MIN, CLOCK_TICKS, POWER_MAX, POWER_MIN, simulatePutt } from './physics';
 import { meta } from './meta';
 
 export const MAX_STROKES = 7;
@@ -31,10 +31,17 @@ export const actionSchema = z.object({
     .max(MAX_STROKES - 1),
   angle: z.number().int().min(ANGLE_MIN).max(ANGLE_MAX),
   power: z.number().int().min(POWER_MIN).max(POWER_MAX),
+  /** The obstacles' clock when the ball was struck, so the putt plays out as the player saw it. */
+  tick: z
+    .number()
+    .int()
+    .min(0)
+    .max(CLOCK_TICKS - 1)
+    .default(0),
   /** Set by bots, which never start the countdown for people still playing. */
   bot: z.literal(true).optional(),
 });
-export type MiniGolfAction = z.infer<typeof actionSchema>;
+export type MiniGolfAction = z.input<typeof actionSchema>;
 
 export interface LastPutt {
   fromX: number;
@@ -43,8 +50,8 @@ export interface LastPutt {
   toY: number;
   angle: number;
   power: number;
-  /** 1-indexed stroke number for deterministic moving gate phase replay. */
-  stroke: number;
+  /** The obstacles' clock when it was struck, to play it again exactly. */
+  tick?: number;
   water: boolean;
   sunk: boolean;
   /** Server timestamp in ms so clients only animate newly landed putts. */
@@ -94,6 +101,8 @@ export interface MiniGolfState {
     par: number;
     scores: Record<string, number>;
     winners: string[];
+    /** The putt that ended the hole, which every other screen still has to show. */
+    last?: { playerId: string; putt: LastPutt };
   } | null;
   over: boolean;
   recap: RecapEvent[];
@@ -129,7 +138,7 @@ function freshBalls(ids: string[], holeIdx: number): Record<string, BallState> {
   );
 }
 
-function advanceIfHoleDone(s: MiniGolfState): MiniGolfState {
+function advanceIfHoleDone(s: MiniGolfState, playerId?: string): MiniGolfState {
   const allDone = s.ids.every((id) => s.balls[id]?.done);
   if (!allDone) return s;
 
@@ -156,6 +165,7 @@ function advanceIfHoleDone(s: MiniGolfState): MiniGolfState {
     par: hole.par,
     scores: holeScores,
     winners: holeWinners,
+    last: playerId ? { playerId, putt: s.balls[playerId]!.lastPutt! } : undefined,
   };
 
   const holeRecap: RecapEvent = {
@@ -388,7 +398,6 @@ export const minigolf: GameModule<
     }
 
     const hole = holeDefAt(s);
-    const strokeNumber = ball.strokes + 1;
     const sim = simulatePutt(
       hole,
       {
@@ -396,7 +405,7 @@ export const minigolf: GameModule<
         fromY: ball.y,
         angle: action.angle,
         power: action.power,
-        stroke: strokeNumber,
+        tick: action.tick,
       },
       false,
     );
@@ -419,7 +428,7 @@ export const minigolf: GameModule<
         toY: sim.endY,
         angle: action.angle,
         power: action.power,
-        stroke: strokeNumber,
+        tick: action.tick ?? 0,
         water: sim.water,
         sunk,
         at: now,
@@ -447,14 +456,10 @@ export const minigolf: GameModule<
       holeDeadline = now + HOLE_GRACE_MS;
     }
 
-    return advanceIfHoleDone({
-      ...s,
-      balls: nextBalls,
-      totals: nextTotals,
-      botIds,
-      humanIds,
-      holeDeadline,
-    });
+    return advanceIfHoleDone(
+      { ...s, balls: nextBalls, totals: nextTotals, botIds, humanIds, holeDeadline },
+      playerId,
+    );
   },
 
   nextTimer(s): GameTimer | null {
@@ -500,5 +505,5 @@ export const minigolf: GameModule<
 
   botDelayMs: 3600,
   realTime: true,
-  bot: ({ view, playerId, level, rng }) => choosePutt(view, playerId, level, rng),
+  bot: ({ view, playerId, level, rng, now }) => choosePutt(view, playerId, level, rng, now),
 };

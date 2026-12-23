@@ -102,15 +102,24 @@ function Screen({
   const [wild, call] = useState<Code>();
   const chosen = pick && v?.legal.includes(pick) ? pick : undefined;
   const eight = wild && v?.legal.includes(wild) ? wild : undefined;
-  function play(card: Code) {
+  // One move at a time: a second tap on a slow phone would draw or play again.
+  const [sending, setSending] = useState(false);
+  async function move(a: Action): Promise<boolean> {
+    if (sending || !send) return false;
+    setSending(true);
+    const ok = await send(a);
+    setSending(false);
+    return ok;
+  }
+  async function play(card: Code) {
     if (card[0] === '8') {
       set(card);
       call(card);
-    } else send?.({ type: 'play', card });
+    } else await move({ type: 'play', card });
   }
   const name = (id: string) => playerName(players, id, me);
   const winners = t.last ? leaders(t.last) : [];
-  const draw = () => send?.({ type: 'draw' });
+  const draw = () => void move({ type: 'draw' });
   const isMatch = t.options.match !== 'Single hand';
   return (
     <Table
@@ -156,9 +165,9 @@ function Screen({
                 className="octo8-call"
                 data-red={'hd'.includes(s)}
                 aria-label={'Call ' + names[s]}
-                onClick={() => {
-                  call(undefined);
-                  send?.({ type: 'play', card: eight, call: s });
+                disabled={sending}
+                onClick={async () => {
+                  if (await move({ type: 'play', card: eight, call: s })) call(undefined);
                 }}
               >
                 {marks[s]}

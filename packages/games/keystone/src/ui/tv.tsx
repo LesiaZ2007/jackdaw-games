@@ -53,7 +53,11 @@ function Table({
                 {courses(t.bricks[id]!, wide).map((row, r) => (
                   <div key={r}>
                     {row.map((n, i) => (
-                      <i key={i} style={{ flexGrow: n }} className={n >= 7 ? 'is-long' : ''} />
+                      <i
+                        key={i}
+                        style={{ flexGrow: n }}
+                        className={t.sevens[id]!.includes(r * wide + i) ? 'is-long' : ''}
+                      />
                     ))}
                   </div>
                 ))}

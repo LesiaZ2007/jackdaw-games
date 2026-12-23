@@ -504,6 +504,7 @@
 @media (prefers-reduced-motion: reduce) {
   .kst *,
   .kst *::before {
-    animation-duration: 1ms !important;
+    /* Not a short duration: the last seconds' pulse repeats and would strobe. */
+    animation: none !important;
   }
 }

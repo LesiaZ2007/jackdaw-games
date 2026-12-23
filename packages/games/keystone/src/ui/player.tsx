@@ -48,18 +48,26 @@ function useWords(
     latest.current = { v, waiting, send };
   });
   const busy = useRef(false);
+  /** Asked to send while a lot was on its way: the rest goes right after it. */
+  const again = useRef(false);
   const here = useRef(true);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const flush = async () => {
     clearTimeout(timer.current);
     timer.current = undefined;
     const { v: at, waiting: words, send: go } = latest.current;
+    if (busy.current) again.current = true;
     if (busy.current || !words.length || at.phase === 'over') return;
     busy.current = true;
+    again.current = false;
     const ok = await go({ type: 'words', words: words.slice(0, 80) });
     busy.current = false;
     // Whatever was found meanwhile, or didn't get there, goes with the next lot.
-    if (here.current) timer.current ??= setTimeout(() => void run.current(), ok ? HOLD_MS : 2000);
+    if (here.current)
+      timer.current ??= setTimeout(
+        () => void run.current(),
+        ok ? (again.current ? 50 : HOLD_MS) : 2000,
+      );
   };
   const run = useRef(flush);
   useEffect(() => {
@@ -72,9 +80,8 @@ function useWords(
       const left = latest.current.v.until - now();
       if (left < 700 && left > -2900) void run.current();
     }, 600);
-    const hide = () => {
-      if (document.visibilityState === 'hidden') void run.current();
-    };
+    // Before the phone goes dark, and again as soon as it's back.
+    const hide = () => void run.current();
     document.addEventListener('visibilitychange', hide);
     // A reload picks them up again from here.
     if (waiting0.current) timer.current ??= setTimeout(() => void run.current(), 500);

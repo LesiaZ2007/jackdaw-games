@@ -56,6 +56,8 @@ export interface KeystoneTableView {
   points: Record<string, number>;
   /** How long each word is, in the order found. The words themselves are secret until the end. */
   bricks: Record<string, number[]>;
+  /** Which of those use all seven letters, by their place in that list. */
+  sevens: Record<string, number[]>;
 }
 export interface KeystonePlayerView extends KeystoneTableView {
   me: string;
@@ -112,6 +114,9 @@ const tableView = (s: KeystoneState): KeystoneTableView => ({
   goal: sum(s.common),
   points: Object.fromEntries(s.players.map((id) => [id, sum(s.found[id]!)])),
   bricks: Object.fromEntries(s.players.map((id) => [id, s.found[id]!.map((w) => w.length)])),
+  sevens: Object.fromEntries(
+    s.players.map((id) => [id, s.found[id]!.flatMap((w, i) => (usesAll(w) ? [i] : []))]),
+  ),
 });
 
 function result(s: KeystoneState, early: boolean) {

@@ -60,7 +60,15 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       if (left < 450 && left > -1200) void last.current();
     };
     const t = setInterval(late, 400);
-    return () => clearInterval(t);
+    // A phone that goes dark near the end can't send later, so the pin goes in now.
+    const dark = () => {
+      if (document.visibilityState === 'hidden' && v.until - now() < 10_000) void last.current();
+    };
+    document.addEventListener('visibilitychange', dark);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', dark);
+    };
   }, [asking, v.until, now]);
 
   const mine = v.answer?.guesses[v.me] ?? null;

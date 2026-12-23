@@ -11,19 +11,21 @@ import {
 import type { Avatar } from '@jackdaw/engine';
 import { Icon } from './icons';
 import { Token } from './pieces';
+import { Medal, Standard, type Hem } from './standard';
 import { cx } from './util';
 import './celebrate.css';
 
 /**
  * The outcome moment every game shares. When a round or a game resolves, each phone shows the
- * player's own result as a heraldic banner with a wax seal pressed onto it:
+ * player's own result as a woven standard hung from a rail (`standard.tsx`), with a brass medal
+ * holding their token:
  *
- * - win: a vert banner, a gold seal, and a burst of punched-out chits and jackdaw feathers;
- * - loss: a muted gules banner that droops;
- * - draw: a sable banner;
- * - reveal: an azure banner for someone watching (a spectator, or the TV naming the winners).
+ * - win: green cloth hoisted up, its hem raised, and a burst of cut threads and jackdaw feathers;
+ * - loss: madder cloth that drops to a deep point under the medal's weight;
+ * - draw: slate cloth with a level hem;
+ * - reveal: blue cloth, level, for someone watching (a spectator, or the TV naming the winners).
  *
- * One orchestrated motion (the seal slams down, the banner unfurls, the burst flies), about 1.4s.
+ * One orchestrated motion (the cloth unrolls, the medal lands, the burst flies), about 1.4s.
  * With reduced motion it simply appears. See `game-ui.ts` for how games use it.
  */
 export type Outcome = 'win' | 'loss' | 'draw' | 'reveal';
@@ -34,18 +36,18 @@ export interface VerdictProps {
   outcome: Outcome;
   /** Short and plain: "You won the round", "Rook wins". */
   title: string;
-  /** One line under the banner: who beat whom, the score. */
+  /** One line: who beat whom, the score. Short ones are woven in, longer ones go underneath. */
   detail?: ReactNode;
-  /** The token pressed into the seal. Without one the seal shows a crown (win) or a mark. */
+  /** The token set in the medal. Without one the medal shows a crown (win) or a mark. */
   avatar?: Avatar;
-  /** Something else for the seal, e.g. a game emblem. Wins over `avatar`. */
+  /** Something else for the medal, e.g. a game emblem. Wins over `avatar`. */
   emblem?: ReactNode;
-  /** `tv` doubles every dimension for a screen across the room. */
+  /** `tv` nearly doubles every dimension for a screen across the room. */
   size?: 'phone' | 'tv';
   className?: string;
 }
 
-/** The banner and seal, in place (results screens, the head of a game's reveal). */
+/** The banner and medal, in place (results screens, the head of a game's reveal). */
 export function Verdict({
   outcome,
   title,
@@ -55,13 +57,7 @@ export function Verdict({
   size = 'phone',
   className,
 }: VerdictProps) {
-  const seal =
-    emblem ??
-    (avatar ? (
-      <Token avatar={avatar} size={size === 'tv' ? 120 : 60} />
-    ) : (
-      <span className="jd-verdict__mark">{outcome === 'win' ? <Icon.host /> : <SealMark />}</span>
-    ));
+  const inside = typeof detail === 'string' && detail.length <= DETAIL_FITS;
   return (
     <div
       className={cx(
@@ -73,23 +69,55 @@ export function Verdict({
       role="status"
       aria-live="polite"
     >
-      {outcome === 'win' && <Burst />}
-      <div className="jd-verdict__seal" aria-hidden="true">
-        <svg className="jd-verdict__wax" viewBox="0 0 100 100">
-          <path d={WAX} />
-          <circle cx="50" cy="50" r="38" />
-        </svg>
-        <span className="jd-verdict__face">{seal}</span>
+      <div className={cx('jd-standard', `jd-standard--${HEM[outcome]}`)}>
+        <Standard hem={HEM[outcome]} />
+        <div className="jd-standard__copy">
+          <h2
+            className={cx(
+              'jd-verdict__title',
+              title.length > 14 && 'jd-verdict__title--long',
+              title.length > 26 && 'jd-verdict__title--longer',
+            )}
+          >
+            {title}
+          </h2>
+          {inside && detail && <p className="jd-verdict__line">{whole(detail)}</p>}
+        </div>
+        {outcome === 'win' && <Burst />}
+        <Medal>
+          {emblem ??
+            (avatar ? (
+              <Token avatar={avatar} />
+            ) : (
+              <span className="jd-verdict__mark">
+                {outcome === 'win' ? <Icon.host /> : <SealMark />}
+              </span>
+            ))}
+        </Medal>
       </div>
-      <div className="jd-verdict__banner">
-        <span className="jd-verdict__tail jd-verdict__tail--l" aria-hidden="true" />
-        <span className="jd-verdict__tail jd-verdict__tail--r" aria-hidden="true" />
-        <h2 className="jd-verdict__title">{title}</h2>
-      </div>
-      {detail && <p className="jd-verdict__detail">{detail}</p>}
+      {!inside && detail && <p className="jd-verdict__detail">{whole(detail)}</p>}
     </div>
   );
 }
+
+const HEM: Record<Outcome, Hem> = { win: 'raised', loss: 'point', draw: 'level', reveal: 'level' };
+
+/** Keeps a score like 5–2 on one row. */
+const whole = (detail: ReactNode) =>
+  typeof detail === 'string'
+    ? detail.split(/(\d+[–-]\d+)/).map((part, i) =>
+        i % 2 ? (
+          <span key={i} className="jd-verdict__score">
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )
+    : detail;
+
+/** The longest line the cloth takes in about two rows. */
+const DETAIL_FITS = 52;
 
 /**
  * The same moment laid over a game screen for a few seconds (between rounds). Tap anywhere or
@@ -129,7 +157,7 @@ export function VerdictMoment({
 }
 
 /**
- * A burst of punched-out chits and black feathers flying from the centre of its parent. The
+ * A burst of cut threads and black feathers flying from the centre of its parent. The
  * parent needs `position: relative`. Deterministic: the same pieces fly the same way every time.
  */
 export function Burst({ pieces = 22 }: { pieces?: number }) {
@@ -143,7 +171,7 @@ export function Burst({ pieces = 22 }: { pieces?: number }) {
         return (
           <span
             key={i}
-            className={feather ? 'jd-burst__feather' : 'jd-burst__chit'}
+            className={feather ? 'jd-burst__feather' : 'jd-burst__thread'}
             style={vars({
               '--x': Math.cos(angle) * reach,
               '--y': Math.sin(angle) * reach,
@@ -160,7 +188,7 @@ export function Burst({ pieces = 22 }: { pieces?: number }) {
   );
 }
 
-const BURST_FILLS = ['gules', 'azure', 'vert', 'or', 'purpure', 'tenne', 'on-fill'];
+const BURST_FILLS = ['w3', 'rail-brass', 'w4', 'rail-glint', 'w5'];
 
 /** A small colored result chip ("Won", "+2") that pops in when it appears or changes. */
 export function OutcomeChip({
@@ -242,15 +270,3 @@ function Feather() {
     </svg>
   );
 }
-
-/** The wavy rim of a pressed wax seal, as one path on a 100×100 box. */
-const WAX = (() => {
-  const points: string[] = [];
-  const lobes = 14;
-  for (let i = 0; i <= lobes * 4; i++) {
-    const a = (i / (lobes * 4)) * Math.PI * 2;
-    const r = 46 + Math.sin(a * lobes) * 3.2 + Math.sin(a * 3 + 1) * 1.2;
-    points.push(`${(50 + Math.cos(a) * r).toFixed(1)} ${(50 + Math.sin(a) * r).toFixed(1)}`);
-  }
-  return `M${points.join('L')}Z`;
-})();

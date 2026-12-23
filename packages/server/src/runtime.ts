@@ -35,7 +35,22 @@ import {
   setOptions,
   settleLinked,
   markTimerFailed,
-  snapshotFor,
+  callerSnapshot,
+  onTable,
+  atTable,
+  isTableMessage,
+  tableOf,
+  tidyTables,
+  guardTables,
+  reassignKeepers,
+  nextTableTimerAt,
+  setTables,
+  openTable,
+  sit,
+  standUp,
+  sendAway,
+  closeTable,
+  addTableBot,
   start,
   startBlocker,
   startWouldBegin,
@@ -421,6 +436,14 @@ export function createRoomRuntime(opts: RuntimeOptions) {
    * notifications. A subscription the push service says is gone is forgotten.
    */
   async function notifyWaiting(before: Lobby | null, after: Lobby) {
+    if (after.tables) {
+      for (const t of after.tables) {
+        if (t.status !== 'in_game') continue;
+        const was = before?.tables?.find((b) => b.id === t.id);
+        await notifyWaiting(before && was ? atTable(before, was) : null, atTable(after, t));
+      }
+      return;
+    }
     const push = opts.push;
     if (!push || after.status !== 'in_game' || !after.session) return;
     const sameGame = before?.status === 'in_game' && before.session?.id === after.session.id;
@@ -488,6 +511,9 @@ export function createRoomRuntime(opts: RuntimeOptions) {
    * still work.
    */
   function safeTimers(lobby: Lobby, c: Ctx): Lobby {
+    // Each casino table on its own, so one that fails doesn't stop the rest.
+    if (lobby.tables)
+      return lobby.tables.reduce((l, t) => onTable(l, t.id, (at) => safeTimers(at, c)), lobby);
     try {
       return runTimers(lobby, c);
     } catch (e) {
@@ -499,11 +525,16 @@ export function createRoomRuntime(opts: RuntimeOptions) {
 
   function safeTimerAt(lobby: Lobby, c: Ctx): number | null {
     try {
+      if (lobby.tables) return nextTableTimerAt(lobby, c);
       return nextTimerAt(lobby, c);
     } catch {
       return null;
     }
   }
+
+  /** A host, or a casino table's keeper, who has been away hands over to someone who's here. */
+  const settleHosts = (lobby: Lobby, presence: Presence, c: Ctx): Lobby =>
+    reassignKeepers(reassignHostIfAway(lobby, presence, c), presence, c);
 
   const notFound = () =>
     new RoomError(404, 'NOT_FOUND', 'That lobby does not exist or has expired. Check the code.');
@@ -543,7 +574,7 @@ export function createRoomRuntime(opts: RuntimeOptions) {
       );
       if (await storage.setIfAbsent(lobbyKey(code), JSON.stringify(lobby), LOBBY_TTL_SECONDS)) {
         const presence = await checkIn(code, hostId, {});
-        return { code, playerId: hostId, snapshot: snapshotFor(lobby, hostId, presence, ctx()) };
+        return { code, playerId: hostId, snapshot: callerSnapshot(lobby, hostId, presence, ctx()) };
       }
     }
     throw new RoomError(503, 'BUSY', 'Could not find a free lobby code. Try again.');
@@ -672,7 +703,7 @@ export function createRoomRuntime(opts: RuntimeOptions) {
       }
       const me = playerIdForToken(current, key);
       if (!me) throw new GameError('NOT_A_PLAYER', 'You are not in this lobby. Join it first.');
-      const before = reassignHostIfAway(current, { ...presence, [me]: c.now }, c);
+      const before = settleHosts(current, { ...presence, [me]: c.now }, c);
       // The other app's room was opened for exactly these players; if the table changed while
       // it was being made, start again rather than seat the wrong people.
       if (linked && linked.playerIds.join() !== before.players.map((p) => p.id).join())
@@ -699,10 +730,35 @@ export function createRoomRuntime(opts: RuntimeOptions) {
     if (ending) await endLink(ending.gameId, ending.state);
     await notifyWaiting(previous, lobby);
     const fresh = await checkIn(code, playerId, presence);
-    return snapshotFor(lobby, playerId, fresh, ctx());
+    return callerSnapshot(lobby, playerId, fresh, ctx());
   }
 
   function apply(lobby: Lobby, me: string, msg: ClientMessage, c: Ctx, linked?: unknown): Lobby {
+    if (!lobby.tables) return applyHere(lobby, me, msg, c, linked);
+    const table = tableOf(lobby, me);
+    if (table) {
+      if (isTableMessage(msg.type))
+        return onTable(lobby, table.id, (at) => applyHere(at, me, msg, c));
+      if (msg.type === 'kick') return sendAway(lobby, me, msg.playerId, c);
+      if (msg.type === 'addBot') return addTableBot(lobby, me, newBot(), c);
+    }
+    guardTables(lobby, me, msg);
+    return tidyTables(applyHere(lobby, me, msg, c));
+  }
+
+  const newBot = () => ({
+    newPlayerId: randomString(10, ID_ALPHABET),
+    palette,
+    pick: Math.random(),
+  });
+
+  function applyHere(
+    lobby: Lobby,
+    me: string,
+    msg: ClientMessage,
+    c: Ctx,
+    linked?: unknown,
+  ): Lobby {
     switch (msg.type) {
       case 'join':
         return lobby; // handled by the caller
@@ -756,12 +812,7 @@ export function createRoomRuntime(opts: RuntimeOptions) {
       case 'react':
         return react(lobby, me, msg.kind, randomString(10, ID_ALPHABET), c);
       case 'addBot':
-        return addBot(
-          lobby,
-          me,
-          { newPlayerId: randomString(10, ID_ALPHABET), palette, pick: Math.random() },
-          c,
-        );
+        return addBot(lobby, me, newBot(), c);
       case 'setBotLevel':
         return setBotLevel(lobby, me, msg.level, c);
       case 'setLocked':
@@ -772,6 +823,21 @@ export function createRoomRuntime(opts: RuntimeOptions) {
         return setCasino(lobby, me, msg.pool, c);
       case 'setCasinoRefill':
         return setCasinoRefill(lobby, me, msg.on, c);
+      case 'setTables':
+        return setTables(lobby, me, msg.on, c);
+      case 'openTable':
+        return openTable(
+          lobby,
+          me,
+          { tableId: randomString(8, ID_ALPHABET), gameId: msg.gameId },
+          c,
+        );
+      case 'sit':
+        return sit(lobby, me, msg.tableId, c);
+      case 'standUp':
+        return standUp(lobby, me, c);
+      case 'closeTable':
+        return closeTable(lobby, me, msg.tableId, c);
       case 'giveChips':
         return giveChips(lobby, me, msg.amount, c);
       case 'answerKnock':
@@ -814,10 +880,10 @@ export function createRoomRuntime(opts: RuntimeOptions) {
 
     // Lazy host handover: only take the lock when the host really has been away.
     const c = { ...ctx(), presence };
-    if (reassignHostIfAway(lobby, presence, c) !== lobby) {
+    if (settleHosts(lobby, presence, c) !== lobby) {
       lobby = (
         await withLobby(code, (l) => ({
-          lobby: reassignHostIfAway(l, presence, ctx()),
+          lobby: settleHosts(l, presence, ctx()),
           result: null,
         }))
       ).lobby;
@@ -850,7 +916,13 @@ export function createRoomRuntime(opts: RuntimeOptions) {
     }
 
     if (sinceVersion === lobby.version) {
-      const timerAt = safeTimerAt(lobby, c);
+      // At a casino table, only its own game's timer matters to this phone.
+      const table = tableOf(lobby, me);
+      const timerAt = table
+        ? safeTimerAt(atTable(lobby, table), c)
+        : lobby.tables
+          ? null
+          : safeTimerAt(lobby, c);
       const fresh = (id: string) => c.now - (presence[id] ?? 0) <= ONLINE_WINDOW_MS;
       return {
         unchanged: true,
@@ -861,7 +933,7 @@ export function createRoomRuntime(opts: RuntimeOptions) {
         ...(timerAt !== null ? { timerAt } : {}),
       };
     }
-    return snapshotFor(lobby, me, presence, c);
+    return callerSnapshot(lobby, me, presence, c);
   }
 
   /**
@@ -982,7 +1054,7 @@ export function createRoomRuntime(opts: RuntimeOptions) {
     // Notifications belonged to the old device.
     if (opts.push) await storage.hset(pushKey(code), playerId, '', LOBBY_TTL_SECONDS);
     const fresh = await checkIn(code, playerId, presence);
-    return snapshotFor(lobby, playerId, fresh, ctx());
+    return callerSnapshot(lobby, playerId, fresh, ctx());
   }
 
   /**

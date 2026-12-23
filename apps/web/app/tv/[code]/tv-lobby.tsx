@@ -3,7 +3,8 @@
 import { fitName } from '@/lib/fit-name';
 import Link from 'next/link';
 import { useState, useSyncExternalStore } from 'react';
-import { BirdMark, Chits, SeatTrack, type Seat } from '@jackdaw/ui';
+import type { LobbySnapshot } from '@jackdaw/engine';
+import { BirdMark, Chits, SeatTrack, Token, type Seat } from '@jackdaw/ui';
 import { catalogEntry, gameUis } from '@/lib/catalog';
 import { Caption, Framed } from '../../shelves';
 import { optionsSummary, screenPlayers } from '@/lib/lobby-view';
@@ -217,7 +218,9 @@ export function TvLobby({ code }: { code: string }) {
             <BirdMark width={104} height={104} weight={2.6} />
             <span className="jd-display tv-brand__name">Jackdaw</span>
           </div>
-          <span className="tv-count">{count} at the table</span>
+          <span className="tv-count">
+            {count} {snapshot.tables ? 'in the casino' : 'at the table'}
+          </span>
         </header>
 
         <section className="tv-join" aria-label="How to join">
@@ -225,8 +228,12 @@ export function TvLobby({ code }: { code: string }) {
         </section>
 
         <section className="tv-next" aria-label="Next game">
-          <span className="jd-label tv-join__label">Next up</span>
-          {next ? (
+          <span className="jd-label tv-join__label">
+            {snapshot.tables ? 'On the floor' : 'Next up'}
+          </span>
+          {snapshot.tables ? (
+            <TvTables snapshot={snapshot} />
+          ) : next ? (
             <>
               <div className="tv-next__game">
                 <Framed box={next} eager />
@@ -247,7 +254,8 @@ export function TvLobby({ code }: { code: string }) {
               {hostName} is choosing {snapshot.casino ? 'a table' : 'a game'}
             </p>
           )}
-          {snapshot.casino && (
+          {/* A long list of tables and a long list of chips don't both fit. */}
+          {snapshot.casino && !((snapshot.tables?.length ?? 0) > 4 && count > 15) && (
             <div className="tv-casino tv-casino--lobby" data-many={count > 10 || undefined}>
               <CasinoLedger snapshot={snapshot} />
             </div>
@@ -264,5 +272,31 @@ export function TvLobby({ code }: { code: string }) {
         {snapshot.historyCount > 0 && <NightHint />}
       </div>
     </TvStage>
+  );
+}
+
+/** Separate casino tables: which games are going, and who sits at each. */
+function TvTables({ snapshot: s }: { snapshot: LobbySnapshot }) {
+  if (!s.tables?.length)
+    return <p className="tv-waiting">No tables open yet. Open one on your phone.</p>;
+  return (
+    <ul className="tv-tables" data-many={s.tables.length > 4 || undefined}>
+      {s.tables.slice(0, s.tables.length > 6 ? 5 : 6).map((t) => (
+        <li key={t.id}>
+          <b className="jd-display">{catalogEntry(t.gameId)?.meta.name}</b>
+          <span className="tv-tables__who">
+            {t.playerIds.slice(0, 6).map((id) => {
+              const p = s.players.find((q) => q.id === id);
+              return p ? <Token key={id} avatar={p.avatar} size={40} title={p.name} /> : null;
+            })}
+            {t.playerIds.length > 6 && <span>+{t.playerIds.length - 6}</span>}
+          </span>
+          <span className="tv-tables__how">
+            {t.status === 'in_game' ? 'Playing' : 'Seats open'}
+          </span>
+        </li>
+      ))}
+      {s.tables.length > 6 && <li>And {s.tables.length - 5} more tables</li>}
+    </ul>
   );
 }

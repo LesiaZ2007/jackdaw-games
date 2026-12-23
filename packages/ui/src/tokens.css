@@ -39,6 +39,33 @@
   --purpure: #6a3f74;
   --tenne: #9a5a22;
 
+  /* The outcome banner's cloth, dark to pale, and the metals of its rail and medal */
+  --cloth-win-1: #163932;
+  --cloth-win-2: #24564b;
+  --cloth-win-3: #387563;
+  --cloth-win-4: #72a28a;
+  --cloth-win-5: #acc3a2;
+  --cloth-loss-1: #482932;
+  --cloth-loss-2: #713c48;
+  --cloth-loss-3: #925360;
+  --cloth-loss-4: #b47574;
+  --cloth-loss-5: #d59f90;
+  --cloth-draw-1: #30334b;
+  --cloth-draw-2: #454c68;
+  --cloth-draw-3: #626b89;
+  --cloth-draw-4: #9198b0;
+  --cloth-draw-5: #b5bfd1;
+  --cloth-reveal-1: #1c354e;
+  --cloth-reveal-2: #285379;
+  --cloth-reveal-3: #3d7394;
+  --cloth-reveal-4: #7ca4bc;
+  --cloth-reveal-5: #b1cad4;
+  --rail-brass: #c5a170;
+  --rail-glint: #e3c694;
+  --rail-shade: #96724e;
+  --rail-iron: #514339;
+  --rail-wood: #725449;
+
   /* Player tints, by avatar id (carried over from Avalon) */
   --tint-slate: #3e5b6b;
   --tint-plum: #5b4b6f;
@@ -101,6 +128,26 @@
     --footprint: rgba(170, 176, 179, 0.16);
     --grain-opacity: 0.25;
     --win-ink: #7fbf9a;
+    --cloth-win-1: #1b423c;
+    --cloth-win-2: #2c6356;
+    --cloth-win-3: #4b8a77;
+    --cloth-win-4: #83b39d;
+    --cloth-win-5: #bed3b3;
+    --cloth-loss-1: #552f3c;
+    --cloth-loss-2: #784453;
+    --cloth-loss-3: #a05e70;
+    --cloth-loss-4: #c58887;
+    --cloth-loss-5: #e1b0a6;
+    --cloth-draw-1: #363851;
+    --cloth-draw-2: #545a79;
+    --cloth-draw-3: #737d9d;
+    --cloth-draw-4: #a5adc3;
+    --cloth-draw-5: #cdd3de;
+    --cloth-reveal-1: #234768;
+    --cloth-reveal-2: #335f87;
+    --cloth-reveal-3: #5287a9;
+    --cloth-reveal-4: #90b9cf;
+    --cloth-reveal-5: #c0dbe6;
     color-scheme: dark;
   }
 }
@@ -118,5 +165,25 @@
   --footprint: rgba(170, 176, 179, 0.16);
   --grain-opacity: 0.25;
   --win-ink: #7fbf9a;
+  --cloth-win-1: #1b423c;
+  --cloth-win-2: #2c6356;
+  --cloth-win-3: #4b8a77;
+  --cloth-win-4: #83b39d;
+  --cloth-win-5: #bed3b3;
+  --cloth-loss-1: #552f3c;
+  --cloth-loss-2: #784453;
+  --cloth-loss-3: #a05e70;
+  --cloth-loss-4: #c58887;
+  --cloth-loss-5: #e1b0a6;
+  --cloth-draw-1: #363851;
+  --cloth-draw-2: #545a79;
+  --cloth-draw-3: #737d9d;
+  --cloth-draw-4: #a5adc3;
+  --cloth-draw-5: #cdd3de;
+  --cloth-reveal-1: #234768;
+  --cloth-reveal-2: #335f87;
+  --cloth-reveal-3: #5287a9;
+  --cloth-reveal-4: #90b9cf;
+  --cloth-reveal-5: #c0dbe6;
   color-scheme: dark;
 }

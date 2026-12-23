@@ -1,191 +1,288 @@
 /*
- * Outcome moments: the banner-and-seal verdict, the burst, result chips and tallies.
- * Built from tokens.css; imported by celebrate.tsx. Every size is in --vu so the TV variant
- * is the same drawing at twice the scale.
+ * Outcome moments: the woven standard, the burst, result chips and tallies.
+ * Built from tokens.css; imported by celebrate.tsx. The standard is sized in --u, which is --vu
+ * where there's room and shrinks to fit a narrow place, so the TV has the same drawing, larger.
  */
 
-/* ── Verdict: a heraldic banner with a wax seal pressed onto it ── */
+/* ── Verdict: a woven standard on a rail, with a medal (drawn in standard.tsx) ── */
 .jd-verdict {
   --vu: 1px;
-  --v-fill: var(--sable);
-  --v-wax: var(--sable);
+  /* measured by its own width, so it fits a phone, a results card or a TV alike */
+  container-type: inline-size;
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   width: 100%;
-  /* side room so the ribbon's tails never run off a narrow screen */
-  padding: calc(var(--vu) * 4) calc(var(--vu) * 36) calc(var(--vu) * 6);
   text-align: center;
-  animation: jd-thud 260ms 300ms ease-out both;
+}
+.jd-verdict > * {
+  --u: min(100cqw / 366, var(--vu));
 }
 .jd-verdict--tv {
   --vu: 1.9px;
 }
 .jd-verdict--win {
-  --v-fill: var(--vert);
-  --v-wax: var(--or);
+  --w1: var(--cloth-win-1);
+  --w2: var(--cloth-win-2);
+  --w3: var(--cloth-win-3);
+  --w4: var(--cloth-win-4);
+  --w5: var(--cloth-win-5);
 }
 .jd-verdict--loss {
-  --v-fill: color-mix(in srgb, var(--gules) 80%, var(--sable));
-  --v-wax: color-mix(in srgb, var(--gules) 62%, var(--sable));
+  --w1: var(--cloth-loss-1);
+  --w2: var(--cloth-loss-2);
+  --w3: var(--cloth-loss-3);
+  --w4: var(--cloth-loss-4);
+  --w5: var(--cloth-loss-5);
 }
 .jd-verdict--draw {
-  --v-fill: var(--sable);
-  --v-wax: color-mix(in srgb, var(--sable) 80%, var(--on-fill));
+  --w1: var(--cloth-draw-1);
+  --w2: var(--cloth-draw-2);
+  --w3: var(--cloth-draw-3);
+  --w4: var(--cloth-draw-4);
+  --w5: var(--cloth-draw-5);
 }
 .jd-verdict--reveal {
-  --v-fill: var(--azure);
-  --v-wax: var(--or);
+  --w1: var(--cloth-reveal-1);
+  --w2: var(--cloth-reveal-2);
+  --w3: var(--cloth-reveal-3);
+  --w4: var(--cloth-reveal-4);
+  --w5: var(--cloth-reveal-5);
 }
 
-.jd-verdict__seal {
+.jd-standard {
+  --rail-top: 42;
   position: relative;
-  z-index: 2;
-  width: calc(var(--vu) * 96);
-  height: calc(var(--vu) * 96);
-  margin-bottom: calc(var(--vu) * -22);
   display: grid;
-  place-items: center;
-  animation: jd-seal-slam 520ms var(--ease-out) both;
+  width: calc(var(--u) * 366);
+  filter: drop-shadow(0 calc(var(--u) * 3) 0 var(--shadow));
 }
-.jd-verdict__wax {
+.jd-standard--point {
+  --rail-top: 10;
+}
+.jd-standard svg {
+  display: block;
+}
+.jd-standard__rail,
+.jd-standard__hem {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+}
+.jd-standard__rail {
+  top: calc(var(--u) * var(--rail-top));
+}
+.jd-standard__hem {
+  bottom: 0;
+}
+/* the cloth, from the rail down, revealed as it unrolls */
+.jd-standard__drop {
+  position: absolute;
+  inset: calc(var(--u) * (var(--rail-top) + 22)) 0 0;
+  animation: jd-unroll 620ms 120ms var(--ease-out) both;
+}
+.jd-standard__cloth {
+  position: absolute;
+  inset: 0;
+  --l: calc(var(--u) * 38);
+  --r: calc(var(--u) * 328);
+  clip-path: polygon(
+    var(--l) 0,
+    var(--r) 0,
+    var(--r) calc(100% - var(--u) * var(--corner)),
+    50% calc(100% - var(--u) * var(--middle)),
+    var(--l) calc(100% - var(--u) * var(--corner))
+  );
+}
+/* measured up from the bottom: 100 minus the hem's own numbers in standard.tsx */
+.jd-standard__cloth--raised {
+  --corner: 34;
+  --middle: 58;
+}
+.jd-standard__cloth--point {
+  --corner: 86;
+  --middle: 24;
+}
+.jd-standard__cloth--level {
+  --corner: 18;
+  --middle: 18;
+}
+.jd-standard__weave {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 calc(var(--vu) * 3) 0 var(--shadow));
 }
-.jd-verdict__wax path {
-  fill: var(--v-wax);
-  stroke: var(--ink);
-  stroke-width: 2;
+.jd-standard__tassel {
+  transform-origin: 0 0;
+  animation: jd-swing 1100ms 420ms ease-out both;
 }
-.jd-verdict__wax circle {
-  fill: none;
-  stroke: color-mix(in srgb, var(--print-ink) 35%, transparent);
-  stroke-width: 2.5;
+
+.jd-standard__copy {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: calc(var(--u) * 7);
+  min-height: calc(var(--u) * 220);
+  padding: calc(var(--u) * 88) calc(var(--u) * 78) calc(var(--u) * 78);
+  color: var(--on-fill);
+  animation: jd-detail 380ms 380ms var(--ease-out) both;
+}
+.jd-standard--level .jd-standard__copy {
+  min-height: calc(var(--u) * 200);
+  padding-bottom: calc(var(--u) * 42);
+}
+.jd-standard--point .jd-standard__copy {
+  min-height: calc(var(--u) * 212);
+  padding-top: calc(var(--u) * 50);
+  padding-bottom: calc(var(--u) * 88);
+}
+.jd-verdict__title {
+  margin: 0;
+  font: 800 calc(var(--u) * 40) / 1 var(--font-display);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.jd-verdict__title--long {
+  font-size: calc(var(--u) * 33);
+}
+.jd-verdict__title--longer {
+  font-size: calc(var(--u) * 28);
+}
+.jd-verdict__line,
+.jd-verdict__detail {
+  margin: 0;
+  font-size: max(15px, calc(var(--u) * 18));
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.jd-verdict__detail {
+  margin-top: calc(var(--u) * 14);
+  max-width: 34ch;
+  line-height: 1.35;
+  color: var(--ink);
+  animation: jd-detail 420ms 760ms var(--ease-out) both;
+}
+
+.jd-verdict__score {
+  white-space: nowrap;
+}
+
+.jd-standard__medal {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 0;
+  width: calc(var(--u) * 80);
+  height: calc(var(--u) * 80);
+  margin-left: calc(var(--u) * -40);
+  display: grid;
+  place-items: center;
+  animation: jd-medal 520ms 300ms var(--ease-out) both;
+}
+.jd-standard--point .jd-standard__medal {
+  top: auto;
+  bottom: 0;
+}
+.jd-standard__medal > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .jd-verdict__face {
   position: relative;
+  /* a game's emblem drawn in the current color */
+  color: var(--w5);
   display: grid;
   place-items: center;
 }
 .jd-verdict__face .jd-token {
-  --ring-bg: var(--v-wax);
+  --z: calc(var(--u) * 62);
+  box-shadow: none;
+}
+.jd-verdict__face .jd-token::before,
+.jd-verdict__face .jd-token::after {
+  content: none;
+}
+.jd-verdict__face > * {
+  max-width: calc(var(--u) * 50);
+  max-height: calc(var(--u) * 50);
+}
+.jd-verdict__face > .jd-token {
+  max-width: none;
+  max-height: none;
 }
 .jd-verdict__mark {
   display: grid;
   place-items: center;
-  width: calc(var(--vu) * 56);
-  height: calc(var(--vu) * 56);
-  color: var(--print-ink);
-}
-.jd-verdict--loss .jd-verdict__mark,
-.jd-verdict--draw .jd-verdict__mark {
-  color: var(--on-fill);
+  width: calc(var(--u) * 42);
+  height: calc(var(--u) * 42);
+  color: var(--rail-glint);
 }
 .jd-verdict__mark svg {
   width: 100%;
   height: 100%;
 }
 
-.jd-verdict__banner {
-  position: relative;
-  z-index: 1;
-  max-width: min(100%, calc(var(--vu) * 420));
-  min-width: min(100%, calc(var(--vu) * 240));
-  padding: calc(var(--vu) * 30) calc(var(--vu) * 30) calc(var(--vu) * 14);
-  color: var(--on-fill);
-  background: var(--v-fill);
-  border: 2px solid var(--ink);
-  outline: 1px solid color-mix(in srgb, var(--on-fill) 60%, transparent);
-  outline-offset: calc(var(--vu) * -7);
-  box-shadow: 0 calc(var(--vu) * 4) 0 var(--shadow);
-  animation: jd-unfurl 560ms 240ms var(--ease-out) both;
+/* a win is hoisted; a loss drops and sways to a stop */
+.jd-standard--raised {
+  animation: jd-hoist 620ms cubic-bezier(0.2, 0.76, 0.32, 1) both;
 }
-/* the folded ends of the ribbon, tucked behind the band */
-.jd-verdict__tail {
-  position: absolute;
-  z-index: -1;
-  top: calc(var(--vu) * 14);
-  bottom: calc(var(--vu) * -14);
-  width: calc(var(--vu) * 46);
-  background: color-mix(in srgb, var(--v-fill) 72%, var(--shade-base));
-  border: 2px solid var(--ink);
-  animation: jd-tail 420ms 620ms var(--ease-out) both;
-}
-.jd-verdict__tail--l {
-  left: calc(var(--vu) * -34);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 34% 50%);
-  --tail-from: calc(var(--vu) * 30);
-}
-.jd-verdict__tail--r {
-  right: calc(var(--vu) * -34);
-  clip-path: polygon(0 0, 100% 0, 66% 50%, 100% 100%, 0 100%);
-  --tail-from: calc(var(--vu) * -30);
-}
-.jd-verdict__title {
-  margin: 0;
-  font: 800 calc(var(--vu) * 36) / 1 var(--font-display);
-  text-wrap: balance;
-}
-.jd-verdict__detail {
-  margin: calc(var(--vu) * 22) 0 0;
-  max-width: 34ch;
-  font-size: calc(var(--vu) * 18);
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--ink);
-  animation: jd-detail 420ms 760ms var(--ease-out) both;
-}
-.jd-verdict--loss .jd-verdict__banner {
-  animation:
-    jd-unfurl 560ms 240ms var(--ease-out) both,
-    jd-droop 700ms 900ms var(--ease-out) forwards;
+.jd-standard--point {
+  transform-origin: 50% 0;
+  animation: jd-drop 1300ms ease-out both;
 }
 
-@keyframes jd-seal-slam {
-  0% {
-    transform: scale(2.4) rotate(-18deg);
-    opacity: 0;
+@keyframes jd-unroll {
+  from {
+    clip-path: inset(0 -10% 100%);
   }
-  55% {
-    transform: scale(0.9) rotate(3deg);
-    opacity: 1;
-  }
-  100% {
-    transform: none;
+  to {
+    clip-path: inset(0 -10% -10%);
   }
 }
-@keyframes jd-thud {
-  0%,
-  100% {
-    transform: none;
+@keyframes jd-hoist {
+  0% {
+    transform: translateY(calc(var(--u) * 40));
+  }
+  72% {
+    transform: translateY(calc(var(--u) * -5));
+  }
+}
+@keyframes jd-drop {
+  0% {
+    transform: translateY(calc(var(--u) * -30));
   }
   35% {
-    transform: translateY(3px);
+    transform: translateY(calc(var(--u) * 5)) rotate(-1.6deg);
   }
-  70% {
-    transform: translateY(-1px);
-  }
-}
-@keyframes jd-unfurl {
-  from {
-    clip-path: inset(0 50% 0 50%);
-  }
-  to {
-    clip-path: inset(-40% -40% -40% -40%);
+  65% {
+    transform: rotate(0.9deg);
   }
 }
-@keyframes jd-tail {
-  from {
-    translate: var(--tail-from) 0;
+@keyframes jd-medal {
+  0% {
+    transform: scale(1.9) rotate(-14deg);
     opacity: 0;
   }
+  60% {
+    transform: scale(0.94) rotate(2deg);
+    opacity: 1;
+  }
 }
-@keyframes jd-droop {
-  to {
-    transform: translateY(calc(var(--vu) * 5)) rotate(-2.5deg);
+@keyframes jd-swing {
+  0% {
+    transform: rotate(-16deg);
+  }
+  45% {
+    transform: rotate(9deg);
+  }
+  75% {
+    transform: rotate(-3deg);
   }
 }
 @keyframes jd-detail {
@@ -195,18 +292,18 @@
   }
 }
 
-/* ── Burst: punched-out chits and feathers flying from the seal ── */
+/* ── Burst: cut threads and feathers flying from the medal ── */
 .jd-burst {
-  --reach: calc(var(--vu, 1px) * 170);
+  --reach: calc(var(--u, 1px) * 170);
   position: absolute;
-  z-index: 3;
+  z-index: 1;
   left: 50%;
-  top: calc(var(--vu, 1px) * 52);
+  top: calc(var(--u, 1px) * 40);
   width: 0;
   height: 0;
   pointer-events: none;
 }
-.jd-burst__chit,
+.jd-burst__thread,
 .jd-burst__feather {
   position: absolute;
   left: 0;
@@ -214,17 +311,17 @@
   opacity: 0;
   animation: jd-fly 1300ms calc(320ms + var(--delay, 0ms)) cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
-.jd-burst__chit {
-  width: calc(var(--vu, 1px) * 13);
-  height: calc(var(--vu, 1px) * 15);
-  margin: calc(var(--vu, 1px) * -7) 0 0 calc(var(--vu, 1px) * -6);
+.jd-burst__thread {
+  width: calc(var(--u, 1px) * 9);
+  height: calc(var(--u, 1px) * 20);
+  margin: calc(var(--u, 1px) * -10) 0 0 calc(var(--u, 1px) * -4);
   background: var(--fill);
-  clip-path: polygon(22% 0, 78% 0, 100% 20%, 100% 80%, 78% 100%, 22% 100%, 0 80%, 0 20%);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 .jd-burst__feather {
-  width: calc(var(--vu, 1px) * 13);
-  height: calc(var(--vu, 1px) * 26);
-  margin: calc(var(--vu, 1px) * -13) 0 0 calc(var(--vu, 1px) * -6);
+  width: calc(var(--u, 1px) * 13);
+  height: calc(var(--u, 1px) * 26);
+  margin: calc(var(--u, 1px) * -13) 0 0 calc(var(--u, 1px) * -6);
   color: var(--ink);
   animation-duration: 1800ms;
 }
@@ -260,7 +357,8 @@
   inset: 0;
   z-index: 60;
   display: grid;
-  place-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
   justify-items: center;
   gap: var(--space-5);
   padding: var(--space-5) var(--gutter);
@@ -390,19 +488,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .jd-verdict,
-  .jd-verdict__seal,
-  .jd-verdict__banner,
-  .jd-verdict__tail,
+  .jd-standard,
+  .jd-standard__drop,
+  .jd-standard__copy,
+  .jd-standard__medal,
+  .jd-standard__tassel,
   .jd-verdict__detail,
   .jd-moment__hint,
   .jd-chip,
   .jd-tally__n--up {
     animation: none;
-  }
-  .jd-verdict--loss .jd-verdict__banner {
-    animation: none;
-    transform: translateY(calc(var(--vu) * 5)) rotate(-2.5deg);
   }
   .jd-moment {
     animation: jd-moment-out 1ms calc(var(--moment-ms, 3400ms) - 1ms) forwards;

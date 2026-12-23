@@ -31,7 +31,7 @@ import { useStartLook } from '@/lib/game-ui';
 import { games } from '@/lib/registry';
 import { useOptionsDraft } from '@/lib/use-options-draft';
 import type { Panel } from './bar';
-import { CasinoDoor, CasinoFloor, CasinoHouse } from './casino';
+import { CasinoDoor, CasinoFloor, CasinoHouse, CasinoTables, LeaveTable } from './casino';
 import { NextUp } from './next-up';
 import { GameShelves } from '../../shelves';
 import '../lobby-table.css';
@@ -230,6 +230,9 @@ export function Waiting({
   const awayMatters =
     s.players.filter((p) => !p.bot).length > 1 && Boolean(picked && canPlayForAway(picked));
   const showPicker = picking || !entry;
+  // At one of several casino tables `isHost` is whoever keeps it; the house is the lobby's host.
+  const isHouse = (s.houseId ?? s.hostId) === s.me;
+  const onFloor = Boolean(s.tables) && !s.tableId;
   // A game can seat everyone its own way in Jackdaw's lobby (poker: around the card table; Risk:
   // the war council's banners), drawn once that game is chosen. Otherwise the seat track, with as
   // many spaces as the chosen game seats (all 15 while choosing). A change of either flies.
@@ -349,10 +352,10 @@ export function Waiting({
           </div>
           <div className="lob-head">
             <h2 id="at-table" className="jd-h2">
-              At the table
+              {onFloor ? 'On the floor' : 'At the table'}
             </h2>
             <span>
-              {count} of {spaces} seats
+              {onFloor ? `${count} here` : `${count} of ${spaces} seats`}
               {s.displays > 0 && `, ${s.displays} TV`}
             </span>
             {mine && showPicker && isHost && (
@@ -419,19 +422,30 @@ export function Waiting({
               )}
             </div>
           )}
-          {s.casino && !showPicker && <CasinoHouse snapshot={s} send={isHost ? send : undefined} />}
+          {s.tableId && (
+            <div className="csn-leave">
+              <LeaveTable snapshot={s} send={send} />
+            </div>
+          )}
+          {s.casino && !showPicker && (
+            <CasinoHouse snapshot={s} send={isHouse ? send : undefined} />
+          )}
         </section>
       )}
 
       {!themed && s.casino && showPicker && (
-        <div className="csn-room" data-host={isHost || undefined}>
-          <CasinoHouse snapshot={s} send={isHost ? send : undefined} />
-          <CasinoFloor
-            count={count}
-            selected={s.selectedGameId}
-            hostName={host?.name ?? 'The host'}
-            onChoose={isHost ? (id, cover) => void choose(id, cover) : undefined}
-          />
+        <div className="csn-room" data-host={isHost || onFloor || undefined}>
+          <CasinoHouse snapshot={s} send={isHouse ? send : undefined} />
+          {onFloor ? (
+            <CasinoTables snapshot={s} send={send} />
+          ) : (
+            <CasinoFloor
+              count={count}
+              selected={s.selectedGameId}
+              hostName={host?.name ?? 'The host'}
+              onChoose={isHost ? (id, cover) => void choose(id, cover) : undefined}
+            />
+          )}
         </div>
       )}
 
@@ -550,7 +564,9 @@ export function Waiting({
                 send({ type: 'kick', playerId: other.id }).then((r) => r && setTapped(null))
               }
             >
-              Remove {other.name} from the lobby
+              {s.tableId
+                ? `Send ${other.name} back to the floor`
+                : `Remove ${other.name} from the lobby`}
             </Plaque>
             {!other.bot && (
               <Plaque
@@ -561,7 +577,7 @@ export function Waiting({
                   )
                 }
               >
-                Make {other.name} host
+                {s.tableId ? `Let ${other.name} run this table` : `Make ${other.name} host`}
               </Plaque>
             )}
           </div>
@@ -587,7 +603,7 @@ export function Waiting({
                       send({ type: 'transferHost', playerId: p.id }).then(() => setManaging(false))
                     }
                   >
-                    Make host
+                    {s.tableId ? 'Hand over' : 'Make host'}
                   </Plaque>
                 )}
                 <Plaque small onClick={() => send({ type: 'kick', playerId: p.id })}>

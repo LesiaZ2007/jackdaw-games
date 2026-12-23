@@ -722,86 +722,6 @@
 }
 
 /* ── Avatar picker and the token that opens it ───────────────────────────── */
-.jd-picker {
-  display: grid;
-  gap: var(--space-5);
-}
-.jd-picker fieldset {
-  border: 0;
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-  display: grid;
-  gap: var(--space-3);
-}
-.jd-picker__crests,
-.jd-picker__tints {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
-  gap: 12px;
-  /* room for the selection ring, so it is never clipped */
-  padding: 5px;
-}
-.jd-picker__tints {
-  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
-}
-.jd-picker__crest,
-.jd-picker__tint {
-  appearance: none;
-  position: relative;
-  aspect-ratio: 1;
-  min-width: 0;
-  min-height: var(--tap);
-  padding: 0;
-  border: 2px solid var(--ink);
-  background: var(--c);
-  color: var(--on-fill);
-  cursor: pointer;
-  transition: transform 140ms var(--ease-out);
-}
-.jd-picker__crest {
-  display: grid;
-  place-items: center;
-}
-.jd-picker__crest svg {
-  width: 70%;
-  height: 70%;
-}
-.jd-picker__tint {
-  border-radius: 50%;
-}
-.jd-picker__crest[aria-pressed='true'],
-.jd-picker__tint[aria-pressed='true'] {
-  box-shadow:
-    0 0 0 3px var(--paper),
-    0 0 0 6px var(--or);
-  transform: scale(1.06);
-}
-.jd-picker__crest:focus-visible,
-.jd-picker__tint:focus-visible {
-  outline: 3px solid var(--or);
-  outline-offset: 3px;
-}
-/* taken by someone else: faded and struck through */
-.jd-picker__crest:disabled,
-.jd-picker__tint:disabled {
-  opacity: 0.28;
-  cursor: not-allowed;
-}
-.jd-picker__crest:disabled::after,
-.jd-picker__tint:disabled::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    135deg,
-    transparent calc(50% - 1.5px),
-    var(--ink) 0 calc(50% + 1.5px),
-    transparent 0
-  );
-  border-radius: inherit;
-}
-
 .jd-avatar-btn {
   appearance: none;
   position: relative;
@@ -848,9 +768,7 @@
     animation: none;
   }
   .jd-plaque,
-  .jd-addseat__ring,
-  .jd-picker__crest,
-  .jd-picker__tint {
+  .jd-addseat__ring {
     transition: none;
   }
   .jd-plaque:active,

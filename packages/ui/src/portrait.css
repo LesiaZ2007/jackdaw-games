@@ -13,17 +13,48 @@
   box-shadow: 0 0 0 max(1px, calc(var(--z) * 0.022)) var(--print-ink);
 }
 
-/* ── Choosing one ── */
+/* ── Choosing one ──
+   All of the picker's styles live here. Split over two files, the order they load in decided
+   which won, and some pages drew it wrong. */
+.jd-picker {
+  display: grid;
+  gap: var(--space-5);
+}
+.jd-picker fieldset {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.jd-picker__crests,
+.jd-picker__tints {
+  display: grid;
+  /* room for the selection ring, so it is never clipped */
+  padding: 5px;
+}
 .jd-picker__crests {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* five across, four on the narrowest phones so the names fit */
+  grid-template-columns: repeat(auto-fill, minmax(max(60px, 17%), 1fr));
   gap: 14px 8px;
+}
+.jd-picker__crest,
+.jd-picker__tint {
+  appearance: none;
+  position: relative;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0;
+  cursor: pointer;
 }
 .jd-picker__crest {
   display: grid;
+  /* a long name never makes its animal bigger */
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
+  align-content: start;
   gap: 7px;
-  aspect-ratio: auto;
-  padding: 0;
   border: 0;
   background: none;
   color: var(--ink);
@@ -41,10 +72,6 @@
 .jd-picker__crest .jd-portrait {
   box-shadow: 0 0 0 1.5px var(--print-ink);
 }
-.jd-picker__crest[aria-pressed='true'] {
-  box-shadow: none;
-  transform: none;
-}
 .jd-picker__crest[aria-pressed='true'] .jd-picker__rim {
   background: var(--c);
   box-shadow:
@@ -57,11 +84,18 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
+.jd-picker__crest:focus-visible,
+.jd-picker__tint:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 3px;
+}
+/* taken by someone else */
+.jd-picker__crest:disabled,
+.jd-picker__tint:disabled {
+  cursor: not-allowed;
+}
 .jd-picker__crest:disabled {
   opacity: 0.36;
-}
-.jd-picker__crest:disabled::after {
-  display: none;
 }
 .jd-picker__crest:disabled .jd-portrait {
   filter: grayscale(1);
@@ -74,14 +108,34 @@
 }
 .jd-picker__tints {
   grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 12px;
 }
 .jd-picker__tint {
-  max-width: 48px;
   width: 100%;
+  max-width: 48px;
+  aspect-ratio: 1;
   justify-self: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--c);
+  color: var(--on-fill);
+}
+.jd-picker__tint:disabled {
+  opacity: 0.28;
+}
+.jd-picker__tint:disabled::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    transparent calc(50% - 1.5px),
+    var(--ink) 0 calc(50% + 1.5px),
+    transparent 0
+  );
 }
 .jd-picker__tint[aria-pressed='true'] {
-  transform: none;
   box-shadow:
     0 0 0 3px var(--paper),
     0 0 0 5px var(--ink);

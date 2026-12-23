@@ -47,3 +47,48 @@ test('casino: one pool of chips goes to a table and comes back', async ({ page, 
   const { casino } = await run.json();
   expect(Object.values(casino.given)).toEqual([1500]);
 });
+
+test('casino: separate tables, each with its own game', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const phone = async (name: string, code?: string) => {
+    const page = await (
+      await browser.newContext({ viewport: { width: 390, height: 844 } })
+    ).newPage();
+    await page.addInitScript(() =>
+      localStorage.setItem('jackdaw:helper', '{"slots":{"on":false,"toured":true}}'),
+    );
+    await page.goto(code ? `/r/${code}` : '/');
+    await page.waitForLoadState('networkidle');
+    await page.getByLabel('Your name').fill(name);
+    await page.getByRole('button', { name: code ? 'Take a seat' : 'Create a lobby' }).click();
+    await page.waitForURL(/\/r\/[A-Z]{4}$/);
+    return page;
+  };
+  const wren = await phone('Wren');
+  const code = wren.url().split('/').pop()!;
+  const rook = await phone('Rook', code);
+
+  await wren.getByRole('button', { name: 'Open the casino' }).click();
+  await wren.getByRole('radio', { name: 'Their own tables' }).click();
+  await expect(wren.getByRole('heading', { name: 'Open a table' })).toBeVisible();
+
+  // Rook isn't the host, but can open a table and start its game.
+  await rook.getByRole('button', { name: /^Slots/ }).click();
+  await rook.getByRole('button', { name: 'Start Slots' }).click();
+  await expect(rook.getByRole('button', { name: 'Start Slots' })).toHaveCount(0);
+
+  // Wren sees it from the floor, sits down, watches, and gets up again.
+  await expect(wren.getByText('Playing now, 1 of 10 seats')).toBeVisible();
+  await wren.getByRole('button', { name: 'Sit down at Slots with Rook' }).click();
+  await wren.getByRole('button', { name: 'Lobby menu' }).click();
+  await wren.getByRole('button', { name: 'Leave the table' }).click();
+  await wren.getByRole('button', { name: /^Roulette/ }).click();
+  await expect(wren.getByRole('button', { name: 'Start Roulette' })).toBeVisible();
+  await wren.getByRole('button', { name: 'Leave the table' }).click();
+
+  // Alone, Rook can cash out mid-game, and the table closes.
+  await rook.getByRole('button', { name: 'Lobby menu' }).click();
+  await rook.getByRole('button', { name: 'Cash out and leave the table' }).click();
+  await expect(rook.getByRole('heading', { name: 'Open a table' })).toBeVisible();
+  await expect(wren.getByText('Playing now')).toHaveCount(0);
+});

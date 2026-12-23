@@ -195,7 +195,7 @@ export function StatsSheet({
         </ol>
       )}
 
-      {snapshot.hostId === snapshot.me && scored && (
+      {(snapshot.houseId ?? snapshot.hostId) === snapshot.me && scored && (
         <section className="menu__block pad__reset">
           <h3 className="jd-label">Tonight&rsquo;s tally</h3>
           <p>Start the running wins and losses again from nothing. The log of games stays.</p>

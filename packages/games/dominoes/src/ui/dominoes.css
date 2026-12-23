@@ -299,7 +299,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .dmcrt-laid,
-  .dmcrt-tip {
+  .dmcrt-tip,
+  .dmcrt-rack .dmcrt-bone {
     transition: none;
   }
 }

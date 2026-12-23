@@ -116,9 +116,10 @@ describe('four of a kind', () => {
   });
 
   it('bots finish at every level', () => {
-    for (const level of ['easy', 'normal', 'hard'] as const) {
+    for (let seed = 0; seed < 30; seed++) {
+      const level = (['easy', 'normal', 'hard'] as const)[seed % 3]!;
       let s = start(['a', 'b'], 3);
-      const r = createRng(4);
+      const r = createRng(seed);
       let now = T0;
       for (let i = 0; i < 5000 && !s.run.over; i++) {
         now += 1500;
@@ -132,12 +133,8 @@ describe('four of a kind', () => {
             now,
             level,
           });
-          if (action)
-            try {
-              s = fours.applyAction(s, id, action, r, now);
-            } catch {
-              // A repeat of an earlier slip: it tries again next time.
-            }
+          // A refused try would bench the bot, so none may be (a repeated slip, say).
+          if (action) s = fours.applyAction(s, id, action, r, now);
         }
         const t = fours.nextTimer!(s);
         if (t && now >= t.at) s = fours.onTimer!(s, t.id, r, now);

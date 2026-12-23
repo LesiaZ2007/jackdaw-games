@@ -8,6 +8,7 @@ import type {
 } from './contract';
 import { DEFAULT_BOT_LEVEL } from './bots';
 import { CASINO_MAX, casinoChips, casinoGiven, type Casino } from './casino';
+import type { Table } from './tables';
 import { GameError } from './errors';
 import {
   CHAT_LIMIT,
@@ -107,6 +108,8 @@ export interface Lobby {
   playForAway?: boolean;
   /** Casino mode: chips that stay with their owners from game to game (see casino.ts). */
   casino?: Casino;
+  /** Casino mode with separate tables: one small lobby each (see tables.ts). */
+  tables?: Table[];
   session: Session | null;
   results: (GameResult & { gameId: string }) | null;
   history: HistoryEntry[];
@@ -609,17 +612,21 @@ export function giveChips(lobby: Lobby, hostId: string, amount: number, ctx: Ctx
       Object.entries(from).map(([id, n]) => [id, Math.min(CASINO_MAX, n + amount)]),
     );
   const casino: Casino = { ...books, chips: add(books.chips), given: add(books.given) };
-  const session = lobby.session;
-  const rules = session ? gameFor(ctx, session.gameId).casino : undefined;
+  // The seq moves on so every screen draws the new chips.
+  const richer = (session: Session | null) => {
+    const rules = session ? gameFor(ctx, session.gameId).casino : undefined;
+    return session && rules
+      ? { ...session, state: rules.give(session.state, amount), seq: session.seq + 1 }
+      : session;
+  };
   const next = touch(
     {
       ...lobby,
       casino,
-      // The seq moves on so every screen draws the new chips.
-      session:
-        session && rules
-          ? { ...session, state: rules.give(session.state, amount), seq: session.seq + 1 }
-          : session,
+      session: richer(lobby.session),
+      ...(lobby.tables
+        ? { tables: lobby.tables.map((t) => ({ ...t, session: richer(t.session) })) }
+        : {}),
     },
     ctx.now,
   );

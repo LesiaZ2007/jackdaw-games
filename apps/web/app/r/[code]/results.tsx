@@ -18,7 +18,7 @@ import {
 } from '@jackdaw/ui';
 import { catalogEntry } from '@/lib/catalog';
 import { useStartLook } from '@/lib/game-ui';
-import { CasinoHouse } from './casino';
+import { CasinoHouse, LeaveTable } from './casino';
 import { Ornament, Ruled } from '../../parts';
 import '../results.css';
 
@@ -220,7 +220,7 @@ export function Results({
               Play {entry?.meta.name ?? 'it'} again
             </Plaque>
             <Plaque disabled={busy} onClick={() => void choose({ type: 'backToLobby' })}>
-              Back to lobby
+              {s.tableId ? 'Back to the table' : 'Back to lobby'}
             </Plaque>
           </>
         ) : (
@@ -228,6 +228,7 @@ export function Results({
             Waiting for {host?.name ?? 'the host'} to choose what&rsquo;s next
           </p>
         )}
+        <LeaveTable snapshot={s} send={send} />
       </div>
     </div>
   );

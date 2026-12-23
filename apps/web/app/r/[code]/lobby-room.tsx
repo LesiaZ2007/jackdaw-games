@@ -184,6 +184,13 @@ export function LobbyRoom({ code }: { code: string }) {
   const wantFull =
     status === 'waiting' && !picking && Boolean(catalogEntry(snapshot?.selectedGameId)?.ui?.Lobby);
   const [shownFull, setShownFull] = useState(wantFull);
+  // Moving between casino tables changes the status too, but nobody ended anything.
+  const [lastTable, setLastTable] = useState(snapshot?.tableId);
+  const sameTable = lastTable === snapshot?.tableId;
+  if (!sameTable) {
+    setLastTable(snapshot?.tableId);
+    setPicking(false);
+  }
   if (status !== lastStatus) {
     setLastStatus(status);
     setPicking(false);
@@ -197,7 +204,7 @@ export function LobbyRoom({ code }: { code: string }) {
       lastStatus === 'in_game' &&
       status === 'waiting' &&
       [...(snapshot?.chat ?? [])].reverse().find((m) => m.system)?.text === ENDED_EARLY;
-    if (endedEarly && snapshot?.me && snapshot.hostId !== snapshot.me)
+    if (endedEarly && sameTable && snapshot?.me && snapshot.hostId !== snapshot.me)
       setInfo('The host ended the game. It won’t be scored.');
   }
 
@@ -421,7 +428,9 @@ export function LobbyRoom({ code }: { code: string }) {
         canSave={Boolean(snapshot.canSave)}
       />
       <MeSheet open={panel === 'me'} onClose={close} snapshot={snapshot} send={send} />
-      {isHost && <KnockSheet knocks={snapshot.knocks} send={send} />}
+      {(snapshot.houseId ?? snapshot.hostId) === me && (
+        <KnockSheet knocks={snapshot.knocks} send={send} />
+      )}
       <Sheet
         open={panel === 'chat' && !ownChat}
         onClose={close}

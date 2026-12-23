@@ -4,6 +4,7 @@ export * from './casino';
 export * from './contract';
 export * from './errors';
 export * from './lobby';
+export * from './tables';
 export * from './protocol';
 export * from './rng';
 export * from './stats';

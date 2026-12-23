@@ -6,7 +6,7 @@ import type { ClientMessage, LobbySnapshot } from '@jackdaw/engine';
 import { AvatarButton, Chits, Plaque, ReactionBar, Sheet, Token } from '@jackdaw/ui';
 import { forgetSeat } from '@/lib/identity';
 import { ThemeChoice } from '../../theme-toggle';
-import { CasinoGive } from './casino';
+import { CasinoGive, LeaveTable } from './casino';
 import { HelperSwitch } from './helper';
 import { AlertSettings } from './alert-settings';
 
@@ -193,6 +193,8 @@ export function MenuSheet({
   const [confirmLeave, setConfirmLeave] = useState(false);
   const me = s.players.find((p) => p.id === s.me);
   const rejoin = s.rejoinCode;
+  // At a casino table the host in the snapshot is whoever keeps it.
+  const isHouse = (s.houseId ?? s.hostId) === s.me;
   const inGame = s.status === 'in_game' && s.players.find((p) => p.id === s.me)?.seated;
   const until = rejoin
     ? new Date(rejoin.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -275,7 +277,14 @@ export function MenuSheet({
         </section>
       )}
 
-      {s.casino && s.hostId === s.me && (
+      {s.tableId && (
+        <section className="menu__block">
+          <h3 className="jd-label">Your table</h3>
+          <LeaveTable snapshot={s} send={send} onDone={onClose} />
+        </section>
+      )}
+
+      {s.casino && isHouse && (
         <section className="menu__block">
           <h3 className="jd-label">Casino chips</h3>
           <CasinoGive send={send} />
@@ -283,7 +292,7 @@ export function MenuSheet({
         </section>
       )}
 
-      {s.hostId === s.me && (
+      {isHouse && (
         <section className="menu__block">
           <div className="menu__toggle">
             <h3 className="jd-label">Lobby door</h3>
@@ -299,7 +308,7 @@ export function MenuSheet({
         </section>
       )}
 
-      {s.hostId === s.me && s.players.filter((p) => !p.bot).length > 1 && (
+      {isHouse && s.players.filter((p) => !p.bot).length > 1 && (
         <section className="menu__block">
           <div className="menu__toggle">
             <h3 className="jd-label">When someone’s away</h3>

@@ -118,6 +118,12 @@ export const ClientMessage = z.discriminatedUnion('type', [
     pool: z.union([z.literal(500), z.literal(1000), z.literal(2500), z.literal(5000)]).nullable(),
   }),
   z.object({ type: z.literal('setCasinoRefill'), on: z.boolean() }),
+  /** Casino mode: separate tables side by side, or everyone at one (see tables.ts). */
+  z.object({ type: z.literal('setTables'), on: z.boolean() }),
+  z.object({ type: z.literal('openTable'), gameId: z.string().min(1).max(40) }),
+  z.object({ type: z.literal('sit'), tableId: z.string().min(1).max(ID_MAX) }),
+  z.object({ type: z.literal('standUp') }),
+  z.object({ type: z.literal('closeTable'), tableId: z.string().min(1).max(ID_MAX) }),
   /** The host hands everyone more chips, in a game or between them. */
   z.object({
     type: z.literal('giveChips'),
@@ -211,6 +217,16 @@ export interface ScoreLine {
   played: number;
 }
 
+/** One casino table as everyone sees it from the floor. */
+export interface TableInfo {
+  id: string;
+  gameId: string;
+  status: LobbyStatus;
+  /** Who chose the game and starts it. */
+  keeperId: string;
+  playerIds: string[];
+}
+
 /** What one caller receives. Players get their own `view`; TVs and spectators don't. */
 export interface LobbySnapshot {
   code: string;
@@ -255,6 +271,14 @@ export interface LobbySnapshot {
   playForAway?: true;
   /** Casino mode: everyone's chips between games (a running game shows its own). */
   casino?: Casino;
+  /** Casino mode with separate tables: all of them. Absent when everyone plays at one. */
+  tables?: TableInfo[];
+  /**
+   * The table the caller sits at. The rest of the snapshot is then that table's: its people, its
+   * game, and its keeper as `hostId`. `houseId` is the lobby's own host.
+   */
+  tableId?: string;
+  houseId?: string;
   /** Host only: removed players asking to come back; answer with `answerKnock`. */
   knocks?: { id: string; name: string; avatar: Avatar }[];
   /** The caller's own active rejoin code, if they made one. */

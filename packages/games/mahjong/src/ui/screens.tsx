@@ -161,7 +161,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
       : [];
 
   const renderHandRow = (row: Group[], melds: boolean) => (
-    <div className="mjong-hand__row">
+    <div className={`mjong-hand__row${melds && v.myMelds.length > 0 ? ' has-melds' : ''}`}>
       {row.map((g) => (
         <div key={g.tiles[0]} className={`mjong-unit is-${g.kind}${g.bare ? ' is-bare' : ''}`}>
           <span className="mjong-unit__tag">{g.bare ? '' : g.label}</span>

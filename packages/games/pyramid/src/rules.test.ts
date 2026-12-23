@@ -1,5 +1,13 @@
 import { deck } from '@jackdaw/cards';
-import { createRng, type Rng } from '@jackdaw/engine';
+import {
+  addBot,
+  createLobby,
+  createRng,
+  runTimers,
+  setGame,
+  start,
+  type Rng,
+} from '@jackdaw/engine';
 import { describe, expect, it } from 'vitest';
 import {
   cleared,
@@ -159,6 +167,15 @@ describe('Pyramid game module', () => {
     ).toThrow('solo');
   });
 
+  it('a late copy of an undo never takes back a newer move', () => {
+    const undo = { type: 'undo', board: 0, from: 1, key: 'u1' } as const;
+    let s = send(make(['solo'], '3', 1), 'solo', [DRAW]);
+    s = pyramid.applyAction(s, 'solo', undo, seeded('x'), 2000);
+    s = send(s, 'solo', [DRAW]);
+    expect(pyramid.applyAction(s, 'solo', undo, seeded('x'), 2100)).toBe(s);
+    expect(s.moves.solo![0]).toEqual([DRAW]);
+  });
+
   it('deduplicates resent move batches and rejects invalid gaps', () => {
     const s = send(make(), 'a', [DRAW]);
     expect(send(s, 'a', [DRAW], 0)).toBe(s);
@@ -188,5 +205,35 @@ describe('Pyramid game module', () => {
     const res = pyramid.getResult(s)!;
     expect(res.standings).toHaveLength(2);
     expect(res.story).toBeDefined();
+  });
+});
+
+describe('computer players', () => {
+  it('all keep playing, however busy the person is', () => {
+    const moved: Record<string, number> = { b1: 0, b2: 0, b3: 0 };
+    const counting = {
+      ...pyramid,
+      applyAction: (...args: Parameters<typeof pyramid.applyAction>) => {
+        moved[args[1]] = (moved[args[1]] ?? 0) + 1;
+        return pyramid.applyAction(...args);
+      },
+    };
+    const at = (now: number) => ({ now, games: { pyramid: counting } });
+    const palette = ['a', 'b', 'c', 'd'].map((x) => ({ crest: `crest-${x}`, tint: `tint-${x}` }));
+    let lobby = createLobby(
+      { code: 'ABCD', hostId: 'p1', hostName: 'Wren', hostAvatar: palette[0]!, tokenKey: 't1' },
+      at(0),
+    );
+    lobby = setGame(lobby, 'p1', 'pyramid', at(0));
+    for (const id of Object.keys(moved))
+      lobby = addBot(lobby, 'p1', { newPlayerId: id, palette }, at(0));
+    lobby = start(lobby, 'p1', { sessionId: 's1', seed: 5 }, at(0));
+    for (let now = 0; now < 30_000; now += 500) {
+      lobby = runTimers(lobby, at(now));
+      // The person has just moved.
+      const session = lobby.session!;
+      lobby = { ...lobby, session: { ...session, seq: session.seq + 1, movedAt: now } };
+    }
+    for (const n of Object.values(moved)) expect(n).toBeGreaterThan(5);
   });
 });

@@ -623,7 +623,12 @@ function completeWin(
 
   const deltas = computePayout(s.ids, winnerId, fromId, breakdown.base);
   const handsCopy = Object.fromEntries(
-    s.ids.map((id) => [id, id === winnerId ? winnerConcealed : sortTiles(s.hands[id]!)]),
+    s.ids.map((id) => {
+      if (id === winnerId) return [id, winnerConcealed];
+      // A robbed tile was still in the hand it came from; now it's the winner's.
+      const robbed = robbedKong && id === fromId;
+      return [id, sortTiles(s.hands[id]!.filter((t) => !robbed || t !== winningTile))];
+    }),
   );
   const meldsCopy = Object.fromEntries(
     s.ids.map((id) => [
@@ -1055,9 +1060,22 @@ function getPlayerView(s: MahjongState, playerId: string): MahjongPlayerView {
   };
 }
 
-/** Check if every eligible player has answered the open claim window. */
-function allEligibleAnswered(claim: ServerClaimWindow): boolean {
-  return Object.keys(claim.eligible).every((id) => id in claim.answers);
+/** Whether nobody still deciding could beat the best claim so far, so waiting changes nothing. */
+function claimSettled(s: MahjongState, claim: ServerClaimWindow): boolean {
+  // A better claim goes first, then the seat soonest after the thrower.
+  const rank = (prio: number, id: string) =>
+    prio * 4 - ((s.ids.indexOf(id) - claim.fromSeat + 4) % 4);
+  const best = Math.max(
+    0,
+    ...Object.entries(claim.answers)
+      .filter(([, ans]) => ans.action === 'claim')
+      .map(([id, ans]) => rank(claimPriority(ans), id)),
+  );
+  return Object.entries(claim.eligible)
+    .filter(([id]) => !(id in claim.answers))
+    .every(([id, options]) =>
+      options.every((o) => rank(claimPriority({ action: 'claim', claim: o.kind }), id) < best),
+    );
 }
 
 export const mahjong: GameModule<
@@ -1159,7 +1177,7 @@ export const mahjong: GameModule<
         answers: { ...s.claim.answers, [playerId]: pending },
       };
       const updated: MahjongState = { ...s, claim: updatedClaim };
-      if (allEligibleAnswered(updatedClaim)) {
+      if (claimSettled(updated, updatedClaim)) {
         return resolveClaimWindow(updated, now);
       }
       return updated;

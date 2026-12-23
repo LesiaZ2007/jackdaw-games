@@ -367,14 +367,10 @@ function standardShanten(counts: readonly number[], meldCount: number): number {
 
 export function sevenPairsShanten(counts: readonly number[], meldCount: number): number {
   if (meldCount !== 0) return 99;
+  // Four of a kind counts as two pairs, as it does in a finished hand.
   let pairs = 0;
-  let distinct = 0;
-  for (let k = 0; k < NUM_KINDS; k++) {
-    const n = counts[k]!;
-    if (n > 0) distinct++;
-    if (n >= 2) pairs += 1; // standard unique-pair count for shanten estimate
-  }
-  return 6 - pairs + Math.max(0, 7 - distinct);
+  for (let k = 0; k < NUM_KINDS; k++) pairs += Math.floor(counts[k]! / 2);
+  return 6 - pairs;
 }
 
 export function thirteenOrphansShanten(counts: readonly number[], meldCount: number): number {

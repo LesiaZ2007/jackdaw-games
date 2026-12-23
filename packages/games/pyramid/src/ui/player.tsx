@@ -55,6 +55,8 @@ function useBoardMoves(
   const busy = useRef(false);
   const undoing = useRef(false);
   const taken = useRef({ board: -1, count: 0 });
+  /** How many moves the save now on its way covers. */
+  const sending = useRef({ board: -1, count: 0 });
   const idle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const flush = async () => {
@@ -66,6 +68,7 @@ function useBoardMoves(
       const { v: at, current: cur, moves: all, live: on } = latest.current;
       const from = taken.current.board === at.board ? taken.current.count : cur.moves.length;
       if (!on || all.length <= from) break;
+      sending.current = { board: at.board, count: all.length };
       const ok = await send({ type: 'moves', board: at.board, from, moves: all.slice(from) });
       if (ok) taken.current = { board: at.board, count: all.length };
       else {
@@ -77,40 +80,52 @@ function useBoardMoves(
         await new Promise((r) => setTimeout(r, Math.min(5000, 1200 * tries)));
       }
     }
+    sending.current = { board: -1, count: 0 };
     busy.current = false;
   };
 
   useEffect(() => () => clearTimeout(idle.current), []);
 
   const push = (move: number, over: boolean) => {
+    // An undo on its way would take this move with it.
+    if (undoing.current) return false;
     setHeld((h) => ({ board: v.board, moves: [...moves, move], over: h.over }));
     clearTimeout(idle.current);
     if (move === DRAW || over) void flush();
     else idle.current = setTimeout(() => void flush(), IDLE_MS);
+    return true;
   };
 
   const undo = async () => {
     if (!v.solo || !live || moves.length === 0) return;
     clearTimeout(idle.current);
-    if (moves.length > current.moves.length && moves.length > taken.current.count) {
+    const told = Math.max(
+      current.moves.length,
+      ...[taken.current, sending.current].map((x) => (x.board === v.board ? x.count : 0)),
+    );
+    if (moves.length > told) {
       setHeld((h) => ({ board: v.board, moves: moves.slice(0, -1), over: h.over }));
+      // Moves before the one taken back may still be waiting to be saved.
+      if (moves.length - 1 > told) idle.current = setTimeout(() => void flush(), IDLE_MS);
       return;
     }
     // Let moves on their way land first, then take the newest one back on the server.
     if (undoing.current) return;
     undoing.current = true;
     while (busy.current) await new Promise((r) => setTimeout(r, 60));
-    undoing.current = false;
     const { moves: all, current: cur, live: on } = latest.current;
-    if (!on || all.length === 0) return;
-    busy.current = true;
-    const expected = all.length;
-    const ok = await send({ type: 'undo', board: v.board, from: expected });
-    if (ok) {
-      taken.current = { board: v.board, count: Math.max(0, expected - 1) };
-      setHeld({ board: v.board, moves: all.slice(0, -1), over: cur.moves.join() });
+    if (on && all.length > 0) {
+      busy.current = true;
+      const expected = all.length;
+      const key = `${Date.now()}-${expected}`;
+      const ok = await send({ type: 'undo', board: v.board, from: expected, key });
+      if (ok) {
+        taken.current = { board: v.board, count: Math.max(0, expected - 1) };
+        setHeld({ board: v.board, moves: all.slice(0, -1), over: cur.moves.join() });
+      }
+      busy.current = false;
     }
-    busy.current = false;
+    undoing.current = false;
   };
 
   return [moves, push, undo] as const;
@@ -172,11 +187,10 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   const perform = (move: number) => {
     const next = step(deal, b, move, shown.maxPasses);
-    if (!next) return false;
+    if (!next || !pushMove(move, isOver(deal, next, shown.maxPasses))) return false;
     setPicked(null);
     setHintMove(null);
     navigator.vibrate?.(8);
-    pushMove(move, isOver(deal, next, shown.maxPasses));
     return true;
   };
 

@@ -606,3 +606,86 @@ it('countsFromTiles matches expected length', () => {
   expect(c[0]).toBe(4);
   expect(c[33]).toBe(1);
 });
+
+describe('claims that settle early', () => {
+  // p1 waits on the 2 of bamboo to win, p2 holds a pair of it.
+  const two = suitKind(2, 2);
+  const tile = two * 4;
+  const hands = {
+    p0: [...tilesFromKinds([0, 0, 1, 1, 3, 3, 4, 4, 9, 9, 10, 10, 27]), tile],
+    p1: tilesFromKinds([suitKind(2, 1), suitKind(2, 3), 5, 5, 5, 12, 12, 12, 13, 13, 13, 28, 28]),
+    p2: [two * 4 + 1, two * 4 + 2, ...tilesFromKinds([7, 7, 8, 8, 14, 14, 15, 15, 30, 30, 31])],
+    p3: tilesFromKinds([11, 11, 16, 16, 17, 17, 22, 22, 23, 23, 32, 33, 33]),
+  };
+  const thrown = () => {
+    const s = makeBaseState({ hands });
+    return mahjong.applyAction(s, 'p0', { type: 'discard', seq: s.seq, tile }, createRng(1), 1000);
+  };
+
+  it('ends at once when nobody left could beat the claim', () => {
+    const open = thrown();
+    const won = mahjong.applyAction(
+      open,
+      'p1',
+      { type: 'claim', seq: open.seq, claim: 'win' },
+      createRng(1),
+      2000,
+    );
+    expect(won.phase).not.toBe('claim');
+    expect(won.scores.p1).toBeGreaterThan(0);
+  });
+
+  it('still waits for someone who could beat it', () => {
+    const open = thrown();
+    const pung = mahjong.applyAction(
+      open,
+      'p2',
+      { type: 'claim', seq: open.seq, claim: 'pung' },
+      createRng(1),
+      2000,
+    );
+    expect(pung.phase).toBe('claim');
+  });
+
+  it('shows a robbed tile only in the winner\u2019s hand', () => {
+    const s = makeBaseState({
+      hands: { ...hands, p0: [...tilesFromKinds([0, 0, 1, 1, 3, 3, 4, 4, 9, 9]), tile] },
+      melds: {
+        p0: [
+          {
+            kind: 'pung',
+            tiles: [tile + 1, tile + 2, tile + 3],
+            kinds: [two, two, two],
+            concealed: false,
+          },
+        ],
+        p1: [],
+        p2: [],
+        p3: [],
+      },
+    });
+    const open = mahjong.applyAction(
+      s,
+      'p0',
+      { type: 'addedKong', seq: s.seq, kind: two },
+      createRng(1),
+      1000,
+    );
+    const won = mahjong.applyAction(
+      open,
+      'p1',
+      { type: 'claim', seq: open.seq, claim: 'win' },
+      createRng(1),
+      2000,
+    );
+    const shown = mahjong.getTableView(won).lastHand!.hands;
+    expect(shown.p1).toContain(tile);
+    expect(shown.p0).not.toContain(tile);
+  });
+
+  it('counts four of a kind as two pairs when aiming for seven pairs', () => {
+    expect(shanten(countsFromKinds([27, 27, 27, 27, 28, 28, 29, 29, 30, 30, 31, 31, 32]), 0)).toBe(
+      0,
+    );
+  });
+});

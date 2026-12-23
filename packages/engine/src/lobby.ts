@@ -1059,6 +1059,10 @@ function nextBotAt(lobby: Lobby, ctx: TimerCtx): number | null {
   return botHasMoveAt(lobby, ctx, Math.max(at, ctx.now ?? 0)) ? at : null;
 }
 
+/** Whether a game can be played for someone who's away: it has bots, turns, and isn't a race. */
+export const canPlayForAway = (game: AnyGameModule): boolean =>
+  Boolean(game.bot && game.waitingOn && !game.realTime && game.playForAway !== false);
+
 /**
  * Whose turn the table will play for them, and when (see Lobby.playForAway): people the game is
  * waiting on whose phones have been gone for `AWAY_TURN_MS`, on a turn that has waited as long.
@@ -1071,13 +1075,13 @@ function nextAway(lobby: Lobby, ctx: TimerCtx): { at: number; ids: string[] } | 
   const seen = ctx.presence;
   if (!lobby.playForAway || lobby.status !== 'in_game' || !session || !seen) return null;
   const game = ctx.games[session.gameId];
-  if (!game?.bot || !game.waitingOn || game.realTime || game.playForAway === false) return null;
+  if (!game || !canPlayForAway(game)) return null;
   const now = ctx.now ?? 0;
   const people = lobby.players.filter((p) => !p.bot && session.playerIds.includes(p.id));
   if (!people.some((p) => now - (seen[p.id] ?? 0) <= ONLINE_WINDOW_MS)) return null;
   const failed = session.botFailed?.seq === session.seq ? session.botFailed.ids : [];
   // A game that won't say whom it waits on (who could claim a tile is a secret) may wait on anyone.
-  const named = game.waitingOn(session.state);
+  const named = waitingFor(lobby, ctx);
   const moved = session.movedAt ?? session.startedAt;
   const due = people
     .filter((p) => !failed.includes(p.id) && (!named.length || named.includes(p.id)))

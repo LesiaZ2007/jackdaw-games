@@ -7,6 +7,7 @@ import {
   BOT_LEVELS,
   BOT_LEVEL_NAMES,
   MAX_PLAYERS,
+  canPlayForAway,
   startBlocker,
   type ClientMessage,
   type Lobby,
@@ -223,7 +224,9 @@ export function Waiting({
   const host = s.players.find((p) => p.id === s.hostId);
   const blocker = blockerFor(s);
   const count = s.players.length;
-  const humans = s.players.filter((p) => !p.bot).length;
+  const picked = s.selectedGameId ? games[s.selectedGameId] : undefined;
+  const awayMatters =
+    s.players.filter((p) => !p.bot).length > 1 && Boolean(picked && canPlayForAway(picked));
   const showPicker = picking || !entry;
   // A game can seat everyone its own way in Jackdaw's lobby (poker: around the card table; Risk:
   // the war council's banners), drawn once that game is chosen. Otherwise the seat track, with as
@@ -399,12 +402,12 @@ export function Waiting({
               />
             </div>
           )}
-          {(count > 1 || s.players.some((p) => p.bot)) && (
+          {(s.players.some((p) => p.bot) || awayMatters || (isHost && count > 1)) && (
             <div className="lob-tools">
               {s.players.some((p) => p.bot) && (
                 <BotLevel level={s.botLevel} send={isHost ? send : undefined} />
               )}
-              {humans > 1 && (
+              {awayMatters && (
                 <AwayTurns on={Boolean(s.playForAway)} send={isHost ? send : undefined} />
               )}
               {isHost && count > 1 && (

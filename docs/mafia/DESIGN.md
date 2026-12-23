@@ -54,13 +54,17 @@ speaking device that hasn't been touched asks for a tap. The phone screens get `
 
 ## Look
 
-- **Mafia, "The Jackdaw Courier"**: a 1920s tabloid. Newsprint and press ink, headlines in
-  Big Shoulders 900 caps under a blackletter masthead, a red EXTRA! stamp, players as mugshot
-  placards on a line-up's height chart, a skyline whose windows light up at night. Night turns the
-  page to the night edition.
-- **Werewolf, "The Wolves of Thiercelieux"**: a woodcut chapbook. Linen, forest ink and blood red,
-  headlines in Grenze Gotisch, players as cottages (a tombstone once dead), a treeline and church,
-  and at night indigo under a moon that waxes night by night.
+- **Mafia, "The Jackdaw Courier"**: an old broadsheet. Cool newsprint gray and press ink,
+  headlines in Big Shoulders 900 caps under a blackletter masthead, a madder EXTRA! stamp, players
+  as engraved black-and-white portraits. Its scenes are Charles Meryon's etchings of Paris: "The
+  Apse of Notre-Dame" on the lobby's wall, "Le Pont-au-Change" along the foot of the page and "Le
+  Petit Pont" on the card backs. Night turns the page to the night edition.
+- **Werewolf, "The Wolves of Thiercelieux"**: a woodcut chronicle in slate and madder. Headlines in
+  Grenze Gotisch on a scroll, players as cottages (a tombstone once dead) whose windows light when
+  someone moves in, William Blake's "The Shepherd Chases away a Wolf" as the countryside, and at
+  night a deep blue-black under a moon that waxes night by night.
+- The prints are public domain (Cleveland Museum of Art), saved as see-through ink, so the same
+  picture prints dark by day and pale at night (`Etching` in `art.tsx`).
 - Both follow the shell's day and dark. The lobby uses Jackdaw's lobby with the game's own seats
   (the line-up wall or the village) and a printed cast list where the host adds the extra roles.
 

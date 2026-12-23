@@ -13,7 +13,7 @@ import {
 import type { Reaction } from '@jackdaw/engine';
 import { castCounts, castFor, MODES, ROLE_INFO, SETTING, type Mode, type Role } from '../roles';
 import { killersFor, type MafiaOptions } from '../rules';
-import { Moon, RoleMark, Skyline, Village } from './art';
+import { Etching, Moon, RoleMark } from './art';
 import { Jackdaw } from './motion';
 import { MASTHEAD } from './words';
 import './mafia.css';
@@ -196,8 +196,8 @@ function SettingSwitch({
 }
 
 /**
- * Mafia's seats in Jackdaw's lobby. The city: a police line-up, everyone on a placard against the
- * height chart. The village: a row of cottages under the moon, a player at each door.
+ * Mafia's seats in Jackdaw's lobby. The city: a police line-up, everyone's portrait hung over an
+ * etching of it. The village: a row of cottages under the moon, a player at each door.
  */
 export const LobbySeats: NonNullable<GameUi['LobbySeats']> = ({
   seats,
@@ -234,11 +234,7 @@ export const LobbySeats: NonNullable<GameUi['LobbySeats']> = ({
           reactions={reactions}
           onAddBot={onAddBot}
         />
-        {mode === 'Mafia' ? (
-          <Skyline className="mf-lobby__sky" />
-        ) : (
-          <Village className="mf-lobby__sky" />
-        )}
+        <Etching city={mode === 'Mafia'} wall className="mf-lobby__sky" />
       </div>
       <Cast options={options} players={seats.length} setOptions={setOptions} />
     </div>
@@ -281,11 +277,7 @@ export function MafiaTvLobby({
         <div className="mf-lobby__wall">
           {mode === 'Werewolf' ? <Moon night={5} className="mf-lobby__moon" /> : <Jackdaw />}
           <Places seats={seats} max={15} mode={mode} reactions={reactions} tv />
-          {mode === 'Mafia' ? (
-            <Skyline className="mf-lobby__sky" />
-          ) : (
-            <Village className="mf-lobby__sky" />
-          )}
+          <Etching city={mode === 'Mafia'} wall className="mf-lobby__sky" />
         </div>
       </div>
       <aside className="mf-tvlobby__side">

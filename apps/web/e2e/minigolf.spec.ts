@@ -19,7 +19,7 @@ test('Mini Golf: putt against a bot, on every size of screen', async ({ browser 
   const putt = page.getByRole('button', { name: 'Putt', exact: true });
   await expect(putt).toBeEnabled();
   await putt.click();
-  await expect(page.getByText(/1\/7|Sunk/)).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText(/Putts 1 of 7|In the cup/).first()).toBeVisible({ timeout: 10_000 });
 
   for (const [width, height] of [
     [320, 600],

@@ -220,7 +220,7 @@ function declare(
   if (block) throw new GameError('CANT_DECLARE', block);
   if (s.sets[set]) throw new GameError('TAKEN', 'That set is already on the table.');
   if (s.declared && now < s.hold)
-    throw new GameError('HOLD', 'Someone just laid a set down. Try again in a moment.');
+    throw new GameError('HOLD', 'Someone just declared a set. Try again in a moment.');
   const { cards } = SETS[set]!;
   const mine = s.hands[me]!;
   for (const c of cards) {
@@ -302,7 +302,7 @@ function result(s: FishState): GameResult | null {
   if (count(caller, true) > 1)
     facts.push({
       label: 'Best memory',
-      text: `{${caller}} laid down ${count(caller, true)} sets without a mistake.`,
+      text: `{${caller}} declared ${count(caller, true)} sets without a mistake.`,
       playerIds: [caller],
       tone: 'good',
     });
@@ -328,7 +328,7 @@ function result(s: FishState): GameResult | null {
       round: i + 1,
       actor: l.by,
       text: l.right
-        ? `{${l.by}} laid down ${SETS[l.set]!.name.toLowerCase()}`
+        ? `{${l.by}} declared ${SETS[l.set]!.name.toLowerCase()}`
         : `{${l.by}} got ${SETS[l.set]!.name.toLowerCase()} wrong`,
       tag: `+1 ${TEAM_NAME[l.team]}`,
       tone: l.right ? 'good' : 'bad',
@@ -360,7 +360,8 @@ function result(s: FishState): GameResult | null {
         {
           title: 'Sets won',
           xLabel: 'Set',
-          series: TEAMS.map((t) => ({ label: TEAM_NAME[t], points: points(t) })),
+          // Lobster first: the first line is drawn red, the second blue.
+          series: [...TEAMS].reverse().map((t) => ({ label: TEAM_NAME[t], points: points(t) })),
         },
       ],
       facts,

@@ -154,7 +154,7 @@ export function Said({
     return (
       <p className="fsh-said" role="status">
         <span>
-          {nameOf(players, by, me)} {right ? 'laid down' : 'got'}{' '}
+          {nameOf(players, by, me)} {right ? 'declared' : 'got'}{' '}
           <b>{SETS[set]!.name.toLowerCase()}</b>
           {right ? '.' : ` wrong. ${TEAM_NAME[team]} takes it.`}
         </span>

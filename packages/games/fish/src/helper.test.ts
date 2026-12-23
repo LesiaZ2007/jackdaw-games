@@ -7,7 +7,7 @@ import { helper } from './ui/helper';
 const setup = () =>
   fish.setup({
     playerIds: ['a', 'b', 'c', 'd'],
-    options: fish.defaultOptions(),
+    options: fish.defaultOptions(4),
     rng: createRng('66697368666973686669736866697368'),
     now: 0,
   } as Parameters<typeof fish.setup>[0]);

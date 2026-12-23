@@ -160,7 +160,7 @@ describe('declaring', () => {
   });
   it('lets the first of two at once win', () => {
     const n = lay(s, 'wren', LOW_HEARTS, right);
-    expect(() => lay(n, 'rook', 1, ['rook'], 1e6 + SET_MS - 1)).toThrow(/just laid/);
+    expect(() => lay(n, 'rook', 1, ['rook'], 1e6 + SET_MS - 1)).toThrow(/just declared/);
   });
   it('hands the turn to a teammate when it empties the player, then to the other team', () => {
     const a = table([['2h', '3h'], ['Ts'], ['4h', '5h', '9s'], ['Js'], ['6h', '7h'], ['Qs']]);

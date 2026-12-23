@@ -20,6 +20,10 @@ export const fishUi: GameUi = {
     ],
     credit:
       'Traditional card game. The mosaic is from Pompeii, about 100 BC, now in the National Archaeological Museum, Naples. Photo by Carole Raddato.',
+    pictures: [
+      { src: '/games/fish/phone.webp', alt: 'Fish played on a phone' },
+      { src: '/games/fish/desktop.webp', alt: 'Fish played on a laptop', desktop: true },
+    ],
   },
   optionHelp: {
     declare: {

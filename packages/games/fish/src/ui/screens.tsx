@@ -95,7 +95,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             ? `Ask ${nameOf(players, who)} for the ${shortName(want)}`
             : want
               ? 'Pick who to ask'
-              : 'Your turn. Pick a dashed card';
+              : 'Pick a card to ask for';
 
   return (
     <Shell kind="play" rows={mine.length}>

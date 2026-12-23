@@ -50,6 +50,8 @@ import { pyramidUi } from '@jackdaw/game-pyramid/ui';
 import { landlordUi } from '@jackdaw/game-landlord/ui';
 import { blocks4Ui } from '@jackdaw/game-blocks4/ui';
 import { mahjongUi } from '@jackdaw/game-mahjong/ui';
+import { minigolfUi } from '@jackdaw/game-minigolf/ui';
+import { balanceUi } from '@jackdaw/game-balance/ui';
 import type { GameAbout, GameArt, GameUi } from '@jackdaw/ui';
 import { boxArt, kindOrder } from './games-lite';
 import { games } from './registry';
@@ -125,6 +127,8 @@ export const gameUis: Record<string, GameUi> = {
   landlord: landlordUi,
   blocks4: blocks4Ui,
   mahjong: mahjongUi,
+  minigolf: minigolfUi,
+  balance: balanceUi,
 };
 
 export { CATEGORY_LABEL, COMPLEXITY_LABEL, KINDS, unfitReason, type Kind } from './games-lite';

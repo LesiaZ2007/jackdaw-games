@@ -563,6 +563,29 @@ export const GLYPHS: Record<string, ReactNode> = {
       <rect x="24" y="18" width="12" height="24" fill="currentColor" fillOpacity="0.18" />
     </g>
   ),
+  /** A Persian chahar-bagh garden carpet with central eight-pointed star cup (Mini Golf). */
+  chahar: (
+    <g {...stroke(2.8)}>
+      <rect x="7" y="7" width="50" height="50" />
+      <rect x="14" y="14" width="36" height="36" />
+      <path d="M32 14v36M14 32h36" strokeDasharray="4 4" />
+      <path d="M32 19l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="currentColor" fillOpacity="0.22" />
+      <circle cx="32" cy="32" r="4" fill="currentColor" stroke="none" />
+    </g>
+  ),
+  /** A medieval wrought balance scale with hanging pans (On Balance). */
+  scales: (
+    <g {...stroke(2.8)}>
+      <path d="M20 54h24M32 10v44M12 18h40" />
+      <path d="M14 18L7 36h14zM50 18l-7 18h14z" />
+      <path
+        d="M6 36a8 6 0 0 0 16 0zM42 36a8 6 0 0 0 16 0z"
+        fill="currentColor"
+        fillOpacity="0.22"
+      />
+      <circle cx="32" cy="18" r="3" fill="currentColor" stroke="none" />
+    </g>
+  ),
 };
 
 export function Glyph({ id, size }: { id: string; size?: number | string }) {

@@ -50,6 +50,8 @@ import { meta as pyramid } from '@jackdaw/game-pyramid/meta';
 import { meta as landlord } from '@jackdaw/game-landlord/meta';
 import { meta as blocks4 } from '@jackdaw/game-blocks4/meta';
 import { meta as mahjong } from '@jackdaw/game-mahjong/meta';
+import { meta as minigolf } from '@jackdaw/game-minigolf/meta';
+import { meta as balance } from '@jackdaw/game-balance/meta';
 import type { Field, GameArt, Heraldic } from '@jackdaw/ui';
 
 /**
@@ -143,6 +145,7 @@ export const boxArt = (art: Pick<GameArt, 'field' | 'glyph'>, meta: GameMeta): G
 export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   avalon: ['', 'Find the traitors'],
   backgammon: ['', 'Race home first'],
+  balance: ['Plays like', 'Apples to Apples'],
   battleship: ['Plays like', 'Battleship'],
   cambio: ['', 'Remember and swap'],
   catan: ['', 'Settle, trade, build'],
@@ -176,6 +179,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   mafia: ['Includes', 'Werewolf'],
   mahjong: ['', 'Four sets and a pair'],
   maze: ['Plays like', 'Pac-Man'],
+  minigolf: ['', 'Putt across the carpets'],
   monopoly: ['', 'Buy up the town'],
   peaks: ['', 'Clear all three peaks'],
   poker: ['', 'Texas Hold’em'],
@@ -275,6 +279,8 @@ const BOXES: [GameMeta, Field, string][] = [
   [landlord, 'wavy', 'handscroll'],
   [blocks4, 'checky', 'cornerstones'],
   [mahjong, 'fretty', 'mjtile'],
+  [minigolf, 'lozengy', 'chahar'],
+  [balance, 'semee', 'scales'],
 ];
 
 /** Every playable game's box, by kind and then by name: the order of the full catalog. */
@@ -335,6 +341,7 @@ export const SHELVES: Shelf[] = [
       'avalon',
       'rps',
       'secret-hitler',
+      'balance',
     ],
   },
   {
@@ -399,6 +406,7 @@ export const SHELVES: Shelf[] = [
       'maze',
       'rps',
       'crossword',
+      'minigolf',
     ],
   },
 ];

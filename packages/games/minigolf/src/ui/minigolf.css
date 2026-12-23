@@ -1,0 +1,738 @@
+/*
+ * Mini Golf: 17th-century Persian chahar-bagh garden carpet.
+ * Palette: madder rose, indigo, ivory trim, sage, muted walnut. No cream page backgrounds.
+ * Light: sage and walnut surround with sage wool carpet. Dark: deep indigo carpet.
+ * Unique prefix: mgolf-.
+ */
+.mgolf {
+  --mg-ground: #b5beab;
+  --mg-surface: #c8cfc0;
+  --mg-text: #1e2326;
+  --mg-text-2: #444d47;
+  --mg-rule: color-mix(in srgb, #1e2326 24%, transparent);
+
+  --mg-field: #83bca4;
+  --mg-field-2: #b5bfa4;
+  --mg-weave: #929d80;
+  --mg-guide: #66735b;
+  --mg-path: #aab49a;
+  --mg-path-edge: #6f7963;
+  --mg-bed-wash: #b09890;
+
+  --mg-border: #2c3b4d;
+  --mg-border-2: #3c4f64;
+  --mg-border-line: #d4ccba;
+  --mg-walnut: #513e31;
+  --mg-wall-ridge: #806652;
+  --mg-wall-shadow: #191d22;
+
+  --mg-madder: #884543;
+  --mg-indigo-trim: #2b3e54;
+  --mg-ivory-trim: #e4ddce;
+  --mg-sage-trim: #657b62;
+
+  --mg-rough: #a38077;
+  --mg-rough-2: #77554f;
+  --mg-blossom: #985b5d;
+  --mg-blossom-2: #bf918c;
+  --mg-leaf: #4f6b52;
+
+  --mg-cypress: #395244;
+  --mg-cypress-2: #506d5b;
+  --mg-stone: #736b60;
+
+  --mg-water: #36526b;
+  --mg-water-line: #6a8ca2;
+  --mg-fish-a: #c38274;
+  --mg-fish-b: #ddd3c0;
+
+  --mg-slope: #b1bba3;
+  --mg-slope-line: #465442;
+
+  --mg-cup: #1d2530;
+  --mg-cup-deep: #0c1016;
+
+  --mg-ball: #f7f3ea;
+  --mg-ball-ink: #181d24;
+
+  --mg-accent: #884543;
+  --mg-accent-on: #f3ede2;
+
+  --ink: var(--mg-text);
+  --ink-2: var(--mg-text-2);
+  --rule: var(--mg-rule);
+
+  color: var(--mg-text);
+  background: var(--mg-ground);
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .mgolf {
+    --mg-ground: #121822;
+    --mg-surface: #1a212f;
+    --mg-text: #e6dfd1;
+    --mg-text-2: #9da8b5;
+    --mg-rule: color-mix(in srgb, #e6dfd1 20%, transparent);
+
+    --mg-field: #1e2b40;
+    --mg-field-2: #182334;
+    --mg-weave: #2c3f59;
+    --mg-guide: #586e8c;
+    --mg-path: #26364d;
+    --mg-path-edge: #536988;
+    --mg-bed-wash: #38272e;
+
+    --mg-border: #2a201b;
+    --mg-border-2: #3b2d26;
+    --mg-border-line: #9a8d78;
+    --mg-walnut: #705242;
+    --mg-wall-ridge: #c29a76;
+    --mg-wall-shadow: #090c12;
+
+    --mg-madder: #7d3f3e;
+    --mg-indigo-trim: #1d2c40;
+    --mg-ivory-trim: #c8bfa9;
+    --mg-sage-trim: #506652;
+
+    --mg-rough: #3e282e;
+    --mg-rough-2: #2c1b20;
+    --mg-blossom: #8a5154;
+    --mg-blossom-2: #aa7272;
+    --mg-leaf: #435c47;
+
+    --mg-cypress: #2f493b;
+    --mg-cypress-2: #446552;
+    --mg-stone: #57524b;
+
+    --mg-water: #23516a;
+    --mg-water-line: #7ba5b6;
+    --mg-fish-a: #b87b6f;
+    --mg-fish-b: #b8c3c9;
+
+    --mg-slope: #28374f;
+    --mg-slope-line: #7a92ad;
+
+    --mg-cup: #0b0f16;
+    --mg-cup-deep: #05070b;
+
+    --mg-ball: #f7f3ea;
+    --mg-ball-ink: #12171f;
+
+    --mg-accent: #9a5250;
+    --mg-accent-on: #f5efe3;
+  }
+}
+
+:root[data-theme='dark'] .mgolf {
+  --mg-ground: #121822;
+  --mg-surface: #1a212f;
+  --mg-text: #e6dfd1;
+  --mg-text-2: #9da8b5;
+  --mg-rule: color-mix(in srgb, #e6dfd1 20%, transparent);
+
+  --mg-field: #1e2b40;
+  --mg-field-2: #182334;
+  --mg-weave: #2c3f59;
+  --mg-guide: #586e8c;
+  --mg-path: #26364d;
+  --mg-path-edge: #536988;
+  --mg-bed-wash: #38272e;
+
+  --mg-border: #2a201b;
+  --mg-border-2: #3b2d26;
+  --mg-border-line: #9a8d78;
+  --mg-walnut: #705242;
+  --mg-wall-ridge: #c29a76;
+  --mg-wall-shadow: #090c12;
+
+  --mg-madder: #7d3f3e;
+  --mg-indigo-trim: #1d2c40;
+  --mg-ivory-trim: #c8bfa9;
+  --mg-sage-trim: #506652;
+
+  --mg-rough: #3e282e;
+  --mg-rough-2: #2c1b20;
+  --mg-blossom: #8a5154;
+  --mg-blossom-2: #aa7272;
+  --mg-leaf: #435c47;
+
+  --mg-cypress: #2f493b;
+  --mg-cypress-2: #446552;
+  --mg-stone: #57524b;
+
+  --mg-water: #23516a;
+  --mg-water-line: #7ba5b6;
+  --mg-fish-a: #b87b6f;
+  --mg-fish-b: #b8c3c9;
+
+  --mg-slope: #28374f;
+  --mg-slope-line: #7a92ad;
+
+  --mg-cup: #0b0f16;
+  --mg-cup-deep: #05070b;
+
+  --mg-ball: #f7f3ea;
+  --mg-ball-ink: #12171f;
+
+  --mg-accent: #9a5250;
+  --mg-accent-on: #f5efe3;
+}
+
+/* ── Phone / Fit Root ───────────────────────────────────────────────── */
+.mgolf--play {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+/* Header strip */
+.mgolf-head {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  background: var(--mg-surface);
+  border-bottom: 2px solid var(--mg-walnut);
+  font-size: 14px;
+  min-height: 38px;
+}
+
+.mgolf-head__hole {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mgolf-head__hole strong {
+  font-family: var(--font-plaque);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.mgolf-head__name {
+  font-size: 13px;
+  color: var(--mg-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mgolf-head__stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.mgolf-timer {
+  padding: 2px 6px;
+  background: var(--mg-madder);
+  color: var(--mg-accent-on);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Carpet stage */
+.mgolf-body {
+  grid-row: 2;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  background-color: var(--mg-ground);
+}
+
+.mgolf-stage {
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  container-type: size;
+}
+
+.mgolf-carpet {
+  display: block;
+  width: min(100cqw, calc(100cqh * 600 / 1000));
+  height: auto;
+  max-height: 100cqh;
+  aspect-ratio: 600 / 1000;
+  touch-action: none;
+  cursor: crosshair;
+  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.55);
+}
+
+.mgolf-carpet--landscape {
+  width: min(100cqw, calc(100cqh * 1000 / 600));
+  height: auto;
+  max-height: 100cqh;
+  aspect-ratio: 1000 / 600;
+}
+
+.mgolf-carpet--watch {
+  cursor: default;
+  touch-action: auto;
+}
+
+/* Side panel (desktop) & bottom controls (phone) */
+.mgolf-panel {
+  grid-row: 3;
+  display: grid;
+  grid-template-rows: auto auto;
+  background: var(--mg-surface);
+  border-top: 2px solid var(--mg-walnut);
+  padding: 6px 8px;
+  gap: 5px;
+}
+
+.mgolf-status {
+  margin: 0;
+  font-size: 13px;
+  color: var(--mg-text-2);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mgolf-players {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 6px;
+}
+
+.mgolf-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--mg-rule);
+  background: var(--mg-ground);
+  font-size: 15px;
+}
+
+.mgolf-player.is-done {
+  opacity: 0.76;
+}
+
+.mgolf-player__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mgolf-player__hole {
+  font-size: 13px;
+  color: var(--mg-text-2);
+  white-space: nowrap;
+}
+
+.mgolf-player__tot {
+  font-weight: 800;
+  white-space: nowrap;
+  min-width: 24px;
+  text-align: right;
+}
+
+/* Two tidy, unclipped control rows on phones (every target >= 44px) */
+.mgolf-controls {
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: 5px;
+}
+
+.mgolf-power-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+.mgolf-pbtn {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--mg-walnut);
+  background: var(--mg-ground);
+  color: var(--mg-text);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mgolf-pbtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mgolf-power {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.mgolf-power__label {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.mgolf-power__bar {
+  height: 10px;
+  width: 100%;
+  background: var(--mg-rule);
+  border: 1px solid var(--mg-walnut);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.mgolf-power__fill {
+  height: 100%;
+  background: var(--mg-accent);
+}
+
+.mgolf-aim-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(92px, 1.15fr);
+  gap: 6px;
+  align-items: stretch;
+}
+
+.mgolf-btn {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 2px solid var(--mg-walnut);
+  background: var(--mg-ground);
+  color: var(--mg-text);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mgolf-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mgolf-btn:focus-visible,
+.mgolf-pbtn:focus-visible {
+  outline: 2px solid var(--mg-accent);
+  outline-offset: 2px;
+}
+
+.mgolf-btn--putt {
+  background: var(--mg-accent);
+  color: var(--mg-accent-on);
+  border-color: var(--mg-walnut);
+  font-family: var(--font-plaque);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 20px;
+}
+
+/* Compact helper-on portrait height (457px, 511px, 524px) — two 44px rows, zero overlap */
+@container game (max-height: 560px) and (orientation: portrait) {
+  .mgolf-head {
+    min-height: 32px;
+    padding: 3px 8px;
+    font-size: 13px;
+  }
+  .mgolf-head__hole strong {
+    font-size: 16px;
+  }
+  .mgolf-head__name {
+    display: none;
+  }
+  .mgolf-panel {
+    padding: 4px 6px;
+    gap: 4px;
+  }
+  .mgolf-status {
+    display: none;
+  }
+  .mgolf-controls {
+    gap: 4px;
+  }
+  .mgolf-btn,
+  .mgolf-pbtn {
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .mgolf-btn--putt {
+    font-size: 18px;
+  }
+}
+
+/* Tiny phone width (320px) */
+@media (max-width: 350px) {
+  .mgolf-head__name {
+    display: none;
+  }
+  .mgolf-btn {
+    padding: 0 4px;
+    font-size: 13px;
+  }
+  .mgolf-btn--putt {
+    font-size: 18px;
+  }
+}
+
+/* Landscape / laptop layout: carpet fills left column, players & controls grouped together on right */
+@media (min-width: 900px) and (min-aspect-ratio: 6 / 5) {
+  .mgolf--play {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 330px;
+  }
+  .mgolf-head {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding: 8px 16px;
+  }
+  .mgolf-body {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .mgolf-stage {
+    padding: 12px;
+  }
+  .mgolf-panel {
+    grid-column: 2;
+    grid-row: 2;
+    border-top: none;
+    border-left: 2px solid var(--mg-walnut);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  .mgolf-players {
+    display: flex;
+    flex-direction: column;
+  }
+  .mgolf-status {
+    text-align: left;
+    white-space: normal;
+    font-size: 14px;
+  }
+  .mgolf-controls {
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--mg-rule);
+  }
+  .mgolf-aim-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mgolf-btn--putt {
+    grid-column: 1 / -1;
+    min-height: 52px;
+    font-size: 24px;
+  }
+}
+
+/* ── Watch Screen ───────────────────────────────────────────────────── */
+.mgolf-watch {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.mgolf-watch__list {
+  grid-row: 3;
+  list-style: none;
+  margin: 0;
+  padding: 6px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--mg-surface);
+  border-top: 2px solid var(--mg-walnut);
+}
+
+.mgolf-watch__list .mgolf-player {
+  flex: 1 1 120px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+/* ── TV Screen (fills stage cleanly inside TvStage header at 1920, 1440, 960) ── */
+.mgolf-tv {
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  gap: 24px;
+  padding: 18px 28px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.mgolf-tv__board {
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+
+.mgolf-tv__board .mgolf-carpet {
+  width: min(100cqw, calc(100cqh * 1000 / 600));
+  height: auto;
+  max-height: 100cqh;
+}
+
+.mgolf-tv__side {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 22px;
+  background: var(--mg-surface);
+  border: 3px solid var(--mg-walnut);
+  overflow: hidden;
+}
+
+.mgolf-tv__side h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 48px;
+  line-height: 1.05;
+}
+
+.mgolf-tv__meta {
+  margin: 0;
+  font-size: 26px;
+  color: var(--mg-text-2);
+  font-weight: 700;
+}
+
+.mgolf-tv__timer {
+  padding: 8px 14px;
+  background: var(--mg-madder);
+  color: var(--mg-accent-on);
+  font-size: 26px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mgolf-tv__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mgolf-tv__list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--mg-ground);
+  border: 2px solid var(--mg-rule);
+  font-size: 24px;
+}
+
+.mgolf-tv__list li.is-done {
+  border-color: var(--mg-madder);
+}
+
+.mgolf-tv__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.mgolf-tv__strokes {
+  font-size: 24px;
+  color: var(--mg-text-2);
+  white-space: nowrap;
+}
+
+.mgolf-tv__total {
+  font-size: 28px;
+  font-weight: 800;
+  min-width: 44px;
+  text-align: right;
+}
+
+/* ── Reveal ─────────────────────────────────────────────────────────── */
+.mgolf-reveal {
+  padding: 12px;
+  overflow-x: auto;
+}
+
+.mgolf-reveal__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  background: var(--mg-surface);
+  border: 2px solid var(--mg-walnut);
+}
+
+.mgolf-reveal__table th,
+.mgolf-reveal__table td {
+  padding: 8px 10px;
+  border: 1px solid var(--mg-rule);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.mgolf-reveal__table th:first-child,
+.mgolf-reveal__table td:first-child {
+  text-align: left;
+}
+
+.mgolf-reveal--tv .mgolf-reveal__table {
+  font-size: 26px;
+}
+
+.mgolf-reveal--tv .mgolf-reveal__table th,
+.mgolf-reveal--tv .mgolf-reveal__table td {
+  padding: 12px 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mgolf-gate {
+    transition: none;
+  }
+}

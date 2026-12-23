@@ -1,0 +1,804 @@
+/*
+ * On Balance: medieval balance scale on woven slate-green wool tapestry with quiet millefleurs.
+ * Palette: slate green, pewter, cool oatmeal grey, muted plum. No beige or cream backgrounds.
+ * Unique prefix: onbal-.
+ */
+.onbal {
+  --ob-wool: #46584f;
+  --ob-wool-2: #36453e;
+  --ob-leaf: #687d6b;
+  --ob-flower-a: #ad9ca4;
+  --ob-flower-b: #96a49a;
+
+  /* Cool oatmeal grey (no beige/cream) */
+  --ob-surface: #cdd1ce;
+  --ob-oat: #dcdfdc;
+  --ob-oat-2: #c2c7c3;
+  --ob-card-win: #d4c7cf;
+
+  --ob-back: #5d4655;
+  --ob-back-line: #c7bdc2;
+
+  --ob-pewter: #879096;
+  --ob-pewter-light: #adb4b9;
+  --ob-pewter-dark: #586066;
+  --ob-chain: #d9c6a1;
+  --ob-lead: #454a52;
+  --ob-lead-rim: #98a0a8;
+  --ob-lead-text: #eef0ee;
+  --ob-lead-sub: #c6cbca;
+
+  --ob-plum: #69495c;
+  --ob-plum-on: #f1edf0;
+
+  --ob-ink: #1f2423;
+  --ob-ink-2: #48504d;
+  --ob-rule: color-mix(in srgb, #1f2423 22%, transparent);
+  --ob-rule-frame: color-mix(in srgb, #1f2423 30%, transparent);
+  --ob-shadow: #141916;
+
+  --ink: var(--ob-ink);
+  --ink-2: var(--ob-ink-2);
+  --rule: var(--ob-rule);
+
+  color: var(--ob-ink);
+  background: var(--ob-wool);
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .onbal {
+    --ob-wool: #1c2620;
+    --ob-wool-2: #131a16;
+    --ob-leaf: #384b3e;
+    --ob-flower-a: #7e5d6c;
+    --ob-flower-b: #5f7165;
+
+    --ob-surface: #232927;
+    --ob-oat: #303634;
+    --ob-oat-2: #262c2a;
+    --ob-card-win: #42313c;
+
+    --ob-back: #4b3443;
+    --ob-back-line: #a796a0;
+
+    --ob-pewter: #687076;
+    --ob-pewter-light: #899197;
+    --ob-pewter-dark: #43494e;
+    --ob-chain: #b9c2ce;
+    --ob-lead: #2b2f35;
+    --ob-lead-rim: #777e86;
+    --ob-lead-text: #eaedea;
+    --ob-lead-sub: #b4bab6;
+
+    --ob-plum: #8d667c;
+    --ob-plum-on: #f5eff3;
+
+    --ob-ink: #e2e5e2;
+    --ob-ink-2: #a0a8a4;
+    --ob-rule: color-mix(in srgb, #e2e5e2 20%, transparent);
+    --ob-rule-frame: color-mix(in srgb, #e2e5e2 28%, transparent);
+    --ob-shadow: #0a0d0b;
+  }
+}
+
+:root[data-theme='dark'] .onbal {
+  --ob-wool: #1c2620;
+  --ob-wool-2: #131a16;
+  --ob-leaf: #384b3e;
+  --ob-flower-a: #7e5d6c;
+  --ob-flower-b: #5f7165;
+
+  --ob-surface: #232927;
+  --ob-oat: #303634;
+  --ob-oat-2: #262c2a;
+  --ob-card-win: #42313c;
+
+  --ob-back: #4b3443;
+  --ob-back-line: #a796a0;
+
+  --ob-pewter: #687076;
+  --ob-pewter-light: #899197;
+  --ob-pewter-dark: #43494e;
+  --ob-chain: #b9c2ce;
+  --ob-lead: #2b2f35;
+  --ob-lead-rim: #777e86;
+  --ob-lead-text: #eaedea;
+  --ob-lead-sub: #b4bab6;
+
+  --ob-plum: #8d667c;
+  --ob-plum-on: #f5eff3;
+
+  --ob-ink: #e2e5e2;
+  --ob-ink-2: #a0a8a4;
+  --ob-rule: color-mix(in srgb, #e2e5e2 20%, transparent);
+  --ob-rule-frame: color-mix(in srgb, #e2e5e2 28%, transparent);
+  --ob-shadow: #0a0d0b;
+}
+
+/* ── SVG Balance Scale internals ────────────────────────────────────── */
+.onbal-scale {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.onbal-beam,
+.onbal-pan {
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.onbal-beam.is-settled,
+.onbal-pan.is-settled {
+  transition: transform 780ms cubic-bezier(0.2, 0.9, 0.3, 1.05);
+}
+
+.onbal-plinth-label {
+  fill: #efeee6;
+  stroke: #17241e;
+  stroke-width: 3px;
+  paint-order: stroke;
+  font-family: var(--font-plaque);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Large, legible type on the lead weight (>= 24px word, >= 14px synonyms on 375px phone) */
+.onbal-weight-html {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2px 4px;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: var(--ob-lead-text);
+  font-family: var(--font-display);
+}
+
+.onbal-weight-html strong {
+  font-size: 26px;
+  line-height: 1.05;
+  font-weight: 700;
+  overflow-wrap: break-word;
+}
+
+.onbal-weight-html span {
+  margin-top: 4px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.1;
+  font-weight: 600;
+  color: var(--ob-lead-sub);
+}
+
+.onbal-weight-html.is-crop strong {
+  font-size: 38px;
+}
+
+/* Long describing words step down a size instead of breaking mid-word. */
+.onbal-weight-html strong.is-long {
+  font-size: 24px;
+}
+
+.onbal-weight-html strong.is-longest {
+  font-size: 20px;
+}
+
+.onbal-weight-html.is-crop strong.is-long {
+  font-size: 32px;
+}
+
+.onbal-weight-html.is-crop strong.is-longest {
+  font-size: 25px;
+}
+
+.onbal-weight-html.is-crop span {
+  font-size: 22px;
+  margin-top: 5px;
+}
+
+.onbal-pan-text {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--ob-ink);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.15;
+  padding: 3px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.onbal-pan-text strong {
+  font-weight: 800;
+}
+
+.onbal-pan-text span {
+  font-size: 13px;
+  color: var(--ob-ink-2);
+  margin-top: 3px;
+  font-weight: 700;
+}
+
+.onbal-pan-text.is-crop {
+  font-size: 25px;
+}
+
+.onbal-pan-text.is-crop span {
+  font-size: 18px;
+}
+
+/* ── Phone / Fit Root ───────────────────────────────────────────────── */
+.onbal--play {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1.05fr) minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.onbal--play.is-waiting {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.onbal-head {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  background: var(--ob-surface);
+  border-bottom: 2px solid var(--ob-ink);
+  font-size: 13px;
+  min-height: 36px;
+}
+
+.onbal-head__left {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.onbal-head__left strong {
+  font-family: var(--font-plaque);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.onbal-head__role {
+  font-size: 12px;
+  color: var(--ob-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.onbal-head__right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.onbal-timer {
+  padding: 2px 6px;
+  background: var(--ob-plum);
+  color: var(--ob-plum-on);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Seamless millefleurs scale stage (takes ~half the game height on phones) */
+.onbal-stage {
+  grid-row: 2;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--ob-wool);
+  overflow: hidden;
+}
+
+/* Action & hand panel */
+.onbal-panel {
+  grid-row: 3;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--ob-surface);
+  border-top: 2px solid var(--ob-ink);
+  padding: 6px 8px 8px;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.onbal--play.is-waiting .onbal-panel {
+  grid-template-rows: auto;
+  padding: 12px 14px;
+}
+
+.onbal-status {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ob-ink-2);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.onbal--play.is-waiting .onbal-status {
+  white-space: normal;
+  font-size: 16px;
+  color: var(--ob-ink);
+}
+
+.onbal-players {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 5px;
+}
+
+.onbal-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  background: var(--ob-oat);
+  border: 1px solid var(--ob-rule);
+  font-size: 14px;
+}
+
+.onbal-player.is-judge {
+  border-color: var(--ob-plum);
+  border-width: 2px;
+}
+
+.onbal-player__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.onbal-player__tag {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ob-plum);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.onbal-player__score {
+  font-weight: 800;
+  min-width: 20px;
+  text-align: right;
+}
+
+/* 7-card hand as two-column list of tall buttons (no sideways scroll) */
+.onbal-hand {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: stretch;
+  grid-auto-rows: minmax(min-content, 1fr);
+}
+
+.onbal-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  text-align: left;
+  min-height: 50px;
+  padding: 8px 10px;
+  background: var(--ob-oat);
+  border: 2px solid var(--ob-ink);
+  color: var(--ob-ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  outline: 1px solid var(--ob-rule-frame);
+  outline-offset: -4px;
+}
+
+.onbal-card:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.onbal-card:focus-visible {
+  outline: 2px solid var(--ob-plum);
+  outline-offset: 1px;
+}
+
+.onbal-card.is-picked {
+  background: var(--ob-card-win);
+  border-color: var(--ob-plum);
+}
+
+.onbal-card.is-win {
+  background: var(--ob-card-win);
+  border-color: var(--ob-plum);
+  border-width: 3px;
+}
+
+.onbal-card__meta {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ob-ink-2);
+}
+
+/* Pick list / Reveal list */
+.onbal-pile {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: stretch;
+  grid-auto-rows: minmax(min-content, 1fr);
+}
+
+.onbal-pile--reveal {
+  grid-template-columns: 1fr;
+}
+
+.onbal-action-row {
+  display: flex;
+  gap: 6px;
+}
+
+.onbal-cta {
+  flex: 1;
+  min-height: 46px;
+  padding: 0 14px;
+  background: var(--ob-plum);
+  color: var(--ob-plum-on);
+  border: 2px solid var(--ob-ink);
+  font-family: var(--font-plaque);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.onbal-cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Compact helper-on portrait heights (457px, 511px, 524px) */
+@container game (max-height: 560px) and (orientation: portrait) {
+  .onbal--play {
+    grid-template-rows: auto minmax(0, 0.92fr) minmax(0, 1.15fr);
+  }
+  .onbal-head {
+    min-height: 32px;
+    padding: 3px 8px;
+  }
+  .onbal-head__left strong {
+    font-size: 16px;
+  }
+  .onbal-panel {
+    padding: 4px 6px 6px;
+    gap: 4px;
+  }
+  .onbal-status {
+    font-size: 12px;
+  }
+  .onbal-card {
+    min-height: 44px;
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+  .onbal-cta {
+    min-height: 44px;
+    font-size: 18px;
+  }
+}
+
+/* Tiny phone width (320px) */
+@media (max-width: 350px) {
+  .onbal-card {
+    font-size: 13px;
+    padding: 6px 7px;
+  }
+  .onbal-head__role {
+    display: none;
+  }
+}
+
+/* Laptop / Desktop: full-height seamless scale on left; cards FIRST, players BELOW on right */
+@media (min-width: 900px) and (min-aspect-ratio: 6 / 5) {
+  .onbal--play,
+  .onbal--play.is-waiting {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 410px;
+  }
+  .onbal-head {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding: 8px 16px;
+  }
+  .onbal-stage {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 0;
+  }
+  .onbal-panel {
+    grid-column: 2;
+    grid-row: 2;
+    border-top: none;
+    border-left: 2px solid var(--ob-ink);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+  .onbal-status {
+    text-align: left;
+    white-space: normal;
+    font-size: 16px;
+  }
+  .onbal-hand,
+  .onbal-pile {
+    flex: 0 1 auto;
+    align-content: start;
+    grid-auto-rows: auto;
+    gap: 8px;
+  }
+  .onbal-card {
+    min-height: 64px;
+    font-size: 16px;
+    padding: 10px 12px;
+  }
+  .onbal-players {
+    display: flex;
+    flex-direction: column;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--ob-rule);
+  }
+}
+
+/* ── Watch Screen ───────────────────────────────────────────────────── */
+.onbal-watch {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.onbal-watch__stage {
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  background: var(--ob-wool);
+}
+
+.onbal-watch__list {
+  grid-row: 3;
+  list-style: none;
+  margin: 0;
+  padding: 6px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--ob-surface);
+  border-top: 2px solid var(--ob-ink);
+}
+
+/* ── TV Screen (fits stage cleanly inside TvStage header at 1920, 1440, 960) ── */
+.onbal-tv {
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  gap: 24px;
+  padding: 18px 28px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.onbal-tv__main {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+}
+
+.onbal-tv__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.onbal-tv__card {
+  padding: 12px 16px;
+  background: var(--ob-oat);
+  border: 3px solid var(--ob-ink);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.onbal-tv__card.is-picked {
+  border-color: var(--ob-plum);
+  background: var(--ob-card-win);
+}
+
+.onbal-tv__card.is-win {
+  border-color: var(--ob-plum);
+  border-width: 4px;
+  background: var(--ob-card-win);
+}
+
+.onbal-tv__card small {
+  display: block;
+  margin-top: 6px;
+  font-size: 24px;
+  color: var(--ob-ink-2);
+}
+
+.onbal-tv__side {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 22px;
+  background: var(--ob-surface);
+  border: 3px solid var(--ob-ink);
+  overflow: hidden;
+}
+
+.onbal-tv__side h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 50px;
+  line-height: 1.05;
+}
+
+.onbal-tv__meta {
+  margin: 0;
+  font-size: 26px;
+  color: var(--ob-ink-2);
+  font-weight: 700;
+}
+
+.onbal-tv__timer {
+  padding: 8px 14px;
+  background: var(--ob-plum);
+  color: var(--ob-plum-on);
+  font-size: 26px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.onbal-tv__scores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.onbal-tv__scores li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--ob-oat);
+  border: 2px solid var(--ob-rule);
+  font-size: 26px;
+}
+
+.onbal-tv__scores li.is-judge {
+  border-color: var(--ob-plum);
+  border-width: 3px;
+}
+
+.onbal-tv__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.onbal-tv__score {
+  font-size: 28px;
+  font-weight: 800;
+}
+
+/* ── Reveal ─────────────────────────────────────────────────────────── */
+.onbal-reveal {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.onbal-reveal__scores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.onbal-reveal__scores li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--ob-oat);
+  border: 2px solid var(--ob-rule);
+  font-size: 16px;
+}
+
+.onbal-reveal__scores strong {
+  margin-left: auto;
+  font-size: 18px;
+}
+
+.onbal-reveal--tv .onbal-reveal__scores li {
+  font-size: 28px;
+  padding: 12px 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onbal-beam,
+  .onbal-pan {
+    transition: none;
+  }
+}

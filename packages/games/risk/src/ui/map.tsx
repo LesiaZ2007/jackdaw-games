@@ -78,6 +78,9 @@ function nameLines(name: string): string[] {
  * inked over an engraved sea with the cartographer's ornaments. Roundels and names keep the same
  * size on screen whatever the zoom.
  */
+/** Lettered above their roundels on the TV, where a neighbor's would cover the name below. */
+const NAME_ABOVE = new Set(['great-britain', 'yakutsk', 'eastern-australia']);
+
 export function RiskMap({
   map,
   owner,
@@ -227,7 +230,9 @@ export function RiskMap({
   // the roundels grow with `scale` and the names reach about 17px (readable across a room),
   // shortened and kept apart by the paper halo around each name.
   const r = (11 * scale) / px;
-  const showNames = names || px > 1.15;
+  const lettered = names || px > 1.15;
+  /** Only places in the frame are named, or the ones beyond it would pile up along its edge. */
+  const showName = (x: number) => lettered && x >= x0 && x <= x0 + vw;
   const font = (scale > 1 ? 10.5 * scale : 11) / px;
   // On the TV the long names are shortened so neighbors don't run into each other.
   const lines = (name: string) => nameLines(scale > 1 ? shortName(name) : name);
@@ -240,7 +245,11 @@ export function RiskMap({
   const aiming = targets.length > 0;
 
   return (
-    <div className={`rk-map ${zoomable ? 'rk-map--zoom' : ''} ${className ?? ''}`}>
+    <div
+      className={`rk-map ${zoomable ? 'rk-map--zoom' : ''} ${className ?? ''}`}
+      // The engraved sea keeps its grain at any zoom and moves with the map.
+      style={{ backgroundPosition: `${-x0 * px}px ${-y0 * px}px` }}
+    >
       <svg
         ref={svg}
         viewBox={`${x0} ${y0} ${vw} ${vh}`}
@@ -253,9 +262,6 @@ export function RiskMap({
         onPointerCancel={onPointerUp}
       >
         <defs>
-          <pattern id={`${uid}-sea`} width="9" height="9" patternUnits="userSpaceOnUse">
-            <path d="M0 4.5h9" className="rk-sea-line" />
-          </pattern>
           {fog && (
             <pattern
               id={`${uid}-fog`}
@@ -273,24 +279,26 @@ export function RiskMap({
             </clipPath>
           ))}
         </defs>
-        <rect x={-w} y={-h} width={3 * w} height={3 * h} className="rk-sea" />
-        <rect x={-w} y={-h} width={3 * w} height={3 * h} fill={`url(#${uid}-sea)`} />
         <path d={map.sea} className="rk-coast-halo" strokeWidth={14 / Math.sqrt(px * 2.5)} />
         <SeaDecor map={map} />
         {map.lanes.map(([a, b]) => {
           const ta = map.territories.find((t) => t.id === a)!;
           const tb = map.territories.find((t) => t.id === b)!;
           return (
-            <line
-              key={`${a}-${b}`}
-              x1={ta.label[0]}
-              y1={ta.label[1]}
-              x2={tb.label[0]}
-              y2={tb.label[1]}
-              className="rk-lane"
-              strokeWidth={1.4 / px}
-              strokeDasharray={`${4 / px} ${4 / px}`}
-            />
+            <g key={`${a}-${b}`}>
+              {['rk-lane rk-lane--water', 'rk-lane'].map((cls, i) => (
+                <line
+                  key={cls}
+                  x1={ta.label[0]}
+                  y1={ta.label[1]}
+                  x2={tb.label[0]}
+                  y2={tb.label[1]}
+                  className={cls}
+                  strokeWidth={(i ? 2 : 5) / px}
+                  strokeDasharray={i ? `${5 / px} ${4 / px}` : undefined}
+                />
+              ))}
+            </g>
           );
         })}
         {map.territories.map((t) => {
@@ -361,7 +369,7 @@ export function RiskMap({
           const extra = staged[t.id] ?? 0;
           // Out of sight: no roundel, only the name lettered faintly over the mist.
           if (fog && !(t.id in owner))
-            return showNames ? (
+            return showName(x) ? (
               <g key={t.id} className="rk-roundel is-fog" onClick={() => pick(t.id)}>
                 <text x={nameX(x, lines(t.name))} y={y} className="rk-name" fontSize={font}>
                   {lines(t.name).map((line, i) => (
@@ -383,10 +391,14 @@ export function RiskMap({
                   +{extra}
                 </text>
               )}
-              {showNames && (
+              {showName(x) && (
                 <text
                   x={nameX(x, lines(t.name))}
-                  y={y + r + font * 1.05}
+                  y={
+                    scale > 1 && NAME_ABOVE.has(t.id)
+                      ? y - r - font * (1.05 * lines(t.name).length - 0.65)
+                      : y + r + font * 1.05
+                  }
                   className="rk-name"
                   fontSize={font}
                 >

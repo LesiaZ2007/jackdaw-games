@@ -15,7 +15,7 @@ import {
 import { CATEGORIES, type Category } from '../bank/types';
 import { DECKS, LENGTHS, TABS, TIMERS, ROUND_CARDS } from '../constants';
 import { meta } from '../meta';
-import { Card, cx, useBookClass } from './book';
+import { Card, cx, Plate, useBookClass } from './book';
 import { optionHelp } from './help';
 import { pts } from './words';
 import './fictionary.css';
@@ -133,6 +133,7 @@ export function FictionaryLobby({
       <div className="fic-lobby__main">
         <div className="fic-tome">
           <section className="fic-tome__leaf fic-tome__leaf--title" aria-label="The title page">
+            <Plate n={1} />
             <p className="fic-kicker">Fictionary · Lobby {code}</p>
             <h2 className="fic-tome__title" aria-label="The Dictionary of Fibs">
               <span className="fic-tome__line">

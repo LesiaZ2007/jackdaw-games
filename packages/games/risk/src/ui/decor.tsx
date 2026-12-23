@@ -4,79 +4,25 @@ import type { ReactNode } from 'react';
 import type { MapDef, MapId } from '../maps';
 
 /*
- * The engraver's work on each board: a title cartouche, a compass rose, ships and a sea serpent,
+ * The engraver's work on each board: a title cartouche, Magellan's ship under sail,
  * mountains, forests and castles, and each continent's name lettered in the sea. All of it is
  * drawn in map units under the territories' roundels, and none of it can be tapped.
  */
 
 type Pt = [number, number];
 
-/** A compass rose: eight points, half of each inked, inside a double ring. */
-function Compass({ at: [x, y], r }: { at: Pt; r: number }) {
-  const points = Array.from({ length: 8 }, (_, i) => {
-    const a = (i * Math.PI) / 4;
-    const long = i % 2 === 0 ? r : r * 0.55;
-    const w = i % 2 === 0 ? r * 0.16 : r * 0.12;
-    const tip: Pt = [x + long * Math.sin(a), y - long * Math.cos(a)];
-    const left: Pt = [x + w * Math.sin(a - Math.PI / 2), y - w * Math.cos(a - Math.PI / 2)];
-    const right: Pt = [x + w * Math.sin(a + Math.PI / 2), y - w * Math.cos(a + Math.PI / 2)];
-    return { tip, left, right, i };
-  });
-  const f = (p: Pt) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+/** Magellan's ship, from the sea chart by Ortelius (1589), sailing at a spot on the map. */
+function Carrack({ at: [x, y], w }: { at: Pt; w: number }) {
+  const h = (w * 405) / 655;
   return (
-    <g className="rk-orn">
-      <circle cx={x} cy={y} r={r * 0.78} className="rk-orn__ring" />
-      <circle cx={x} cy={y} r={r * 0.7} className="rk-orn__ring" />
-      {[...points]
-        .sort((a, b) => (b.i % 2) - (a.i % 2))
-        .map(({ tip, left, right, i }) => (
-          <g key={i}>
-            <path d={`M${f(tip)}L${f(left)}L${x} ${y}Z`} className="rk-orn__paper" />
-            <path d={`M${f(tip)}L${f(right)}L${x} ${y}Z`} className="rk-orn__ink" />
-          </g>
-        ))}
-      <text x={x} y={y - r - r * 0.12} className="rk-orn__letter" fontSize={r * 0.36}>
-        N
-      </text>
-    </g>
-  );
-}
-
-/** A galleon under sail on a line of waves. */
-function Ship({ at: [x, y], s, flip }: { at: Pt; s: number; flip?: boolean }) {
-  return (
-    <g
-      className="rk-orn"
-      transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s}) translate(-20 -20)`}
-    >
-      <path d="M0 22H40L35 30Q20 33 6 30Z" className="rk-orn__paper" />
-      <path d="M4 25H36" />
-      <path d="M13 22V3M26 22V1M33 22L39 12" />
-      <path d="M7 7Q13 10 19 7V18Q13 20 7 18Z" className="rk-orn__paper" />
-      <path d="M20 5Q26 8 32 5V19Q26 21 20 19Z" className="rk-orn__paper" />
-      <path d="M26 1L32 3L26 5" className="rk-orn__flag" />
-      <path d="M-4 34q4-3 8 0t8 0t8 0t8 0t8 0t8 0" />
-    </g>
-  );
-}
-
-/** A sea serpent: a head and three coils breaking the water. */
-function Serpent({ at: [x, y], s, flip }: { at: Pt; s: number; flip?: boolean }) {
-  return (
-    <g
-      className="rk-orn"
-      transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s}) translate(-35 -14)`}
-    >
-      <path
-        d="M4 20C2 10 6 2 13 1C17 0 20 3 18 6L12 6C10 9 11 14 12 20"
-        className="rk-orn__beast"
-      />
-      <circle cx="13.5" cy="3.4" r="0.9" className="rk-orn__ink" />
-      <path d="M22 20C24 8 34 8 36 20" className="rk-orn__beast" />
-      <path d="M44 20C46 11 54 11 56 20" className="rk-orn__beast" />
-      <path d="M62 20C63 15 68 13 70 9L72 12L68 13" className="rk-orn__beast" />
-      <path d="M-2 21q4-3 8 0t8 0t8 0t8 0t8 0t8 0t8 0t8 0t8 0" />
-    </g>
+    <image
+      className="rk-ship"
+      href="/games/risk/ship.webp"
+      x={x - w / 2}
+      y={y - h / 2}
+      width={w}
+      height={h}
+    />
   );
 }
 
@@ -243,11 +189,8 @@ const DECOR: Record<MapId, Decor> = {
     sea: (
       <>
         <Cartouche at={[118, 535]} w={176} title="The World" sub="Drawn for Jackdaw" />
-        <Compass at={[440, 540]} r={40} />
-        <Ship at={[96, 352]} s={1.5} />
-        <Ship at={[328, 246]} s={1.3} flip />
-        <Ship at={[640, 585]} s={1.2} flip />
-        <Serpent at={[700, 470]} s={1.6} />
+        <Carrack at={[420, 530]} w={165} />
+        <Carrack at={[690, 480]} w={125} />
       </>
     ),
     land: (
@@ -311,10 +254,7 @@ const DECOR: Record<MapId, Decor> = {
     sea: (
       <>
         <Cartouche at={[472, 52]} w={150} title="The Realm" sub="Drawn for Jackdaw" />
-        <Compass at={[896, 506]} r={22} />
-        <Ship at={[20, 352]} s={0.9} />
-        <Ship at={[760, 470]} s={0.8} flip />
-        <Serpent at={[334, 486]} s={0.8} />
+        <Carrack at={[896, 500]} w={110} />
       </>
     ),
     land: (
@@ -369,10 +309,7 @@ const DECOR: Record<MapId, Decor> = {
     sea: (
       <>
         <Cartouche at={[368, 300]} w={140} title="The Skerries" sub="Drawn for Jackdaw" />
-        <Compass at={[772, 498]} r={22} />
-        <Ship at={[590, 112]} s={0.85} />
-        <Ship at={[40, 560]} s={0.8} flip />
-        <Serpent at={[380, 452]} s={0.8} />
+        <Carrack at={[772, 500]} w={120} />
       </>
     ),
     land: (
@@ -417,10 +354,7 @@ const DECOR: Record<MapId, Decor> = {
     sea: (
       <>
         <Cartouche at={[520, 55]} w={150} title="Twin Crowns" sub="Drawn for Jackdaw" />
-        <Compass at={[52, 572]} r={22} />
-        <Ship at={[945, 72]} s={0.85} flip />
-        <Ship at={[560, 592]} s={0.8} />
-        <Serpent at={[432, 586]} s={0.7} />
+        <Carrack at={[560, 575]} w={110} />
       </>
     ),
     land: (

@@ -1,65 +1,72 @@
 /*
- * Monopoly: the classic board, printed. Cream card stock, charcoal ink, the eight group inks on
- * the color bands, spot-color drawings on the specials, and a pale green centre with the two
- * card piles. The board is printed, so it looks the same by day and in the dark; the panels round
- * it follow the shell through data-look. Flat fills only: no gradients, no glows. Jackdaw's bar
+ * Monopoly: the classic board, printed round an old town. Pale card stock, charcoal ink, the eight
+ * group inks on the color bands, spot-color drawings on the specials, and in the middle London
+ * as Braun and Hogenberg engraved it in 1572, with the two card piles lying on it. In the dark
+ * the same board is printed on gray stock. Flat fills only: no gradients, no glows. Jackdaw's bar
  * is not restyled here.
  */
 
 .mnp {
   --mnp-ease: var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
-  --mnp-card: #efeadc;
-  --mnp-centre: #cfe3cd;
-  --mnp-centre-line: #b5cfb2;
-  --mnp-ink: #26241f;
-  --mnp-ink-2: #5b574d;
-  --mnp-brown: #7a4a28;
-  --mnp-sky: #8cc4e6;
-  --mnp-pink: #c2477f;
-  --mnp-orange: #e07a26;
-  --mnp-red: #c8322b;
-  --mnp-yellow: #f0c534;
-  --mnp-green: #2f8a4e;
-  --mnp-navy: #1f5aa6;
+  --mnp-card: #e0e5df;
+  --mnp-centre: #b9c0a8;
+  --mnp-town: url('/games/monopoly/town.webp');
+  --mnp-ink: #1c2422;
+  --mnp-ink-2: #4c5752;
+  --mnp-brown: #6b4a35;
+  --mnp-sky: #8fb0c2;
+  --mnp-pink: #9c5674;
+  --mnp-orange: #b8713c;
+  --mnp-red: #9f3c34;
+  --mnp-yellow: #c4a24a;
+  --mnp-green: #3f7257;
+  --mnp-navy: #35588a;
   --mnp-util: #8a949a;
-  --mnp-house: #2f8a4e;
-  --mnp-hotel: #c8322b;
-  --mnp-chance: #e07a26;
-  --mnp-chest: #1f5aa6;
+  --mnp-house: #3f7257;
+  --mnp-hotel: #9f3c34;
+  --mnp-chance: #925329;
+  --mnp-chest: #35588a;
   /* Drawings */
-  --mnp-wood: #b5703a;
-  --mnp-wood-2: #8f5228;
-  --mnp-gold: #d9a63a;
-  --mnp-gold-2: #e8c35a;
+  --mnp-wood: #9a6a45;
+  --mnp-wood-2: #7a4f30;
+  --mnp-gold: #bf9a4a;
+  --mnp-gold-2: #d0b268;
   --mnp-iron: #2c2f33;
-  --mnp-lamp: #f2d27a;
+  --mnp-lamp: #dcc583;
   --mnp-steam: #9aa3a8;
-  --mnp-bulb: #f4d34d;
+  --mnp-bulb: #dcc05e;
   --mnp-steel: #a9b1b6;
   --mnp-steel-2: #7d878d;
   --mnp-brass: #c9a03a;
-  --mnp-water: #3f86c4;
-  --mnp-bag: #5c9e62;
-  --mnp-bag-2: #4d8a53;
-  --mnp-cream: #f6f0e1;
-  --mnp-gem: #8fd0ea;
-  --mnp-car: #c43a30;
+  --mnp-water: #4c7fa8;
+  --mnp-bag: #5b8a68;
+  --mnp-bag-2: #4c7859;
+  --mnp-cream: #eef1ec;
+  --mnp-gem: #9cc3d4;
+  --mnp-car: #a8443a;
   --mnp-glass: #bfe0ee;
   --mnp-hub: #d6d9db;
-  --mnp-cop: #2b4f86;
-  --mnp-cop-2: #1f3a63;
-  --mnp-badge: #e3b84a;
-  --mnp-skin: #f0c9a5;
-  --mnp-cell: #e78a2c;
+  --mnp-cop: #35588a;
+  --mnp-cop-2: #28446c;
+  --mnp-badge: #cdaa55;
+  --mnp-skin: #e2c0a4;
+  --mnp-cell: #b8713c;
   /* The bank's notes */
-  --mnp-n1: #f7f4ec;
-  --mnp-n5: #f2bfd0;
-  --mnp-n10: #f6e27a;
-  --mnp-n20: #a8d58e;
-  --mnp-n50: #9fcdf0;
-  --mnp-n100: #e6d2a0;
-  --mnp-n500: #f3a35a;
+  --mnp-n1: #eef0ea;
+  --mnp-n5: #d9b0bc;
+  --mnp-n10: #d9cb84;
+  --mnp-n20: #a9c29a;
+  --mnp-n50: #a3bfd0;
+  --mnp-n100: #cfc29c;
+  --mnp-n500: #cf9a68;
   color: var(--ink);
+}
+
+.mnp[data-look='dark'] {
+  --mnp-card: #a9b2ad;
+  --mnp-centre: #59645b;
+  --mnp-ink-2: #36403c;
+  --mnp-town: url('/games/monopoly/town-dark.webp');
 }
 
 /* ── Phone: fits under the bar ─────────────────────────────────────────── */
@@ -481,8 +488,9 @@ button.mnp-sp {
   min-width: 0;
   min-height: 0;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  padding: 14%;
+  padding: 8%;
 }
 .mnp-sp--corner .mnp-glyph {
   padding: 18%;
@@ -574,20 +582,7 @@ button.mnp-sp {
   position: relative;
   overflow: hidden;
   container-type: size;
-  background-color: var(--mnp-centre);
-  /* A fine printed lattice, as on a banknote. */
-  background-image:
-    repeating-linear-gradient(45deg, transparent 0 14px, var(--mnp-centre-line) 14px 15px),
-    repeating-linear-gradient(-45deg, transparent 0 14px, var(--mnp-centre-line) 14px 15px);
-}
-.mnp-centre::before {
-  content: '';
-  position: absolute;
-  inset: 3.5%;
-  border: 2px solid var(--mnp-ink);
-  outline: 1px solid var(--mnp-ink);
-  outline-offset: -6px;
-  pointer-events: none;
+  background: var(--mnp-centre) var(--mnp-town) center / cover;
 }
 .mnp-centre__mark {
   position: absolute;
@@ -2791,4 +2786,12 @@ button.mnp-sp {
 }
 .mnp-watch .mnp-story__line:nth-child(2) {
   border-left-color: var(--ink);
+}
+
+/* Words lying on the engraved town are printed on a slip, so they stay readable. */
+.mnp-centre__foot,
+.mnp-centre__pot {
+  padding: 0.35em 0.6em;
+  background: var(--mnp-card);
+  border: 1px solid var(--mnp-ink);
 }

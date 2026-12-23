@@ -16,6 +16,7 @@ import {
   Card,
   cx,
   Head,
+  Plate,
   RevealStage,
   Roll,
   ScoreIndex,
@@ -91,12 +92,15 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, sendAction, now, ..
         ) : (
           <>
             <div className="fic-side fic-side--l">
+              <Plate n={p.n} />
               {(card?.q ?? p.q) && (
                 <Card n={p.n} cat={p.cat} q={card?.q ?? p.q!} fill={fill} tone={tone} />
               )}
               {!scored && margin}
             </div>
             <div className="fic-side fic-side--r">
+              {/* Laptops only: the beast heads the right page, where there's room. */}
+              {v.phase !== 'reveal' && <Plate n={p.n} />}
               {v.phase === 'write' && (
                 <Write
                   v={v}
@@ -168,6 +172,7 @@ function Choose({
   const mine = v.play.chooser === v.me;
   return (
     <div className="fic-choose">
+      <Plate n={v.play.n} />
       <p className="fic-kicker">{stageName(v.play.stage)}</p>
       <h2 className="fic-title">{mine ? 'Choose a tab' : statusLine(v, name)}</h2>
       <p className="fic-sub">{stageLine(v.play.stage)}</p>
@@ -301,7 +306,7 @@ function Pick({
   return (
     <div className="fic-dock fic-dock--pick">
       <p className="fic-label">
-        {v.myPick ? 'Picked. You can change it until everyone has' : 'Which one is true?'}
+        {v.myPick ? 'Picked. You can still change it' : 'Which one is true?'}
       </p>
       <ol className={cx('fic-answers', list.length > 7 && 'fic-answers--tight')}>
         {list.map((e) => {

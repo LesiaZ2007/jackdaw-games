@@ -207,7 +207,7 @@ const HUDDLE: [number, number][] = [
 const UNIT = 100 / TRACK;
 
 /**
- * The printed board: forty spaces round a pale green centre. Owned deeds carry a stripe in the
+ * The printed board: forty spaces round a engraved town. Owned deeds carry a stripe in the
  * owner's tint on their outer edge, buildings sit on the color band, a mortgaged deed is
  * stamped. The tokens stand on a layer above, so they glide from space to space with a hop.
  * `children` fill the centre.
@@ -215,7 +215,7 @@ const UNIT = 100 / TRACK;
 export function Board({ t, players, size, focus = null, onSpace, children }: BoardProps) {
   const walk = useWalk(t);
   const byId = new Map(players.map((p) => [p.id, p]));
-  const tokenSize = size === 'tv' ? 46 : size === 'wide' ? 28 : 16;
+  const tokenSize = size === 'tv' ? 38 : size === 'wide' ? 28 : 16;
 
   return (
     <div className={`mnp-board mnp-board--${size}`}>

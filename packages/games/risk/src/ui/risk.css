@@ -1,10 +1,40 @@
-/* Risk: a printed war map. Card stock, an inked coast over an engraved sea, every territory
+/* Risk: a printed war map. Card stock, an inked coast over the stippled
+   sea of Ortelius's chart of the Pacific (1589), every territory
    filled with its owner's army color, continents ruled round in a double line and lettered in
    the sea, with the engraver's ornaments. Tokens only; day and dark follow the shell. */
 
 /* ---------- The map ---------- */
 
+.rk-map,
+.rk-muster,
+.rk-tvmuster {
+  --rk-sea: #c3d0d9;
+  --rk-sea-art: url('/games/risk/sea.webp');
+  --rk-land: #dde2d8;
+  --rk-coast: #1d2a33;
+  --rk-shoal: #3c5f7c;
+  --rk-ship: none;
+}
+:root[data-theme='dark'] :is(.rk-map, .rk-muster, .rk-tvmuster) {
+  --rk-sea: #425666;
+  --rk-sea-art: url('/games/risk/sea-dark.webp');
+  --rk-land: #3a4544;
+  --rk-coast: #0b1114;
+  --rk-shoal: #93b0c4;
+  --rk-ship: brightness(0.82) saturate(0.75);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) :is(.rk-map, .rk-muster, .rk-tvmuster) {
+    --rk-sea: #425666;
+    --rk-sea-art: url('/games/risk/sea-dark.webp');
+    --rk-land: #3a4544;
+    --rk-coast: #0b1114;
+    --rk-shoal: #93b0c4;
+    --rk-ship: brightness(0.82) saturate(0.75);
+  }
+}
 .rk-map {
+  background: var(--rk-sea) var(--rk-sea-art) 0 0 / 300px;
   position: relative;
   width: 100%;
   height: 100%;
@@ -26,41 +56,35 @@
   cursor: grabbing;
 }
 
-.rk-sea {
-  fill: color-mix(in srgb, var(--azure) 9%, var(--paper));
-}
-.rk-sea-line {
-  stroke: var(--azure);
-  stroke-opacity: 0.16;
-  stroke-width: 0.6;
-}
 /* The engraver's ripple along every coast. */
 .rk-coast-halo {
   fill: none;
-  stroke: var(--azure);
-  stroke-opacity: 0.22;
+  stroke: var(--rk-shoal);
+  stroke-opacity: 0.35;
   stroke-linejoin: round;
 }
 .rk-coast {
   fill: none;
-  stroke: var(--ink);
+  stroke: var(--rk-coast);
   stroke-linejoin: round;
   pointer-events: none;
 }
 .rk-lane {
-  stroke: var(--ink-2);
-  stroke-opacity: 0.7;
+  stroke: var(--ink);
   pointer-events: none;
+}
+/* The clear water a lane crosses, or the stippling would swallow its dashes. */
+.rk-lane--water {
+  stroke: var(--rk-sea);
 }
 
 .rk-terr__land {
-  fill: color-mix(in srgb, var(--rk-own) 46%, var(--paper));
+  fill: color-mix(in srgb, var(--rk-own) 38%, var(--rk-land));
   transition: opacity 280ms var(--ease-out);
 }
 .rk-terr__edge {
   fill: none;
   stroke: var(--rk-own);
-  stroke-opacity: 0.9;
   pointer-events: none;
 }
 .rk-terr__line {
@@ -94,10 +118,10 @@
   stroke-dashoffset: 0;
 }
 .rk-terr.is-target .rk-terr__land {
-  fill: color-mix(in srgb, var(--rk-own) 56%, var(--paper));
+  fill: color-mix(in srgb, var(--rk-own) 54%, var(--rk-land));
 }
 .rk-terr.is-selected .rk-terr__land {
-  fill: color-mix(in srgb, var(--rk-own) 64%, var(--paper));
+  fill: color-mix(in srgb, var(--rk-own) 64%, var(--rk-land));
 }
 .rk-terr.is-selected .rk-terr__line {
   stroke-opacity: 1;
@@ -152,6 +176,10 @@
 /* The engraver's ornaments: ink lines, paper fills, a touch of color. Never tappable. */
 .rk-decor {
   pointer-events: none;
+}
+/* By night the ship is toned down, not turned to a negative. */
+.rk-ship {
+  filter: var(--rk-ship);
 }
 .rk-orn path,
 .rk-orn rect,
@@ -224,9 +252,9 @@
   letter-spacing: 0.22em;
   text-transform: uppercase;
   text-anchor: middle;
-  fill: var(--ink-2);
+  fill: var(--ink);
   paint-order: stroke;
-  stroke: color-mix(in srgb, var(--azure) 9%, var(--paper));
+  stroke: var(--rk-sea);
   stroke-width: 3px;
   pointer-events: none;
 }
@@ -883,7 +911,7 @@ td.rk-ledger__out {
   display: grid;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-3) var(--space-4);
-  background: color-mix(in srgb, var(--azure) 9%, var(--paper));
+  background: var(--rk-sea) var(--rk-sea-art) 0 0 / 300px;
   border: 2px solid var(--ink);
   outline: 1px solid var(--rule);
   outline-offset: -6px;
@@ -896,7 +924,7 @@ td.rk-ledger__out {
   pointer-events: none;
 }
 .rk-muster__land {
-  fill: var(--paper);
+  fill: var(--rk-land);
   stroke: var(--ink-2);
   stroke-opacity: 0.35;
   stroke-width: 0.7;
@@ -909,6 +937,9 @@ td.rk-ledger__out {
 }
 .rk-muster__title {
   position: relative;
+  padding: 6px 8px;
+  background: var(--paper);
+  border: 1px solid var(--ink-2);
   margin: 0;
   display: flex;
   align-items: baseline;
@@ -1060,7 +1091,7 @@ td.rk-ledger__out {
   color: var(--ink-2);
   border-style: dashed;
   border-color: var(--rule);
-  background: transparent;
+  background: var(--paper);
 }
 /* A computer general: a small inked tab at the head of its name ribbon. */
 .rk-banner__bot {
@@ -1118,7 +1149,7 @@ td.rk-ledger__out {
   align-items: center;
   padding: 56px 80px;
   color: var(--ink);
-  background: color-mix(in srgb, var(--azure) 9%, var(--paper));
+  background: var(--rk-sea) var(--rk-sea-art) 0 0 / 300px;
 }
 .rk-tvmuster > .rk-muster__map {
   opacity: 0.9;

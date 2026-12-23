@@ -147,20 +147,23 @@ export const boxArt = (art: Pick<GameArt, 'field' | 'glyph'>, meta: GameMeta): G
  * The line under a game's cover: what it plays like, for the names people know it by, or what
  * you do in it. The part in the second place is set bold. Every game with a printed cover
  * (`public/covers/<id>.webp`) has one.
+ *
+ * Every cover carries the game's title. When that isn't the name most people know the game by,
+ * this line must say it ("Plays like Yahtzee").
  */
 export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   avalon: ['', 'Find the traitors'],
   backgammon: ['', 'Race home first'],
   balance: ['Plays like', 'Apples to Apples'],
   battleship: ['Plays like', 'Battleship'],
-  cambio: ['', 'Remember and swap'],
+  cambio: ['Also known as', 'Cabo'],
   catan: ['', 'Settle, trade, build'],
   codenames: ['Plays like', 'Codenames'],
   crossword: ['', 'Solve together or race'],
   durak: ['', 'Don’t be the fool'],
   eights: ['', 'Call the suit'],
   fandango: ['Plays like', 'LinkedIn’s Tango'],
-  fictionary: ['', 'Bluff your friends'],
+  fictionary: ['Plays like', 'Fibbage'],
   fours: ['Plays like', 'Connections'],
   gofish: ['', 'Ask or go fish'],
   hearts: ['', 'Shoot the moon'],
@@ -203,10 +206,10 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   spoons: ['', 'Match four, grab a spoon'],
   uno: ['', 'Match it and shout'],
   war: ['', 'Turn cards, win the field'],
-  whereabouts: ['', 'Pin it on the map'],
+  whereabouts: ['Plays like', 'GeoGuessr'],
   keystone: ['Plays like', 'Spelling Bee'],
   wavelength: ['', 'One clue, one dial'],
-  wordhoard: ['', 'Cross words, claim bonuses'],
+  wordhoard: ['Plays like', 'Scrabble'],
   zap: ['Plays like', 'LinkedIn’s Zip'],
 };
 

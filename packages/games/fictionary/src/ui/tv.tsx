@@ -7,6 +7,7 @@ import {
   BeatTrack,
   Card,
   Head,
+  Plate,
   RevealStage,
   Scriptorium,
   ScoreIndex,
@@ -80,6 +81,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
         </section>
 
         <section className={cx('fic-leaf', 'fic-leaf--right', `fic-leaf--${t.phase}`)}>
+          {t.phase !== 'reveal' && <Plate n={p.n} />}
           {t.phase === 'choose' && <TabChoice offer={p.offer} />}
           {t.phase === 'write' && (
             <div className="fic-writing">

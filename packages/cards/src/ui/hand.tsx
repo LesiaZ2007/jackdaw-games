@@ -15,7 +15,8 @@ export function Hand({
   legal: Code[];
   selected: Code[];
   onSelect: (card: Code) => void;
-  onPlay: (card: Code, target?: string) => void;
+  /** May return the move's promise: a dropped card then waits for it before sliding home. */
+  onPlay: (card: Code, target?: string) => unknown;
   from?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -130,8 +131,8 @@ export function Hand({
                       // Hold it where it was dropped until the table takes it. If the table never
                       // does (a suit still to call, a refused move), it slides home.
                       button.dispatchEvent(new CustomEvent('jdck-drop', { bubbles: true }));
-                      onPlay(card, drop?.dataset.drop);
-                      setTimeout(settle, 600);
+                      const sent = onPlay(card, drop?.dataset.drop);
+                      setTimeout(() => void Promise.resolve(sent).finally(settle), 600);
                     }}
                     onClick={(e) => {
                       if (e.detail && drag.current?.moved) {

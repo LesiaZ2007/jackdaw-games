@@ -126,6 +126,13 @@ describe('paying', () => {
     s = act(s, 'a', 'stand', shoe(''));
     s = act(s, 'a', 'stand', shoe('Kc'));
     expect(s.chips['a']).toBe(80);
+    // Even when the split hand played second went over.
+    s = bet(s, 'a', 10, shoe('8s 8d Ac'));
+    s = act(s, 'a', 'split', shoe('Kd 7h'));
+    s = act(s, 'a', 'stand', shoe(''));
+    s = act(s, 'a', 'hit', shoe('Td Kc'));
+    expect(s.hands['a']!.map((h) => h.outcome)).toEqual(['lose', 'bust']);
+    expect(s.chips['a']).toBe(70);
   });
   it('lends counters to anyone who runs out, and counts the loan against them', () => {
     let s = bet(setup(), 'a', 100, shoe('Ts 6d 6c'));

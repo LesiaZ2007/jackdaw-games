@@ -181,6 +181,12 @@
   background: var(--hmoon-phase-bg) center / 100% 100% no-repeat;
   box-shadow: 0 0 0 1.5px var(--jdck-stars);
 }
+/* Five or six moons on a narrow phone, with room for the ring round each. */
+@container game (max-width: 400px) {
+  .hmoon .jdck-seats:has(> div:nth-child(5)) .hmoon-phase {
+    width: 2.5em;
+  }
+}
 .hmoon-phase svg {
   position: absolute;
   inset: 0;
@@ -278,6 +284,8 @@
   color: var(--hmoon-text);
   padding: 12px 14px;
   border: 1px solid color-mix(in srgb, var(--hmoon-text) 35%, transparent);
+  /* A long match has more hands than a phone is wide. */
+  overflow-x: auto;
   font-family: var(--ff-fell), var(--font-body);
 }
 .hmoon-ledger {

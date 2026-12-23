@@ -1,6 +1,6 @@
 'use client';
 import { helper } from './helper';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { GameUi, ScreenPlayer } from '@jackdaw/ui';
 import type { View, Table as Board, Action } from '../rules';
 import './hearts.css';
@@ -187,7 +187,15 @@ function Screen({
   const chosen = selected.filter((c) => v?.legal.includes(c));
   const toggle = (c: Code) =>
     set(chosen.includes(c) ? chosen.filter((x) => x !== c) : pass ? [...chosen.slice(-2), c] : [c]);
-  const play = (c: Code) => (pass ? toggle(c) : send?.({ type: 'play', card: c }));
+  // One move at a time, so a second tap on a slow phone isn't sent and refused.
+  const busy = useRef(false);
+  const move = async (a: Action) => {
+    if (busy.current) return;
+    busy.current = true;
+    await send?.(a);
+    busy.current = false;
+  };
+  const play = (c: Code) => (pass ? toggle(c) : move({ type: 'play', card: c }));
   const name = (id: string) => playerName(players, id, me);
   const winners = t.last ? leaders(t.last, true) : [];
   const shooter = t.last ? moonShooter(t.last) : null;
@@ -238,7 +246,7 @@ function Screen({
         pass && mine ? (
           <button
             disabled={chosen.length !== 3}
-            onClick={() => send?.({ type: 'pass', cards: chosen })}
+            onClick={() => void move({ type: 'pass', cards: chosen })}
           >
             {chosen.length < 3 ? chosen.length + ' of 3 chosen' : 'Pass them ' + t.direction}
           </button>
@@ -249,7 +257,7 @@ function Screen({
             ) : t.collecting ? (
               'Trick complete'
             ) : chosen[0] ? (
-              <button onClick={() => play(chosen[0]!)}>Play {short(chosen[0])}</button>
+              <button onClick={() => void play(chosen[0]!)}>Play {short(chosen[0])}</button>
             ) : mine ? (
               t.trick.length ? (
                 'Your play'

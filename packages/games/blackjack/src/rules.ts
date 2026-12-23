@@ -117,11 +117,12 @@ function settle(s: BlackjackState, rng: Rng): BlackjackState {
       const { total } = count(h.cards);
       let outcome: Outcome;
       let net: number;
-      if (total > 21) [outcome, net] = ['bust', -h.bet];
-      else if (natural(id, h))
+      if (natural(id, h))
         [outcome, net] = theirs ? ['push', 0] : ['blackjack', Math.floor(h.bet * 1.5)];
-      // A dealer's blackjack takes only the first bet, not what was added by a double or a split.
-      else if (theirs) [outcome, net] = ['lose', i ? 0 : -base];
+      // A dealer's blackjack takes only the first bet, not what was added by a double or a split,
+      // even from a hand that went over.
+      else if (theirs) [outcome, net] = [total > 21 ? 'bust' : 'lose', i ? 0 : -base];
+      else if (total > 21) [outcome, net] = ['bust', -h.bet];
       else if (house > 21 || total > house) [outcome, net] = ['win', h.bet];
       else if (total === house) [outcome, net] = ['push', 0];
       else [outcome, net] = ['lose', -h.bet];

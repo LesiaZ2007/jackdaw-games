@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import {
   active,
@@ -26,6 +26,18 @@ import {
 } from './parts';
 import './blackjack.css';
 
+/** False while the dealer's cards for the round just played are still turning. */
+function useDealt(v: BlackjackView): boolean {
+  const [seen, setSeen] = useState(v.round);
+  const wait = dealerWait(v);
+  useEffect(() => {
+    if (seen === v.round) return;
+    const t = setTimeout(() => setSeen(v.round), wait);
+    return () => clearTimeout(t);
+  }, [seen, v.round, wait]);
+  return seen === v.round;
+}
+
 /** A blackjack, for whoever was dealt it. */
 function Natural({
   v,
@@ -38,7 +50,11 @@ function Natural({
   me?: string;
   tv?: boolean;
 }) {
-  const list = v.log.filter((e) => e.outcomes[0] === 'blackjack' && (!me || e.id === me));
+  const settled = useDealt(v);
+  const list = v.log.filter(
+    (e) =>
+      e.outcomes[0] === 'blackjack' && (!me || e.id === me) && (settled || e.round < v.round - 1),
+  );
   const [fresh, dismiss] = useMoment(list.length);
   const e = fresh ? list[fresh - 1] : undefined;
   if (!e) return null;
@@ -67,18 +83,15 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const players = props.players as ScreenPlayer[];
   const chips = v.chips[me]!;
   const lastBet = v.log.filter((e) => e.id === me).at(-1);
+  const settled = useDealt(v);
+  const first = v.hands[me]?.[0];
   // The same again is one tap; what a double or a split added isn't part of it.
-  const again = Math.min(
-    chips,
-    lastBet
-      ? Math.round(lastBet.bet / Math.max(1, v.hands[me]!.length)) /
-          (v.hands[me]![0]!.doubled ? 2 : 1)
-      : 10,
-  );
+  const again = Math.min(chips, lastBet && first ? first.bet / (first.doubled ? 2 : 1) : 10);
   const [stake, setStake] = useState<{ round: number; amount: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const amount = stake?.round === v.round ? stake.amount : Math.floor(again);
-  const betting = v.phase === 'bet' && v.bets[me] === undefined;
+  const mayBet = v.phase === 'bet' && v.bets[me] === undefined;
+  const betting = mayBet && settled;
   const i = v.phase === 'play' ? active(v, me) : -1;
   const hands = v.phase === 'bet' && v.bets[me] !== undefined ? [] : (v.hands[me] ?? []);
   const h = hands[i];
@@ -102,7 +115,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     slow.length > 2
       ? `${slow.length} players`
       : slow.map((id) => nameOf(players, id)).join(' and ');
-  const say = betting
+  const say = mayBet
     ? lastBet?.lent
       ? `Out of counters. The house lent you ${LOAN}.`
       : 'Place your bet.'
@@ -188,7 +201,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                 disabled={!betting || busy || amount < LEAST}
                 onClick={() => void send({ type: 'bet', round: v.round, amount })}
               >
-                {betting ? (amount < LEAST ? `At least ${LEAST}` : `Bet ${amount}`) : 'Bet placed'}
+                {mayBet ? (amount < LEAST ? `At least ${LEAST}` : `Bet ${amount}`) : 'Bet placed'}
               </button>
             </div>
           </>

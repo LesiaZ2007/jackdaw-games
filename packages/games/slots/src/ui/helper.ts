@@ -10,7 +10,11 @@ export const helper: GameHelper = {
       at: '.slt-pays',
     },
     { text: 'An elephant stands for anything. Two on the line also take the pot.', at: '.slt-pot' },
-    { text: 'Pick a stake, then pull. Everyone has the same number of pulls.', at: '.slt-pull' },
+    { text: 'Now and then the clock strikes as you pull. That pull pays double.', at: '.slt-bird' },
+    {
+      text: 'Pick a stake, then pull. The falcon lever works too. Everyone has the same number of pulls.',
+      at: '.slt-pull',
+    },
   ],
   now: (v: SlotsView, me: string) =>
     v.over || left(v, me) < 1 ? null : 'Pick a stake, then pull. Take your time.',

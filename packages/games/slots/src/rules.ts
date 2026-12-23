@@ -13,7 +13,8 @@ import { meta } from './meta';
  * Slots for play chips. Everyone has their own machine and the same number of pulls, at their own
  * pace. One line pays: three alike, or two alike from the left. An elephant stands for anything.
  * A twentieth of every stake goes into a pot everyone shares; two elephants on the line take it.
- * All told the machine pays back about 93 chips in every 100.
+ * One pull in ten the clock strikes, and that pull pays double.
+ * All told the machine pays back about 96 chips in every 100.
  * Reels are drawn only when the lever is pulled, so nothing is ever hidden.
  */
 export const SYMBOLS = [
@@ -41,16 +42,18 @@ export const REEL: readonly Symbol[] = SYMBOLS.flatMap((s) => Array<Symbol>(ON_R
 
 /** What three alike pay for each chip staked, the stake included. */
 export const PAYS: Record<Symbol, number> = {
-  elephant: 100,
-  dragon: 40,
-  bird: 16,
-  falcon: 8,
+  elephant: 80,
+  dragon: 30,
+  bird: 15,
+  falcon: 7,
   lotus: 5,
   fruit: 4,
   tassel: 2,
 };
 /** Two alike from the left hand the stake back. */
 export const PAIR = 1;
+/** The clock strikes on one pull in this many, and doubles it. Drawn with the reels. */
+export const STRIKES = 10;
 
 export const optionsSchema = z.object({
   pulls: z.enum(['15', '30', '50']).describe('Pulls each'),
@@ -75,6 +78,8 @@ export interface Pull {
   paid: number;
   /** The shared pot, if this pull took it. */
   pot: number;
+  /** The clock struck, so `paid` is doubled. */
+  struck?: boolean;
 }
 export interface SlotsState {
   bank: Bank;
@@ -126,7 +131,8 @@ const NAMES: Record<Symbol, string> = {
 function pullOnce(s: SlotsState, id: string, stake: number, rng: Rng): SlotsState {
   const line: Line = [rng.pick(REEL), rng.pick(REEL), rng.pick(REEL)];
   const { times, as, alike } = score(line);
-  const paid = stake * times;
+  const struck = rng.int(STRIKES) === 0;
+  const paid = stake * times * (struck ? 2 : 1);
   const fed = s.fed + stake;
   const pot = takesPot(line) ? potOf({ ...s, fed }) : 0;
   const bank = settleOne(s.bank, id, paid + pot - stake);
@@ -137,7 +143,7 @@ function pullOnce(s: SlotsState, id: string, stake: number, rng: Rng): SlotsStat
     recap.push({
       round: pull,
       actor: id,
-      text: `{${id}} ${big ? `lined up ${NAMES[as!]}` : 'drew two elephants'}${pot ? ' and took the pot' : ''}`,
+      text: `{${id}} ${big ? `lined up ${NAMES[as!]}` : 'drew two elephants'}${pot ? ' and took the pot' : ''}${big && struck ? ' as the clock struck' : ''}`,
       tag: `+${(paid + pot).toLocaleString('en-US')}`,
       tone: 'good',
       ...(pot && big ? { key: true } : {}),
@@ -149,7 +155,7 @@ function pullOnce(s: SlotsState, id: string, stake: number, rng: Rng): SlotsStat
     bank,
     done: { ...s.done, [id]: pull },
     latest: id,
-    last: { ...s.last, [id]: { line, stake, paid, pot } },
+    last: { ...s.last, [id]: { line, stake, paid, pot, struck } },
     fed: pot ? 0 : fed,
     recap,
   };

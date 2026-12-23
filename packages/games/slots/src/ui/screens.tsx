@@ -14,7 +14,7 @@ import {
 } from '@jackdaw/chips/ui';
 import { useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import { left, PAYS, potOf, score, SYMBOLS, type Pull, type SlotsView } from '../rules';
-import { Machine, SPIN_MS, Symbols } from './machine';
+import { Machine, spinMs, Symbols } from './machine';
 import './slots.css';
 
 const total = (v: SlotsView) => Object.values(v.done).reduce((a, b) => a + b, 0);
@@ -22,8 +22,12 @@ const total = (v: SlotsView) => Object.values(v.done).reduce((a, b) => a + b, 0)
 function says(p: Pull): string {
   if (p.pot) return `Two elephants take the pot: ${num(p.paid + p.pot)} chips`;
   const { as, alike } = score(p.line);
-  if (alike === 3) return `Three ${NAMES[as!]} pay ${num(p.paid)}`;
-  if (alike === 2) return `Two ${NAMES[as!]}: your stake back`;
+  const twice = p.struck ? 'The clock strikes! ' : '';
+  if (alike === 3) return `${twice}Three ${NAMES[as!]} pay ${num(p.paid)}`;
+  if (alike === 2)
+    return p.struck
+      ? `${twice}Two ${NAMES[as!]} pay ${num(p.paid)}`
+      : `Two ${NAMES[as!]}: your stake back`;
   return 'Nothing this time';
 }
 const NAMES = {
@@ -49,6 +53,19 @@ function Pays() {
   );
 }
 
+/** More coins for a better win, and a good heap for the pot. */
+const coinsFor = (p: Pull | undefined) =>
+  p && p.paid + p.pot > 0
+    ? Math.min(30, p.pot ? 30 : p.paid > p.stake ? 6 + Math.round((p.paid / p.stake) * 1.5) : 3)
+    : 0;
+
+const Gain = ({ p, tick }: { p: Pull | undefined; tick: number }) =>
+  p && p.paid + p.pot > 0 ? (
+    <p key={tick} className="slt-gain">
+      +{num(p.paid + p.pot)}
+    </p>
+  ) : null;
+
 const Pot = ({ v }: { v: SlotsView }) => (
   <p className="slt-pot">
     Pot <strong>{num(potOf(v))}</strong>
@@ -70,7 +87,14 @@ function WinMoment({
 }) {
   const p = id ? v.last[id] : undefined;
   const big = p && (p.pot > 0 || p.paid >= p.stake * PAYS.falcon);
-  const [fresh, dismiss] = useMoment(id ? (tv ? total(v) : v.done[id]!) : 0);
+  // Let the coins pour first.
+  const count = id ? (tv ? total(v) : v.done[id]!) : 0;
+  const [n, setN] = useState(count);
+  useEffect(() => {
+    const t = window.setTimeout(() => setN(count), 1300);
+    return () => window.clearTimeout(t);
+  }, [count]);
+  const [fresh, dismiss] = useMoment(n);
   if (!fresh || !p || !big) return null;
   return (
     <VerdictMoment
@@ -89,7 +113,7 @@ function WinMoment({
 export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, players, sendAction }) => {
   const v = view as SlotsView;
   const ps = players as ScreenPlayer[];
-  const { held, settled } = useHeld(v, v.done[me] ?? 0, SPIN_MS);
+  const { held, settled } = useHeld(v, v.done[me] ?? 0, spinMs(v.last[me]?.line));
   const chips = held.bank.chips[me] ?? 0;
   const [size, pick] = useChipSize(chips);
   const [busy, setBusy] = useState(false);
@@ -97,6 +121,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, players, sendAc
   const pulls = left(held, me);
   const last = held.last[me];
   const leader = [...held.bank.ids].sort((a, b) => held.bank.chips[b]! - held.bank.chips[a]!)[0]!;
+
+  const canPull = !busy && settled && stake >= 1 && pulls > 0;
 
   const pull = async () => {
     if (busy || !settled) return;
@@ -119,9 +145,12 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, players, sendAc
           <Machine
             line={v.last[me]?.line ?? null}
             pull={v.done[me] ?? 0}
-            win={settled && !!last && last.paid + last.pot > 0}
+            coins={settled ? coinsFor(last) : 0}
+            struck={settled && !!last?.struck}
+            onPull={canPull ? () => void pull() : undefined}
           />
           <Pot v={held} />
+          {settled && <Gain p={last} tick={v.done[me] ?? 0} />}
           <WinMoment v={held} id={me} players={ps} me={me} />
         </>
       }
@@ -145,7 +174,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, players, sendAc
           <button
             type="button"
             className="cps-btn is-main slt-pull"
-            disabled={busy || !settled || stake < 1}
+            disabled={!canPull}
             onClick={() => void pull()}
           >
             Pull for {num(stake)}
@@ -173,21 +202,22 @@ function useTurns(v: SlotsView): SlotsView {
   const [shown, setShown] = useState(v);
   const [free, setFree] = useState(true);
   const n = total(shown);
+  const ms = spinMs(shown.latest ? shown.last[shown.latest]?.line : null);
   if (free && shown !== v) {
     setShown(v);
     if (total(v) !== n) setFree(false);
   }
   useEffect(() => {
     if (free) return;
-    const id = window.setTimeout(() => setFree(true), SPIN_MS + 1500);
+    const id = window.setTimeout(() => setFree(true), ms + 1500);
     return () => window.clearTimeout(id);
-  }, [free]);
+  }, [free, ms]);
   return shown;
 }
 
 export const TvScreen: GameUi['TvScreen'] = ({ tableView, players }) => {
   const v = useTurns(tableView as SlotsView);
-  const { held, settled } = useHeld(v, total(v), SPIN_MS);
+  const { held, settled } = useHeld(v, total(v), spinMs(v.latest ? v.last[v.latest]?.line : null));
   const ps = players as ScreenPlayer[];
   const p = v.latest ? v.last[v.latest] : undefined;
   return (
@@ -200,9 +230,11 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, players }) => {
           <Machine
             line={p?.line ?? null}
             pull={total(v)}
-            win={settled && !!p && p.paid + p.pot > 0}
+            coins={settled ? coinsFor(p) : 0}
+            struck={settled && !!p?.struck}
           />
           <Pot v={held} />
+          {settled && <Gain p={p} tick={total(v)} />}
           {v.latest && <p className="slt-who">{nameOf(ps, v.latest)} pulled</p>}
           <WinMoment v={held} id={held.latest} players={ps} tv />
         </>
@@ -215,7 +247,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, players }) => {
 
 export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, players }) => {
   const v = useTurns(tableView as SlotsView);
-  const { held, settled } = useHeld(v, total(v), SPIN_MS);
+  const { held, settled } = useHeld(v, total(v), spinMs(v.latest ? v.last[v.latest]?.line : null));
   const ps = players as ScreenPlayer[];
   const p = v.latest ? v.last[v.latest] : undefined;
   return (
@@ -229,7 +261,8 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, pla
           <Machine
             line={p?.line ?? null}
             pull={total(v)}
-            win={settled && !!p && p.paid + p.pot > 0}
+            coins={settled ? coinsFor(p) : 0}
+            struck={settled && !!p?.struck}
           />
           <Pot v={held} />
         </>

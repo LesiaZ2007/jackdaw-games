@@ -107,8 +107,10 @@ export function RiskMap({
     const el = svg.current;
     if (!el) return;
     const measure = () => {
-      const r = el.getBoundingClientRect();
-      if (r.width && r.height) setFrame([r.width, r.height]);
+      // The size on the page, not on the glass: the TV draws its page at one size and scales it
+      // to the screen, and names must scale with it.
+      const [fw, fh] = [el.clientWidth, el.clientHeight];
+      if (fw && fh) setFrame([fw, fh]);
     };
     measure();
     const ro = new ResizeObserver(measure);

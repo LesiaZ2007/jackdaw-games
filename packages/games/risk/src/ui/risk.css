@@ -811,8 +811,18 @@ td.rk-ledger__out {
   background: var(--paper);
 }
 .rk--tv .rk-die {
-  width: 2.6em;
-  height: 2.6em;
+  width: 2.2em;
+  height: 2.2em;
+}
+/* The dice face each other, and what happened reads in full lines under them. */
+.rk--tv .rk-dice {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  gap: 0.35em 1em;
+}
+.rk--tv .rk-dice__what {
+  grid-area: 2 / 1 / auto / -1;
 }
 .rk--tv .rk-seats {
   gap: 8px;
@@ -824,8 +834,34 @@ td.rk-ledger__out {
 .rk--tv .rk-seat__tok {
   --z: 64px;
 }
+/* Five or six generals sit closer, so the dice and every continent still fit under them. */
+.rk--tv .rk-seats:has(> :nth-child(5)) {
+  gap: 4px;
+}
+.rk--tv .rk-seats:has(> :nth-child(5)) .rk-seat {
+  padding-block: 3px;
+  line-height: 1.1;
+}
+.rk--tv .rk-seats:has(> :nth-child(5)) .rk-seat__tok {
+  --z: 52px;
+}
+/* Two to a row, each marked with its holder's color and crest. */
+.rk--tv .rk-continents {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+}
+.rk--tv .rk-continents__who {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .rk--tv .rk-continents__row {
-  grid-template-columns: 22px minmax(0, 1fr) auto minmax(0, 1fr);
+  position: relative;
+  grid-template-columns: 22px minmax(0, 1fr) auto auto;
   min-height: 52px;
   border-bottom-width: 2px;
 }

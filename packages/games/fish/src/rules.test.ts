@@ -38,8 +38,15 @@ function table(hands: FishCard[][], more: Partial<FishState> = {}): FishState {
 }
 const act = (s: FishState, id: string, a: FishMove, now = 1e6) =>
   fish.applyAction(s, id, a, rng, now);
-const ask = (s: FishState, id: string, to: string, card: FishCard, now?: number) =>
+const request = (s: FishState, id: string, to: string, card: FishCard, now?: number) =>
   act(s, id, { type: 'ask', seq: s.seq, to, card }, now);
+const give = (s: FishState, id: string, now?: number) =>
+  act(s, id, { type: 'give', seq: s.seq }, now);
+/** An ask, and the card handed over if they have it. */
+const ask = (s: FishState, id: string, to: string, card: FishCard, now?: number) => {
+  const n = request(s, id, to, card, now);
+  return n.ask!.owed ? give(n, to, now) : n;
+};
 const lay = (s: FishState, id: string, set: number, who: string[], now?: number) =>
   act(
     s,
@@ -97,6 +104,21 @@ describe('asking', () => {
     expect(n.hands.rook).toEqual([]);
     expect(n.turn).toBe('wren');
     expect(n.ask).toMatchObject({ by: 'wren', to: 'rook', card: '3h', hit: true });
+  });
+  it('waits for the player who has the card to hand it over', () => {
+    const n = request(s, 'wren', 'rook', '3h');
+    expect(n.hands).toEqual(s.hands);
+    expect(n.ask).toMatchObject({ to: 'rook', hit: true, owed: true });
+    expect(fish.waitingOn!(n)).toEqual(['rook']);
+    expect(() => request(n, 'wren', 'robin', '5h', 9e6)).toThrow(/handed over/);
+    expect(() => lay(n, 'rook', LOW_HEARTS, [], 9e6)).toThrow(/handed over/);
+    expect(() => give(n, 'robin')).toThrow(/Nobody asked/);
+    const done = give(n, 'rook', 2e6);
+    expect(done.hands.wren).toContain('3h');
+    expect(done.ask!.owed).toBeUndefined();
+    expect(done.hold).toBe(2e6 + ASK_MS);
+    expect(() => give(done, 'rook')).toThrow(/Nobody asked/);
+    expect(request(s, 'wren', 'rook', '5h').ask!.owed).toBeUndefined();
   });
   it('passes the turn to whoever said no', () => {
     const n = ask(s, 'wren', 'rook', '5h');
@@ -224,7 +246,7 @@ function play(n: number, level: BotLevel, seed: number, options: Partial<FishOpt
   const r = createRng(seed * 31 + 1);
   let now = 0;
   for (let i = 0; !fish.getResult(s); i++) {
-    if (i > 1500) throw new Error('stuck');
+    if (i > 2500) throw new Error('stuck');
     now += 7000;
     const [id] = fish.waitingOn!(s);
     const view = fish.getPlayerView(s, id!);
@@ -269,7 +291,9 @@ describe('bots', () => {
               if (!who.has(holder)) throw new Error(`${me} ruled out ${holder} for ${c}`);
             }
         }
-        s = fish.applyAction(s, s.turn, new Recall(s.seq, 'normal'), r, now);
+        s = s.ask?.owed
+          ? give(s, s.ask.to, now)
+          : fish.applyAction(s, s.turn, new Recall(s.seq, 'normal'), r, now);
       }
     }
   });

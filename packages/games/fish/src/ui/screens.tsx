@@ -18,6 +18,7 @@ import {
   cols,
   Creature,
   Floor,
+  Hand,
   nameOf,
   Said,
   Seat,
@@ -67,10 +68,12 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   // A pick lasts only while it still makes sense: hands change under it.
   const want = card && missing.includes(card) ? card : null;
   const who = to && askable.includes(to) ? to : askable.length === 1 ? askable[0]! : null;
-  const myTurn = !v.over && v.turn === me;
+  const owed = !v.over && v.ask?.owed ? v.ask : null;
+  const giving = owed?.to === me ? owed : null;
+  const myTurn = !v.over && v.turn === me && !owed;
   const block = declareBlock(v, me);
   const mustLay = (myTurn || v.last) && !block && (!askable.length || !missing.length);
-  const gained = v.ask?.hit && v.ask.by === me && !v.declared ? v.ask.card : null;
+  const gained = v.ask?.hit && !v.ask.owed && v.ask.by === me && !v.declared ? v.ask.card : null;
 
   const send = async (action: FishMove) => {
     setBusy(true);
@@ -83,23 +86,33 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       setCard(null);
   };
 
+  const handOver = () => {
+    if (!busy) void send({ type: 'give', seq: v.seq });
+  };
+
   const label = v.over
     ? 'Game over'
-    : !v.hand.length
-      ? 'Out of cards. Your team plays on'
-      : mustLay
-        ? 'No one to ask. Declare a set'
-        : !myTurn
-          ? `${nameOf(players, v.turn)} is asking`
-          : want && who
-            ? `Ask ${nameOf(players, who)} for the ${shortName(want)}`
-            : want
-              ? 'Pick who to ask'
-              : 'Pick a card to ask for';
+    : giving
+      ? `Give ${nameOf(players, giving.by)} the ${shortName(giving.card)}`
+      : owed
+        ? `${nameOf(players, owed.to)} is handing it over`
+        : !v.hand.length
+          ? 'Out of cards. Your team plays on'
+          : mustLay
+            ? 'No one to ask. Declare a set'
+            : !myTurn
+              ? `${nameOf(players, v.turn)} is asking`
+              : want && who
+                ? `Ask ${nameOf(players, who)} for the ${shortName(want)}`
+                : want
+                  ? 'Pick who to ask'
+                  : 'Pick a card to ask for';
 
   return (
     <Shell kind="play" rows={mine.length}>
-      <Floor sets={v.sets} mine={team} />
+      <Floor sets={v.sets} mine={team}>
+        <Hand cards={v.hand} gained={gained} asked={giving?.card ?? null} onGive={handOver} />
+      </Floor>
       <Sets sets={v.sets} />
       <div className="fsh-rivals" style={cols(across.length)} role="group" aria-label="Other team">
         {across.map((id) => (
@@ -155,9 +168,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       <div className="fsh-act">
         <button
           type="button"
-          className={`fsh-btn${myTurn ? ' is-mine' : ''}`}
-          disabled={busy || (mustLay ? false : !myTurn || holding || !want || !who)}
-          onClick={() => (mustLay ? setLaying(true) : void ask())}
+          className={`fsh-btn${myTurn || giving ? ' is-mine' : ''}${giving ? ' is-give' : ''}`}
+          disabled={busy || (!giving && !mustLay && (!myTurn || holding || !want || !who))}
+          onClick={() => (giving ? handOver() : mustLay ? setLaying(true) : void ask())}
         >
           {label}
         </button>

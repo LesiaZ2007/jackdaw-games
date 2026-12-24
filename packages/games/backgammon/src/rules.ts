@@ -830,6 +830,6 @@ export const backgammon: GameModule<
     return s;
   },
 
-  botDelayMs: 1400,
+  botDelayMs: 1800,
   bot: backgammonBot,
 };

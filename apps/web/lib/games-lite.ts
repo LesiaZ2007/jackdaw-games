@@ -208,11 +208,21 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   spoons: ['', 'Match four, grab a spoon'],
   uno: ['', 'Match it and shout'],
   war: ['', 'Turn cards, win the field'],
-  whereabouts: ['Plays like', 'GeoGuessr'],
+  whereabouts: ['Plays like', 'MapTap'],
   keystone: ['Plays like', 'Spelling Bee'],
   wavelength: ['', 'One clue, one dial'],
   wordhoard: ['Plays like', 'Scrabble'],
   zap: ['Plays like', 'LinkedIn’s Zip'],
+};
+
+/**
+ * The index lists games by name, so a caption that only repeats the name gets one of these.
+ * Keep them as short as a caption: a line that wraps makes its whole row taller.
+ */
+export const INDEX_LINES: Record<string, string> = {
+  battleship: 'Find the fleet, sink it',
+  codenames: 'One clue, many words',
+  wordhoard: 'Build words, rack up points',
 };
 
 /** "Plays like Othello", for games whose usual name is another one; nothing for the rest. */

@@ -198,7 +198,7 @@ export const pairs: GameModule<PairsState, Flip | Recall, PairsView, PairsView, 
   waitingOn: (s) => (s.done || s.until !== null ? [] : [s.turn]),
   getResult: (s) => (s.done ? result(s) : null),
   partialResult: result,
-  botDelayMs: 1050,
+  botDelayMs: 1700,
   bot: ({ view: v, playerId, level }) =>
     !v.done && v.until === null && v.turn === playerId ? new Recall(v.ply, level) : null,
 };

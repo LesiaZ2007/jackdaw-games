@@ -14,7 +14,7 @@ export const fishUi: GameUi = {
     steps: [
       'All 54 cards are dealt out. The sets are 2 to 7 and 9 to ace in each suit, plus the four 8s with both jokers.',
       'On your turn, ask someone on the other team for one card, from a set you already have a card of.',
-      'If they have it, you take it and ask again. If not, it’s their turn.',
+      'If they have it, they tap to hand it over and you ask again. If not, it’s their turn.',
       'When your team has a whole set, declare it by saying who holds each card.',
       'Get it right and your team wins the set. Get any card wrong and the other team does. First to five sets wins.',
     ],

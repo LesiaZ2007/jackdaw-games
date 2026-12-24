@@ -1,7 +1,7 @@
 'use client';
 
 import { AddSeat, PlayerReaction, seatTransition, Token, type GameUi } from '@jackdaw/ui';
-import { Ornament, Tile } from './pieces';
+import { BonusMark, Tile } from './pieces';
 import './wordhoard.css';
 
 /** Three rows of nine squares, with a word already down across the middle. */
@@ -34,7 +34,7 @@ export const LobbySeats: NonNullable<GameUi['LobbySeats']> = ({
           const mark = MARKS[`${row},${col}`];
           return (
             <span key={i} className={mark ? `wh-sq wh-sq--${mark}` : 'wh-sq'}>
-              {letter ? <Tile letter={letter} /> : mark ? <Ornament kind={mark} /> : null}
+              {letter ? <Tile letter={letter} /> : mark ? <BonusMark kind={mark} /> : null}
             </span>
           );
         })}

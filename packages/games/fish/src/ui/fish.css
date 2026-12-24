@@ -150,6 +150,131 @@
   text-transform: none;
 }
 
+/*
+ * ── Your hand, fanned over the mosaic ────────────────────────────────
+ * It fills whatever the floor has to spare. Where that's too little (a short phone) the rows of
+ * cards say it all, so it steps aside.
+ */
+.fsh--play .fsh-floor {
+  container: fsh-floor / size;
+}
+.fsh-hand {
+  --w: min(30cqw, 150px, calc((100cqh - 62px) / 1.72));
+  --step: min(calc(var(--w) * 0.6), calc((100cqw - var(--w) * 1.5) / (var(--n) - 1)));
+  position: absolute;
+  inset: 0 0 44px;
+  overflow: hidden;
+  perspective: 900px;
+  perspective-origin: 50% 100%;
+}
+@container fsh-floor (max-height: 129px) {
+  .fsh-hand {
+    display: none;
+  }
+}
+.fsh-held {
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  bottom: calc(var(--w) * 0.2);
+  width: var(--w);
+  height: calc(var(--w) * 1.4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(calc(var(--at) * var(--step)), calc(var(--drop) * var(--w)))
+    rotate(var(--turn));
+  transform-style: preserve-3d;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fsh-held__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--w) * 0.055);
+  background: var(--fs-card);
+  color: var(--fs-card-ink);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--fs-card-ink) 55%, transparent),
+    -2px 3px 5px rgb(16 22 20 / 0.35);
+  font: 800 calc(var(--w) * 0.25) / 0.95 var(--font-plaque);
+  animation: fsh-dealt 620ms calc(var(--i) * 45ms) cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  transition: translate 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fsh-held.is-red .fsh-held__face {
+  color: var(--fs-card-red);
+}
+.fsh-held__face b {
+  position: absolute;
+  top: calc(var(--w) * 0.06);
+  left: calc(var(--w) * 0.07);
+  display: grid;
+  justify-items: center;
+  font-weight: inherit;
+}
+.fsh-held__face i {
+  margin: 0;
+  font-size: 0.86em;
+}
+.fsh-held__face em {
+  translate: 14% 14%;
+  font-size: calc(var(--w) * 0.62);
+  font-style: normal;
+  line-height: 1;
+}
+.fsh-held .fsh-joker {
+  font-size: calc(var(--w) * 0.22);
+}
+.fsh-held .fsh-joker small {
+  font-size: 0.8em;
+}
+/* A card won from someone comes over the table to you, turning as it falls. */
+.fsh-held.is-new .fsh-held__face {
+  animation: fsh-won 900ms 350ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+.fsh-held.is-asked {
+  z-index: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transform: translate(calc(var(--at) * var(--step)), calc((var(--drop) - 0.24) * var(--w)))
+    rotate(calc(var(--turn) / 2)) translateZ(40px);
+}
+.fsh-held.is-asked .fsh-held__face {
+  box-shadow:
+    0 0 0 3px var(--fs-lobster),
+    -4px 12px 14px rgb(16 22 20 / 0.45);
+  animation: fsh-offer 1.8s ease-in-out infinite;
+}
+@keyframes fsh-dealt {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -150%, 260px) rotateX(-70deg) rotateZ(-24deg);
+  }
+}
+@keyframes fsh-won {
+  0% {
+    opacity: 0;
+    transform: translate3d(60%, -190%, 200px) rotateY(180deg) rotateZ(30deg);
+  }
+  30% {
+    opacity: 1;
+  }
+  70% {
+    transform: translate3d(0, -34%, 90px) rotateY(0);
+  }
+}
+@keyframes fsh-offer {
+  50% {
+    transform: translateY(-5%) rotateX(9deg);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .fsh-held:hover .fsh-held__face {
+    translate: 0 -12%;
+  }
+}
+
 /* ── The nine sets ──────────────────────────────────────────────────── */
 .fsh-creature {
   display: block;
@@ -555,6 +680,11 @@ button.fsh-seat {
   border-color: var(--fs-ink);
   color: var(--fs-ink);
 }
+.fsh-btn.is-give {
+  border-color: var(--fs-lobster);
+  background: var(--fs-lobster);
+  color: #f7f4ea;
+}
 .fsh :is(button):focus-visible {
   outline: 3px solid var(--fs-lobster);
   outline-offset: 2px;
@@ -601,86 +731,145 @@ button.fsh-seat {
 }
 .fsh-tabs button {
   position: relative;
-  height: 58px;
+  height: clamp(58px, 11cqh, 96px);
   padding: 0;
   overflow: hidden;
   border: 0;
-  background: var(--fs-panel);
+  background: var(--fs-frame);
   color: var(--fs-ink);
-  font: 800 14px/1 var(--font-plaque);
+  font: 800 16px/1 var(--font-plaque);
   cursor: pointer;
 }
 .fsh-tabs .is-red {
   color: var(--fs-red);
 }
 .fsh-tabs .fsh-creature {
-  height: 38px;
-  margin: 0 auto;
-  background-size: auto 100%;
-  max-width: 38px;
+  position: absolute;
+  inset: 0;
+  background-size: 900% auto;
 }
 .fsh-tabs button > :last-child {
+  position: absolute;
+  inset: auto 0 0;
   display: grid;
-  height: 20px;
+  height: 24px;
   place-items: center;
   grid-auto-flow: column;
   justify-content: center;
+  background: var(--fs-panel);
 }
 .fsh-tabs button[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 3px var(--fs-ink);
+  outline: 4px solid var(--fs-ink);
+  outline-offset: -4px;
 }
-.fsh-who {
+.fsh-tabs button[aria-pressed='true'] > :last-child {
+  background: var(--fs-ink);
+  color: var(--fs-on);
+}
+.fsh-deal {
+  --ch: clamp(48px, 9cqh, 78px);
   display: grid;
-  gap: 4px;
+  gap: 6px;
 }
-.fsh-who__row {
-  display: grid;
-  grid-template-columns: 58px repeat(var(--n), minmax(0, 1fr));
-  gap: 5px;
-  height: 46px;
-}
-.fsh-who__head {
-  height: auto;
-}
-.fsh-who__head > span {
-  display: grid;
-  justify-items: center;
-  gap: 1px;
-  min-width: 0;
-}
-.fsh-who__head b {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-}
-.fsh-who__row button {
+.fsh-deal .fsh-card {
   position: relative;
-  border: 0;
-  background: var(--fs-panel);
-  box-shadow: inset 0 0 0 1.5px var(--fs-line);
-  cursor: pointer;
+  width: calc(var(--ch) * 0.74);
+  height: var(--ch);
+  font-size: calc(var(--ch) * 0.36);
 }
-.fsh-who__row button:disabled:not([aria-checked='true']) {
+.fsh-deal .fsh-joker {
+  font-size: calc(var(--ch) * 0.23);
+}
+.fsh-deal .fsh-joker small {
+  font-size: 0.78em;
+}
+.fsh-deal button.fsh-card {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fsh-deal__loose {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: calc(var(--ch) + 24px);
+  padding-top: 10px;
+  perspective: 700px;
+}
+.fsh-deal__loose .fsh-card {
+  flex: 0 1 auto;
+  transition:
+    translate 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms;
+}
+.fsh-deal__loose .fsh-card[aria-pressed='true'] {
+  translate: 0 -10px;
+  box-shadow:
+    0 0 0 3px var(--fs-lobster),
+    0 12px 10px -4px rgb(16 22 20 / 0.4);
+}
+.fsh-deal__loose p {
+  font-size: 17px;
+  font-weight: 700;
+}
+.fsh-deal__hand {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 118px) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  height: calc(var(--ch) + 14px);
+  padding: 0 8px;
+  background: var(--fs-panel);
+  box-shadow: inset 6px 0 0 var(--fs-frame);
+}
+.fsh-deal__hand.is-me {
   background: none;
-  opacity: 0.4;
+  box-shadow:
+    inset 6px 0 0 var(--fs-line),
+    inset 0 0 0 1px var(--fs-line);
+}
+.fsh-deal__take {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fsh-deal__take:disabled {
   cursor: default;
 }
-.fsh-who__row button[aria-checked='true'] {
-  background: var(--fs-ink);
+.fsh-deal__who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-left: 6px;
+  pointer-events: none;
 }
-.fsh-who__row button[aria-checked='true']::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 42%;
-  width: 9px;
-  height: 18px;
-  translate: -50% -50%;
-  rotate: 42deg;
-  border: solid var(--fs-on);
-  border-width: 0 4px 4px 0;
+.fsh-deal__who b {
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.1;
+}
+.fsh-deal__cards {
+  display: flex;
+  min-width: 0;
+  pointer-events: none;
+}
+.fsh-deal__cards .fsh-card {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-right: 6px;
+  pointer-events: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fsh-deal__hand:has(.fsh-deal__take:enabled:hover) {
+    box-shadow:
+      inset 6px 0 0 var(--fs-lobster),
+      inset 0 0 0 2px var(--fs-lobster);
+  }
 }
 .fsh-warn {
   color: var(--fs-ink-2);
@@ -788,6 +977,9 @@ button.fsh-seat {
     border-right: 6px solid var(--fs-frame);
     background-position: 38% 50%;
   }
+  .fsh-hand {
+    bottom: 64px;
+  }
   .fsh--play .fsh-score {
     height: 64px;
     font-size: 24px;
@@ -843,8 +1035,20 @@ button.fsh-seat {
     background: var(--fs-panel);
   }
   .fsh-sheet {
-    inset: auto 0 0 40%;
-    padding-inline: max(20px, calc((60cqw - 700px) / 2));
+    inset: 0 0 0 40%;
+    align-content: center;
+    gap: 14px;
+    border-top: 0;
+    padding-inline: max(20px, calc((60cqw - 760px) / 2));
+  }
+  .fsh-sheet h2 {
+    font-size: 32px;
+  }
+  .fsh-deal__hand {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+  .fsh-deal__who b {
+    font-size: 19px;
   }
 }
 
@@ -1010,6 +1214,10 @@ button.fsh-seat {
   .fsh *,
   .fsh-sheet {
     animation: none !important;
+  }
+  .fsh-held,
+  .fsh-held__face {
+    transition: none;
   }
 }
 

@@ -401,7 +401,7 @@ export const whereabouts: GameModule<
   getResult: (s) => (s.phase === 'over' ? result(s, false) : null),
   partialResult: (s) => result(s, s.phase !== 'over'),
 
-  botDelayMs: 1200,
+  botDelayMs: 2200,
   bot({ view, playerId, now, level, rng }) {
     if (view.phase === 'show')
       return view.ready.includes(playerId) ? null : { type: 'next', round: view.round };

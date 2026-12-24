@@ -3,7 +3,15 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CoverArt, Plaque, range, Sheet } from '@jackdaw/ui';
-import { boxes, CAPTIONS, SHELVES, unfitReason, type BoxEntry, type Shelf } from '@/lib/games-lite';
+import {
+  boxes,
+  CAPTIONS,
+  INDEX_LINES,
+  SHELVES,
+  unfitReason,
+  type BoxEntry,
+  type Shelf,
+} from '@/lib/games-lite';
 import { MAX_PLAYERS } from './games/filters';
 import './shelves.css';
 
@@ -134,11 +142,7 @@ export function GameShelves({
                     <b>{b.meta.name}</b>
                     <span className="cab-entry__line">
                       {/* The index gives the name already, so “Plays like Scrabble” would echo it. */}
-                      {plain(CAPTIONS[b.meta.id]?.[1] ?? '') === plain(b.meta.name) ? (
-                        b.meta.tagline
-                      ) : (
-                        <Caption id={b.meta.id} />
-                      )}
+                      {INDEX_LINES[b.meta.id] ?? <Caption id={b.meta.id} />}
                     </span>
                     <small>{why(b, pick) ?? facts(b)}</small>
                   </Pickable>

@@ -14,7 +14,7 @@ export const helper: GameHelper = {
       at: '.fsh-rivals',
     },
     {
-      text: 'If they have it, you take it and ask again. If not, it’s their turn.',
+      text: 'If they have it, they hand it over and you ask again. If not, it’s their turn.',
       at: '.fsh-said',
     },
     { text: 'Remember who asked for what. Each ask disappears when the next one comes.' },
@@ -25,6 +25,10 @@ export const helper: GameHelper = {
   ],
   now(v: FishPlayerView, me: string) {
     if (v.over || !v.hand.length) return null;
+    if (v.ask?.owed)
+      return v.ask.to === me
+        ? 'You were asked for a card you have. Tap Give to hand it over.'
+        : null;
     const whole = SETS.find((s) => s.cards.every((c) => v.hand.includes(c)));
     if (whole && (v.anyTime || v.last || v.turn === me))
       return `You have all of ${whole.name.toLowerCase()}. Declare it!`;

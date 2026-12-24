@@ -627,6 +627,6 @@ export const roulette: GameModule<
   getResult: (s) => (s.phase === 'over' ? buildResult(s) : null),
   partialResult: buildResult,
 
-  botDelayMs: 900,
+  botDelayMs: 1300,
   bot: ({ view, playerId, level, rng }) => chooseAction(view, playerId, level, rng),
 };

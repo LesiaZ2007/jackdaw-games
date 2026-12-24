@@ -313,8 +313,12 @@ export function duel<P extends Board, O>(
       prev && prev.rounds.length < s.rounds.length ? [s.rounds.at(-1)!.reason] : [],
     getResult: (s) => (s.done ? result(s) : null),
     partialResult: (s) => (s.bestOf > 1 && s.rounds.length ? result(s) : null),
-    botDelayMs: (s) =>
-      s.time.length ? Math.min(500, Math.floor(s.time[seat(s.p.turn)]! / 300)) : 950,
+    // On a clock the wait shrinks with the time left, so a bot never thinks itself out of time.
+    botDelayMs: (s) => {
+      if (!s.time.length) return 1800;
+      const left = s.time[seat(s.p.turn)]!;
+      return left > 30_000 ? Math.min(1800, Math.floor(left / 60)) : Math.floor(left / 300);
+    },
     bot({ playerId, view: v, rng, level }) {
       if (v.pauseUntil) return null;
       if (v.offer && v.ids[seat(-v.offer.side)] === playerId)

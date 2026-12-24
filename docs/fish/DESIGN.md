@@ -6,7 +6,9 @@ The team card game also known as Literature or Canadian Fish, for 4, 6 or 8 play
 
 **Look.** Day is a pale green page with a teal mosaic sea and terracotta accents ("Sea glass"). Night is a warm black sea. All colours are the `--fs-*` variables at the top of `fish.css`; the sea itself is `floor-day.webp` by day and `floor.webp` at night. Each team’s score sits beside its animal.
 
-**Rules.** All 54 cards are dealt. The nine sets are 2 to 7 and 9 to ace in each suit, plus the four 8s with both jokers. On your turn, ask a rival for one exact card from a set you hold a card of. A hit gives you the card and another ask; a miss passes the turn to the player you asked. Asking for a card you already hold isn't allowed. To declare a set, say which teammate holds each of its six cards. If all six are right your team wins the set, and if any is wrong the other team does. Whoever's turn it was carries on. A player with no cards waits. Five sets win.
+**Your hand.** The cards you hold are fanned out over the mosaic, above the scores. They are dealt in, a card you win turns over as it lands, and one you’re asked for stands up to be tapped. A phone too short for the fan shows only the rows.
+
+**Rules.** All 54 cards are dealt. The nine sets are 2 to 7 and 9 to ace in each suit, plus the four 8s with both jokers. On your turn, ask a rival for one exact card from a set you hold a card of. If they have it, they tap to hand it over (the table waits for them) and you ask again; a miss passes the turn to the player you asked. Asking for a card you already hold isn't allowed. To declare a set, say which teammate holds each of its six cards. If all six are right your team wins the set, and if any is wrong the other team does. Whoever's turn it was carries on. A player with no cards waits. Five sets win.
 
 **Options.** Declare a set at any time (default) or only on your own turn. Teams are random or chosen by the host.
 

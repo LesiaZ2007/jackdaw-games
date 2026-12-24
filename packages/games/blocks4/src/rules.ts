@@ -675,6 +675,6 @@ export const blocks4: GameModule<
   getResult: (s) => (s.over ? buildResult(s) : null),
   partialResult: buildResult,
 
-  botDelayMs: 900,
+  botDelayMs: 1900,
   bot: ({ view, playerId, level, rng }) => chooseMove(view, playerId, level, rng),
 };

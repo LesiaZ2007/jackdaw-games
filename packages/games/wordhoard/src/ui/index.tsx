@@ -27,7 +27,7 @@ export const wordhoardUi: GameUi = {
     pictures: [
       {
         src: '/games/wordhoard/phone.webp',
-        alt: 'Scrabble on a phone: the pouch of tiles and the Ledger button, the scores with the player to move marked, the board with its ornamented bonus squares and their key, and your rack of seven tiles.',
+        alt: 'Scrabble on a phone: the pouch of tiles and the Ledger button, the scores with the player to move marked, the board with its bonus squares marked 2L, 3W and so on and their key, and your rack of seven tiles.',
       },
       {
         src: '/games/wordhoard/desktop.webp',

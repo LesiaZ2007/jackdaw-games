@@ -381,5 +381,5 @@ export const stars: GameModule<
   },
   // Long enough for every screen to watch the last move land (a bot waits 0.8 to 1.8 times this).
   botDelayMs: (s) =>
-    s.lastMove ? Math.max(900, Math.round((flightMs(s.lastMove.path) + 300) / 0.8)) : 900,
+    s.lastMove ? Math.max(1700, Math.round((flightMs(s.lastMove.path) + 700) / 0.8)) : 1700,
 };

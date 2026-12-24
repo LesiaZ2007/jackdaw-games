@@ -1,168 +1,81 @@
-import type { ScreenPlayer } from '@jackdaw/ui';
+'use client';
+
+import { useTheme, type ScreenPlayer } from '@jackdaw/ui';
+import { useEffect, useRef } from 'react';
 import type { MahjongTableView } from '../rules';
-import {
-  tileKind,
-  tileName,
-  tileSpriteCell,
-  TOTAL_TILES,
-  WIND_NAMES,
-  WIND_SHORT,
-  type MeldData,
-  type TileKind,
-} from '../tiles';
+import { tileKind, tileName } from '../tiles';
+import { aim, drawGround, drawScene, poseAt, type Art, type Camera, type Look } from './draw';
+import { dealMoves, movesBetween, sceneOf, type Move, type Piece } from './scene';
+
+const loaded = new Map<string, Promise<HTMLImageElement>>();
+const load = (src: string) => {
+  let p = loaded.get(src);
+  if (!p) {
+    const img = new Image();
+    img.src = src;
+    p = img.decode().then(() => img);
+    loaded.set(src, p);
+    p.catch(() => loaded.delete(src));
+  }
+  return p;
+};
+const canvasOf = (w: number, h: number) => {
+  const el = document.createElement('canvas');
+  [el.width, el.height] = [w, h];
+  return el;
+};
+
+/** The tabletop seen from straight above: old lacquer, or cloud silk in a walnut frame. */
+function tabletop(img: HTMLImageElement, look: Look, dark: boolean) {
+  const n = 1024;
+  const el = canvasOf(n, n);
+  const g = el.getContext('2d')!;
+  g.drawImage(img, 0, 0, n, n);
+  if (dark) {
+    // Quiet the leaves under the tiles; the rim stays as it is.
+    g.fillStyle = look.frameDeep;
+    g.globalAlpha = 0.5;
+    g.fillRect(n * 0.075, n * 0.075, n * 0.85, n * 0.85);
+    return el;
+  }
+  const rim = n * 0.034;
+  g.strokeStyle = look.frame;
+  g.lineWidth = rim * 2;
+  g.strokeRect(0, 0, n, n);
+  g.strokeStyle = look.inlay;
+  g.lineWidth = 2;
+  g.strokeRect(rim * 0.45, rim * 0.45, n - rim * 0.9, n - rim * 0.9);
+  g.strokeRect(rim + 2, rim + 2, n - rim * 2 - 4, n - rim * 2 - 4);
+  return el;
+}
+
+function lookOf(el: HTMLElement): Look {
+  const css = getComputedStyle(el);
+  const get = (name: string) => css.getPropertyValue(name).trim();
+  return {
+    bone: get('--mj-bone'),
+    boneSide: get('--mj-bone-side'),
+    boneDeep: get('--mj-bone-edge'),
+    jade: get('--mj-bamboo-face'),
+    jadeSide: get('--mj-bamboo'),
+    jadeDeep: get('--mj-bamboo-edge'),
+    line: get('--mj-tile-line'),
+    frame: get('--mj-frame'),
+    frameDeep: get('--mj-frame-edge'),
+    inlay: get('--mj-frame-inlay'),
+    seal: get('--mj-seal'),
+    text: get('--mj-inlay-text'),
+    shadow: get('--mj-shadow'),
+    font: css.fontFamily,
+  };
+}
 
 /**
- * The whole table as one drawing, so it scales to any screen without anything overlapping: a
- * fretwork frame, everyone's hand face down along their edge with their open sets beside it, the
- * wall two tiles high (shrinking from both ends), four rows of discards, and the newest discard
- * large in the middle.
+ * The table, drawn in perspective: everyone's tiles, the wall, what's been thrown away, and the
+ * newest tile standing in the middle. Each change of the table is played out: a drawn tile leaves
+ * the wall, a thrown one tumbles into the middle, and a taken one flies to its new set. Nothing
+ * is redrawn while the table is still.
  */
-const W = 480;
-const T = { w: 20, h: 27, dx: 21, dy: 28.5 };
-/** Stacks to a side of the wall. */
-const SIDE = 17;
-
-function Face({
-  kind,
-  x,
-  y,
-  w,
-  h,
-}: {
-  kind: TileKind;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}) {
-  const { col, row } = tileSpriteCell(kind);
-  return (
-    <g>
-      <rect className="mjong-t__back" x={x + w * 0.05} y={y + h * 0.09} width={w} height={h} />
-      <rect className="mjong-t__bone" x={x} y={y} width={w} height={h} />
-      {kind === 33 ? (
-        <rect
-          className="mjong-t__white"
-          x={x + w * 0.2}
-          y={y + h * 0.16}
-          width={w * 0.6}
-          height={h * 0.68}
-          strokeWidth={w * 0.07}
-        />
-      ) : (
-        <svg
-          x={x + w * 0.04}
-          y={y + h * 0.03}
-          width={w * 0.92}
-          height={h * 0.94}
-          viewBox={`${col * 120} ${row * 160} 120 160`}
-        >
-          <image href="/games/mahjong/tiles.webp" width={1080} height={640} />
-        </svg>
-      )}
-    </g>
-  );
-}
-
-/** One stack of the wall seen from a little above: two tiles, each jade over bone. */
-function Stack({
-  x,
-  y,
-  w,
-  h,
-  front,
-}: {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  front: boolean;
-}) {
-  if (!front)
-    return (
-      <g>
-        <rect className="mjong-t__bone" x={x} y={y} width={w} height={h} />
-        <rect className="mjong-t__jade" x={x} y={y} width={w - 4} height={h} />
-      </g>
-    );
-  return (
-    <g>
-      <rect className="mjong-t__jade" x={x} y={y} width={w} height={h - 8} />
-      <rect className="mjong-t__bone" x={x} y={y + h - 8} width={w} height={3} />
-      <rect className="mjong-t__jade" x={x} y={y + h - 5} width={w} height={2} />
-      <rect className="mjong-t__bone" x={x} y={y + h - 3} width={w} height={3} />
-    </g>
-  );
-}
-
-function Wall({ front, tail }: { front: number; tail: number }) {
-  const first = Math.floor(front / 2);
-  const end = TOTAL_TILES / 2 - Math.floor(tail / 2);
-  const across = 356 / SIDE;
-  const down = 256 / SIDE;
-  return (
-    <g aria-hidden="true">
-      <rect className="mjong-t__shade" x={47} y={49} width={390} height={293} />
-      <rect className="mjong-t__silk" x={64} y={64} width={352} height={258} />
-      {Array.from({ length: 4 * SIDE }, (_, n) => {
-        if (n < first || n >= end) return null;
-        const side = Math.floor(n / SIDE);
-        const i = n % SIDE;
-        if (side === 0)
-          return <Stack key={n} front x={62 + i * across} y={322} w={across} h={18} />;
-        if (side === 1)
-          return (
-            <Stack key={n} front={false} x={418} y={64 + (SIDE - 1 - i) * down} w={16} h={down} />
-          );
-        if (side === 2)
-          return <Stack key={n} front x={62 + (SIDE - 1 - i) * across} y={46} w={across} h={18} />;
-        return <Stack key={n} front={false} x={46} y={64 + i * down} w={16} h={down} />;
-      })}
-    </g>
-  );
-}
-
-/** A player's edge: their hidden hand, then the sets they've shown. */
-function Edge({ count, melds, length }: { count: number; melds: MeldData[]; length: number }) {
-  const w = 15;
-  const sizes = melds.map((m) => (m.kinds.length || 4) * w + 5);
-  const total = count * w + sizes.reduce((a, b) => a + b, 0);
-  const hand = (length - total) / 2;
-  return (
-    <g>
-      {Array.from({ length: count }, (_, i) => (
-        <g key={i}>
-          <rect className="mjong-t__bone" x={hand + i * w} y={16} width={w - 1} height={7} />
-          <rect className="mjong-t__jade" x={hand + i * w} y={2} width={w - 1} height={15} />
-        </g>
-      ))}
-      {melds.map((m, i) => {
-        const hidden = m.kinds.length === 0;
-        const kinds = hidden ? [0, 0, 0, 0] : m.kinds;
-        const start = hand + count * w + 5 + sizes.slice(0, i).reduce((a, b) => a + b, 0);
-        return (
-          <g key={i}>
-            {kinds.map((k, j) =>
-              hidden ? (
-                <rect
-                  key={j}
-                  className="mjong-t__jade"
-                  x={start + j * w}
-                  y={3}
-                  width={w - 1}
-                  height={20}
-                />
-              ) : (
-                <Face key={j} kind={k} x={start + j * w} y={3} w={w - 1} h={20} />
-              ),
-            )}
-          </g>
-        );
-      })}
-    </g>
-  );
-}
-
 export function Table({
   v,
   players,
@@ -173,143 +86,128 @@ export function Table({
   players: readonly ScreenPlayer[];
   /** Whose seat is nearest: yours on your own screen. */
   bottom: number;
-  /** Your own hand is under the table, so its edge isn't drawn. */
+  /** Your own hand is under the table, so it isn't drawn on it. */
   own?: boolean;
 }) {
-  const H = own ? 358 : 384;
-  const seat = (rel: number) => (bottom + rel) % 4;
-  const id = (rel: number) => v.ids[seat(rel)]!;
-  const name = (pid: string) => players.find((p) => p.id === pid)?.name ?? 'Player';
-  const wind = (rel: number) => WIND_SHORT[(seat(rel) - v.dealerSeat + 4) % 4];
+  const ref = useRef<HTMLCanvasElement>(null);
+  const theme = useTheme();
+  const show = useRef<(v: MahjongTableView) => void>(null);
+  const latest = useRef(v);
+  useEffect(() => {
+    latest.current = v;
+    show.current?.(v);
+  }, [v]);
+
+  useEffect(() => {
+    const canvas = ref.current!;
+    const ctx = canvas.getContext('2d')!;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let art: Art | null = null;
+    let look = lookOf(canvas);
+    let cam: Camera | null = null;
+    let under: HTMLCanvasElement | null = null;
+    let table: MahjongTableView | null = null;
+    let moves: (Move & { at: number })[] = [];
+    let frame = 0;
+    let gone = false;
+
+    const paint = (now: number) => {
+      frame = 0;
+      if (!art || !cam || !under || !table) return;
+      const scene = sceneOf(table, bottom, own);
+      moves = moves.filter((m) => now < m.at + m.delay + m.ms);
+      const flying = new Map(moves.map((m) => [m.piece.id, m]));
+      const pieces: Piece[] = scene.pieces.map((p) => {
+        const m = flying.get(p.id);
+        flying.delete(p.id);
+        return m ? { ...p, ...poseAt(m, now - m.at), kind: p.kind, id: p.id } : p;
+      });
+      for (const m of flying.values())
+        pieces.push({ ...m.piece, ...poseAt(m, now - m.at), id: m.piece.id, kind: m.piece.kind });
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(under, 0, 0);
+      drawScene(ctx, cam, look, art, pieces, table, bottom, scene.newest);
+      if (moves.length) frame = requestAnimationFrame(paint);
+    };
+    const wake = () => {
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+
+    const size = () => {
+      const box = canvas.getBoundingClientRect();
+      if (!box.width || !art) return;
+      const dpr = Math.min(2.5, devicePixelRatio || 1);
+      // The TV stage is scaled as a whole, so ask how big it really is on screen.
+      const [w, h] = [Math.round(box.width * dpr), Math.round(box.height * dpr)];
+      [canvas.width, canvas.height] = [w, h];
+      cam = aim(w, h);
+      under = canvasOf(w, h);
+      drawGround(under.getContext('2d')!, cam, look, art.ground as HTMLCanvasElement);
+      wake();
+    };
+
+    show.current = (next) => {
+      const was = table;
+      table = next;
+      if (!art) return;
+      if (was !== next && !still.matches) {
+        const now = performance.now();
+        const fresh = was
+          ? movesBetween(was, next, bottom, own)
+          : next.phase === 'play' &&
+              Object.values(next.discards).every((d) => !d.length) &&
+              Object.values(next.melds).every((m) => !m.length)
+            ? dealMoves(next, bottom, own)
+            : [];
+        // A tile caught mid-flight carries on from where it is.
+        const flying = new Map(moves.map((m) => [m.piece.id, m]));
+        for (const m of fresh) {
+          const before = flying.get(m.piece.id);
+          flying.set(m.piece.id, {
+            ...m,
+            from: before ? { ...m.from, ...poseAt(before, now - before.at) } : m.from,
+            at: now,
+          });
+        }
+        moves = [...flying.values()];
+      } else if (still.matches) moves = [];
+      wake();
+    };
+
+    void Promise.all([
+      load('/games/mahjong/tiles.webp'),
+      load(`/games/mahjong/${theme === 'dark' ? 'tray' : 'silk'}.webp`),
+      document.fonts?.ready,
+    ]).then(
+      ([tiles, top]) => {
+        if (gone) return;
+        look = lookOf(canvas);
+        const smaller = [2, 4].map((by) => {
+          const el = canvasOf(1080 / by, 640 / by);
+          const g = el.getContext('2d')!;
+          g.imageSmoothingQuality = 'high';
+          g.drawImage(tiles, 0, 0, el.width, el.height);
+          return el;
+        });
+        art = { tiles: [tiles, ...smaller], ground: tabletop(top, look, theme === 'dark') };
+        size();
+        show.current?.(latest.current);
+      },
+      () => {},
+    );
+    const watch = new ResizeObserver(size);
+    watch.observe(canvas);
+    return () => {
+      gone = true;
+      watch.disconnect();
+      cancelAnimationFrame(frame);
+      show.current = null;
+    };
+  }, [bottom, own, theme]);
+
   const newest = v.lastDiscard;
-  const turn = v.phase === 'play' ? v.ids.indexOf(v.turn) : -1;
-  const label = `${v.wallLeft} tiles left. ${newest ? `${name(newest.by)} threw away the ${tileName(tileKind(newest.tile))}.` : 'Nothing thrown away yet.'}`;
-
-  const discards = (rel: number, x: number, y: number, cols: number) =>
-    (v.discards[id(rel)] ?? []).map((t, i, all) => {
-      const last = newest?.tile === t && i === all.length - 1;
-      const cx = x + (i % cols) * T.dx;
-      const cy = y + Math.floor(i / cols) * T.dy - (last ? 2 : 0);
-      return (
-        <g key={t}>
-          <Face kind={tileKind(t)} x={cx} y={cy} w={T.w} h={T.h} />
-          {last && (
-            <rect className="mjong-t__new" x={cx - 1} y={cy - 1} width={T.w + 2} height={T.h + 2} />
-          )}
-        </g>
-      );
-    });
-
-  return (
-    <svg className="mjong-t" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
-      <defs>
-        <pattern id="mjong-fret" width="24" height="12" patternUnits="userSpaceOnUse">
-          <path className="mjong-t__fret" d="M0 10h20V2H6v5h9M24 10h-4" />
-        </pattern>
-        <pattern id="mjong-brocade" width="56" height="56" patternUnits="userSpaceOnUse">
-          <path
-            className="mjong-t__weave"
-            d="M28 0 56 28 28 56 0 28zM28 8 48 28 28 48 8 28zM22 31c-5 0-6-6-1-7 0-6 8-7 10-2 5-2 8 4 4 7-2 3-10 2-13 2zM24 27c1-3 5-3 5 0M0 0l5 5M56 0l-5 5M0 56l5-5M56 56l-5-5"
-          />
-        </pattern>
-      </defs>
-      <rect className="mjong-t__frame" width={W} height={H} />
-      <rect width={W} height={12} fill="url(#mjong-fret)" />
-      <rect width={W} height={12} fill="url(#mjong-fret)" transform={`translate(0 ${H - 12})`} />
-      <rect
-        width={H}
-        height={12}
-        fill="url(#mjong-fret)"
-        transform={`translate(12 0) rotate(90)`}
-      />
-      <rect
-        width={H}
-        height={12}
-        fill="url(#mjong-fret)"
-        transform={`translate(${W} 0) rotate(90)`}
-      />
-      <rect className="mjong-t__silk" x={12} y={12} width={W - 24} height={H - 24} />
-      <rect
-        x={12}
-        y={12}
-        width={W - 24}
-        height={H - 24}
-        fill="url(#mjong-brocade)"
-        className="mjong-t__line"
-      />
-
-      {/* whose turn: their edge of the frame is inlaid */}
-      {[0, 1, 2, 3].map((rel) =>
-        seat(rel) !== turn ? null : (
-          <rect
-            key={rel}
-            className="mjong-t__turn"
-            x={rel === 1 ? W - 12 : rel === 3 ? 0 : 120}
-            y={rel === 0 ? H - 12 : rel === 2 ? 0 : 90}
-            width={rel % 2 ? 12 : 240}
-            height={rel % 2 ? 200 : 12}
-          />
-        ),
-      )}
-
-      <Wall front={v.wallFrontDrawn} tail={v.wallTailDrawn} />
-      <rect x={64} y={64} width={352} height={258} fill="url(#mjong-brocade)" />
-
-      <g aria-hidden="true">
-        <g transform={`translate(${W - 14} 16) rotate(180) translate(0 -26)`}>
-          <Edge count={v.handCounts[id(2)] ?? 0} melds={v.melds[id(2)] ?? []} length={W - 28} />
-        </g>
-        <g transform="translate(40 14) rotate(90)">
-          <Edge count={v.handCounts[id(3)] ?? 0} melds={v.melds[id(3)] ?? []} length={330} />
-        </g>
-        <g transform="translate(440 344) rotate(-90)">
-          <Edge count={v.handCounts[id(1)] ?? 0} melds={v.melds[id(1)] ?? []} length={330} />
-        </g>
-        {!own && (
-          <g transform="translate(14 345)">
-            <Edge count={v.handCounts[id(0)] ?? 0} melds={v.melds[id(0)] ?? []} length={W - 28} />
-          </g>
-        )}
-      </g>
-
-      {discards(2, 114, 69, 12)}
-      {discards(3, 68, 136, 6)}
-      {discards(1, 287, 136, 6)}
-      {discards(0, 114, 262, 12)}
-
-      <g className={`mjong-t__mid${v.claim ? ' is-open' : ''}`}>
-        <rect className="mjong-t__plate" x={200} y={132} width={80} height={120} />
-        <rect className="mjong-t__inlay" x={203.5} y={135.5} width={73} height={113} />
-        {newest ? (
-          <Face kind={tileKind(newest.tile)} x={217} y={142} w={45} h={60} />
-        ) : (
-          <text className="mjong-t__wind" x={240} y={184}>
-            {WIND_NAMES[v.roundWind]}
-          </text>
-        )}
-        <text className="mjong-t__left" x={240} y={226}>
-          {v.wallLeft}
-        </text>
-        <text className="mjong-t__small" x={240} y={242}>
-          tiles left
-        </text>
-      </g>
-      {[0, 1, 2, 3].map((rel) => {
-        const [x, y] = [
-          [240, 256],
-          [284, 192],
-          [240, 128],
-          [196, 192],
-        ][rel]!;
-        return (
-          <g key={rel} className={seat(rel) === turn ? 'mjong-t__seat is-turn' : 'mjong-t__seat'}>
-            <rect x={x! - 8} y={y! - 8} width={16} height={16} />
-            <text x={x!} y={y! + 4.6}>
-              {wind(rel)}
-            </text>
-          </g>
-        );
-      })}
-    </svg>
-  );
+  const by = newest && (players.find((p) => p.id === newest.by)?.name ?? 'Player');
+  const label = `${v.wallLeft} tiles left. ${newest ? `${by} threw away the ${tileName(tileKind(newest.tile))}.` : 'Nothing thrown away yet.'}`;
+  return <canvas ref={ref} className="mjong-t" role="img" aria-label={label} />;
 }

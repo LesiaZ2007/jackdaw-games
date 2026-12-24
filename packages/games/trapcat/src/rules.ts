@@ -213,7 +213,7 @@ export const trapcat: GameModule<TrapState, TrapAction, TrapState, TrapState, Tr
   waitingOn: (s) => (s.done || s.until !== null ? [] : [s.turn]),
   getResult: (s) => (s.done ? result(s) : null),
   partialResult: result,
-  botDelayMs: 1200,
+  botDelayMs: 1800,
   bot({ playerId, view: s, level, rng }) {
     if (s.done || s.until !== null || s.turn !== playerId) return null;
     const cat = playerId === s.keeper;

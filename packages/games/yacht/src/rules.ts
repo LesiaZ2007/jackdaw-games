@@ -262,7 +262,7 @@ export const yacht: GameModule<YachtState, YachtAction, YachtView, YachtView, Ya
   getResult: (s) => (over(s) ? result(s) : null),
   partialResult: result,
 
-  botDelayMs: (s) => (s.options.pace === 'together' ? 900 : 1900),
+  botDelayMs: (s) => (s.options.pace === 'together' ? 1500 : 1900),
   bot({ view: v, playerId, level, rng }) {
     if (!v.up.includes(playerId)) return null;
     const cup = v.cups[playerId]!;

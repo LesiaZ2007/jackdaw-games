@@ -6,8 +6,8 @@ A beginner-friendly four-player simplified Hong Kong Mahjong game set on a schol
 
 ## Palette & Materials
 
-- **Light theme:** pale celadon silk brocade (`#c6d0c4` / `#d3dcd1`) with a quiet woven lattice-and-cloud pattern, framed in walnut fretwork (`#4a3728` / `#322419`).
-- **Dark theme:** near-black lacquer (`#0e1315` / `#151c1f`) with fine muted mother-of-pearl inlay in the same lattice, framed in ebony-walnut with a hairline pearl border (`#6d8489`).
+- **Light theme:** pale celadon ground with a real cloud-patterned silk on the table: a Chinese sutra cover of the 1500s (`silk.webp`), in a walnut frame with a thin inlay.
+- **Dark theme:** near-black ground with a real tray for a table: Ryukyuan lacquer of the 1600s, inlaid with grape leaves in mother-of-pearl (`tray.webp`). Its middle is dimmed so the tiles stay easy to read.
 - **Tiles:** bone face (`#e8e5da` light / `#dad6c9` dark) with a jade-grey bamboo back edge showing below and to the right (`#4d6b5d` / `#354c41`).
 - **Accents:** muted vermilion seal (`#8e3b2e`) reserved for the Win button, active turn mark, and newest raised discard; muted jade (`#2f5e4f`) for coach suggestions and worthwhile claims.
 - No gradients, no glows, no pill buttons, no italics.
@@ -22,6 +22,8 @@ Tile faces come from `apps/web/public/games/mahjong/tiles.webp` (1080×640 trans
 - Row 4: East, South, West, North winds, Red dragon, Green dragon, White dragon (blank cell; drawn with a thin blue frame inside the bone face)
 
 Credit: public-domain (CC0) `riichi-mahjong-tiles` set by FluffyStuff.
+
+Tabletops: The Metropolitan Museum of Art, public domain. "Tray with Design of Grape Leaf" (2019.193.46) and "Sutra Cover with Clouds and Auspicious Symbols" (2011.221.18).
 
 ## Rules (Simplified Hong Kong Style)
 
@@ -81,7 +83,15 @@ The platform renders `helper` (goal, 5-step tour with `at` selectors, and `now(v
 
 ## The table
 
-`src/ui/table.tsx` draws the whole table as one SVG, so nothing can overlap at any size: a fretwork frame (the edge of whoever is to move is inlaid red), hands face down along each edge with open sets beside them, the wall two tiles high shrinking from both ends, discards in rows on each player's side, and the newest discard large in the middle.
+The table is drawn in perspective on a canvas, with solid tiles: bone faces, bamboo backs, one shared shadow.
+
+- `src/ui/scene.ts` says where every tile sits, from the public view alone, and what has to move between two views. A hidden tile has no kind and a made-up name there. It is plain data and has tests.
+- `src/ui/draw.ts` is the camera and the drawing. The camera tilts between 44 and 74 degrees until the table fills its space, so a tall phone looks down on it more.
+- `src/ui/table.tsx` runs the canvas. It redraws only while something moves.
+
+Movement follows the game: the wall is stacked and dealt, a drawn tile leaves the wall, a thrown one tumbles from its owner's hand into the middle, the one before it moves to its row, and a taken tile flies from the middle to its new set. When several turns arrive at once they play one after another. With reduced motion the table simply changes.
+
+The edge of whoever is to move is inlaid red, and the panel in the middle shows the winds and how much wall is left.
 
 A win can only be called self-drawn right after drawing. Taking a tile for a set and then holding a finished hand doesn't count until the next draw.
 

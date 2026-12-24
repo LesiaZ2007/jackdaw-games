@@ -68,9 +68,18 @@ export function Sets({ sets }: { sets: FishTableView['sets'] }) {
 }
 
 /** The octopus and the lobster, and how many sets each has. */
-export function Floor({ sets, mine }: { sets: FishTableView['sets']; mine?: Team }) {
+export function Floor({
+  sets,
+  mine,
+  children,
+}: {
+  sets: FishTableView['sets'];
+  mine?: Team;
+  children?: ReactNode;
+}) {
   return (
     <div className="fsh-floor">
+      {children}
       {TEAMS.map((t) => (
         <p key={t} className={`fsh-score is-${t}`}>
           <span>
@@ -80,6 +89,80 @@ export function Floor({ sets, mine }: { sets: FishTableView['sets']; mine?: Team
           <strong>{won(sets, t)}</strong>
         </p>
       ))}
+    </div>
+  );
+}
+
+/**
+ * Your hand, fanned out over the mosaic. The rows beside it already list the same cards, so a
+ * screen reader gets only the count. A card you've been asked for stands up to be handed over.
+ */
+export function Hand({
+  cards,
+  gained,
+  asked,
+  onGive,
+}: {
+  cards: readonly FishCard[];
+  gained: FishCard | null;
+  asked: FishCard | null;
+  onGive: () => void;
+}) {
+  const half = (cards.length - 1) / 2;
+  const turn = half ? Math.min(5, 22 / half) : 0;
+  return (
+    <div
+      className="fsh-hand"
+      role="group"
+      aria-label={`Your hand, ${cardsLeft(cards.length)}`}
+      style={{ '--n': Math.max(2, cards.length) } as CSSProperties}
+    >
+      {cards.map((c, i) => {
+        const at = i - half;
+        const style = {
+          '--i': i,
+          '--at': at,
+          '--turn': `${at * turn}deg`,
+          '--drop': (at * at * turn) / 220,
+        } as CSSProperties;
+        const cls = `fsh-held${isRed(c) ? ' is-red' : ''}${gained === c ? ' is-new' : ''}`;
+        const face = (
+          <span className="fsh-held__face">
+            {isJoker(c) ? (
+              <>
+                <b>
+                  <i>★</i>
+                </b>
+                <CardName card={c} />
+              </>
+            ) : (
+              <>
+                <b>
+                  {c[0] === 'T' ? '10' : c[0]}
+                  <i>{marks[suit(c)]}</i>
+                </b>
+                <em>{marks[suit(c)]}</em>
+              </>
+            )}
+          </span>
+        );
+        return asked === c ? (
+          <button
+            key={c}
+            type="button"
+            className={`${cls} is-asked`}
+            style={style}
+            aria-label={`Give ${spoken(c)}`}
+            onClick={onGive}
+          >
+            {face}
+          </button>
+        ) : (
+          <span key={c} className={cls} style={style} aria-hidden="true">
+            {face}
+          </span>
+        );
+      })}
     </div>
   );
 }
@@ -172,7 +255,7 @@ export function Said({
   return (
     <p
       key={a.seq}
-      className={`fsh-said is-ask ${a.hit ? 'is-hit' : 'is-miss'}`}
+      className={`fsh-said is-ask ${a.owed ? 'is-owed' : a.hit ? 'is-hit' : 'is-miss'}`}
       role="status"
       aria-label={sentence(a, players, me)}
     >
@@ -183,12 +266,12 @@ export function Said({
       <span className={`fsh-card${isRed(a.card) ? ' is-red' : ''}`}>
         <CardName card={a.card} />
       </span>
-      <strong>{a.hit ? 'Yes' : 'No'}</strong>
+      {!a.owed && <strong>{a.hit ? 'Yes' : 'No'}</strong>}
     </p>
   );
 }
 const sentence = (a: Ask, players: ScreenPlayer[], me?: string) =>
-  `${nameOf(players, a.by, me)} asked ${a.to === me ? 'you' : nameOf(players, a.to)} for ${spoken(a.card)}. ${a.hit ? 'Yes.' : 'No.'}`;
+  `${nameOf(players, a.by, me)} asked ${a.to === me ? 'you' : nameOf(players, a.to)} for ${spoken(a.card)}.${a.owed ? '' : a.hit ? ' Yes.' : ' No.'}`;
 
 /** A set just laid down: whose it is, and who really had each card. */
 export function SetMoment({

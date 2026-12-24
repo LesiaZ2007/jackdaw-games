@@ -1,8 +1,12 @@
 'use client';
 
 import type { CSSProperties } from 'react';
-import { label, rank, suits, type Code } from '@jackdaw/cards';
-import { pointsOf, total, type Coup } from '../rules';
+import { rank, suits, type Code } from '@jackdaw/cards';
+import { FrenchCard, Pack, useDeal } from '@jackdaw/cards/ui';
+import { signed } from '@jackdaw/chips';
+import { num } from '@jackdaw/chips/ui';
+import { Token, type ScreenPlayer } from '@jackdaw/ui';
+import { total, type Bets, type Coup, type Side } from '../rules';
 
 /** The Cloisters deck runs King to ace across, and a hunting suit to each row. */
 const at = (c: Code): CSSProperties => {
@@ -20,52 +24,118 @@ const delay = (n: number) => n * STEP + (n > 3 ? 500 : 0);
 export const dealMs = (c: Coup | null): number =>
   c ? delay(c.player.length + c.banker.length - 1) + 900 : 0;
 
-export function Card({ c, n }: { c: Code; n?: number }) {
+/** One of the hunting deck's oval pictures, printed on a card with its rank in the corners. */
+export const Card = ({ c, deal, wait }: { c: Code; deal?: string; wait?: number }) => (
+  <FrenchCard
+    card={c}
+    deal={deal}
+    wait={wait}
+    picture={<span className="bac-oval" style={at(c)} />}
+  />
+);
+
+/** Which side each bet lies on. */
+const on = (b: Bets, side: Side): number =>
+  side === 'tie'
+    ? (b.tie ?? 0)
+    : side === 'player'
+      ? (b.player ?? 0) + (b.pairP ?? 0)
+      : (b.banker ?? 0) + (b.pairB ?? 0);
+
+/** The bets lying on one side: who's on it, and how much altogether. */
+function Stake({
+  side,
+  bets,
+  players,
+}: {
+  side: Side;
+  bets: Record<string, Bets>;
+  players: ScreenPlayer[];
+}) {
+  const ids = Object.keys(bets).filter((id) => on(bets[id]!, side) > 0);
+  if (!ids.length) return <div className="bac-stake" />;
   return (
-    <span
-      className="bac-card"
-      data-deal={n !== undefined || undefined}
-      style={n === undefined ? undefined : ({ '--d': `${delay(n)}ms` } as CSSProperties)}
-      role="img"
-      aria-label={label(c)}
-    >
-      <i style={at(c)} />
-      <b>{pointsOf(c)}</b>
-    </span>
+    <div className="bac-stake">
+      {ids.slice(0, 5).map((id) => {
+        const p = players.find((x) => x.id === id);
+        return p && <Token key={id} avatar={p.avatar} size={26} />;
+      })}
+      <b>
+        {side === 'tie' && 'Tie '}
+        {num(ids.reduce((n, id) => n + on(bets[id]!, side), 0))}
+      </b>
+    </div>
   );
 }
 
-/** The hunt: the riders are the Player's side and the stag is the Banker's. */
+/** The table, with the hunt behind it: the riders' side is the Player's, the stag's the Banker's. */
 export function Hunt({
   coup,
   hand,
   settled,
+  bets,
+  players,
+  me,
 }: {
   coup: Coup | null;
   hand: number;
   settled: boolean;
+  /** Everything lying on the table. */
+  bets: Record<string, Bets>;
+  players: ScreenPlayer[];
+  me?: string;
 }) {
+  const root = useDeal(coup ? `hand-${hand}` : `bets-${hand}`);
   const side = (who: 'player' | 'banker') => {
     const cards = coup?.[who] ?? [];
     return (
-      <div className={`bac-side is-${who}`} data-won={(settled && coup?.side === who) || undefined}>
+      <div
+        className={`bac-side is-${who}`}
+        data-won={(settled && coup?.side === who) || undefined}
+        data-lost={(settled && coup && coup.side !== who && coup.side !== 'tie') || undefined}
+      >
         <p>
           {who === 'player' ? 'Player' : 'Banker'}
           {coup && <strong>{settled ? total(cards) : '·'}</strong>}
         </p>
         <div className="bac-hand">
+          {!coup && [0, 1].map((i) => <span key={i} className="bac-place" />)}
           {cards.map((c, i) => (
-            <Card key={`${hand}-${i}`} c={c} n={order(who, i, coup!)} />
+            <Card
+              key={`${hand}-${i}`}
+              c={c}
+              deal={`${hand}-${who}-${i}`}
+              wait={delay(order(who, i, coup!))}
+            />
           ))}
         </div>
+        <Stake side={who} bets={bets} players={players} />
       </div>
     );
   };
+  const net = settled && me ? coup?.net[me] : undefined;
   return (
-    <div className="bac-hunt">
+    <div className="bac-hunt" ref={root}>
       <div className="bac-wood" />
-      {side('player')}
-      {side('banker')}
+      <div className="bac-cloth">
+        <span className="bac-pack">
+          <Pack kind="discard" high={2} />
+        </span>
+        <span className="bac-pack is-shoe">
+          <Pack kind="shoe" high={9} />
+        </span>
+        {side('player')}
+        {side('banker')}
+        <div className="bac-middle">
+          {net ? (
+            <b className="bac-net" data-up={net > 0 || undefined}>
+              {signed(net)}
+            </b>
+          ) : (
+            <Stake side="tie" bets={bets} players={players} />
+          )}
+        </div>
+      </div>
     </div>
   );
 }

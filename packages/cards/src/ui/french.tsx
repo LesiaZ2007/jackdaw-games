@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { face, label, suit, type Code } from '..';
 import './french.css';
 
@@ -35,6 +35,7 @@ export function FrenchCard({
   wait,
   turn,
   owner,
+  picture,
 }: {
   /** Left out for a card lying face down. */
   card?: Code;
@@ -46,6 +47,8 @@ export function FrenchCard({
   turn?: boolean;
   /** Whose it is, so a card moved between two of their hands glides across. */
   owner?: string;
+  /** Another deck's art, in place of the courts and suit marks. */
+  picture?: ReactNode;
 }) {
   const f = card && face(card);
   const s = card && suit(card);
@@ -71,7 +74,9 @@ export function FrenchCard({
       <span className="fcd__turn" aria-hidden="true">
         {card && (
           <span className="fcd__face">
-            {court >= 0 ? (
+            {picture ? (
+              picture
+            ) : court >= 0 ? (
               <span
                 className="fcd__court"
                 style={{
@@ -90,7 +95,7 @@ export function FrenchCard({
               ))
             )}
             {index}
-            {!small && court < 0 && index}
+            {!small && (picture || court < 0) && index}
           </span>
         )}
         <span className="fcd__back" />

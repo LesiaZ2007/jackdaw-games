@@ -11,6 +11,6 @@ Punto banco for one to ten players, play chips only (no real money anywhere).
 
 ## Art
 
-The cards are the Cloisters Playing Cards (South Netherlands, about 1475–80; The Metropolitan Museum of Art, public domain), the oldest full deck that survives. Its four hunting suits (tethers, horns, nooses, collars) stand in for clubs, diamonds, spades and hearts, which don't matter in Baccarat. A seal on each card says what it counts for.
+The cards are the Cloisters Playing Cards (South Netherlands, about 1475–80; The Metropolitan Museum of Art, public domain), the oldest full deck that survives. Its four hunting suits (tethers, horns, nooses, collars) stand in for clubs, diamonds, spades and hearts, which don't matter in Baccarat. Each oval is printed on an ordinary card with a rank and French suit in the corners.
 
-They're dealt over a stag hunt from a 15th-century copy of Gaston Phébus's _Book of the Hunt_ (public domain): the riders' side is the Player's, the stag's is the Banker's.
+The cloth table stands in front of a stag hunt from a 15th-century copy of Gaston Phébus's _Book of the Hunt_ (public domain): the riders' side is the Player's, the stag's is the Banker's. Cards leave the pack on the right one at a time, turn over in the air, and are swept to the left. Stakes lie under each side, and a scorecard has a square for every hand of the game.

@@ -40,12 +40,16 @@ const NAMES = {
   tassel: 'tassels',
 } as const;
 
-function Pays() {
+/** What each three pays, with the line that just came up picked out. */
+function Pays({ won }: { won?: Pull }) {
+  const got = won && score(won.line);
   return (
     <ul className="slt-pays" aria-label="What three alike pay for each chip">
       {SYMBOLS.map((s) => (
-        <li key={s}>
+        <li key={s} data-won={(got?.alike === 3 && got.as === s) || undefined}>
           <img src={`/games/slots/s-${s}.webp`} alt={`Three ${NAMES[s]}`} />
+          <img src={`/games/slots/s-${s}.webp`} alt="" />
+          <img src={`/games/slots/s-${s}.webp`} alt="" />
           <b>{PAYS[s]}×</b>
         </li>
       ))}
@@ -181,7 +185,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, players, sendAc
           </button>
         </>
       ) : null}
-      <Pays />
+      <Pays won={settled ? last : undefined} />
       {held.bank.ids.length > 1 && (
         <Purses bank={held.bank} players={ps} me={me} note={(id) => <Row v={held} id={id} />} />
       )}
@@ -240,6 +244,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, players }) => {
         </>
       }
     >
+      <Pays won={settled ? p : undefined} />
       <Purses bank={held.bank} players={ps} tv note={(id) => <Row v={held} id={id} />} />
     </TvTable>
   );

@@ -425,18 +425,38 @@
 
 /* A phone with a full table: two rows of three */
 .bljmq--play .bljmq-stage:is([data-seats='4'], [data-seats='5'], [data-seats='6']) li {
-  --card: min(10.5cqw, 6.6cqh);
+  --card: min(10cqw, 6cqh);
   left: calc(50% + var(--t2) * 33cqw);
-  top: calc(41cqh + var(--row) * 17.5cqh);
+  top: calc(40cqh + var(--row) * 19.5cqh);
 }
-/* A short one: hands show as totals */
+@container game (max-width: 719px) {
+  .bljmq-stage:is([data-seats='4'], [data-seats='5'], [data-seats='6']) .bljmq-mine {
+    --card: min(26cqw, 17cqh);
+  }
+}
+/* A short one: a line each, with the hand as its total */
 @container game (max-width: 719px) and (max-height: 600px) {
   .bljmq-stage:is([data-seats='4'], [data-seats='5'], [data-seats='6'])
-    :is(.bljmq-seats .fcd, .bljmq-name) {
+    :is(.bljmq-seats .fcd, .bljmq-name, .bljmq-seats .bljmq-counter) {
     display: none;
   }
-  .bljmq-stage:is([data-seats='4'], [data-seats='5'], [data-seats='6']) .bljmq-seats .bljmq-sum {
+  .bljmq-stage:is([data-seats='4'], [data-seats='5'], [data-seats='6']) .bljmq-dealer {
+    --card: min(19cqw, 14cqh);
+    top: 6cqh;
+  }
+  .bljmq--play .bljmq-stage:is([data-seats='4'], [data-seats='5'], [data-seats='6']) li {
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 0;
+    top: calc(43cqh + var(--row) * 13cqh);
+  }
+  .bljmq-stage:is([data-seats='4'], [data-seats='5'], [data-seats='6'])
+    .bljmq-seats
+    :is(.bljmq-sum, .bljmq-stack > b) {
     margin: 0;
+  }
+  .bljmq-stage:is([data-seats='4'], [data-seats='5'], [data-seats='6']) .bljmq-seats .bljmq-plate {
+    order: -1;
   }
 }
 @container game (max-width: 719px) {

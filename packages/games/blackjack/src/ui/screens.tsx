@@ -1,8 +1,7 @@
 'use client';
 
-import { toss } from '@jackdaw/cards/ui';
 import { useEffect, useRef, useState } from 'react';
-import { useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
+import { toss, useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import {
   active,
   canDouble,

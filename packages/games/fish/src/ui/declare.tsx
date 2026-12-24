@@ -1,13 +1,49 @@
 'use client';
 
 import { Token, type ScreenPlayer } from '@jackdaw/ui';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isRed, SETS, setOf, shortName, type FishCard } from '../cards';
 import type { FishPlayerView } from '../rules';
 import { other, TEAM_NAME } from '../teams';
 import { CardName, cols, Creature, SetName } from './parts';
 
-/** Laying a set down: pick it, then say who on your team holds each of its six cards. */
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Slides each card from where it was to where it is now, lifting off the table on the way. */
+function useSlides(key: string) {
+  const box = useRef<HTMLDivElement>(null);
+  const was = useRef(new Map<string, DOMRect>());
+  useLayoutEffect(() => {
+    const now = new Map<string, DOMRect>();
+    for (const el of box.current!.querySelectorAll<HTMLElement>('[data-card]')) {
+      const id = el.dataset.card!;
+      const to = el.getBoundingClientRect();
+      now.set(id, to);
+      const from = was.current.get(id);
+      if (!from || still()) continue;
+      const [x, y] = [from.left - to.left, from.top - to.top];
+      if (Math.abs(x) + Math.abs(y) < 2) continue;
+      el.animate(
+        [
+          { transform: `perspective(700px) translate3d(${x}px, ${y}px, 0)`, zIndex: 2 },
+          {
+            transform: `perspective(700px) translate3d(${x / 2}px, ${y / 2}px, 130px) rotateX(-24deg) rotateZ(${x > 0 ? -7 : 7}deg)`,
+            zIndex: 2,
+          },
+          { transform: 'perspective(700px) translate3d(0, 0, 0)', zIndex: 2 },
+        ],
+        { duration: 380, easing: 'cubic-bezier(0.3, 0.7, 0.3, 1)' },
+      );
+    }
+    was.current = now;
+  }, [key]);
+  return box;
+}
+
+/**
+ * Laying a set down: pick it, then deal its cards out to whoever on your team holds them. The
+ * next card without a holder is always up, so naming them takes one tap each.
+ */
 export function DeclareSheet({
   v,
   players,
@@ -27,6 +63,7 @@ export function DeclareSheet({
     open.reduce((a, b) => (mine(b) > mine(a) ? b : a), open[0]!),
   );
   const [said, setSaid] = useState<Record<string, string>>({});
+  const [lifted, setLifted] = useState<FishCard | null>(null);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => box.current?.focus(), []);
 
@@ -42,8 +79,19 @@ export function DeclareSheet({
           ? said[c]
           : undefined;
   const { cards, name } = SETS[set]!;
-  const left = cards.filter((c) => !holder(c)).length;
+  const loose = cards.filter((c) => !holder(c));
+  const left = loose.length;
+  const up = lifted && loose.includes(lifted) ? lifted : loose[0];
   const team = [v.me, ...mates];
+  const slides = useSlides(`${set}:${cards.map((c) => holder(c) ?? '').join()}`);
+  const place = (id: string) => {
+    if (up) setSaid((x) => ({ ...x, [up]: id }));
+    setLifted(null);
+  };
+  const takeBack = (c: FishCard) => {
+    setSaid((x) => Object.fromEntries(Object.entries(x).filter(([k]) => k !== c)));
+    setLifted(c);
+  };
 
   return (
     <div
@@ -55,7 +103,7 @@ export function DeclareSheet({
       onKeyDown={(e) => e.key === 'Escape' && onClose()}
     >
       <header>
-        <h2>Who has each card?</h2>
+        <h2>{up ? `Who has the ${shortName(up)}?` : name}</h2>
         <button type="button" className="fsh-close" onClick={onClose} aria-label="Close">
           ×
         </button>
@@ -72,44 +120,87 @@ export function DeclareSheet({
             type="button"
             aria-pressed={i === set}
             aria-label={SETS[i]!.name}
-            onClick={() => setPicked(i)}
+            onClick={() => {
+              setPicked(i);
+              setLifted(null);
+            }}
           >
             <Creature set={i} />
             <SetName set={i} />
           </button>
         ))}
       </div>
-      <div className="fsh-who" style={cols(team.length)}>
-        <div className="fsh-who__row fsh-who__head" aria-hidden="true">
-          <span />
-          {team.map((id) => {
-            const p = players.find((x) => x.id === id);
-            return (
-              <span key={id}>
-                {p && <Token avatar={p.avatar} size={26} />}
-                <b>{id === v.me ? 'You' : p?.name}</b>
-              </span>
-            );
-          })}
-        </div>
-        {cards.map((c) => (
-          <div key={c} className="fsh-who__row" role="radiogroup" aria-label={shortName(c)}>
-            <span className={`fsh-card${isRed(c) ? ' is-red' : ''}`}>
-              <CardName card={c} />
-            </span>
-            {team.map((id) => (
+      <div className="fsh-deal" ref={slides} key={set}>
+        <div className="fsh-deal__loose" role="group" aria-label="Cards to place">
+          {left ? (
+            loose.map((c) => (
               <button
-                key={id}
+                key={c}
                 type="button"
-                role="radio"
-                aria-checked={holder(c) === id}
-                aria-label={id === v.me ? 'You' : players.find((x) => x.id === id)?.name}
-                disabled={(id === v.me) !== v.hand.includes(c)}
-                onClick={() => setSaid((s) => ({ ...s, [c]: id }))}
-              />
-            ))}
-          </div>
-        ))}
+                data-card={c}
+                className={`fsh-card${isRed(c) ? ' is-red' : ''}`}
+                aria-pressed={c === up}
+                aria-label={shortName(c)}
+                onClick={() => setLifted(c)}
+              >
+                <CardName card={c} />
+              </button>
+            ))
+          ) : (
+            <p>Every card has a place.</p>
+          )}
+        </div>
+        {team.map((id) => {
+          const p = players.find((x) => x.id === id);
+          const own = id === v.me;
+          const who = own ? 'You' : (p?.name ?? 'Someone');
+          return (
+            <div key={id} className={`fsh-deal__hand${own ? ' is-me' : ''}`}>
+              {/* The whole row takes the card; the cards in it sit on top and can be taken back. */}
+              {!own && (
+                <button
+                  type="button"
+                  className="fsh-deal__take"
+                  disabled={!up || mates.length === 1}
+                  aria-label={up ? `${who} has the ${shortName(up)}` : who}
+                  onClick={() => place(id)}
+                />
+              )}
+              <span className="fsh-deal__who">
+                {p && <Token avatar={p.avatar} size={34} />}
+                <b>{who}</b>
+              </span>
+              <span className="fsh-deal__cards">
+                {cards
+                  .filter((c) => holder(c) === id)
+                  .map((c) =>
+                    own || mates.length === 1 ? (
+                      <span
+                        key={c}
+                        data-card={c}
+                        className={`fsh-card${isRed(c) ? ' is-red' : ''}`}
+                        role="img"
+                        aria-label={shortName(c)}
+                      >
+                        <CardName card={c} />
+                      </span>
+                    ) : (
+                      <button
+                        key={c}
+                        type="button"
+                        data-card={c}
+                        className={`fsh-card${isRed(c) ? ' is-red' : ''}`}
+                        aria-label={`Take back the ${shortName(c)}`}
+                        onClick={() => takeBack(c)}
+                      >
+                        <CardName card={c} />
+                      </button>
+                    ),
+                  )}
+              </span>
+            </div>
+          );
+        })}
       </div>
       <p className="fsh-warn">Get one wrong and {TEAM_NAME[other(v.team[v.me]!)]} wins the set.</p>
       <button

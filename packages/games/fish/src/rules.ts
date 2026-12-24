@@ -9,7 +9,8 @@ import { other, placeTeams, TEAM_NAME, TEAMS, type Team } from './teams';
  * Fish, also known as Literature or Canadian Fish (2026-12-23): two teams of two, three or four
  * collect nine sets of six cards.
  * - All 54 cards are dealt out. On your turn, ask a rival for one exact card, from a set you hold
- *   a card of. If they have it you take it and ask again; if not, it's their turn.
+ *   a card of. If they have it they hand it over and you ask again; if not, it's their turn.
+ *   Handing it over is their own tap (2026-12-24), so the table waits for it.
  * - Lay a set down by saying who on your team holds each of its cards. Get it right and it's
  *   your team's; get any of it wrong and it's theirs. Whoever's turn it was carries on.
  * - Asking for a card you already hold isn't allowed, and with no cards you sit and wait.
@@ -43,6 +44,7 @@ const move = z.discriminatedUnion('type', [
     to: z.string().min(1),
     card,
   }),
+  z.object({ type: z.literal('give'), seq: z.number().int().nonnegative() }),
   z.object({
     type: z.literal('declare'),
     set: z.number().int().min(0).max(8),
@@ -55,6 +57,8 @@ export type FishMove = z.infer<typeof move>;
 
 export interface Ask extends Asked {
   seq: number;
+  /** They have the card and haven't handed it over yet. */
+  owed?: boolean;
 }
 /** A set laid face up on the table: what was said, and who really had each card. */
 export interface Declared {
@@ -138,6 +142,7 @@ export const rivals = (v: Seats, me: string) =>
 /** Why `me` can't lay a set down now, or null if they can. */
 export function declareBlock(v: FishTableView, me: string): string | null {
   if (v.over) return 'This game is over.';
+  if (v.ask?.owed) return 'Wait until the card is handed over.';
   if (!v.counts[me]) return 'You’re out of cards, so your team finishes without you.';
   if (!v.anyTime && !v.last && v.turn !== me) return 'You can only declare on your own turn.';
   return null;
@@ -172,6 +177,7 @@ function ask(s: FishState, me: string, to: string, want: FishCard, now: number):
   const v = tableView(s);
   const hand = s.hands[me]!;
   if (s.turn !== me) throw new GameError('NOT_YOUR_TURN', "It isn't your turn.");
+  if (s.ask?.owed) throw new GameError('OWED', 'Wait until the card is handed over.');
   if (now < s.hold) throw new GameError('HOLD', 'Give everyone a moment to see that.');
   if (!v.ids.includes(to) || s.team[to] === s.team[me])
     throw new GameError('BAD_TARGET', 'Ask someone on the other team.');
@@ -183,6 +189,21 @@ function ask(s: FishState, me: string, to: string, want: FishCard, now: number):
 
   const hit = s.hands[to]!.includes(want);
   const said: Asked = { by: me, to, card: want, hit };
+  if (hit)
+    return { ...s, seq: s.seq + 1, ask: { ...said, seq: s.seq + 1, owed: true }, declared: null };
+  return answered(s, said, now);
+}
+
+/** The asked player hands the card over. */
+function give(s: FishState, me: string, now: number): FishState {
+  if (!s.ask?.owed || s.ask.to !== me) throw new GameError('NOT_ASKED', 'Nobody asked you for it.');
+  const { by, to, card: want, hit } = s.ask;
+  return answered(s, { by, to, card: want, hit }, now);
+}
+
+/** An ask once it's settled: the card or the turn moves, and everyone gets time to see it. */
+function answered(s: FishState, said: Asked, now: number): FishState {
+  const { by: me, to, card: want, hit } = said;
   const t = s.tally[me]!;
   const run = hit ? t.run + 1 : 0;
   return {
@@ -193,7 +214,7 @@ function ask(s: FishState, me: string, to: string, want: FishCard, now: number):
       ? {
           ...s.hands,
           [to]: s.hands[to]!.filter((c) => c !== want),
-          [me]: sortHand([...hand, want]),
+          [me]: sortHand([...s.hands[me]!, want]),
         }
       : s.hands,
     ask: { ...said, seq: s.seq + 1 },
@@ -427,10 +448,12 @@ export const fish: GameModule<
     if (!s.hands[me]) throw new GameError('NOT_A_PLAYER', "You're not in this game.");
     if (!(action instanceof Recall)) {
       if (action.type === 'declare') return declare(s, me, action.set, action.held, now);
-      if (action.seq !== s.seq) throw new GameError('STALE', 'The table has moved on. Ask again.');
+      if (action.seq !== s.seq) throw new GameError('STALE', 'The table has moved on. Try again.');
+      if (action.type === 'give') return give(s, me, now);
       return ask(s, me, action.to, action.card, now);
     }
-    if (action.seq !== s.seq || s.turn !== me) throw new GameError('STALE', 'Not now.');
+    if (action.seq !== s.seq || s.turn !== me || s.ask?.owed)
+      throw new GameError('STALE', 'Not now.');
     const m = think(
       {
         me,
@@ -448,13 +471,16 @@ export const fish: GameModule<
     return m.type === 'ask' ? ask(s, me, m.to, m.card, now) : declare(s, me, m.set, m.held, now);
   },
 
-  waitingOn: (s) => (isOver(s) ? [] : [s.turn]),
+  waitingOn: (s) => (isOver(s) ? [] : [s.ask?.owed ? s.ask.to : s.turn]),
   getResult: (s) => (isOver(s) ? result(s) : null),
   partialResult: result,
 
-  // At least as long as the hold (a bot's wait is 0.8 to 1.8 times this).
-  botDelayMs: (s) => (s.declared ? 6500 : 3900),
+  // At least as long as the hold (a bot's wait is 0.8 to 1.8 times this), but quick to hand over.
+  botDelayMs: (s) => (s.ask?.owed ? 1800 : s.declared ? 7500 : 5200),
   // On its own turn only: a set your team holds whole can't be asked for, so it can wait.
-  bot: ({ view: v, playerId, level, now }) =>
-    !v.over && v.turn === playerId && now >= v.hold ? new Recall(v.seq, level) : null,
+  bot: ({ view: v, playerId, level, now }) => {
+    if (v.over) return null;
+    if (v.ask?.owed) return v.ask.to === playerId ? { type: 'give', seq: v.seq } : null;
+    return v.turn === playerId && now >= v.hold ? new Recall(v.seq, level) : null;
+  },
 };

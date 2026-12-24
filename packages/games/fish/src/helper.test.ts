@@ -33,6 +33,13 @@ describe('first-time hints', () => {
     expect(now({ ...whole, anyTime: false }, waiting)).toBeNull();
   });
 
+  it('tells whoever was asked to hand the card over', () => {
+    const owed = { by: s.turn, to: waiting, card: one[0]!, hit: true, seq: 1, owed: true };
+    const asked = { ...holding(s, waiting, one), ask: owed };
+    expect(now(asked, waiting)).toMatch(/Give/);
+    expect(now(asked, s.turn)).toBeNull();
+  });
+
   it('says nothing to someone out of cards', () => {
     expect(now(holding(s, s.turn, []), s.turn)).toBeNull();
   });

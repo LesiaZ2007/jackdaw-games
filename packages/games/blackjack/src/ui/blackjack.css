@@ -10,9 +10,6 @@
   --bj-on: #eceae4;
   --bj-up: #2b5f56;
   --bj-down: #8a3b38;
-  --bj-card: #f3f0e8;
-  --bj-card-ink: #262424;
-  --bj-card-red: #96382f;
   --bj-plate: #e4e2dc;
   --bj-table: url('/games/blackjack/table.webp');
   --bj-dim: none;
@@ -35,10 +32,10 @@
     --bj-on: #1b1f27;
     --bj-up: #93c4b4;
     --bj-down: #e39a8a;
-    --bj-card: #ddd8cc;
     --bj-plate: #2b313d;
     --bj-table: url('/games/blackjack/table-dark.webp');
     --bj-dim: brightness(0.86);
+    --fcd-light: brightness(0.88);
   }
 }
 :root[data-theme='dark'] .bljmq {
@@ -49,57 +46,16 @@
   --bj-on: #1b1f27;
   --bj-up: #93c4b4;
   --bj-down: #e39a8a;
-  --bj-card: #ddd8cc;
   --bj-plate: #2b313d;
   --bj-table: url('/games/blackjack/table-dark.webp');
   --bj-dim: brightness(0.86);
+  --fcd-light: brightness(0.88);
 }
 .bljmq p {
   margin: 0;
 }
 
 /* ── Cards ──────────────────────────────────────────────────────────── */
-.bljmq-card {
-  position: relative;
-  display: block;
-  flex: none;
-  width: var(--card);
-  aspect-ratio: 5 / 7;
-  border-radius: 7% / 5%;
-  background: var(--bj-card);
-  color: var(--bj-card-ink);
-  box-shadow:
-    0 0 0 1px #2a2420,
-    0 3px 0 #2a242055;
-}
-.bljmq-card.is-red {
-  color: var(--bj-card-red);
-}
-.bljmq-card b {
-  position: absolute;
-  left: 7%;
-  top: 4%;
-  display: grid;
-  justify-items: center;
-  font: 800 calc(var(--card) * 0.36) / 0.95 var(--font-body);
-}
-.bljmq-card small {
-  font-size: 0.62em;
-  line-height: 0.9;
-}
-.bljmq-card svg {
-  position: absolute;
-  right: 5%;
-  bottom: 5%;
-  width: 60%;
-}
-.bljmq-card.is-back {
-  background:
-    repeating-linear-gradient(45deg, #dcd3c1 0 1px, transparent 1px 6px),
-    repeating-linear-gradient(-45deg, #dcd3c1 0 1px, transparent 1px 6px), #3d4a63;
-  outline: calc(var(--card) * 0.06) solid var(--bj-card);
-  outline-offset: calc(var(--card) * -0.06);
-}
 .bljmq-fan {
   display: flex;
   justify-content: center;
@@ -234,6 +190,19 @@
   color: var(--bj-down);
 }
 
+.bljmq-pack {
+  --card: calc(var(--w) * 0.075);
+  position: absolute;
+  top: 15%;
+  left: 25%;
+  translate: -50% 0;
+  rotate: -7deg;
+}
+.bljmq-pack.is-shoe {
+  left: 75%;
+  rotate: 9deg;
+}
+
 /* ── Counters ───────────────────────────────────────────────────────── */
 .bljmq-counter {
   position: relative;
@@ -278,21 +247,88 @@
 
 /* ── You ────────────────────────────────────────────────────────────── */
 .bljmq--play {
+  position: relative;
   flex: 1;
   min-height: 0;
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   overflow: hidden;
   background: var(--bj-ground);
 }
+/* Drawn up close on a phone: you sit at the near edge and the ends run off the screen */
+.bljmq--play .bljmq-stage {
+  overflow: hidden;
+  align-items: start;
+}
+.bljmq--play .bljmq-table {
+  --w: max(104cqw, 146cqh);
+  /* Wider than the screen, so it's centered by hand */
+  justify-self: start;
+  margin-left: calc((100cqw - var(--w)) / 2);
+}
+.bljmq--play .bljmq-dealer {
+  --card: min(21cqw, 17cqh);
+  top: 7cqh;
+}
+.bljmq--play .bljmq-pack {
+  --card: min(12cqw, 10cqh);
+  top: 9cqh;
+  left: calc(50% - 40cqw);
+}
+.bljmq--play .bljmq-pack.is-shoe {
+  left: calc(50% + 40cqw);
+}
+.bljmq--play .bljmq-seats li {
+  --card: min(13cqw, 9.5cqh);
+  left: calc(50% + var(--t) * 34cqw);
+  top: calc(52cqh - var(--t) * var(--t) * 4cqh);
+}
 .bljmq-mine {
+  --card: min(27cqw, 19cqh);
+  --chip: 30px;
+  position: absolute;
+  bottom: 1.6cqh;
+  left: 50%;
+  translate: -50% 0;
+}
+.bljmq-mine .bljmq-sum {
+  margin-top: -10px;
+  font-size: 17px;
+  line-height: 22px;
+}
+.bljmq-mine .bljmq-sum .bljmq-stack {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.bljmq-mine .bljmq-sum .bljmq-stack > b {
+  margin: 0;
+  font-size: 17px;
+  line-height: 22px;
+}
+.bljmq-mine .is-live .bljmq-fan {
+  outline: 3px solid var(--bj-down);
+  outline-offset: 3px;
+}
+/* The spot your bet stands on, let into the wood */
+.bljmq-place {
+  --chip: min(15cqh, 72px);
   display: grid;
-  gap: 6px;
-  padding: 6px 10px 0;
-  background: var(--bj-panel);
-  border-top: 2px solid var(--bj-ink);
+  place-items: center;
+  width: min(30cqh, 190px);
+  height: min(25cqh, 158px);
+  border: 3px solid #e3d3ae;
+  border-radius: 50%;
+  background: #3a241a80;
+  box-shadow:
+    0 0 0 2px #3a241a,
+    inset 0 0 0 2px #3a241a;
+}
+.bljmq-place .bljmq-stack > b {
+  font-size: 20px;
+  line-height: 26px;
 }
 .bljmq-purse {
   display: flex;
@@ -304,47 +340,12 @@
   display: inline-block;
   font-size: 18px;
 }
-.bljmq-mine .bljmq-hands {
-  --card: min(100px, 26cqw, 16cqh);
-  --chip: 30px;
-  min-height: calc(var(--card) * 1.4 + 24px);
-}
-.bljmq-mine .bljmq-sum {
-  margin-top: 4px;
-  font-size: 16px;
-  line-height: 20px;
-}
-.bljmq-mine .bljmq-sum .bljmq-stack {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.bljmq-mine .bljmq-sum .bljmq-stack > b {
-  margin: 0;
-  font-size: 16px;
-  line-height: 20px;
-}
-.bljmq-mine .bljmq-sum .bljmq-counter {
-  width: 20px;
-  height: 20px;
-}
-.bljmq-mine .is-live .bljmq-fan {
-  outline: 3px solid var(--bj-down);
-  outline-offset: 3px;
-}
-.bljmq-mine .bljmq-place {
-  --chip: 58px;
-  align-content: center;
-}
-.bljmq-place .bljmq-stack > b {
-  font-size: 20px;
-  line-height: 26px;
-}
 .bljmq-dock {
   display: grid;
   gap: 6px;
-  padding: 4px 10px max(10px, env(safe-area-inset-bottom));
+  padding: 6px 10px max(10px, env(safe-area-inset-bottom));
   background: var(--bj-panel);
+  border-top: 2px solid var(--bj-ink);
 }
 .bljmq-dock p {
   min-height: 20px;
@@ -422,15 +423,23 @@
   outline-offset: -3px;
 }
 
-/* A phone with a full table: other hands show as totals */
-@container game (max-width: 719px) {
+/* A phone with a full table: two rows of three */
+.bljmq--play .bljmq-stage:is([data-seats='4'], [data-seats='5'], [data-seats='6']) li {
+  --card: min(10.5cqw, 6.6cqh);
+  left: calc(50% + var(--t2) * 33cqw);
+  top: calc(41cqh + var(--row) * 17.5cqh);
+}
+/* A short one: hands show as totals */
+@container game (max-width: 719px) and (max-height: 600px) {
   .bljmq-stage:is([data-seats='4'], [data-seats='5'], [data-seats='6'])
-    :is(.bljmq-seats .bljmq-fan, .bljmq-name) {
+    :is(.bljmq-seats .fcd, .bljmq-name) {
     display: none;
   }
   .bljmq-stage:is([data-seats='4'], [data-seats='5'], [data-seats='6']) .bljmq-seats .bljmq-sum {
     margin: 0;
   }
+}
+@container game (max-width: 719px) {
   .bljmq-seats .bljmq-result:has(b) {
     gap: 0;
     font-size: 0;
@@ -439,39 +448,78 @@
     font-size: 14px;
   }
 }
-.bljmq-stage:is([data-seats='5'], [data-seats='6']) li {
-  --card: calc(var(--w) * 0.06);
-}
 
 @container game (min-width: 720px) {
-  .bljmq--play {
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
   .bljmq--play .bljmq-stage {
-    grid-area: 1 / 1 / 2 / -1;
     margin: 0 16px;
+    align-items: center;
+  }
+  .bljmq--play .bljmq-table {
+    --w: min(100cqw, 165cqh);
+  }
+  .bljmq--play .bljmq-dealer {
+    --card: calc(var(--w) * 0.105);
+    top: 11.5%;
+  }
+  .bljmq--play .bljmq-pack {
+    --card: calc(var(--w) * 0.075);
+    top: 14%;
+    left: 27%;
+  }
+  .bljmq--play .bljmq-pack.is-shoe {
+    left: 73%;
+  }
+  .bljmq--play .bljmq-seats li {
+    --card: calc(var(--w) * 0.074);
+    left: var(--x);
+    top: var(--y);
+  }
+  .bljmq--play .bljmq-stage:is([data-seats='4'], [data-seats='5'], [data-seats='6']) li {
+    --card: calc(var(--w) * 0.056);
+    left: var(--x);
+    top: var(--y);
   }
   .bljmq-mine {
-    grid-area: 2 / 1;
-    padding: 12px 16px;
+    --card: min(11cqw, 18cqh);
+    --chip: 34px;
+    bottom: calc(50cqh - min(100cqw, 165cqh) * 0.303 + min(100cqw, 165cqh) * 0.055);
   }
-  .bljmq-mine .bljmq-hands {
-    --card: clamp(80px, 13cqh, 112px);
-  }
+  /* One line under the table: where you stand, what to do, and the buttons */
   .bljmq-dock {
-    grid-area: 2 / 2;
-    align-content: center;
-    padding: 12px 16px;
-    border-top: 2px solid var(--bj-ink);
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px 20px;
+    padding: 12px 20px;
+  }
+  .bljmq-purse {
+    display: grid;
   }
   .bljmq-purse,
   .bljmq-dock p {
-    font-size: 18px;
+    font-size: 17px;
     line-height: 24px;
   }
+  .bljmq-dock p {
+    text-align: right;
+  }
   .bljmq-purse b {
-    font-size: 22px;
+    font-size: 21px;
+  }
+  .bljmq-tray {
+    grid-template-columns: repeat(5, 62px);
+    height: 56px;
+  }
+  .bljmq-tray .bljmq-counter {
+    height: 56px;
+  }
+  .bljmq-tray .is-round {
+    height: 46px;
+  }
+  .bljmq-acts {
+    grid-template-columns: 112px 132px;
+  }
+  .bljmq-dock[data-phase='play'] .bljmq-acts {
+    grid-template-columns: repeat(2, 104px);
   }
   .bljmq--play .bljmq-plate,
   .bljmq--play .bljmq-seats .bljmq-sum,
@@ -483,34 +531,9 @@
 
 /* ── Motion ─────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: no-preference) {
-  .bljmq-card:not(.is-back) {
-    animation: bljmq-deal 380ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
-  }
-  .bljmq-hands .bljmq-card:nth-child(2) {
-    animation-delay: 120ms;
-  }
-  .bljmq-dealer .bljmq-card:not(.is-back, :first-child) {
-    animation: bljmq-turn 460ms calc((var(--i) - 1) * 550ms + 250ms) ease-out backwards;
-  }
   .bljmq-result,
   .bljmq .is-late {
     animation: bljmq-land 360ms var(--wait, 0ms) cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
-  }
-  @keyframes bljmq-deal {
-    from {
-      translate: 0 -60%;
-      rotate: -8deg;
-      opacity: 0;
-    }
-  }
-  @keyframes bljmq-turn {
-    from {
-      transform: perspective(500px) rotateY(88deg);
-      opacity: 0;
-    }
-    1% {
-      opacity: 1;
-    }
   }
   @keyframes bljmq-land {
     from {
@@ -536,7 +559,7 @@
   --card: calc(var(--w) * 0.095);
 }
 .bljmq-tv .bljmq-seats li {
-  --card: calc(var(--w) * 0.066);
+  --card: calc(var(--w) * 0.078);
   --chip: calc(4.4 * var(--vh, 1vh));
 }
 .bljmq-tv .bljmq-plate,
@@ -588,7 +611,7 @@
 }
 
 .bljmq-tv .bljmq-stage:is([data-seats='6'], [data-seats='7']) li {
-  --card: calc(var(--w) * 0.046);
+  --card: calc(var(--w) * 0.056);
 }
 
 /* ── Results ────────────────────────────────────────────────────────── */

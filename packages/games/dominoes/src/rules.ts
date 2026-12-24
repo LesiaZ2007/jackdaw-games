@@ -407,7 +407,7 @@ export const dominoes: GameModule<
   getResult: (s) => (s.done ? result(s) : null),
   partialResult: result,
 
-  botDelayMs: () => 1500,
+  botDelayMs: () => 1900,
   bot({ view: v, playerId, level, rng }) {
     if (v.done || v.pauseUntil || v.turn !== playerId) return null;
     const pick = choose(

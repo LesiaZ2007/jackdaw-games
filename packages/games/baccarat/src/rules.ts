@@ -284,7 +284,7 @@ export const baccarat: GameModule<
   getResult: (s) => (s.phase === 'over' ? result(s) : null),
   partialResult: result,
 
-  botDelayMs: 900,
+  botDelayMs: 1300,
   bot({ view: s, playerId: id, level, rng }) {
     if (s.phase !== 'bet' || s.mine || !(s.bank.chips[id]! > 0)) return null;
     const have = s.bank.chips[id]!;

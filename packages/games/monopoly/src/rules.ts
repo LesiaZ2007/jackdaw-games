@@ -1725,5 +1725,5 @@ export const monopoly: GameModule<
   },
 
   bot: monopolyBot,
-  botDelayMs: 1_300,
+  botDelayMs: 1_900,
 };

@@ -209,7 +209,7 @@ export const eights: GameModule<State, Action, View, Table, Options> = {
   },
   getResult: (s) => (s.done ? result(s) : null),
   partialResult: (s) => result(s),
-  botDelayMs: 950,
+  botDelayMs: 1900,
   bot({ view: v, tableView: t, rng, level }) {
     if (v.draw) return { type: 'draw' };
     if (!v.legal.length) return null;

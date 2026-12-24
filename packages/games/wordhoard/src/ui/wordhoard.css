@@ -490,6 +490,9 @@
 .wh-boardscroll {
   min-width: 0;
   min-height: 0;
+}
+/* Only the zoomed board scrolls: a tile settling at the edge would flash scrollbars otherwise. */
+.wh-boardwrap.is-zoomed .wh-boardscroll {
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -505,6 +508,14 @@
   color: var(--ink);
   font: 700 15px/1.2 var(--font-body);
 }
+/* Two by two on a phone, so the fourth never sits on a line of its own. */
+@media (max-width: 760px) {
+  .wh-legend {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 2px 24px;
+  }
+}
 .wh-legend li {
   display: inline-flex;
   align-items: center;
@@ -514,14 +525,10 @@
 .wh-legend__sw {
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   border: 1px solid var(--wh-print);
   box-sizing: border-box;
-}
-.wh-legend__sw .wh-orn {
-  width: 80%;
-  height: 80%;
 }
 .wh-board {
   position: relative;
@@ -572,29 +579,16 @@ button.wh-sq:focus-visible {
   background: var(--wh-dl);
   color: var(--wh-dl-ink);
 }
-/* A bonus square shows its engraved mark; zoomed in there's room to spell it out too. */
-.wh-boardwrap.is-zoomed .wh-sq--mark {
-  place-content: center;
-}
-.wh-orn {
+/* A bonus square says what it does. */
+.wh-bonus {
   display: block;
-  width: 76%;
-  height: 76%;
+  width: 100%;
+  height: 100%;
 }
-.wh-sq__label {
-  display: none;
-  font: 800 2.4cqw / 1 var(--font-plaque);
-  letter-spacing: 0.02em;
-}
-.wh-boardwrap.is-zoomed .wh-sq--mark {
-  gap: 1px;
-}
-.wh-boardwrap.is-zoomed .wh-sq--mark .wh-orn {
-  width: 46%;
-  height: 46%;
-}
-.wh-boardwrap.is-zoomed .wh-sq__label {
-  display: block;
+.wh-bonus text {
+  fill: currentColor;
+  font: 700 13.5px var(--font-plaque);
+  text-anchor: middle;
 }
 /* The score of a word just played, rising from the word. */
 .wh-board__pop {
@@ -1039,9 +1033,7 @@ button.wh-sq:focus-visible {
 }
 /* Square labels and tile values would be too small to read across the room: the fills say which
    bonus a square is, and the phones show the values. */
-.wh--tv .wh-sq__label,
 .wh--tv .wh-tile__value,
-.wh-final--tv .wh-sq__label,
 .wh-final--tv .wh-tile__value,
 .wh-mean--tv .wh-tile__value {
   display: none;
@@ -1411,6 +1403,7 @@ button.wh-sq:focus-visible {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  scrollbar-width: none;
 }
 .wh-ledger__row {
   display: grid;

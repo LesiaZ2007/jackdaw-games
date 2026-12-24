@@ -472,6 +472,6 @@ export const war: GameModule<WarState, WarAction, WarPlayerView, WarTableView, W
   getResult: (s) => (s.phase === 'over' ? buildResult(s) : null),
   partialResult: buildResult,
 
-  botDelayMs: 550,
+  botDelayMs: 1200,
   bot: ({ view, playerId, level, rng }) => chooseAction(view, playerId, level, rng),
 };

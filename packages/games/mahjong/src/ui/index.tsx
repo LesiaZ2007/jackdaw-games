@@ -4,7 +4,7 @@ import type { GameUi } from '@jackdaw/ui';
 import { coachLine } from './coach-text';
 import { PlayerScreen, Reveal, TvReveal, TvScreen, WatchScreen } from './screens';
 
-/** Mahjong: simplified Hong Kong rules, taught as you play, on an inlaid lacquer table. */
+/** Mahjong: simplified Hong Kong rules, taught as you play, with solid tiles on a table of old lacquer or silk. */
 export const mahjongUi: GameUi = {
   art: { band: 'vert', field: 'fretty', glyph: 'mjtile' },
   about: {
@@ -18,7 +18,7 @@ export const mahjongUi: GameUi = {
       'When you win, everyone pays you. Rarer hands are worth more, and whoever throws you the winning tile pays double.',
     ],
     credit:
-      'Simplified Hong Kong style Mahjong. Tile artwork from the public-domain (CC0) riichi-mahjong-tiles set by FluffyStuff.',
+      'Simplified Hong Kong style Mahjong. Tile artwork from the public-domain (CC0) riichi-mahjong-tiles set by FluffyStuff. The tabletops are a Ryukyuan lacquer tray and a Chinese silk sutra cover from The Metropolitan Museum of Art, both public domain.',
     pictures: [
       { src: '/games/mahjong/phone.webp', alt: 'Mahjong played on a phone' },
       {

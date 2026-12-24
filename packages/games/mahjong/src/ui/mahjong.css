@@ -10,11 +10,9 @@
   /* Light: celadon silk brocade + walnut fretwork */
   --mj-ground: #c6d0c4;
   --mj-silk: #d3dcd1;
-  --mj-well: #86a092;
   --mj-frame: #4a3728;
   --mj-frame-edge: #322419;
   --mj-frame-inlay: #a99d86;
-  --mj-weave: #6d897b;
   --mj-panel: #ced7cc;
   --mj-panel-2: #bfc9bc;
   --mj-rule: color-mix(in srgb, #24302a 24%, transparent);
@@ -24,6 +22,10 @@
   /* Tile materials: bone face + jade-grey bamboo back */
   --mj-bone: #e8e5da;
   --mj-bone-edge: #bdb8a8;
+  --mj-bone-side: #d6d1c2;
+  --mj-tile-line: #2c3a33;
+  --mj-inlay-text: #ece8dc;
+  --mj-shadow: rgb(24 32 27 / 0.42);
   --mj-bamboo: #4d6b5d;
   --mj-bamboo-edge: #354c41;
   --mj-bamboo-face: #5a796a;
@@ -56,11 +58,9 @@
   :root:not([data-theme='light']) .mjong {
     --mj-ground: #0e1315;
     --mj-silk: #151c1f;
-    --mj-well: #101719;
     --mj-frame: #251d17;
     --mj-frame-edge: #0a0c0d;
     --mj-frame-inlay: #6d8489;
-    --mj-weave: #26363a;
     --mj-panel: #141b1e;
     --mj-panel-2: #1c2529;
     --mj-rule: color-mix(in srgb, #cfe0e1 20%, transparent);
@@ -69,6 +69,10 @@
 
     --mj-bone: #dad6c9;
     --mj-bone-edge: #a7a292;
+    --mj-bone-side: #c3beaf;
+    --mj-tile-line: #0c1210;
+    --mj-inlay-text: #d8d4c6;
+    --mj-shadow: rgb(0 0 0 / 0.6);
     --mj-bamboo: #395448;
     --mj-bamboo-edge: #24382f;
     --mj-bamboo-face: #456254;
@@ -88,11 +92,9 @@
 :root[data-theme='dark'] .mjong {
   --mj-ground: #0e1315;
   --mj-silk: #151c1f;
-  --mj-well: #101719;
   --mj-frame: #251d17;
   --mj-frame-edge: #0a0c0d;
   --mj-frame-inlay: #6d8489;
-  --mj-weave: #26363a;
   --mj-panel: #141b1e;
   --mj-panel-2: #1c2529;
   --mj-rule: color-mix(in srgb, #cfe0e1 20%, transparent);
@@ -101,6 +103,10 @@
 
   --mj-bone: #dad6c9;
   --mj-bone-edge: #a7a292;
+  --mj-bone-side: #c3beaf;
+  --mj-tile-line: #0c1210;
+  --mj-inlay-text: #d8d4c6;
+  --mj-shadow: rgb(0 0 0 / 0.6);
   --mj-bamboo: #395448;
   --mj-bamboo-edge: #24382f;
   --mj-bamboo-face: #456254;
@@ -116,98 +122,11 @@
   --mj-pearl-soft: color-mix(in srgb, #8ea8ac 26%, transparent);
 }
 
-/* ── The table, one drawing ── */
+/* ── The table, drawn on a canvas ── */
 .mjong-t {
   display: block;
   width: 100%;
   height: 100%;
-}
-.mjong-t__frame {
-  fill: var(--mj-frame);
-}
-.mjong-t__fret {
-  fill: none;
-  stroke: var(--mj-frame-inlay);
-  stroke-width: 1;
-}
-.mjong-t__silk {
-  fill: var(--mj-well);
-}
-.mjong-t__weave {
-  fill: none;
-  stroke: var(--mj-weave);
-  stroke-width: 1;
-}
-.mjong-t__line {
-  stroke: var(--mj-frame-inlay);
-  stroke-width: 1;
-}
-.mjong-t__shade {
-  fill: var(--mj-frame-edge);
-  opacity: 0.18;
-}
-.mjong-t__jade {
-  fill: var(--mj-bamboo-face);
-  stroke: var(--mj-bamboo-edge);
-  stroke-width: 0.8;
-}
-.mjong-t__bone {
-  fill: var(--mj-bone);
-  stroke: var(--mj-bone-edge);
-  stroke-width: 0.6;
-}
-.mjong-t__back {
-  fill: var(--mj-bamboo-edge);
-}
-.mjong-t__white {
-  fill: none;
-  stroke: #2b4e74;
-}
-.mjong-t__new {
-  fill: none;
-  stroke: var(--mj-seal);
-  stroke-width: 2.4;
-}
-.mjong-t__turn {
-  fill: var(--mj-seal);
-}
-.mjong-t__plate {
-  fill: var(--mj-frame);
-  stroke: var(--mj-frame-edge);
-}
-.mjong-t__inlay {
-  fill: none;
-  stroke: var(--mj-frame-inlay);
-}
-.mjong-t__mid.is-open .mjong-t__inlay {
-  stroke: var(--mj-seal-on);
-  stroke-width: 2.4;
-}
-.mjong-t text {
-  fill: #ece8dc;
-  font-family: var(--font-body);
-  font-weight: 700;
-  text-anchor: middle;
-}
-.mjong-t__wind {
-  font-size: 24px;
-}
-.mjong-t__left {
-  font-size: 22px;
-}
-.mjong-t .mjong-t__small {
-  font-size: 14px;
-  font-weight: 600;
-}
-.mjong-t__seat rect {
-  fill: var(--mj-frame);
-  stroke: var(--mj-frame-inlay);
-}
-.mjong-t__seat text {
-  font-size: 13px;
-}
-.mjong-t__seat.is-turn rect {
-  fill: var(--mj-seal);
 }
 
 /* ── Phones: status, rivals, table, what you can do, your tiles ── */
@@ -326,7 +245,6 @@
 .mjong-stage {
   grid-row: 3;
   min-height: 0;
-  background: var(--mj-frame);
 }
 .mjong-table-wrap {
   height: 100%;

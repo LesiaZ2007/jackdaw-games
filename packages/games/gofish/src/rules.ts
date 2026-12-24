@@ -506,6 +506,6 @@ export const gofish: GameModule<
   getResult: (s) => (s.over ? result(s) : null),
   partialResult: result,
 
-  botDelayMs: 1200,
+  botDelayMs: 2100,
   bot: ({ view, playerId, level, rng }) => chooseMove(view, playerId, level, rng),
 };

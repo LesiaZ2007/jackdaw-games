@@ -1363,6 +1363,6 @@ export const mahjong: GameModule<
   getResult: (s) => (s.phase === 'over' ? buildResult(s) : null),
   partialResult: (s) => (s.history.length > 0 ? buildResult(s) : null),
 
-  botDelayMs: 950,
+  botDelayMs: 1500,
   bot: ({ view, playerId, level, rng }) => chooseMove(view, playerId, level, rng),
 };

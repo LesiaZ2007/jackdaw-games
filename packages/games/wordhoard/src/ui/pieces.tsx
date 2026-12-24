@@ -3,7 +3,6 @@
 import type { CSSProperties, PointerEvent, ReactNode } from 'react';
 import { CENTRE, PREMIUM, SIZE, VALUE, type Board, type Placement } from '../board';
 
-const PREMIUM_LABEL = { tw: '3W', dw: '2W', tl: '3L', dl: '2L' } as const;
 const PREMIUM_NAME = {
   tw: 'triple word',
   dw: 'double word',
@@ -11,49 +10,35 @@ const PREMIUM_NAME = {
   dl: 'double letter',
 } as const;
 
-type Premium = keyof typeof PREMIUM_LABEL;
+type Premium = keyof typeof PREMIUM_NAME;
 
-/**
- * The mark on a bonus square, in the square's own light ink: an endless knot doubles and an
- * eight-point star triples. Words and letters are told apart by color.
- */
-export function Ornament({ kind }: { kind: Premium }) {
+const PREMIUM_LABEL = { tw: '3W', dw: '2W', tl: '3L', dl: '2L' } as const;
+
+/** What a bonus square does, sized to its square. */
+export function BonusMark({ kind }: { kind: Premium }) {
   return (
-    <svg
-      className="wh-orn"
-      viewBox="-12 -12 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {kind === 'tw' || kind === 'tl' ? (
-        <>
-          <rect x="-7" y="-7" width="14" height="14" />
-          <rect x="-7" y="-7" width="14" height="14" transform="rotate(45)" />
-        </>
-      ) : (
-        <path d="M-9 0C-9-7.5 0-7.5 0 0S9 7.5 9 0 0-7.5 0 0-9 7.5-9 0Z" />
-      )}
+    <svg className="wh-bonus" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <text x="12" y="17">
+        {PREMIUM_LABEL[kind]}
+      </text>
     </svg>
   );
 }
 
-/** The four bonus squares in a row, each as a swatch with its mark, so nobody has to squint. */
+/** The four bonus squares in a row, each as a swatch with its number. */
 export function Legend() {
   const items: [Premium, string][] = [
-    ['tw', '3× word'],
-    ['dw', '2× word'],
-    ['tl', '3× letter'],
-    ['dl', '2× letter'],
+    ['tw', 'triple word'],
+    ['dw', 'double word'],
+    ['tl', 'triple letter'],
+    ['dl', 'double letter'],
   ];
   return (
     <ul className="wh-legend" aria-label="Bonus squares">
       {items.map(([k, text]) => (
         <li key={k}>
           <span className={`wh-legend__sw wh-sq--${k}`} aria-hidden="true">
-            <Ornament kind={k} />
+            <BonusMark kind={k} />
           </span>
           {text}
         </li>
@@ -180,20 +165,9 @@ export function BoardGrid({
               ★
             </span>
           ) : premium ? (
-            <>
-              <Ornament kind={premium} />
-              <span className="wh-sq__label" aria-hidden="true">
-                {PREMIUM_LABEL[premium]}
-              </span>
-            </>
+            <BonusMark kind={premium} />
           ) : null;
-          const cls = [
-            'wh-sq',
-            premium && `wh-sq--${premium}`,
-            premium && !cell && !p && !star && 'wh-sq--mark',
-          ]
-            .filter(Boolean)
-            .join(' ');
+          const cls = ['wh-sq', premium && `wh-sq--${premium}`].filter(Boolean).join(' ');
           return onSquare && !cell ? (
             <button
               key={key}

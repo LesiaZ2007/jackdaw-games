@@ -365,7 +365,7 @@ export const craps: GameModule<CrapsState, CrapsAction, CrapsView, CrapsView, Cr
   getResult: (s) => (s.phase === 'over' ? result(s) : null),
   partialResult: result,
 
-  botDelayMs: 900,
+  botDelayMs: 1300,
   bot({ view: s, playerId: id, level, rng }) {
     if (s.phase !== 'bet' || s.ready.includes(id) || !(s.bank.chips[id]! > 0)) return null;
     const bets: Bets = { ...s.table[id] };

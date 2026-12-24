@@ -236,7 +236,7 @@ export const slots: GameModule<SlotsState, SlotsAction, SlotsView, SlotsView, Sl
   getResult: (s) => (s.over ? result(s) : null),
   partialResult: result,
 
-  botDelayMs: 1500,
+  botDelayMs: 2000,
   bot({ view: s, playerId: id, level, rng }) {
     if (s.over || left(s, id) < 1) return null;
     const have = s.bank.chips[id]!;

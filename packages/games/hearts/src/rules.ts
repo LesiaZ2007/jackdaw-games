@@ -221,7 +221,7 @@ export const hearts: GameModule<State, Action, View, Table, Options> = {
     prev && prev.history.length < s.history.length && s.recap.at(-1)?.key
       ? [s.recap.at(-1)!.text]
       : [],
-  botDelayMs: 800,
+  botDelayMs: 1600,
   bot({ view, tableView: t, rng, level }) {
     const { hand, legal } = view;
     if (!legal.length) return null;

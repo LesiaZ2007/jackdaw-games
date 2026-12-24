@@ -317,7 +317,7 @@ export const durak: GameModule<State, Action, View, Table, Options> = {
       ? { ...s, board: { ...s.board, endAt: null } }
       : s,
   getResult: (s) => (s.board.active.length < 2 && s.board.endAt === null ? result(s) : null),
-  botDelayMs: (s) => (s.board.pairs.length && !defending(s.board) ? 430 : 900),
+  botDelayMs: (s) => (s.board.pairs.length && !defending(s.board) ? 1200 : 1800),
   bot({ view: { hand, moves }, tableView: t, rng, level }) {
     if (!moves.length) return null;
     if (level === 'easy' || (level === 'normal' && rng.next() < 0.2)) return rng.pick(moves);

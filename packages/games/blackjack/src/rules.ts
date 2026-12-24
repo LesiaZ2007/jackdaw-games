@@ -435,7 +435,7 @@ export const blackjack: GameModule<
   getResult: (s) => (s.phase === 'over' ? result(s) : null),
   partialResult: result,
 
-  botDelayMs: 900,
+  botDelayMs: 1600,
   bot({ view: s, playerId: id, level, rng }) {
     if (s.phase === 'bet') {
       if (!owesBet(s, id)) return null;

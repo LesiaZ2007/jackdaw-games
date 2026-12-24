@@ -428,5 +428,5 @@ export const snakes: GameModule<
   bot(ctx: BotContext<SnakesPlayerView, SnakesTableView>) {
     return ctx.view.canRoll ? { type: 'roll' } : null;
   },
-  botDelayMs: 950,
+  botDelayMs: 1700,
 };

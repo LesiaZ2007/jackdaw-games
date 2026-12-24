@@ -1,7 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { Token, useMoment, useTheme, Moment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
+import { useEffect, useMemo, useState, type CSSProperties, type MouseEvent } from 'react';
+import {
+  toss,
+  Token,
+  useMoment,
+  useTheme,
+  Moment,
+  type GameUi,
+  type ScreenPlayer,
+} from '@jackdaw/ui';
 import {
   mergeBets,
   pocketColor,
@@ -158,6 +166,16 @@ const coverOf = (spots: BetSpot[]): ReadonlySet<number> =>
 
 const pays = (spot: BetSpot) => `${spotOdds(spot)} to 1`;
 
+/** The chip in hand flies from the rack to the spot. */
+const throwChip = (e: MouseEvent<HTMLElement>) => {
+  const table = e.currentTarget.closest<HTMLElement>('.rlt');
+  const chip = table?.querySelector<HTMLElement>('.rlt-chip.is-on');
+  if (table && chip) toss(table, chip, e.currentTarget);
+};
+
+const FIGURES: Partial<Record<BetSpot, string>> = { low: 'fall', high: 'climb' };
+
+/** The layout. Once the ball is down, `won` pays the piles that called it and sweeps the rest. */
 function BettingBoard({
   draft,
   chipSize,
@@ -165,18 +183,23 @@ function BettingBoard({
   onAddSpot,
   disabled,
   maxChips,
-  tab,
+  tab = 'outside',
   onTab,
+  won,
 }: {
   draft: Map<BetSpot, number>;
-  chipSize: number;
-  onPickChip: (n: number) => void;
-  onAddSpot: (spot: BetSpot) => void;
-  disabled: boolean;
+  chipSize?: number;
+  onPickChip?: (n: number) => void;
+  /** Left out once the bets are in: the board only shows them. */
+  onAddSpot?: (spot: BetSpot) => void;
+  disabled?: boolean;
   maxChips: number;
-  tab: 'outside' | 'numbers';
-  onTab: (t: 'outside' | 'numbers') => void;
+  tab?: 'outside' | 'numbers';
+  onTab?: (t: 'outside' | 'numbers') => void;
+  won?: number;
 }) {
+  const [over, setOver] = useState<BetSpot | null>(null);
+  const lit = coverOf(over && onAddSpot ? [over] : [...draft.keys()]);
   const left = maxChips - [...draft.values()].reduce((s, n) => s + n, 0);
   const sizes = chipValues(maxChips);
   const spotCell = (
@@ -188,22 +211,32 @@ function BettingBoard({
     const amt = draft.get(spot) ?? 0;
     // The pile wears the color of the largest chip it holds, and grows as chips are added.
     const kind = Math.max(0, sizes.filter((n) => n <= amt).length - 1);
+    const n = spot[0] === 'n' ? Number(spot.slice(1)) : null;
+    const fate = won === undefined ? '' : spotWins(spot, won) ? ' is-paid' : ' is-swept';
     return (
       <button
         key={spot}
         type="button"
-        className={`rlt-spot${cls ? ` ${cls}` : ''}${amt > 0 ? ' is-bet' : ''}`}
+        className={`rlt-spot${cls ? ` ${cls}` : ''}${amt > 0 ? ' is-bet' : ''}${n !== null && (won === undefined ? lit.has(n) : won === n) ? ' is-lit' : ''}`}
         style={style}
-        disabled={disabled || left <= 0}
-        onClick={() => onAddSpot(spot)}
+        disabled={disabled || !onAddSpot || left <= 0}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setOver(spot)}
+        onPointerLeave={() => setOver(null)}
+        onClick={(e) => {
+          throwChip(e);
+          onAddSpot?.(spot);
+        }}
         aria-label={amt > 0 ? `${label}, ${amt} play chips staked` : label}
       >
+        {FIGURES[spot] && (
+          <img src={`/games/roulette/${FIGURES[spot]}.webp`} alt="" draggable={false} />
+        )}
         <span className="rlt-spot__label">{label}</span>
         {note && <small>{note}</small>}
         {amt > 0 && (
           <span
             key={amt}
-            className={`rlt-pile is-${kind}`}
+            className={`rlt-pile is-${kind}${fate}`}
             style={{ '--tall': Math.min(4, Math.ceil(amt / sizes[kind]!)) } as CSSProperties}
           >
             {amt}
@@ -231,24 +264,24 @@ function BettingBoard({
         {spotCell('n0', '0', 'is-zero', { note: pays('n0') })}
         {Array.from({ length: 36 }, (_, i) => {
           const n = i + 1;
-          // Sixes on a phone, two rows to a dozen; threes going up on a laptop, as on a table.
+          // Sixes on a phone, two rows to a dozen; threes on a laptop, a real table stood on end.
           const style = {
             '--row': Math.ceil(n / 6),
             '--col': 2 + (i % 6),
-            '--wide-row': 3 - (i % 3),
-            '--wide-col': 2 + Math.floor(i / 3),
+            '--wide-row': 2 + Math.floor(i / 3),
+            '--wide-col': 2 + (i % 3),
           } as CSSProperties;
           return spotCell(`n${n}` as BetSpot, `${n}`, `is-num is-${pocketColor(n)}`, { style });
         })}
         {DOZENS.map((d, i) =>
           spotCell(d, spotLabel(d), 'is-dozen', {
             note: pays(d),
-            style: { '--row': i * 2 + 1, '--wide-col': i * 4 + 2 } as CSSProperties,
+            style: { '--row': i * 2 + 1, '--wide-row': i * 4 + 2 } as CSSProperties,
           }),
         )}
         {COLUMNS.map((c, i) =>
           spotCell(c, spotLabel(c), 'is-column', {
-            style: { '--wide-row': 3 - i } as CSSProperties,
+            style: { '--wide-col': i + 2 } as CSSProperties,
           }),
         )}
       </div>
@@ -261,7 +294,7 @@ function BettingBoard({
         )}
       </div>
 
-      <div className="rlt-board-top">
+      <div className="rlt-board-top" hidden={!onAddSpot}>
         <div className="rlt-chips" role="group" aria-label="Play chip size">
           {sizes.map((val, i) => (
             <button
@@ -270,7 +303,7 @@ function BettingBoard({
               className={`rlt-chip is-${i}${chipSize === val ? ' is-on' : ''}`}
               aria-pressed={chipSize === val}
               disabled={disabled || val > left}
-              onClick={() => onPickChip(val)}
+              onClick={() => onPickChip?.(val)}
             >
               <span>{val}</span>
             </button>
@@ -284,7 +317,7 @@ function BettingBoard({
               role="tab"
               aria-selected={tab === t}
               className={tab === t ? 'is-on' : ''}
-              onClick={() => onTab(t)}
+              onClick={() => onTab?.(t)}
             >
               {t === 'outside' ? 'Groups' : 'Numbers'}
             </button>
@@ -480,6 +513,23 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               </button>
             </div>
           </>
+        )}
+
+        {!betting && v.phase !== 'over' && (
+          <div className="rlt-kept">
+            <BettingBoard
+              draft={
+                new Map(
+                  mergeBets(v.phase === 'bet' ? (v.myBets ?? []) : v.myLastBets).map((b) => [
+                    b.spot,
+                    b.chips,
+                  ]),
+                )
+              }
+              maxChips={chipsShown(v, me, landed)}
+              won={v.phase === 'result' && landed ? v.lastOutcome?.pocket : undefined}
+            />
+          </div>
         )}
 
         {v.phase === 'bet' && !betting && (

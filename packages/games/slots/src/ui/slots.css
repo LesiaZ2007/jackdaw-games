@@ -13,11 +13,12 @@
   --cps-on: #f1eee8;
   --cps-up: #2f5a45;
   --cps-down: #863329;
-  --slt-reel: #bccac9;
-  --slt-reel-2: #afbfbf;
-  --slt-shade: #35454b;
+  --slt-tile: #6c8a94;
+  --slt-reel: #e6d9b8;
+  --slt-reel-2: #dccda7;
+  --slt-shade: #35302a;
   --slt-edge: #2a3439;
-  --slt-floor: #6b858c;
+  --slt-floor: #a4785a;
   --slt-brass: #98784a;
   --slt-brass-2: #b39869;
 }
@@ -32,11 +33,12 @@
     --cps-main: #94433a;
     --cps-up: #8fbf9f;
     --cps-down: #d99385;
-    --slt-reel: #8b9c9f;
-    --slt-reel-2: #7e9093;
-    --slt-shade: #10191d;
+    --slt-tile: #31495380;
+    --slt-reel: #c3b48f;
+    --slt-reel-2: #b8a882;
+    --slt-shade: #14110e;
     --slt-edge: #0e1518;
-    --slt-floor: #1d2e35;
+    --slt-floor: #4a3529;
     --slt-brass: #8a6c42;
     --slt-brass-2: #a58b5f;
   }
@@ -51,27 +53,36 @@
   --cps-main: #94433a;
   --cps-up: #8fbf9f;
   --cps-down: #d99385;
-  --slt-reel: #8b9c9f;
-  --slt-reel-2: #7e9093;
-  --slt-shade: #10191d;
+  --slt-tile: #31495380;
+  --slt-reel: #c3b48f;
+  --slt-reel-2: #b8a882;
+  --slt-shade: #14110e;
   --slt-edge: #0e1518;
-  --slt-floor: #1d2e35;
+  --slt-floor: #4a3529;
   --slt-brass: #8a6c42;
   --slt-brass-2: #a58b5f;
 }
 
-/* Everything on the machine is measured in --w, its width. */
+/* Everything on the machine is measured in --w, the elephant's length. */
 .slt-machine {
-  --w: min(88cqw, 82cqh);
-  --rad: calc(var(--w) * 0.385);
+  --w: min(85cqw, 74cqh);
+  --rad: calc(var(--w) * 0.308);
   position: absolute;
-  bottom: 2.5cqh;
+  bottom: 4cqh;
   left: 50%;
   width: var(--w);
-  height: calc(var(--w) * 1.14);
-  margin-left: calc(var(--w) * -0.553);
-  perspective: calc(var(--w) * 2.6);
-  perspective-origin: 50% 30%;
+  height: calc(var(--w) * 1.25);
+  margin-left: calc(var(--w) * -0.555);
+  perspective: calc(var(--w) * 3);
+  perspective-origin: 50% 40%;
+}
+/* A wall of star-and-cross tiles, and a brick floor */
+.slt-wall {
+  position: absolute;
+  inset: -100cqh -100cqw 0;
+  background: var(--slt-tile);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.4' d='M32 5l8 8h11v11l8 8-8 8v11H40l-8 8-8-8H13V40l-8-8 8-8V13h11zM32 5v-5M32 59v5M5 32H0M59 32h5'/%3E%3C/svg%3E")
+    50% 100% / max(46px, calc(var(--w) * 0.15));
 }
 .slt-floor {
   position: absolute;
@@ -79,8 +90,8 @@
   left: -100cqw;
   width: 300cqw;
   height: calc(20cqh + var(--w) * 0.12);
-  border-top: 3px solid var(--slt-edge);
-  background: var(--slt-floor);
+  border-top: calc(var(--w) * 0.014) solid var(--slt-brass);
+  background: repeating-linear-gradient(#0000 0 14px, #0000001f 14px 16px), var(--slt-floor);
 }
 .slt-body,
 .slt-thick,
@@ -92,7 +103,7 @@
 .slt-body {
   position: absolute;
   inset: 0;
-  transform: rotateX(-7deg) rotateY(-17deg);
+  transform: rotateX(-3deg) rotateY(-10deg);
 }
 .slt-ground {
   position: absolute;
@@ -112,22 +123,22 @@
 }
 .slt-tower {
   position: absolute;
-  top: calc(var(--w) * 0.13);
-  left: 0;
-  width: 100%;
-  height: calc(var(--w) * 0.623);
+  top: calc(var(--w) * 0.142);
+  left: 13%;
+  width: 88%;
+  height: calc(var(--w) * 0.65);
 }
 .slt-elephant {
   position: absolute;
   bottom: 0;
-  left: 6%;
-  width: 88%;
-  height: calc(var(--w) * 0.4286);
+  left: 0;
+  width: 100%;
+  height: calc(var(--w) * 0.487);
 }
 .slt-bird {
   position: absolute;
   top: 0;
-  left: 50%;
+  left: 57%;
   width: calc(var(--w) * 0.155);
   height: calc(var(--w) * 0.155);
   margin-left: calc(var(--w) * -0.077);
@@ -148,13 +159,13 @@
 
 .slt-reels {
   position: absolute;
-  top: calc(var(--w) * 0.24);
-  left: 3.2%;
+  top: calc(var(--w) * 0.246);
+  left: 16%;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: calc(var(--w) * 0.03);
-  width: 93.6%;
-  height: calc(var(--w) * 0.46);
+  gap: calc(var(--w) * 0.026);
+  width: 82%;
+  height: calc(var(--w) * 0.485);
   background: var(--slt-shade);
 }
 .slt-reel {
@@ -162,16 +173,18 @@
   overflow: hidden;
   perspective: calc(var(--w) * 1.5);
 }
-/* The drum curves away from the light, in two flat steps. */
+/* The drum curves away from the light. */
 .slt-reel::after {
   content: '';
   position: absolute;
   inset: 0;
-  border: solid color-mix(in srgb, var(--slt-shade) 34%, transparent);
-  border-width: calc(var(--w) * 0.065) 0 calc(var(--w) * 0.05);
-  box-shadow:
-    inset 0 calc(var(--w) * 0.05) 0 color-mix(in srgb, var(--slt-shade) 16%, transparent),
-    inset 0 calc(var(--w) * -0.04) 0 color-mix(in srgb, var(--slt-shade) 16%, transparent);
+  background: linear-gradient(
+    color-mix(in srgb, var(--slt-shade) 88%, transparent),
+    color-mix(in srgb, var(--slt-shade) 28%, transparent) 24%,
+    #0000 38% 62%,
+    color-mix(in srgb, var(--slt-shade) 28%, transparent) 78%,
+    color-mix(in srgb, var(--slt-shade) 80%, transparent)
+  );
 }
 .slt-drum {
   position: absolute;
@@ -184,22 +197,35 @@
 }
 .slt-face {
   position: absolute;
-  top: calc(var(--w) * -0.1255);
+  top: calc(var(--w) * -0.1002);
   display: grid;
   place-items: center;
   width: 100%;
-  height: calc(var(--w) * 0.251);
+  height: calc(var(--w) * 0.2004);
   border-block: 1px solid color-mix(in srgb, var(--slt-shade) 45%, transparent);
-  background: var(--slt-reel);
+  background:
+    linear-gradient(
+      90deg,
+      #0000 4%,
+      #9b3f31 4% 6.5%,
+      #0000 6.5% 8.5%,
+      #9b3f31 8.5% 9.3%,
+      #0000 9.3% 90.7%,
+      #9b3f31 90.7% 91.5%,
+      #0000 91.5% 93.5%,
+      #9b3f31 93.5% 96%,
+      #0000 96%
+    ),
+    var(--slt-reel);
   backface-visibility: hidden;
 }
 .slt-face:nth-child(even) {
-  background: var(--slt-reel-2);
+  background-color: var(--slt-reel-2);
 }
 .slt-face img {
   display: block;
-  width: calc(var(--w) * 0.212);
-  height: calc(var(--w) * 0.212);
+  width: calc(var(--w) * 0.18);
+  height: calc(var(--w) * 0.18);
 }
 .slt-machine[data-win] .slt-face[data-line] img {
   animation: slt-win 0.55s ease-in-out 3;
@@ -210,11 +236,38 @@
   }
 }
 
+/* The line that pays: a brass pointer on either side */
+.slt-line {
+  position: absolute;
+  top: calc(var(--w) * 0.4885);
+  left: 14.5%;
+  width: 85%;
+  height: 0;
+  transform: translateZ(calc(var(--w) * 0.1));
+}
+.slt-line::before,
+.slt-line::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--w) * -0.03);
+  left: 0;
+  width: calc(var(--w) * 0.05);
+  height: calc(var(--w) * 0.06);
+  background: var(--slt-brass-2);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  filter: drop-shadow(0 2px 0 var(--slt-edge));
+}
+.slt-line::after {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+
 /* The lever stands on the machine's right side. */
 .slt-lever {
   position: absolute;
-  top: calc(var(--w) * 0.2);
-  right: calc(var(--w) * -0.115);
+  top: calc(var(--w) * 0.25);
+  right: calc(var(--w) * -0.13);
   width: calc(var(--w) * 0.15);
   min-width: 44px;
   height: calc(var(--w) * 0.44);
@@ -354,10 +407,12 @@ span.slt-lever {
 }
 .slt-gain {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 10px;
+  right: 10px;
   margin: 0;
-  color: var(--cps-ink);
+  padding: 7px 10px;
+  background: var(--cps-panel);
+  color: var(--cps-up);
   font-family: var(--font-code);
   font-size: 24px;
   line-height: 1;
@@ -370,16 +425,18 @@ span.slt-lever {
   }
 }
 .cps-tv .slt-gain {
-  top: 92px;
-  right: 44px;
+  top: 104px;
+  right: 34px;
   font-size: 64px;
 }
 
 .slt-pot {
   position: absolute;
   top: 10px;
-  left: 12px;
+  left: 10px;
   margin: 0;
+  padding: 5px 10px 4px;
+  background: var(--cps-panel);
   color: var(--cps-ink);
   font-size: 15px;
   font-weight: 600;
@@ -411,6 +468,13 @@ span.slt-lever {
   width: 30px;
   height: 30px;
 }
+.slt-pays img + img {
+  display: none;
+}
+.slt-pays li[data-won] {
+  background: var(--cps-main);
+  color: var(--cps-on);
+}
 
 .slt-mini {
   display: inline-flex;
@@ -430,7 +494,8 @@ span.slt-lever {
 
 .cps-tv .slt-pot {
   top: 34px;
-  left: 44px;
+  left: 34px;
+  padding: 12px 20px;
   font-size: 34px;
 }
 .cps-tv .slt-pot strong {
@@ -438,9 +503,11 @@ span.slt-lever {
 }
 .slt-who {
   position: absolute;
-  top: 40px;
-  right: 44px;
+  top: 34px;
+  right: 34px;
   margin: 0;
+  padding: 8px 16px;
+  background: var(--cps-panel);
   color: var(--cps-ink);
   font-size: 32px;
   font-weight: 600;
@@ -471,16 +538,56 @@ span.slt-lever {
   }
 }
 @media (min-width: 900px) and (min-aspect-ratio: 6 / 5) {
-  .slt-pays img {
-    width: 44px;
-    height: 44px;
+  .slt .slt-pull {
+    min-height: 68px;
+    font-size: 26px;
   }
-  .slt-pays li {
-    font-size: 16px;
+  .slt:not(.cps-tv) .cps-chip {
+    min-height: 54px;
+    font-size: 19px;
   }
   .slt-mini img {
     width: 28px;
     height: 28px;
+  }
+}
+/* With room, the whole pay table: three of each, and what they pay */
+@media (min-width: 900px) and (min-aspect-ratio: 6 / 5) {
+  .slt-pays {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--cps-rule);
+  }
+  .slt-pays li {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    padding: 0 8px 0 2px;
+    border-bottom: 1px solid var(--cps-rule);
+    font-size: 20px;
+  }
+  .slt-pays li:nth-child(odd) {
+    border-right: 1px solid var(--cps-rule);
+  }
+  .slt-pays li:last-child {
+    grid-column: 1 / -1;
+    border-right: 0;
+  }
+  .slt-pays img,
+  .slt-pays img + img {
+    display: block;
+    width: 40px;
+    height: 40px;
+  }
+  .slt-pays b {
+    margin-left: auto;
+  }
+  .cps-tv .slt-pays li {
+    min-height: 70px;
+    font-size: 30px;
+  }
+  .cps-tv .slt-pays img {
+    width: 58px;
+    height: 58px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

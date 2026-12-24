@@ -1,0 +1,149 @@
+/*
+ * French cards of the Paris pattern. Prefix: fcd. Set --card to the width of a card, and
+ * --fcd-light to dim the paper at night.
+ */
+.fcd {
+  --stock: #efe7d6;
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--card);
+  height: calc(var(--card) * 1.4);
+}
+.fcd__turn {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-style: preserve-3d;
+}
+.fcd__face,
+.fcd__back {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: calc(var(--card) * 0.055);
+  background: #efe7d6;
+  box-shadow:
+    0 0 0 1px #2c231b99,
+    0 calc(var(--card) * 0.02) 0 #b9ac94,
+    0 calc(var(--card) * 0.04) calc(var(--card) * 0.07) #1c140f8c;
+  filter: var(--fcd-light, none);
+  backface-visibility: hidden;
+}
+.fcd__face ~ .fcd__back {
+  transform: rotateY(180deg);
+}
+/* The back: a lozenge net printed in one color, as French makers did it */
+.fcd__back::after {
+  content: '';
+  position: absolute;
+  inset: 5%;
+  border: calc(var(--card) * 0.012) solid #33435f;
+  background:
+    radial-gradient(circle, #efe7d6 22%, transparent 26%) 0 0 / 12.5% 8.9%,
+    repeating-linear-gradient(56deg, #efe7d6 0 6%, transparent 6% 50%) 0 0 / 12.5% 8.9%,
+    repeating-linear-gradient(-56deg, #efe7d6 0 6%, transparent 6% 50%) 0 0 / 12.5% 8.9%,
+    #33435f;
+}
+.fcd__court {
+  position: absolute;
+  inset: 0;
+  background: url('/games/cards/paris.webp') 0 0 / 400% 300%;
+  mix-blend-mode: multiply;
+}
+.fcd i {
+  position: absolute;
+  display: block;
+  width: calc(var(--card) * 0.19);
+  aspect-ratio: 1;
+  background: url('/games/cards/pips.webp') var(--at, 0) 0 / 400% 100%;
+  transform: translate(-50%, -50%);
+}
+.fcd[data-suit='s'] {
+  --at: 33.333%;
+}
+.fcd[data-suit='d'] {
+  --at: 66.667%;
+}
+.fcd[data-suit='c'] {
+  --at: 100%;
+}
+.fcd i.is-down {
+  transform: translate(-50%, -50%) rotate(180deg);
+}
+.fcd i.is-ace {
+  width: calc(var(--card) * 0.42);
+}
+.fcd b {
+  position: absolute;
+  top: 3.5%;
+  left: 4%;
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--card) * 0.012);
+  min-width: calc(var(--card) * 0.18);
+  color: #262226;
+  font: 800 calc(var(--card) * 0.25) / 0.9 var(--font-body);
+  font-variant-numeric: lining-nums;
+}
+.fcd:is([data-suit='h'], [data-suit='d']) b {
+  color: #a83428;
+}
+.fcd[data-ten] b {
+  letter-spacing: -0.09em;
+}
+.fcd b i {
+  position: static;
+  width: calc(var(--card) * 0.15);
+  transform: none;
+}
+.fcd b + b {
+  top: auto;
+  left: auto;
+  right: 4%;
+  bottom: 3.5%;
+  rotate: 180deg;
+}
+/* The woodcut's own suit mark was here; the paper is clear for the index */
+.fcd__court ~ b {
+  top: 4.5%;
+  left: 5%;
+}
+.fcd.is-small b {
+  font-size: calc(var(--card) * 0.4);
+}
+.fcd.is-small b i {
+  width: calc(var(--card) * 0.22);
+}
+.fcd.is-small .fcd__one {
+  right: 6%;
+  bottom: 5%;
+  width: calc(var(--card) * 0.56);
+  transform: none;
+}
+.fcd.is-small .fcd__court ~ b {
+  padding: 0 6% 4% 0;
+  background: #efe7d6;
+}
+
+.fcd-pack {
+  position: relative;
+  display: block;
+  width: var(--card);
+  height: calc(var(--card) * 1.4);
+}
+.fcd-pack::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--card) * 0.055);
+  background: repeating-linear-gradient(#e7dcc6 0 1.5px, #9d9079 1.5px 2.5px);
+  box-shadow: 0 calc(var(--card) * 0.06) calc(var(--card) * 0.1) #1c140f99;
+  filter: var(--fcd-light, none);
+}
+.fcd-pack > .fcd__back {
+  top: calc(var(--high) * var(--card) * -0.02);
+  bottom: calc(var(--high) * var(--card) * 0.02);
+  box-shadow: 0 0 0 1px #2c231b99;
+}

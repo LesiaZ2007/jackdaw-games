@@ -11,6 +11,8 @@ export const blackjackUi: GameUi = {
   about: {
     description:
       'Bet your counters, then try to get closer to 21 than the dealer without going over. Everyone plays their hand at the same time, so nobody waits for a turn. The most counters at the end wins.',
+    credit:
+      'Playing cards from an 18th-century Paris-pattern woodcut deck by G. de Paris, Bibliothèque nationale de France (Gallica), public domain.',
     pictures: [
       {
         src: '/games/blackjack/phone.webp',

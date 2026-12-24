@@ -253,7 +253,7 @@
     font-size: 18px;
   }
   .cps:not(.cps-tv) .cps-panel {
-    align-content: center;
+    align-content: safe center;
     gap: 12px;
     padding: 18px;
     border-top: 0;

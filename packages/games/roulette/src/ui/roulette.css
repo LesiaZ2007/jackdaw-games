@@ -26,6 +26,7 @@
   --rlt-cloth: #2f554c;
   --rlt-cloth-ink: #dfe7e3;
   --rlt-cloth-line: #7fa196;
+  --rlt-gilt-low: #a98f58;
   --rlt-cloth-soft: #b3c7bf;
 
   --rlt-accent: #315c51;
@@ -35,6 +36,7 @@
   --rlt-rule: color-mix(in srgb, #182020 22%, transparent);
 
   color: var(--rlt-ink);
+  position: relative;
   background: var(--rlt-vellum);
   font-family: var(--font-body);
   font-variant-numeric: lining-nums tabular-nums;
@@ -67,6 +69,7 @@
     --rlt-cloth: #1b3832;
     --rlt-cloth-ink: #d5dfdb;
     --rlt-cloth-line: #4d7468;
+    --rlt-gilt-low: #7d6b45;
     --rlt-cloth-soft: #94aba2;
 
     --rlt-accent: #396e60;
@@ -101,6 +104,7 @@
   --rlt-cloth: #1b3832;
   --rlt-cloth-ink: #d5dfdb;
   --rlt-cloth-line: #4d7468;
+  --rlt-gilt-low: #7d6b45;
   --rlt-cloth-soft: #94aba2;
 
   --rlt-accent: #396e60;
@@ -596,24 +600,56 @@
 .rlt-nums .is-zero {
   font-size: 24px;
 }
-/* Red and black lie in the cloth as dyed lozenges. */
-.rlt-spot.is-num::before,
-.rlt-spot.is-dyed::before {
+/* Red and black lie in the cloth as dyed cartouches, each with a gilt edge. */
+.rlt-spot:is(.is-num, .is-dyed)::before,
+.rlt-spot:is(.is-num, .is-dyed)::after {
+  --cut: 18%;
   content: '';
   position: absolute;
-  inset: 2px 1px;
+  inset: 3px 2px;
   z-index: -1;
+  background: var(--rlt-gilt-low);
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% 50%,
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 50%
+  );
+}
+.rlt-spot:is(.is-num, .is-dyed)::after {
+  inset: 4.5px 4px;
   background: var(--rlt-slate);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
-.rlt-spot.is-dyed::before {
-  inset: 3px 5px;
-}
-.rlt-spot.is-red::before {
+.rlt-spot.is-red::after {
   background: var(--rlt-madder);
 }
 .rlt-spot.is-zero {
   background: var(--rlt-zero);
+}
+/* A number your bets cover, or the one the ball found */
+.rlt-spot.is-num.is-lit::before {
+  background: #ecd38c;
+}
+.rlt-spot.is-num.is-lit::after {
+  inset: 6px 6.5px;
+}
+.rlt-spot.is-zero.is-lit {
+  box-shadow: inset 0 0 0 3px #ecd38c;
+}
+.rlt-spot > img {
+  position: absolute;
+  left: 3px;
+  bottom: 0;
+  height: 92%;
+  max-width: 36%;
+  object-fit: contain;
+  object-position: bottom;
+  pointer-events: none;
+}
+.rlt-spot:has(> img) > .rlt-spot__label {
+  padding-left: 30%;
 }
 @media (hover: hover) {
   .rlt-spot:not(:disabled):hover {
@@ -647,6 +683,30 @@
 }
 .rlt-nums .is-num .rlt-pile {
   right: calc(50% - 15px);
+}
+.rlt-pile.is-paid {
+  outline: 3px solid #ecd38c;
+  animation: rlt-paid 520ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.rlt-pile.is-swept {
+  animation: rlt-swept 480ms 200ms cubic-bezier(0.5, 0, 0.8, 0.6) both;
+}
+@keyframes rlt-paid {
+  40% {
+    translate: 0 -14px;
+    scale: 1.25;
+  }
+}
+@keyframes rlt-swept {
+  to {
+    opacity: 0;
+    translate: -120px -60px;
+    rotate: -90deg;
+  }
+}
+/* Bets in: the board stays up on a laptop */
+.rlt-kept {
+  display: none;
 }
 @keyframes rlt-drop {
   from {
@@ -916,56 +976,121 @@
   .rlt-tabs {
     display: none;
   }
-  .rlt-board {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    gap: 8px;
-    overflow: visible;
-  }
-  /* The numbers lie as on a real table: threes going up, twelve across, bets around them. */
-  .rlt-cloth {
+  /* A real table stood on end: threes going down, dozens beside them, the even bets outside,
+     in a carved rail. */
+  .rlt-kept {
     display: grid;
   }
+  .rlt-panel > .rlt-board,
+  .rlt-kept {
+    flex: 1 1 0;
+    min-height: 440px;
+    max-height: 720px;
+  }
+  .rlt-board {
+    grid-template: repeat(14, minmax(0, 1fr)) auto / minmax(0, 1fr) minmax(0, 2.5fr);
+    gap: 0;
+  }
+  .rlt-board::before {
+    content: '';
+    grid-area: 1 / 1 / 15 / -1;
+    margin: -2px;
+    border: 9px solid var(--rlt-wall);
+    outline: 2px solid var(--rlt-ink);
+    background:
+      radial-gradient(circle, var(--rlt-cloth-line) 1.3px, #0000 1.6px) 0 0 / 14px 14px,
+      radial-gradient(circle, var(--rlt-cloth-line) 0.9px, #0000 1.2px) 7px 7px / 14px 14px,
+      var(--rlt-cloth);
+    box-shadow:
+      inset 0 0 0 2px var(--rlt-ink),
+      inset 0 0 0 4px var(--rlt-gilt-low);
+  }
+  .rlt-cloth,
+  .rlt-cloth.is-active {
+    z-index: 1;
+    display: grid;
+    border: 0;
+    outline: 0;
+  }
   .rlt-nums {
-    grid-template: repeat(4, 48px) / 34px repeat(12, minmax(0, 1fr)) 44px;
+    grid-area: 1 / 2 / 15 / auto;
+    grid-template: repeat(14, minmax(0, 1fr)) / 0.8fr repeat(3, minmax(0, 1fr));
+    margin: 14px 14px 14px 0;
+    background: none;
+    gap: 2px;
+  }
+  .rlt-groups {
+    grid-area: 2 / 1 / 14 / auto;
+    grid-template: repeat(6, minmax(0, 1fr)) / minmax(0, 1fr);
+    margin: 13px 0 13px 14px;
+    padding: 0 1px 0 0;
+    background: none;
+    gap: 2px;
+  }
+  .rlt-nums .rlt-spot,
+  .rlt-groups .rlt-spot {
+    min-height: 0;
+    box-shadow: inset 0 0 0 1px var(--rlt-cloth-line);
   }
   .rlt-nums .is-num {
     grid-area: var(--wide-row) / var(--wide-col);
+    font-size: 19px;
   }
   .rlt-nums .is-zero {
-    grid-area: 1 / 1 / 4 / auto;
+    grid-area: 1 / 2 / auto / -1;
+    align-content: center;
+    font-size: 21px;
   }
   .rlt-nums .is-zero small {
     display: none;
   }
   .rlt-nums .is-dozen {
-    grid-area: 4 / var(--wide-col) / auto / span 4;
+    grid-area: var(--wide-row) / 1 / span 4 / auto;
+    font-size: 16px;
   }
   .rlt-nums .is-column {
     display: grid;
-    grid-area: var(--wide-row) / 14;
-    font-size: 13px;
-  }
-  .rlt-nums::before,
-  .rlt-nums::after {
-    content: '';
-    grid-area: 4 / 1;
-    background: var(--rlt-cloth);
-  }
-  .rlt-nums::after {
-    grid-column: 14;
+    grid-area: 14 / var(--wide-col);
+    font-size: 15px;
   }
   .rlt-groups > * {
-    grid-column: auto;
+    grid-column: 1;
   }
   .rlt-groups .is-third {
     display: none;
   }
+  .rlt-spot small {
+    font-size: 13px;
+  }
   .rlt-nums .is-num .rlt-pile {
-    right: calc(50% - 14px);
+    right: 5px;
     width: 28px;
     height: 28px;
+  }
+  .rlt-board-top {
+    grid-area: 15 / 1 / auto / -1;
+    justify-content: center;
+    padding-top: 12px;
+  }
+  .rlt-board-top[hidden] {
+    display: none;
+  }
+  .rlt-chips {
+    gap: 14px;
+  }
+  .rlt-chip {
+    width: 52px;
+    height: 52px;
+    font-size: 16px;
+  }
+  .rlt-chip span {
+    width: 44px;
+    height: 44px;
+  }
+  /* The board already shows them */
+  .rlt-locked,
+  .rlt-outcome-banner {
+    display: none;
   }
   .rlt-stage .rlt-history {
     top: 14px;
@@ -975,11 +1100,8 @@
   }
   .rlt-players,
   .rlt--play.is-result .rlt-players {
-    display: flex;
-    flex-direction: column;
-    margin-top: auto;
-    padding-top: 8px;
-    border-top: 1px solid var(--rlt-rule);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1175,6 +1297,9 @@
   }
   .rlt-pile {
     animation: none;
+  }
+  .rlt-pile.is-swept {
+    display: none;
   }
 }
 

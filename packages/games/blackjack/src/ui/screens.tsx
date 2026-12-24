@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
+import { useEffect, useRef, useState } from 'react';
+import { toss, useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import {
   active,
   canDouble,
@@ -109,7 +109,17 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   };
   const play = (type: 'hit' | 'stand' | 'double' | 'split') =>
     h && void send({ type, round: v.round, hand: i, cards: h.cards.length });
-  const add = (n: number) => setStake({ round: v.round, amount: Math.min(chips, amount + n) });
+  const root = useRef<HTMLDivElement>(null);
+  const place = useRef<HTMLSpanElement>(null);
+  const add = (n: number, from: HTMLElement) => {
+    setStake({ round: v.round, amount: Math.min(chips, amount + n) });
+    const counter = from.querySelector<HTMLElement>('.bljmq-counter');
+    if (counter && root.current && place.current) toss(root.current, counter, place.current);
+  };
+  /** Everything you have, on the table or off it, which sets the sizes of your counters. */
+  const purse =
+    chips + (v.phase === 'bet' ? (v.bets[me] ?? 0) : hands.reduce((n, x) => n + x.bet, 0));
+  const shown = v.phase === 'play' ? v.round : v.round - 1;
 
   const slow = (
     v.phase === 'bet'
@@ -133,13 +143,29 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         : `Waiting for ${waitFor || 'the dealer'}.`;
 
   return (
-    <div className="bljmq bljmq--play">
-      <Table v={v} players={players} me={me} reactions={reactions} />
-      <section
-        className="bljmq-mine"
-        aria-label="Your hand"
-        style={{ '--wait': `${dealerWait(v)}ms` } as React.CSSProperties}
-      >
+    <div className="bljmq bljmq--play" ref={root}>
+      <Table v={v} players={players} me={me} reactions={reactions}>
+        <section className="bljmq-mine" aria-label="Your hand">
+          {hands.length ? (
+            <div className="bljmq-hands" key={shown}>
+              {hands.map((x, k) => (
+                <span key={k} className={`${k === i && hands.length > 1 ? 'is-live' : ''}`}>
+                  <Fan cards={x.cards} at={`${shown}-${me}-${k}`} owner={me} />
+                  <span className="bljmq-sum">
+                    <b>{totalText(x.cards, x.done)}</b>
+                    {x.outcome ? <Result h={x} /> : <Stack amount={x.bet} purse={purse} />}
+                  </span>
+                </span>
+              ))}
+            </div>
+          ) : (
+            <span className="bljmq-place" ref={place}>
+              <Stack amount={v.bets[me] ?? amount} purse={purse} />
+            </span>
+          )}
+        </section>
+      </Table>
+      <div className="bljmq-dock" data-phase={v.phase}>
         <div className="bljmq-purse">
           <span>
             Hand {Math.min(v.round + 1, Number(v.options.rounds))} of {v.options.rounds}
@@ -151,24 +177,6 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             counters{v.owed[me]! > 0 && <small>, {v.owed[me]} owed</small>}
           </span>
         </div>
-        <div className="bljmq-hands" key={v.phase === 'play' ? v.round : v.round - 1}>
-          {hands.map((x, k) => (
-            <span key={k} className={`${k === i && hands.length > 1 ? 'is-live' : ''}`}>
-              <Fan cards={x.cards} />
-              <span className="bljmq-sum">
-                <b>{totalText(x.cards, x.done)}</b>
-                {x.outcome ? <Result h={x} /> : <Stack amount={x.bet} />}
-              </span>
-            </span>
-          ))}
-          {!hands.length && (
-            <span className="bljmq-place">
-              <Stack amount={v.bets[me] ?? amount} />
-            </span>
-          )}
-        </div>
-      </section>
-      <div className="bljmq-dock">
         <p role="status">{say}</p>
         {v.phase === 'bet' ? (
           <>
@@ -179,7 +187,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                   type="button"
                   aria-label={`Add ${c.worth}`}
                   disabled={!betting || amount + c.worth > chips}
-                  onClick={() => add(c.worth)}
+                  onClick={(e) => add(c.worth, e.currentTarget)}
                 >
                   <Counter art={c.art} worth={c.worth} />
                 </button>
@@ -188,7 +196,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                 type="button"
                 aria-label="Bet everything"
                 disabled={!betting || amount === chips}
-                onClick={() => setStake({ round: v.round, amount: chips })}
+                onClick={(e) => add(chips, e.currentTarget)}
               >
                 <Counter art="fish" />
                 <small>All in</small>

@@ -19,11 +19,11 @@ A person's pull is one request. Bots pull up to five times in one move to keep u
 
 ## Art
 
-The elephant clock from al-Jazari's _Book of the Knowledge of Ingenious Mechanical Devices_ (1206), in the copy of 1315 (The Metropolitan Museum of Art, public domain). The tower is built from the painting's own frieze, arch, columns and carpet, three bays wide, with a drum behind each arch. The bird on top turns with every pull, as it did on the real clock every half hour. The symbols are cut from the same page and from the wine-server page of the same book. Not redrawn, and no driver: only the machine and the animal.
+The elephant clock from al-Jazari's _Book of the Knowledge of Ingenious Mechanical Devices_ (1206), in the copy of 1315 (The Metropolitan Museum of Art, public domain). The tower is built from the painting's own frieze, arch, columns and carpet, three bays wide, its arches lowered so each drum shows the winning line whole and most of its neighbors. Drums are ruled parchment, with a brass pointer either side of the line that pays. Behind is a wall of star-and-cross tiles. The bird on top turns with every pull, as it did on the real clock every half hour. The symbols are cut from the same page and from the wine-server page of the same book. Not redrawn, and no driver: only the machine and the animal.
 
 ## Movement
 
-- The machine has depth: the painting's cut-outs are stacked one behind the other in CSS 3D and seen a little from the right and above. It rocks when pulled.
+- The machine has depth: the painting's cut-outs are stacked one behind the other in CSS 3D and seen a little from the right. It rocks when pulled.
 - Each reel is a ten-faced drum. A pull turns it a number of whole turns and a half, so the new symbols are put on the far side, out of sight, before they come round.
 - When the first two reels could still pay, the third turns 1.3 seconds longer.
 - The falcon's head is a lever: drag it down or tap it. The Pull button does the same.

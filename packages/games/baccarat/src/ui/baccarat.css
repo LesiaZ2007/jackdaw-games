@@ -17,6 +17,8 @@
   --bac-banker: #8a382e;
   --bac-tie: #4c5a3d;
   --bac-art: url('/games/baccarat/hunt.webp');
+  --bac-cloth: #2c4a37;
+  --bac-gilt: #c2a468;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .bac {
@@ -33,6 +35,9 @@
     --bac-banker: #8f3f34;
     --bac-tie: #55663f;
     --bac-art: url('/games/baccarat/hunt-dark.webp');
+    --bac-cloth: #1c3226;
+    --bac-gilt: #947b4a;
+    --fcd-light: brightness(0.86);
   }
 }
 :root[data-theme='dark'] .bac {
@@ -49,102 +54,160 @@
   --bac-banker: #8f3f34;
   --bac-tie: #55663f;
   --bac-art: url('/games/baccarat/hunt-dark.webp');
+  --bac-cloth: #1c3226;
+  --bac-gilt: #947b4a;
+  --fcd-light: brightness(0.86);
 }
 
-/* --c is a card's width; the deck is nearly twice as tall as it's wide. */
+/* The hunt fills the back; the table comes forward from under it. */
+.bac {
+  position: relative;
+}
 .bac-hunt {
-  --c: min(15.5cqw, 27cqh);
+  --card: min(15cqw, 19cqh);
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: end;
-  padding: 0 2cqw 2.5cqh;
+  grid-template-rows: minmax(0, 1fr) auto;
 }
 .bac-wood {
   position: absolute;
   inset: 0;
-  background: var(--bac-art) 78% 22% / cover;
+  background: var(--bac-art) 70% 0 / cover;
+}
+.bac-cloth {
+  position: relative;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 3cqh 0 2.4cqh;
+  background:
+    linear-gradient(var(--bac-gilt), var(--bac-gilt)) 50% 40% / 1px 62% no-repeat,
+    repeating-linear-gradient(45deg, #0000 0 3px, #00000012 3px 4px),
+    repeating-linear-gradient(-45deg, #0000 0 3px, #ffffff08 3px 4px),
+    var(--bac-cloth);
+  box-shadow: 0 -0.8cqh 2.4cqh #0009;
+}
+/* A woven braid along the far edge */
+.bac-cloth::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: max(9px, 1.7cqh);
+  background:
+    conic-gradient(from 45deg, #7a2f27 25%, #0000 0 50%, #7a2f27 0 75%, #0000 0) 0 50% /
+      max(14px, 2.6cqh) 100%,
+    var(--bac-gilt);
+  box-shadow:
+    0 2px 0 #1b2a20,
+    inset 0 1px 0 #f0dba6;
+}
+.bac-pack {
+  position: absolute;
+  --card: min(8.5cqw, 9.5cqh);
+  top: 4cqh;
+  left: -1.5cqw;
+  rotate: -8deg;
+}
+.bac-pack.is-shoe {
+  left: auto;
+  right: -1.5cqw;
+  rotate: 7deg;
 }
 .bac-side {
-  position: relative;
   display: grid;
   justify-items: center;
-  gap: 6px;
+  align-content: start;
+  gap: 1.6cqh;
+  padding-top: 1.4cqh;
 }
 .bac-side p {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: min(12cqw, 9cqh);
   margin: 0;
-  padding: 1px 4px 1px 10px;
-  background: var(--bac-banker);
-  color: #f0efe9;
-  font-size: max(15px, 2.4cqh);
-  font-weight: 700;
-}
-.bac-side.is-player p {
-  background: var(--bac-player);
-}
-.bac-side p:not(:has(strong)) {
-  padding-right: 10px;
+  color: #f0e9d6;
+  font-family: var(--font-plaque);
+  font-size: clamp(18px, 3.4cqh, 5cqw);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1;
 }
 .bac-side p strong {
   min-width: 1.5em;
-  padding: 0 5px;
-  background: #e4e2d8;
-  color: #1d241c;
-  font-size: 1.25em;
+  padding: 0.16em 0.3em;
+  background: var(--bac-banker);
+  color: #f5f0e2;
+  font-size: 1.2em;
   text-align: center;
 }
-.bac-side[data-won] p {
-  outline: 2px solid #e4e2d8;
+.bac-side.is-player p strong {
+  background: var(--bac-player);
+}
+.bac-side[data-won] p strong {
+  outline: 2px solid var(--bac-gilt);
   outline-offset: 2px;
 }
 .bac-hand {
   display: flex;
   justify-content: center;
-  gap: calc(var(--c) * 0.06);
-  min-height: calc(var(--c) * 1.907);
+  gap: calc(var(--card) * 0.05);
+  min-height: calc(var(--card) * 1.4);
 }
-.bac-card {
-  position: relative;
-  flex: none;
-  width: var(--c);
-  aspect-ratio: 150 / 286;
+.bac-hand .fcd {
+  transition: filter 0.4s;
 }
-.bac-card i {
+.bac-side[data-lost] .bac-hand .fcd {
+  filter: brightness(0.66);
+}
+.bac-place {
+  width: var(--card);
+  height: calc(var(--card) * 1.4);
+  border: 1.5px solid var(--bac-gilt);
+  border-radius: calc(var(--card) * 0.055);
+  opacity: 0.6;
+}
+/* The deck's own oval, printed on the card */
+.bac-oval {
   position: absolute;
-  inset: 0;
+  inset: 3% 15.4%;
   background: url('/games/baccarat/deck.webp') 0 0 / 1300% 400%;
+  mix-blend-mode: multiply;
 }
-/* What the card counts for, on a seal at its foot */
-.bac-card b {
+.bac .fcd b {
+  font-size: calc(var(--card) * 0.26);
+}
+.bac-stake {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+}
+.bac-stake > * + *:not(b) {
+  margin-left: -9px;
+}
+.bac-stake b,
+.bac-net {
+  z-index: 1;
+  margin-left: 3px;
+  padding: 1px 8px;
+  background: #ece4d1;
+  color: #1d281d;
+  font-size: 16px;
+  line-height: 22px;
+}
+.bac-net {
+  background: #7d2c24;
+  color: #f7efe0;
+}
+.bac-net[data-up] {
+  background: #23573a;
+}
+.bac-middle {
   position: absolute;
-  bottom: 3%;
+  bottom: 2.4cqh;
   left: 50%;
-  display: grid;
-  place-items: center;
-  width: 1.55em;
-  height: 1.55em;
-  border-radius: 50%;
-  background: #23291f;
-  color: #ecebe2;
-  font-size: calc(var(--c) * 0.26);
-  line-height: 1;
-  transform: translateX(-50%);
-}
-.bac-card[data-deal] {
-  animation: bac-deal 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) var(--d) both;
-}
-@keyframes bac-deal {
-  from {
-    opacity: 0;
-    transform: translateY(-60cqh) rotate(-24deg);
-  }
-  30% {
-    opacity: 1;
-  }
+  translate: -50% 0;
 }
 
 .bac-layout {
@@ -182,24 +245,31 @@
 }
 
 .bac-road {
-  display: flex;
-  gap: 3px;
-  min-height: 20px;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   margin: 0;
   padding: 0;
-  overflow: hidden;
+  border: solid var(--cps-rule);
+  border-width: 1px 0 0 1px;
   list-style: none;
 }
 .bac-road li {
-  flex: none;
+  position: relative;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  background: var(--bac-tie);
+  aspect-ratio: 1;
+  border: solid var(--cps-rule);
+  border-width: 0 1px 1px 0;
   color: #f0efe9;
-  font-size: 12px;
+  font-size: 17px;
   font-weight: 700;
+}
+.bac-road li small {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-size: 12px;
+  line-height: 1.1;
 }
 .bac-road li[data-side='player'] {
   background: var(--bac-player);
@@ -207,22 +277,37 @@
 .bac-road li[data-side='banker'] {
   background: var(--bac-banker);
 }
+.bac-road li[data-side='tie'] {
+  background: var(--bac-tie);
+}
+.bac-road[data-line] {
+  display: flex;
+  gap: 3px;
+  min-height: 20px;
+  border: 0;
+  overflow: hidden;
+}
+.bac-road[data-line] li {
+  flex: none;
+  width: 20px;
+  border: 0;
+  font-size: 12px;
+}
 .bac-wide {
   display: none;
 }
-
-.cps-tv .bac-road {
-  flex-wrap: wrap;
-  gap: 6px;
+.cps-tv .bac-stake {
+  zoom: 1.6;
 }
 .cps-tv .bac-road li {
-  width: 42px;
-  height: 42px;
-  font-size: 26px;
+  font-size: 32px;
+}
+.cps-tv .bac-road li small {
+  display: none;
 }
 
 .bac-reveal {
-  --c: 46px;
+  --card: 58px;
   display: grid;
   gap: 10px;
   padding: 14px;
@@ -241,9 +326,6 @@
   justify-content: start;
   margin-top: 6px;
 }
-.bac-reveal .bac-road {
-  flex-wrap: wrap;
-}
 
 @container game (max-height: 600px) and (orientation: portrait) {
   .bac .cps-panel {
@@ -261,12 +343,19 @@
   .bac-wide {
     display: block;
   }
-  .bac .bac-spot:is(.is-player, .is-banker, .is-tie) {
-    min-height: 76px;
+  .bac .bac-road[data-line] {
+    display: none;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bac-card[data-deal] {
-    animation: none;
+  .bac:not(.cps-tv) .bac-spot {
+    min-height: clamp(48px, 7.5vh, 84px);
+  }
+  .bac .bac-spot:is(.is-player, .is-banker, .is-tie) {
+    min-height: clamp(72px, 14vh, 150px);
+  }
+  .bac-spot:is(.is-player, .is-banker, .is-tie) b {
+    font-size: 24px;
+  }
+  .bac-spot small {
+    font-size: 14px;
   }
 }

@@ -98,8 +98,8 @@ function Coins({ count }: { count: number }) {
       const floor = 0.015 + ((i * 29) % 5) / 100;
       const at = (x: number, y: number, turn: number) =>
         `translate(${(x * w).toFixed(0)}px, ${(-y * w).toFixed(0)}px) rotateX(${turn}deg)`;
-      const x0 = 0.1;
-      const y0 = 0.17;
+      const x0 = 0.17;
+      const y0 = 0.12;
       const top = x0 + (land - x0) * 0.45;
       return coin.animate(
         [
@@ -248,11 +248,11 @@ export function Machine({
     first.current = pull;
     const run = body.current?.animate(
       [
-        { transform: 'rotateX(-7deg) rotateY(-17deg)' },
-        { transform: 'rotateX(-4deg) rotateY(-12deg)', offset: 0.14 },
-        { transform: 'rotateX(-8deg) rotateY(-20deg)', offset: 0.36 },
-        { transform: 'rotateX(-7deg) rotateY(-16deg)', offset: 0.62 },
-        { transform: 'rotateX(-7deg) rotateY(-17deg)' },
+        { transform: 'rotateX(-3deg) rotateY(-10deg)' },
+        { transform: 'rotateX(0deg) rotateY(-5deg)', offset: 0.14 },
+        { transform: 'rotateX(-4deg) rotateY(-13deg)', offset: 0.36 },
+        { transform: 'rotateX(-3deg) rotateY(-9deg)', offset: 0.62 },
+        { transform: 'rotateX(-3deg) rotateY(-10deg)' },
       ],
       { duration: 1500, easing: 'ease-in-out' },
     );
@@ -261,6 +261,7 @@ export function Machine({
 
   return (
     <div className="slt-machine" data-win={coins > 0 || undefined}>
+      <div className="slt-wall" />
       <div className="slt-floor" />
       <div ref={body} className="slt-body">
         <div className="slt-ground" />
@@ -275,6 +276,7 @@ export function Machine({
           ))}
         </div>
         <Thick className="slt-tower" src="/games/slots/tower.webp" layers={8} />
+        <div className="slt-line" aria-hidden="true" />
         <div key={`b${pull}`} className="slt-bird" data-turn={pull || undefined}>
           <Thick className="" src={art('bird')} layers={4} />
         </div>

@@ -10,6 +10,7 @@ export function Hand({
   onSelect,
   onPlay,
   from = 'stock',
+  label: title = 'Your hand',
 }: {
   cards: Code[];
   legal: Code[];
@@ -18,6 +19,8 @@ export function Hand({
   /** May return the move's promise: a dropped card then waits for it before sliding home. */
   onPlay: (card: Code, target?: string) => unknown;
   from?: string;
+  /** Whose cards these are, for a screen reader. */
+  label?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; id: number; moved: boolean } | null>(null);
@@ -52,7 +55,7 @@ export function Hand({
     ),
   );
   return (
-    <div className="jdck-hand" ref={root} aria-label="Your hand">
+    <div className="jdck-hand" ref={root} aria-label={title}>
       {pages && (
         <button
           disabled={!offset}

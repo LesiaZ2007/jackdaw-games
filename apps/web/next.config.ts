@@ -49,6 +49,7 @@ const config: NextConfig = {
     '@jackdaw/chips',
     '@jackdaw/game-durak',
     '@jackdaw/game-eights',
+    '@jackdaw/game-bridge',
     '@jackdaw/game-hearts',
     '@jackdaw/game-rps',
     '@jackdaw/game-risk',

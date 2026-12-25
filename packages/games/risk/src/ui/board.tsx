@@ -4,12 +4,11 @@ import { memo, type CSSProperties, type KeyboardEvent } from 'react';
 import { NEUTRAL, type Owner } from '../board';
 import type { MapDef } from '../maps';
 import { armyColour } from './armies';
-import { EDGE } from './camera';
-import { SeaDecor } from './decor';
 
 /*
- * The drawing on the war table: the board's rim, the land standing on its cliffs, and the lands
- * picked or fought over, raised. It never re-renders while the view moves: line widths that keep
+ * The drawing on the war table: the land standing on its cliffs, and the lands
+ * picked or fought over, raised. Everything marked `rk-ink` is inked onto a canvas (ink.ts) and not
+ * shown here; what's left is what you tap and what moves. It never re-renders while the view moves: line widths that keep
  * their size on screen come from CSS variables on the svg (--px, pixels per map unit).
  */
 
@@ -35,6 +34,10 @@ export interface BoardProps {
 }
 
 const LAYERS = [1, 0.8, 0.6, 0.4, 0.2];
+/** The engraver's hatching over lands out of sight. */
+const HATCHING = Array.from({ length: 360 }, (_, i) => `M-100 ${i * 6.35 - 200}l1400 -1094`).join(
+  '',
+);
 
 export const Board = memo(function Board({
   map,
@@ -48,50 +51,26 @@ export const Board = memo(function Board({
   onPick,
   uid,
 }: BoardProps) {
-  const [w, h] = map.viewBox;
   const byId = new Map(map.territories.map((t) => [t.id, t]));
   const own = (pid: string) => ({ '--rk-own': armyColour(pid, seats) }) as CSSProperties;
   const aiming = targets.length > 0;
   return (
     <>
       <defs>
-        {fog && (
-          <pattern
-            id={`${uid}-fog`}
-            width="5"
-            height="5"
-            patternUnits="userSpaceOnUse"
-            patternTransform="rotate(-38)"
-          >
-            <path d="M0 1.2h5" className="rk-fog-line" />
-          </pattern>
-        )}
-        {map.territories.map((t) => (
-          <clipPath id={`${uid}-${t.id}`} key={t.id}>
-            <path d={t.path} />
+        {raised.map((id) => (
+          <clipPath id={`${uid}-${id}`} key={id}>
+            <path d={byId.get(id)?.path} />
           </clipPath>
         ))}
       </defs>
-      <g className="rk-rim" aria-hidden="true">
-        <rect
-          x={-EDGE.side + 2}
-          y={h + 7}
-          width={w + 2 * EDGE.side - 4}
-          height={EDGE.bottom - 9}
-          className="rk-rim__side"
-        />
-        <rect x={-6} y={-6} width={w + 12} height={h + 12} className="rk-rim__wood" />
-        <rect x={0} y={0} width={w} height={h} className="rk-rim__gilt" />
-      </g>
-      <path d={map.sea} className="rk-coast-halo" />
-      <SeaDecor map={map} />
+      <path d={map.sea} className="rk-ink rk-coast-halo" />
       {map.lanes.map(([a, b]) => {
         const [ta, tb] = [byId.get(a)!, byId.get(b)!];
         const ends = { x1: ta.label[0], y1: ta.label[1], x2: tb.label[0], y2: tb.label[1] };
         return (
           <g key={`${a}-${b}`}>
-            <line {...ends} className="rk-lane rk-lane--water" />
-            <line {...ends} className="rk-lane" />
+            <line {...ends} className="rk-ink rk-lane rk-lane--water" />
+            <line {...ends} className="rk-ink rk-lane" />
           </g>
         );
       })}
@@ -99,7 +78,7 @@ export const Board = memo(function Board({
         <path
           key={d}
           d={map.sea}
-          className="rk-cliff"
+          className="rk-ink rk-cliff"
           style={{ transform: `translateY(calc(var(--cliff) * ${d}))` }}
         />
       ))}
@@ -140,20 +119,21 @@ export const Board = memo(function Board({
               : {})}
           >
             <title>{t.name}</title>
-            <path d={t.path} className="rk-terr__land" />
-            {hidden && <path d={t.path} className="rk-terr__fog" fill={`url(#${uid}-fog)`} />}
-            <path d={t.path} className="rk-terr__edge" clipPath={`url(#${uid}-${t.id})`} />
-            <path d={t.path} className="rk-terr__line" />
+            <path d={t.path} className="rk-ink rk-terr__land" />
+            {hidden && <path d={HATCHING} className="rk-ink rk-fog-line" data-clip={t.path} />}
+            <path d={t.path} className="rk-ink rk-terr__edge" data-clip={t.path} />
+            <path d={t.path} className="rk-ink rk-terr__line" />
+            <path d={t.path} className="rk-terr__tap" />
           </g>
         );
       })}
       {Object.entries(map.regions ?? {}).map(([id, d]) => (
         <g key={id} className="rk-region">
-          <path d={d} className="rk-region__outer" />
-          <path d={d} className="rk-region__inner" />
+          <path d={d} className="rk-ink rk-region__outer" />
+          <path d={d} className="rk-ink rk-region__inner" />
         </g>
       ))}
-      <path d={map.sea} className="rk-coast" />
+      <path d={map.sea} className="rk-ink rk-coast" />
       {/* Raised lands are drawn again on top; the buttons under them stay where they are. */}
       <g className="rk-raised" aria-hidden="true">
         {raised.map((id) => {

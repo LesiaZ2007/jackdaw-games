@@ -154,10 +154,15 @@ export interface GameUi {
    */
   fit?: boolean;
   /**
-   * With `fit`: the scene runs to the edges of the column, with no gutter around it. 'phone' does
-   * that only on an upright phone (under 520px), and for its WatchScreen too.
+   * With `fit`: the scene runs to the edges of the column, with no gutter around it. 'watch' does
+   * the same for its WatchScreen.
    */
-  edge?: boolean | 'phone';
+  edge?: boolean | 'watch';
+  /**
+   * The bigger the better (a map to look around on): on a laptop, table talk starts folded away
+   * behind the bar's button, so the game has the whole window.
+   */
+  roomy?: boolean;
   /**
    * A real-time game polls this often while it runs, in ms, instead of the usual 1.5s, so everyone's
    * progress on a watching phone or the TV keeps up. Keep it at 600 or more: polls are rate limited.

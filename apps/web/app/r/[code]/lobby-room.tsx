@@ -9,6 +9,7 @@ import { Notice } from '../../parts';
 import { catalogEntry } from '@/lib/catalog';
 import { screenPlayers } from '@/lib/lobby-view';
 import { forgetSeat, rememberedSeat, rememberSeat } from '@/lib/identity';
+import { setTalk, useTalk } from '@/lib/talk';
 import { readSeen, unreadCount, writeSeen } from '@/lib/unread';
 import { useTurnAlert } from '@/lib/alerts';
 import { useLobby } from '@/lib/use-lobby';
@@ -237,7 +238,12 @@ export function LobbyRoom({ code }: { code: string }) {
   // A game's own lobby, or a game drawn edge to edge, draws table talk in its own style.
   const ownChat = full || bleed;
   // True when the chat is on screen without opening it.
-  const docked = ownChat ? wideOwn : wide;
+  const talk = useTalk();
+  const foldable = wide && !ownChat && status === 'in_game';
+  const folded =
+    foldable &&
+    (talk ? talk === 'folded' : Boolean(catalogEntry(snapshot?.session?.gameId)?.ui?.roomy));
+  const docked = ownChat ? wideOwn : wide && !folded;
   const seenAt = useChatSeen(code, snapshot?.chat, docked || panel === 'chat');
 
   // The same chat, worded for a game's own lobby to draw in its own style.
@@ -352,14 +358,14 @@ export function LobbyRoom({ code }: { code: string }) {
           : bleed
             ? 'lobby-page lobby-page--bleed'
             : fit
-              ? 'lobby-page lobby-page--fit'
-              : 'lobby-page'
+              ? `lobby-page lobby-page--fit${folded ? ' lobby-page--folded' : ''}`
+              : `lobby-page${folded ? ' lobby-page--folded' : ''}`
       }
     >
       <LobbyBar
         code={code}
         status={snapshot.status}
-        onOpen={setPanel}
+        onOpen={(p) => (p === 'chat' && folded ? setTalk('docked') : setPanel(p))}
         unread={unread}
         host={isHost}
       />
@@ -399,7 +405,12 @@ export function LobbyRoom({ code }: { code: string }) {
         </main>
         {!ownChat && (
           <aside className="lobby-dock" aria-label="Chat">
-            <Chat snapshot={snapshot} players={players} send={send} />
+            <Chat
+              snapshot={snapshot}
+              players={players}
+              send={send}
+              onFold={foldable ? () => setTalk('folded') : undefined}
+            />
           </aside>
         )}
       </div>

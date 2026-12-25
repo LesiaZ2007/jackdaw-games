@@ -189,6 +189,16 @@
   .lobby-main {
     padding: var(--space-5) var(--space-6) 0;
   }
+  /* Table talk folded away for a bigger game: the bar's button brings it back. */
+  .lobby-page--folded .lobby-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lobby-page--folded .lobby-dock {
+    display: none;
+  }
+  .lobby-page--folded .lobby-bar__chat {
+    display: grid !important;
+  }
 }
 
 .section-head {
@@ -872,16 +882,6 @@
     display: inline;
   }
 }
-/* A game that runs edge to edge on an upright phone only (Risk's map). */
-@media (max-width: 519.98px) {
-  .lobby-page--fit .lobby-main:has(> .game-shell.game-shell--edge-phone) {
-    --side: 0px;
-    padding: 0;
-  }
-  .lobby-page--fit .lobby-main:has(> .game-shell.game-shell--edge-phone) > .helper-line {
-    margin-bottom: 0;
-  }
-}
 /* With the game's own watch screen the note is one quiet line above it. */
 .game-watch--phone {
   gap: var(--space-2);
@@ -890,13 +890,11 @@
   padding: var(--space-2) var(--space-3);
   font-size: var(--step--1);
 }
-@media (max-width: 519.98px) {
-  .game-watch--phone.game-shell--edge-phone {
-    gap: 0;
-  }
-  .game-shell--edge-phone > .spectator {
-    border-width: 0 0 2px;
-  }
+.game-watch--phone.game-shell--edge {
+  gap: 0;
+}
+.game-shell--edge > .spectator {
+  border-width: 0 0 2px;
 }
 /* A phone on its side keeps the note to a line, leaving the height to the table. */
 @media (max-height: 500px) {
@@ -929,6 +927,22 @@
 }
 .lobby-dock .chat__title {
   display: block;
+}
+.chat__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.chat__fold {
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  font: 600 14px / 1 var(--font-plaque);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: none;
+  border: 1.5px solid var(--ink);
 }
 .chat-sheet__body .chat__title {
   display: none;

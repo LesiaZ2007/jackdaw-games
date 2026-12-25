@@ -305,6 +305,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           onPick={onPick}
           fog={t.fog}
           zoomable
+          panel
         />
       </div>
       {dock}

@@ -1,13 +1,26 @@
 'use client';
 
-import { useCallback, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { NEUTRAL, type Armies, type Owner } from '../board';
 import type { MapDef } from '../maps';
 import type { Battle } from '../rules';
 import { armyColour } from './armies';
 import { useAction } from './battle';
 import { Board, type Flood } from './board';
-import { project, reach } from './camera';
+import { extent, project, reach, type Lens, type Sheet } from './camera';
+import { SeaDecor } from './decor';
+import { ink, onLight } from './ink';
 import { shortName } from './names';
 import { borderLines, Garrisons, Marchers, SeaLife, Skirmish, TableDice } from './pieces';
 import './risk.css';
@@ -40,6 +53,8 @@ export interface RiskMapProps {
    * soldiers and no army roundel (their names still show).
    */
   fog?: boolean;
+  /** The screen floats its panel over the map's left side when the map is wide. */
+  panel?: boolean;
   /** Always show names (the TV, the results). */
   names?: boolean;
   /** Roundels this many times their phone size (the TV, seen from the sofa); names grow less. */
@@ -71,8 +86,91 @@ const NONE: readonly string[] = [];
 /** How wide one tile of the engraved sea is, in map units. */
 const SEA_TILE = 170;
 
+/** One drawing of the board: the sea's ornaments, the lands inked on a canvas, and what's tapped. */
+function Print({ map, sheet, children }: { map: MapDef; sheet: Sheet; children: ReactNode }) {
+  const { x0, y0, x1, y1, px } = sheet;
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const draw = useCallback(() => {
+    if (canvas.current && svg.current) ink(canvas.current, svg.current, { x0, y0, x1, y1, px });
+  }, [x0, y0, x1, y1, px]);
+  // Before the page is painted: a drawing in a new place always has its lands.
+  useLayoutEffect(draw, [draw, children]);
+  useEffect(() => onLight(draw), [draw]);
+  const box = {
+    viewBox: `${x0} ${y0} ${x1 - x0} ${y1 - y0}`,
+    preserveAspectRatio: 'none',
+  };
+  return (
+    <>
+      <svg {...box} aria-hidden="true">
+        <SeaDecor map={map} />
+      </svg>
+      <canvas ref={canvas} />
+      <svg
+        {...box}
+        ref={svg}
+        style={
+          {
+            '--px': px,
+            '--soft': Math.sqrt(px),
+            '--cliff': `${Math.min(11, 9 / Math.sqrt(px))}px`,
+          } as CSSProperties
+        }
+      >
+        {children}
+      </svg>
+    </>
+  );
+}
+
+/** The board's plane covers the frame exactly, however it leans. A sheet lies on it. */
+function Laid({
+  lens: l,
+  map,
+  sheet,
+  opacity,
+  under,
+  children,
+}: {
+  lens: Lens;
+  map: MapDef;
+  sheet: Sheet;
+  opacity?: number;
+  under?: boolean;
+  children: ReactNode;
+}) {
+  const r = reach(l);
+  const { x0, y0, x1, y1, px } = sheet;
+  // The drawing itself stays put while the view moves; only this transform changes.
+  const drawing = useMemo(
+    () => (
+      <Print map={map} sheet={{ x0, y0, x1, y1, px }}>
+        {children}
+      </Print>
+    ),
+    [map, x0, y0, x1, y1, px, children],
+  );
+  return (
+    <div
+      className={`rk-drawing${under ? ' rk-drawing--under' : ''}`}
+      style={{
+        width: (x1 - x0) * px,
+        height: (y1 - y0) * px,
+        opacity,
+        visibility: opacity === 0 ? 'hidden' : undefined,
+        backgroundSize: SEA_TILE * px,
+        backgroundPosition: `${-x0 * px}px ${-y0 * px}px`,
+        transform: `translate(${(x0 - l.cx) * l.px + r.half}px, ${(y0 - l.cy) * l.px - r.top}px) scale(${l.px / px})`,
+      }}
+    >
+      {drawing}
+    </div>
+  );
+}
+
 /**
- * The war table: the board tipped back on its planks, every territory in its owner's army color,
+ * The war table: the board tipped back in an open sea, every territory in its owner's army color,
  * with soldiers standing on it and an army roundel at their feet. Battles are acted out at the
  * border, and the view flies down to watch. Roundels and names keep the same size on screen
  * whatever the zoom.
@@ -89,13 +187,13 @@ export function RiskMap({
   aim = null,
   onPick,
   zoomable = false,
+  panel = false,
   fog = false,
   names = false,
   scale = 1,
   tilt = 38,
   className,
 }: RiskMapProps) {
-  const [mw, mh] = map.viewBox;
   const uid = useId().replace(/:/g, '');
   const box = useRef<HTMLDivElement>(null);
   const { fight, walk, endWalk, shown } = useAction(map, battle, ownerNow, armiesNow);
@@ -104,9 +202,11 @@ export function RiskMap({
 
   // The border everyone's looking at: the fight on the table, or the attack being aimed.
   const front = fight ? { from: fight.battle.from, to: fight.battle.to } : aim;
-  const view = useView(box, map.viewBox, {
+  const lands = useMemo(() => extent(map.territories), [map]);
+  const view = useView(box, map.viewBox, lands, {
     tilt,
     zoomable,
+    panel,
     goal: front && [labelOf(front.from), labelOf(front.to)],
   });
   const l = view.lens;
@@ -142,20 +242,48 @@ export function RiskMap({
     }
   }
 
-  // The board's plane covers the frame exactly, however it leans. The sheet drawn on it is just
-  // as big while the view is still; a moving view slides and scales it.
   const r = reach(l);
-  const { x0, y0, x1, y1, px } = view.sheet;
-  const [pw, ph] = [(x1 - x0) * px, (y1 - y0) * px];
-  // Water only where the board is, except on phones, where it runs on past every edge.
-  const sea = view.openSea
-    ? { left: 0, top: 0, right: pw, bottom: ph }
-    : {
-        left: Math.max(0, -x0 * px),
-        top: Math.max(0, -y0 * px),
-        right: Math.min(pw, (mw - x0) * px),
-        bottom: Math.min(ph, (mh - y0) * px),
-      };
+  const { sheet, under } = view;
+  // Far from the size it was drawn at, the sharp drawing fades away and the one under it shows.
+  const clear = Math.max(0, Math.min(1, (l.px / sheet.px - 0.35) / 0.3));
+  const sharpBoard = useMemo(
+    () => (
+      <Board
+        map={map}
+        owner={owner}
+        seats={seats}
+        selected={selected}
+        targets={targets}
+        raised={ups}
+        flood={flood}
+        fog={fog}
+        onPick={tap}
+        uid={uid}
+      />
+    ),
+    [map, owner, seats, selected, targets, ups, flood, fog, tap, uid],
+  );
+  const [late, lateSelected, lateTargets] = [
+    useDeferredValue(owner),
+    useDeferredValue(selected),
+    useDeferredValue(targets),
+  ];
+  const softBoard = useMemo(
+    () => (
+      <Board
+        map={map}
+        owner={late}
+        seats={seats}
+        selected={lateSelected}
+        targets={lateTargets}
+        raised={NONE}
+        flood={null}
+        fog={fog}
+        uid={`${uid}-under`}
+      />
+    ),
+    [map, late, seats, lateSelected, lateTargets, fog, uid],
+  );
 
   // Roundels about 22px across on screen, names about 11px tall, whatever the zoom. On the TV
   // the roundels grow with `scale` and the names reach about 17px (readable across a room),
@@ -181,7 +309,8 @@ export function RiskMap({
 
   return (
     <div
-      className={`rk-map ${zoomable ? 'rk-map--zoom' : ''} ${view.openSea ? 'rk-map--sea' : ''} ${className ?? ''}`}
+      className={`rk-map ${zoomable ? 'rk-map--zoom' : ''} ${className ?? ''}`}
+      style={{ '--side': `${view.side}px` } as CSSProperties}
     >
       <div className="rk-view" ref={box} {...view.gestures}>
         <div
@@ -195,56 +324,15 @@ export function RiskMap({
             transform: `perspective(${l.eye}px) rotateX(${l.tilt}deg)`,
           }}
         >
-          <div
-            className="rk-sheet"
-            style={{
-              width: pw,
-              height: ph,
-              ...(view.moving && {
-                willChange: 'transform',
-                transform: `translate(${(x0 - l.cx) * l.px + r.half}px, ${(y0 - l.cy) * l.px - r.top}px) scale(${l.px / px})`,
-              }),
-            }}
-          >
-            {sea.right > sea.left && sea.bottom > sea.top && (
-              <div
-                className="rk-sea"
-                style={{
-                  left: sea.left,
-                  top: sea.top,
-                  width: sea.right - sea.left,
-                  height: sea.bottom - sea.top,
-                  backgroundSize: SEA_TILE * px,
-                  backgroundPosition: `${-x0 * px - sea.left}px ${-y0 * px - sea.top}px`,
-                }}
-              />
-            )}
-            <svg
-              viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`}
-              preserveAspectRatio="none"
-              role={onPick ? 'group' : 'img'}
-              aria-label={`Map of ${map.name}`}
-              style={
-                {
-                  '--px': px,
-                  '--soft': Math.sqrt(px),
-                  '--cliff': `${Math.min(11, 9 / Math.sqrt(px))}px`,
-                } as CSSProperties
-              }
-            >
-              <Board
-                map={map}
-                owner={owner}
-                seats={seats}
-                selected={selected}
-                targets={targets}
-                raised={ups}
-                flood={flood}
-                fog={fog}
-                onPick={tap}
-                uid={uid}
-              />
-            </svg>
+          <div aria-hidden="true">
+            <Laid lens={l} map={map} sheet={under} under>
+              {softBoard}
+            </Laid>
+          </div>
+          <div role={onPick ? 'group' : 'img'} aria-label={`Map of ${map.name}`}>
+            <Laid lens={l} map={map} sheet={sheet} opacity={clear}>
+              {sharpBoard}
+            </Laid>
           </div>
         </div>
         <div className="rk-pieces" aria-hidden="true">

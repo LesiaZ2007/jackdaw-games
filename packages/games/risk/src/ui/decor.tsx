@@ -60,15 +60,15 @@ const DECOR: Record<MapId, Decor> = {
       europe: [384, 158],
       africa: [436, 418],
       asia: [905, 258],
-      australia: [915, 540],
+      australia: [745, 530],
     },
-    sea: <Cartouche at={[118, 535]} w={176} title="The World" sub="Drawn for Jackdaw" />,
+    sea: <Cartouche at={[140, 535]} w={176} title="The World" sub="Drawn for Jackdaw" />,
   },
   realm: {
     names: {
-      northmarch: [188, 13],
+      northmarch: [146, 13],
       crownlands: [470, 100],
-      wolds: [830, 13],
+      wolds: [757, 13],
       saltmarsh: [560, 610],
       fells: [168, 608],
       isles: [836, 606],
@@ -89,10 +89,10 @@ const DECOR: Record<MapId, Decor> = {
   twin: {
     names: {
       westmark: [235, 68],
-      eastreach: [622, 70],
+      eastreach: [880, 80],
       ashfall: [462, 305],
       lowhollow: [230, 568],
-      sunmarch: [925, 548],
+      sunmarch: [700, 612],
       stones: [500, 545],
     },
     sea: <Cartouche at={[520, 55]} w={150} title="Twin Crowns" sub="Drawn for Jackdaw" />,

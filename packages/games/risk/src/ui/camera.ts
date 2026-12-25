@@ -113,8 +113,12 @@ export function covers(s: Sheet, l: Lens, size: Bounds): boolean {
   return v.x0 >= s.x0 - slip && v.y0 >= s.y0 - slip && v.x1 <= s.x1 + slip && v.y1 <= s.y1 + slip;
 }
 
-/** A sheet is never drawn bigger than this many frames. */
+/**
+ * A sheet is never drawn bigger than this many frames. On a phone the map fills the screen, so its
+ * sheet has to be smaller for a flight to stay smooth; it's a little soft until it lands.
+ */
 const MOST_FRAMES = 4;
+const MOST_FRAMES_PHONE = 1.5;
 
 /**
  * One sheet for a moving view: a flight's whole way (`to` is where it lands), or, by hand, the
@@ -135,7 +139,8 @@ export function sheetFor(l: Lens, to: Camera | null, size: Bounds): Sheet {
     },
     size,
   );
-  const most = Math.sqrt((MOST_FRAMES * l.w * l.h) / ((s.x1 - s.x0) * (s.y1 - s.y0)));
+  const frames = size ? MOST_FRAMES : MOST_FRAMES_PHONE;
+  const most = Math.sqrt((frames * l.w * l.h) / ((s.x1 - s.x0) * (s.y1 - s.y0)));
   // Between the two ends' sizes, so neither end looks soft or has lines much too thick.
   return { ...s, px: Math.min(most, to ? Math.sqrt(l.px * to.px) : l.px) };
 }

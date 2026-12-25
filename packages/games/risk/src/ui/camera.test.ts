@@ -147,6 +147,8 @@ describe('the open sea on phones', () => {
     const to = battleCamera([60, 40], [120, 30], w, h, cam, room);
     const s = sheetFor(lens(cam, w, h), to, null);
     expect(s.y0).toBeLessThan(-EDGE.top);
+    // A big frame to redraw, so it's kept smaller than a flight's sheet elsewhere.
+    expect((s.x1 - s.x0) * (s.y1 - s.y0) * s.px ** 2).toBeLessThan(1.51 * w * h);
     for (let u = 0; u <= 1; u += 0.05)
       expect(covers(s, lens(between(cam, to, u), w, h), null)).toBe(true);
   });

@@ -950,7 +950,7 @@
    step, so the map under your finger doesn't change size. */
 @container game (max-width: 519.98px) {
   .rk--phone {
-    --panel: 142px;
+    --panel: 143px;
     display: grid;
     grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
     gap: 0;
@@ -1030,6 +1030,8 @@
   }
   .rk--phone .rk-dock__title {
     font-size: 18px;
+    /* two long names break between them, not before a last "(1)" */
+    text-wrap: balance;
   }
   .rk--phone .rk-dock__hint {
     font-size: 16px;

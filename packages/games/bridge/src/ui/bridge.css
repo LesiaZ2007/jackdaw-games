@@ -1,19 +1,19 @@
-/* Bridge: Hiroshige's sudden shower over the great bridge by day, the moon over Kyōbashi by night. */
+/* Bridge: Monet's footbridge over the lily pond, sunlit by day and moonlit by night. */
 .brg {
-  --brg-paper: #f5ead2;
-  --brg-ink: #211f27;
-  --brg-red: #a92a22;
-  --brg-seal: #ad2f27;
+  --brg-paper: #f7f1e2;
+  --brg-ink: #1d2a24;
+  --brg-red: #a32c3c;
+  --brg-seal: #8e3650;
   --brg-on-seal: #fff6e6;
-  --brg-us: #d8805d;
-  --brg-them: #1d5a86;
+  --brg-us: #cf6f86;
+  --brg-them: #3a7078;
   --brg-gap: #d9cbaa;
   --brg-ring: #f2c14b;
-  --brg-sky: #2a2830;
+  --brg-petal: #f0bcc4;
+  --brg-sky: #22332a;
   --brg-on-sky: #f8efdc;
   --brg-back-ink: #f5ead2;
-  --brg-print: url('/games/bridge/shower.webp');
-  --brg-rain: 1;
+  --brg-print: url('/games/bridge/pond.webp');
 
   --jdck-title: var(--ff-shippori), var(--font-body);
   --jdck-ground: var(--brg-sky);
@@ -27,29 +27,27 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .brg {
-    --brg-paper: #18222f;
+    --brg-paper: #14232b;
     --brg-ink: #efe5cf;
     --brg-red: #f08a72;
-    --brg-us: #d9a566;
+    --brg-us: #e29aa9;
     --brg-them: #6fa3c9;
     --brg-gap: #33465a;
     --brg-sky: #0e141d;
-    --brg-print: url('/games/bridge/moon.webp');
-    --brg-rain: 0;
+    --brg-print: url('/games/bridge/pond-night.webp');
     --jdck-paper: #efe6d2;
     --jdck-back: #1b2f45;
   }
 }
 :root[data-theme='dark'] .brg {
-  --brg-paper: #18222f;
+  --brg-paper: #14232b;
   --brg-ink: #efe5cf;
   --brg-red: #f08a72;
-  --brg-us: #d9a566;
+  --brg-us: #e29aa9;
   --brg-them: #6fa3c9;
   --brg-gap: #33465a;
   --brg-sky: #0e141d;
-  --brg-print: url('/games/bridge/moon.webp');
-  --brg-rain: 0;
+  --brg-print: url('/games/bridge/pond-night.webp');
   --jdck-paper: #efe6d2;
   --jdck-back: #1b2f45;
 }
@@ -57,24 +55,30 @@
 .brg-print {
   position: absolute;
   inset: 0;
-  background: var(--brg-print) 50% 62% / cover no-repeat;
+  background: var(--brg-print) 50% 22% / cover no-repeat;
 }
-/* A little of the print's own rain, falling. */
-.brg-rain {
+/* Petals crossing the pond. */
+.brg-petals {
   position: absolute;
-  inset: -100% 0 0;
-  opacity: calc(var(--brg-rain) * 0.5);
-  animation: brg-rain 1.5s linear infinite;
+  inset: 0;
+  overflow: hidden;
 }
-.brg-rain svg {
-  display: block;
-  width: 100%;
-  height: 50%;
-  stroke: var(--jdck-ink);
+.brg-petals i {
+  position: absolute;
+  left: -3%;
+  top: var(--y);
+  width: 13px;
+  height: 8px;
+  border-radius: 100% 0;
+  background: var(--brg-petal);
+  animation: brg-petal var(--t) var(--d) linear infinite;
 }
-@keyframes brg-rain {
-  to {
-    transform: translateY(50%);
+@keyframes brg-petal {
+  50% {
+    transform: translate(52cqw, 7cqh) rotate(170deg);
+  }
+  100% {
+    transform: translate(108cqw, 3cqh) rotate(330deg);
   }
 }
 
@@ -410,7 +414,7 @@
   place-items: center;
 }
 .brg-compass > div {
-  --w: min(37cqh, 18cqw);
+  --w: min(37cqh, 15.5cqw);
   position: relative;
   width: min(100%, 175cqh);
   height: 100%;
@@ -550,11 +554,20 @@
 @container game (max-width: 480px) {
   .brg-side span,
   .brg-contract em {
-    font-size: 0.88em;
+    font-size: 0.82em;
   }
   .brg-side em {
     display: block;
     margin: 0;
+  }
+  .brg-side {
+    padding-inline: 0.55em;
+  }
+  .brg-side b {
+    font-size: 1.3em;
+  }
+  .brg-side small {
+    font-size: 0.8em;
   }
 }
 @container game (min-width: 720px) {
@@ -630,7 +643,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brg-rain {
+  .brg-petals {
     display: none;
   }
 }

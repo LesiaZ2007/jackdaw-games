@@ -58,20 +58,23 @@ const back = (
   </g>
 );
 
-const RAIN = Array.from(
-  { length: 34 },
-  (_, i) => `M${(i * 37.7) % 101} ${(i * 61.3) % 84}l-1.6 ${9 + (i % 4) * 2}`,
-).join('');
-/** Hiroshige's two bridges: the sudden shower by day, the full moon over Kyōbashi by night. */
+/** Monet's bridge, with a few petals drifting across the pond. */
 function Scene() {
   return (
     <>
       <div className="brg-print" />
-      <div className="brg-rain">
-        {[0, 1].map((n) => (
-          <svg key={n} viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path vectorEffect="non-scaling-stroke" d={RAIN} />
-          </svg>
+      <div className="brg-petals" aria-hidden="true">
+        {Array.from({ length: 6 }, (_, i) => (
+          <i
+            key={i}
+            style={
+              {
+                '--y': `${24 + ((i * 23) % 60)}%`,
+                '--t': `${34 + ((i * 7) % 17)}s`,
+                '--d': `${-i * 9.3}s`,
+              } as CSSProperties
+            }
+          />
         ))}
       </div>
     </>

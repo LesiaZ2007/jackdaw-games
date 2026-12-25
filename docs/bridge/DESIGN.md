@@ -4,7 +4,7 @@ Four players, two pairs, contract bridge as it is played at a kitchen table.
 
 ## Look
 
-The game takes place on two of Hiroshige's bridges. By day it is _Sudden Shower over Shin-Ōhashi Bridge and Atake_ with rain falling over it; by night it is _Bamboo Quay by Kyōbashi Bridge_ under its moon. Both prints are from 1857 and in the public domain; the title panels were painted out so they don't sit behind the scores. The title is in Shippori Mincho. Panels are flat paper by day and flat indigo by night, with the red of the prints' seals for whoever's turn it is, the contract and the main button.
+The table is Monet's _Bridge over a Pond of Water Lilies_ (1899, Metropolitan Museum of Art, public domain): sunlit by day, moonlit blue by night, with a few petals drifting across the pond. The brushwork is softened a little so cards and panels stay easy to read on top of it. The title is in Shippori Mincho. Panels are flat paper by day and deep pond blue by night, with a dark water-lily red for whoever's turn it is, the contract and the main button.
 
 Thirteen planks run under the scores, one per trick. Each pair fills them from its own end, and a red post marks where the contract is made.
 

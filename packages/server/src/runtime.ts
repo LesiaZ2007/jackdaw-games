@@ -82,7 +82,13 @@ import {
   type VapidKeys,
 } from './push';
 import type { RoomStorage } from './storage';
-import { createTracker, trackChanges, type TrackEntry, type TrackFrom } from './track';
+import {
+  createTracker,
+  trackChanges,
+  type TrackEntry,
+  type TrackFrom,
+  type TrackLook,
+} from './track';
 
 /**
  * The room runtime: loads a lobby from storage, runs one message through the pure lobby state
@@ -1122,16 +1128,22 @@ export function createRoomRuntime(opts: RuntimeOptions) {
   }
 
   /**
-   * Logs that a device opened the site, once a day. Does nothing (and stores nothing) when the
-   * visit log is off.
+   * Logs that a device opened the site, once a day, or, given `pages`, what it looked at since.
+   * Does nothing (and stores nothing) when the visit log is off.
    */
-  async function visit(token: string, name: string | undefined, info: RequestInfo = {}) {
+  async function visit(
+    token: string,
+    name: string | undefined,
+    info: RequestInfo = {},
+    pages?: TrackLook[],
+  ) {
     if (!tracker) return;
     rateLimit(`visit:${token}`, 5);
     if (info.ip) rateLimit(`visit-ip:${info.ip}`, 30, VISIT_WINDOW_MS);
-    const work = tracker
-      .visit(await tokenKey(token), name, info.from ?? {})
-      .catch((e) => console.error('[jackdaw] the visit log failed', e));
+    const key = await tokenKey(token);
+    const work = (
+      pages ? tracker.looked(key, pages) : tracker.visit(key, name, info.from ?? {})
+    ).catch((e) => console.error('[jackdaw] the visit log failed', e));
     if (opts.defer) opts.defer(work);
     else await work;
   }

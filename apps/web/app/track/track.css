@@ -66,6 +66,7 @@
   font-size: var(--step-0);
 }
 
+.track__where,
 .track__sums {
   display: grid;
   align-items: start;
@@ -74,21 +75,54 @@
 @media (min-width: 640px) {
   .track__sums {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
-  }
-  /* People is the long one, so it gets a column to itself. */
-  .track-pad:last-child {
-    grid-area: 1 / 2 / 3 / 3;
   }
 }
 @media (min-width: 1000px) {
-  .track__sums {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: auto;
+  .track__where {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
-  .track-pad:last-child {
-    grid-area: auto;
-  }
+}
+.track-map {
+  position: relative;
+  margin: 0;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+.track-map--none {
+  padding: var(--space-4);
+}
+.track-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+}
+.track-map__land {
+  fill: color-mix(in srgb, var(--ink) 16%, var(--paper));
+  stroke: var(--rule);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.track-map__lakes {
+  fill: var(--paper);
+}
+.track-map__borders {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.track-map__dot {
+  fill: var(--or);
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.track-map figcaption {
+  padding: var(--space-2) var(--space-3);
+  border-top: 2px solid var(--ink);
+  font-size: 16px;
+  color: var(--ink-2);
 }
 .track-pad {
   padding: var(--space-4);
@@ -174,6 +208,13 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0 var(--space-5);
+}
+.track__log li p {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  font-size: 16px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
 }
 .track__log li b {
   font-size: 18px;

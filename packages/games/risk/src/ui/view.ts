@@ -22,11 +22,14 @@ import {
 
 type Spot = [number, number];
 
-const MAX_ZOOM = 8;
+/** As close as it comes, in pixels to a map unit. */
+const CLOSEST = 3.4;
 const FLIGHT_MS = 850;
 /** Frames narrower than this are phones'. */
 const NARROW = 520;
 const PHONE_TILT = 14;
+/** Beside a panel the frame is wide and low: lying flatter, the lands come out bigger. */
+const PANEL_TILT = 30;
 /** What the buttons floating over an upright phone's map take at its top and bottom. */
 const PHONE_ROOM = 60;
 /** What the panel beside a laptop's map takes (.rk--phone in risk.css), and when there is one. */
@@ -66,6 +69,7 @@ function useFrame(el: RefObject<HTMLElement | null>, first: Spot): Spot {
 export function useView(
   box: RefObject<HTMLElement | null>,
   size: Spot,
+  lands: readonly Spot[],
   {
     tilt: lean,
     zoomable,
@@ -76,14 +80,15 @@ export function useView(
   const [w, h] = useFrame(box, size);
   const [mw, mh] = size;
   // On a phone the board lies flatter: small lands are hard to tell apart and tap when it leans.
-  const tilt = zoomable && w < NARROW ? Math.min(lean, PHONE_TILT) : lean;
   const beside = panel && panelled(w, h);
+  const most = zoomable && w < NARROW ? PHONE_TILT : beside ? PANEL_TILT : lean;
+  const tilt = Math.min(lean, most);
   const room = zoomable && h > w ? PHONE_ROOM : 0;
   const side = beside ? PANEL : 0;
   const clear = useMemo(() => ({ room, side }), [room, side]);
-  const { cam: whole, cover } = useMemo(
-    () => wholeMap([mw, mh], w, h, tilt, clear),
-    [mw, mh, w, h, tilt, clear],
+  const { cam: whole, close } = useMemo(
+    () => wholeMap(lands, w, h, tilt, clear),
+    [lands, w, h, tilt, clear],
   );
   const under = useMemo(
     () => underSheet([mw, mh], w, h, whole, clear),
@@ -93,11 +98,10 @@ export function useView(
   const [rest, setRest] = useState<Camera | null>(null);
   /** Where a flight has got to. */
   const [air, setAir] = useState<Camera | null>(null);
-  const keep = (c: Camera) => hold(c, [mw, mh], w, h, whole, MAX_ZOOM, clear);
-  // Without zooming (the TV) it comes a touch closer: only water is lost, at the near corners.
-  const close: Camera = { ...whole, px: whole.px * (zoomable ? cover : Math.min(cover, 1.08)) };
-  // Beside a panel all of it shows at first, so no land starts out hidden under the panel.
-  const open = beside ? whole : close;
+  const keep = (c: Camera) =>
+    hold(c, [mw, mh], w, h, whole, Math.max(2.5, CLOSEST / whole.px), clear);
+  // Beside a panel, and where nobody can drag it (the TV), all of it shows at first.
+  const open = beside || !zoomable ? whole : close;
   const home = keep(rest ?? open);
   const cam = air ?? home;
   const l = lens(cam, w, h);

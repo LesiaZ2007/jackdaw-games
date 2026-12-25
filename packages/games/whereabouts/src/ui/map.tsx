@@ -4,28 +4,27 @@ import {
   useCallback,
   useEffect,
   memo,
-  useId,
+  useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
 } from 'react';
+import { lines, WORLD, type Part } from '../coast';
+import { draw, loadSeas, type World } from './chart';
 import { beside, fromMap, HEIGHT, toMap, WIDTH, type Spot } from '../geo';
 
-interface World {
-  land: string;
-  lakes: string;
-  borders: string;
-}
 let world: Promise<World> | null = null;
 /** The coastline, fetched once and kept. A failed fetch is tried again by the next screen. */
 function loadWorld(): Promise<World> {
   world ??= fetch('/games/whereabouts/world.json')
     .then((r) => {
       if (!r.ok) throw new Error(`world.json: ${r.status}`);
-      return r.json() as Promise<World>;
+      return r.json() as Promise<Record<keyof World, string>>;
     })
+    .then((w) => ({ land: lines(w.land), lakes: lines(w.lakes), borders: lines(w.borders) }))
     .catch((e: unknown) => {
       world = null;
       throw e;
@@ -141,79 +140,43 @@ export function along(way: Point[], s: number): Point {
   return { x: a.x + (b.x - a.x) * (n - i), y: a.y + (b.y - a.y) * (n - i) };
 }
 
-/** What a mapmaker puts in the empty seas, in map units. They fade as the map comes closer. */
-const SEAS = [
-  { art: 'rose', at: toMap({ lat: -33, lon: 84 }), w: 640, h: 658 },
-  { art: 'ship', at: toMap({ lat: -30, lon: -17 }), w: 470, h: 341 },
-  { art: 'serpent', at: toMap({ lat: -37, lon: -118 }), w: 700, h: 333 },
-  { art: 'ship', at: toMap({ lat: 38, lon: -168 }), w: 400, h: 290 },
-];
-const GRID = [
-  ...Array.from({ length: 24 }, (_, i) => `M${i * 300} 0V${HEIGHT}`),
-  ...[-45, -30, -15, 0, 15, 30, 45, 60, 75].map(
-    (lat) => `M0 ${toMap({ lat, lon: 0 }).y.toFixed(1)}H${WIDTH}`,
-  ),
-].join('');
-/** Sailing lines, out from the compass rose. */
-const WINDS = Array.from({ length: 16 }, (_, i) => {
-  const a = (i * Math.PI) / 8;
-  const { x, y } = SEAS[0]!.at;
-  return `M${x} ${y}l${(3400 * Math.cos(a)).toFixed(0)} ${(3400 * Math.sin(a)).toFixed(0)}`;
-}).join('');
-
-/** The chart itself, as it's drawn at `k` pixels to a map unit. */
-function Chart({ art, k }: { art: World; k: number }) {
+/** Part of the chart, inked once at `k` pixels to a map unit; from then on it's only moved. */
+const Chart = memo(function Chart({ art, k, part }: { art: World; k: number; part: Part }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const ink = () => canvas.current && draw(canvas.current, art, part, k);
+    ink();
+    let gone = false;
+    if (!seasReady)
+      void loadSeas().then(() => {
+        seasReady = true;
+        if (!gone) ink();
+      });
+    // Day turning to night changes every color.
+    const seen = new MutationObserver(ink);
+    seen.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    const night = window.matchMedia('(prefers-color-scheme: dark)');
+    night.addEventListener('change', ink);
+    return () => {
+      gone = true;
+      seen.disconnect();
+      night.removeEventListener('change', ink);
+    };
+  }, [art, k, part]);
   return (
-    <>
-      <path className="wha-winds" d={WINDS} strokeWidth={1 / k} />
-      <path className="wha-grid" d={GRID} strokeWidth={1 / k} />
-      {k < 1.5 && (
-        <g className="wha-seas" opacity={clamp((1.5 - k) * 2, 0, 1)}>
-          {SEAS.map(({ art, at, w, h }, i) => (
-            <image
-              key={i}
-              href={`/games/whereabouts/${art}.webp`}
-              x={at.x - w / 2}
-              y={at.y - h / 2}
-              width={w}
-              height={h}
-            />
-          ))}
-        </g>
-      )}
-      <path className="wha-shoal" d={art.land} strokeWidth={5 / k} />
-      <path className="wha-land" d={art.land} strokeWidth={1 / k} />
-      <path className="wha-lake" d={art.lakes} />
-      <path className="wha-border" d={art.borders} strokeWidth={1 / k} />
-    </>
-  );
-}
-
-/** The whole world, `k` pixels to a map unit. */
-const Under = memo(function Under({ art, k }: { art: World; k: number }) {
-  return (
-    <svg width={WIDTH * k} height={HEIGHT * k} viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>
-      <Chart art={art} k={k} />
-    </svg>
+    <canvas
+      ref={canvas}
+      style={{ width: (part.x1 - part.x0) * k, height: (part.y1 - part.y0) * k }}
+    />
   );
 });
+let seasReady = false;
 
-/** The part in view and the room around it. The world goes on past its own ends. */
-const Sharp = memo(function Sharp({ art, drawn: d }: { art: World; drawn: Drawn }) {
-  const id = useId();
-  const [w, h] = [d.w * (1 + 2 * ROOM), d.h * (1 + 2 * ROOM)];
-  return (
-    <svg width={w} height={h}>
-      <g transform={`translate(${w / 2 - d.x * d.k} ${h / 2 - d.y * d.k}) scale(${d.k})`}>
-        <g id={id}>
-          <Chart art={art} k={d.k} />
-        </g>
-        {d.x * d.k < w / 2 && <use href={`#${id}`} x={-WIDTH} />}
-        {(WIDTH - d.x) * d.k < w / 2 && <use href={`#${id}`} x={WIDTH} />}
-      </g>
-    </svg>
-  );
-});
+/** What a sharp drawing has: the part in view and the room around it. */
+const partOf = (d: Drawn): Part => {
+  const [w, h] = [(d.w * (0.5 + ROOM)) / d.k, (d.h * (0.5 + ROOM)) / d.k];
+  return { x0: d.x - w, x1: d.x + w, y0: d.y - h, y1: d.y + h };
+};
 
 export interface Projection {
   /** How far along the voyage is, 0 to 1. It's 1 whenever there isn't one. */
@@ -520,6 +483,7 @@ export function WorldMap({
 
   const sail = voyage.key === key ? voyage.s : focus?.trail ? 0 : 1;
   // Enough of the world for the window at its widest, and as sharp as its share of pixels allows.
+  const sharp = useMemo(() => drawn && partOf(drawn), [drawn]);
   const underK =
     size && Math.max(covers(size), Math.sqrt((UNDER_WINDOWS * size.w * size.h) / (WIDTH * HEIGHT)));
   /** Where a picture whose top left corner is a map point goes, drawn at `k` pixels to a unit. */
@@ -544,13 +508,13 @@ export function WorldMap({
     >
       {size && cam && (
         <>
-          {art && drawn && underK && (
+          {art && drawn && sharp && underK && (
             <div className="wha-world" aria-hidden="true">
               <div style={{ transform: lay(0, 0, underK) }}>
-                <Under art={art} k={underK} />
+                <Chart art={art} k={underK} part={WORLD} />
               </div>
               <div style={{ transform: lay(cam.x < WIDTH / 2 ? -WIDTH : WIDTH, 0, underK) }}>
-                <Under art={art} k={underK} />
+                <Chart art={art} k={underK} part={WORLD} />
               </div>
               <div
                 className="wha-world__sharp"
@@ -564,7 +528,7 @@ export function WorldMap({
                   opacity: clamp((cam.k / drawn.k - 0.35) / 0.3, 0, 1),
                 }}
               >
-                <Sharp art={art} drawn={drawn} />
+                <Chart art={art} k={drawn.k} part={sharp} />
               </div>
             </div>
           )}

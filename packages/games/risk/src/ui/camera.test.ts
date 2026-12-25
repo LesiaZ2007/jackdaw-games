@@ -9,12 +9,21 @@ import {
   pin,
   project,
   sharpSheet,
+  spread,
   underSheet,
   unproject,
   wholeMap,
 } from './camera';
 
 const MAP: [number, number] = [1000, 620];
+/** Lands in the corners and the middle. */
+const LANDS: [number, number][] = [
+  [60, 60],
+  [940, 70],
+  [280, 520],
+  [890, 500],
+  [500, 300],
+];
 const FRAMES: [number, number][] = [
   [350, 430],
   [900, 640],
@@ -43,19 +52,16 @@ describe('the war table camera', () => {
     expect(project(l, 510, 300)).toEqual({ x: 420, y: 280, f: 1 });
   });
 
-  it('shows the whole board, edge to edge', () => {
+  it('shows every land, as big as they go', () => {
     for (const [w, h] of FRAMES) {
-      const { cam, cover } = wholeMap(MAP, w, h, 42);
-      const l = lens(cam, w, h);
-      for (const x of [-EDGE.side, MAP[0] + EDGE.side])
-        for (const y of [-EDGE.top, MAP[1] + EDGE.bottom]) {
-          const p = project(l, x, y);
-          expect(p.x).toBeGreaterThan(-1);
-          expect(p.x).toBeLessThan(w + 1);
-          expect(p.y).toBeGreaterThan(-1);
-          expect(p.y).toBeLessThan(h + 1);
-        }
-      expect(cover).toBeGreaterThanOrEqual(1);
+      const { cam, close } = wholeMap(LANDS, w, h, 42);
+      const s = spread(lens(cam, w, h), LANDS);
+      expect(s.x0).toBeGreaterThan(-1);
+      expect(s.x1).toBeLessThan(w + 1);
+      expect(s.y0).toBeGreaterThan(-1);
+      expect(s.y1).toBeLessThan(h + 1);
+      expect(Math.max((s.x1 - s.x0) / w, (s.y1 - s.y0) / h)).toBeCloseTo(1, 2);
+      expect(close.px).toBeGreaterThan(cam.px * 1.3);
     }
   });
 
@@ -70,7 +76,7 @@ describe('the war table camera', () => {
 
   it('never loses the board, and brings a battle inside the frame', () => {
     for (const [w, h] of FRAMES) {
-      const whole = wholeMap(MAP, w, h, 42).cam;
+      const whole = wholeMap(LANDS, w, h, 42).cam;
       const far = hold({ cx: 9000, cy: -9000, px: 3, tilt: 42 }, MAP, w, h, whole, 8);
       expect(far.cx).toBeLessThan(MAP[0]);
       expect(far.cy).toBeGreaterThan(-MAP[1]);
@@ -105,10 +111,10 @@ describe('the sheets a view is drawn on', () => {
     [1920, 1080, 15, { room: 0, side: 0 }],
   ] as const;
   it.each(frames)('have all of any view in a %i by %i frame', (w, h, tilt, clear) => {
-    const { cam, cover } = wholeMap(size, w, h, tilt, clear);
+    const { cam, close } = wholeMap(LANDS, w, h, tilt, clear);
     const under = underSheet(size, w, h, cam, clear);
     const views = [
-      ...[1, cover, 2, 8].flatMap((by) =>
+      ...[1, close.px / cam.px, 2, 8].flatMap((by) =>
         [-9000, 500, 9000].flatMap((cx) =>
           [-9000, 300, 9000].map((cy) =>
             hold({ cx, cy, px: cam.px * by, tilt }, size, w, h, cam, 8, clear),
@@ -143,12 +149,12 @@ describe('the sheets a view is drawn on', () => {
 describe('what floats over the map', () => {
   const size: [number, number] = [1000, 620];
   const [w, h, tilt, clear] = [390, 600, 14, { room: 60, side: 0 }];
-  const { cam, cover } = wholeMap(size, w, h, tilt, clear);
+  const { cam, close } = wholeMap(LANDS, w, h, tilt, clear);
 
-  it('leaves the board clear of the buttons at the top and bottom when it opens', () => {
-    const l = lens(hold({ ...cam, px: cam.px * cover }, size, w, h, cam, 8, clear), w, h);
-    expect(project(l, 0, -EDGE.top).y).toBeGreaterThan(clear.room - 1);
-    expect(project(l, 0, size[1] + EDGE.bottom).y).toBeLessThan(h - clear.room + 1);
+  it('leaves the lands clear of the buttons at the top and bottom when it opens', () => {
+    const s = spread(lens(hold(close, size, w, h, cam, 8, clear), w, h), LANDS);
+    expect(s.y0).toBeGreaterThan(clear.room - 1);
+    expect(s.y1).toBeLessThan(h - clear.room + 1);
   });
   it('lets the far edges be dragged out from under them, and no further', () => {
     for (const [cy, y, at] of [
@@ -159,12 +165,12 @@ describe('what floats over the map', () => {
       expect(project(l, 500, y).y).toBeCloseTo(at, 3);
     }
   });
-  it('leaves the whole board and a battle beside the panel on a laptop', () => {
+  it('leaves every land and a battle beside the panel on a laptop', () => {
     const side = { room: 0, side: 332 };
-    const { cam: whole } = wholeMap(size, 1491, 746, 38, side);
+    const { cam: whole } = wholeMap(LANDS, 1491, 746, 30, side);
     const l = lens(hold(whole, size, 1491, 746, whole, 8, side), 1491, 746);
-    expect(project(l, 0, size[1]).x).toBeGreaterThan(332);
-    expect(project(l, size[0], size[1]).x).toBeLessThan(1491);
+    expect(spread(l, LANDS).x0).toBeGreaterThan(331);
+    expect(spread(l, LANDS).x1).toBeLessThan(1492);
     const b = lens(battleCamera([60, 40], [120, 30], 1491, 746, whole, side), 1491, 746);
     expect(project(b, 60, 40).x).toBeGreaterThan(332);
   });

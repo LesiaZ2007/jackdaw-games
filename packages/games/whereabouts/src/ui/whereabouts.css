@@ -101,29 +101,11 @@
   /* a picture of its own, so moving it never means drawing it again */
   will-change: transform, opacity;
 }
-.wha-world svg {
+.wha-world canvas {
   display: block;
 }
 .wha-world__sharp {
   background: var(--wha-sea);
-}
-.wha-land {
-  fill: var(--wha-land);
-  stroke: var(--wha-coast);
-  stroke-linejoin: round;
-}
-.wha-shoal {
-  fill: none;
-  stroke: var(--wha-shoal);
-  stroke-linejoin: round;
-}
-.wha-grid,
-.wha-winds {
-  fill: none;
-  stroke: var(--wha-line);
-}
-.wha-seas image {
-  opacity: var(--wha-seas);
 }
 /* The edge of the chart, marked off in degrees */
 .wha-map::after {
@@ -162,13 +144,6 @@
 .wha-tv .wha-map::after {
   --step: 64px;
   --band: 12px;
-}
-.wha-lake {
-  fill: var(--wha-sea);
-}
-.wha-border {
-  fill: none;
-  stroke: color-mix(in srgb, var(--wha-coast) 42%, var(--wha-land));
 }
 .wha-zoom {
   position: absolute;
@@ -571,9 +546,6 @@
   list-style: none;
   background: var(--wha-paper);
 }
-.wha-reveal--tv {
-  --s: calc(0.14 * var(--vh, 1vh));
-}
 .wha-reveal li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -597,6 +569,41 @@
   align-items: center;
   gap: calc(7 * var(--s));
   font: 800 calc(24 * var(--s)) / 1 var(--font-plaque);
+}
+
+/* The TV's last map: all of it, with every place and pin of the game */
+.wha-end {
+  height: 100%;
+  container-type: size;
+}
+.wha-end .wha-map {
+  width: min(100cqw, 196.4cqh);
+  aspect-ratio: 7200 / 3665;
+  pointer-events: none;
+}
+.wha-end .wha-routes path {
+  stroke-dasharray: none;
+  stroke-opacity: 0.5;
+}
+.wha-end .wha-place svg {
+  --d: calc(3 * var(--vh, 1vh));
+}
+.wha-end__name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: var(--wha-paper);
+  font: 400 1em / 1.05 var(--wha-face);
+  white-space: nowrap;
+}
+.wha-end__name span {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  font: 700 1em / 1 var(--font-plaque);
 }
 
 /* A wide screen gives the whole of it to the map, with the words standing on it */

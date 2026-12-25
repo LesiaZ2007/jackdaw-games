@@ -122,28 +122,51 @@ export interface Clear {
 }
 const NOTHING: Clear = { room: 0, side: 0 };
 
+/** What a land takes up round the spot its armies stand on, in map units: soldiers stand up. */
+const LAND = { left: 44, right: 76, up: 46, down: 66 };
+
+/** The part of the frame these lands take up, in pixels. */
+export function spread(l: Lens, lands: readonly (readonly [number, number])[]) {
+  const all = lands.map(([x, y]) => {
+    const p = project(l, x, y);
+    const unit = l.px * p.f;
+    return {
+      x0: p.x - LAND.left * unit,
+      x1: p.x + LAND.right * unit,
+      y0: p.y - LAND.up * unit,
+      y1: p.y + LAND.down * unit,
+    };
+  });
+  return {
+    x0: Math.min(...all.map((a) => a.x0)),
+    x1: Math.max(...all.map((a) => a.x1)),
+    y0: Math.min(...all.map((a) => a.y0)),
+    y1: Math.max(...all.map((a) => a.y1)),
+  };
+}
+
 /**
- * The camera that shows the whole board in the clear part of the frame, and how much closer it can
- * come before it fills it.
+ * The camera that shows every land as big as they'll all go in the clear part of the frame, and
+ * the closer one that fills it both ways.
  */
 export function wholeMap(
-  [mw, mh]: [number, number],
+  lands: readonly (readonly [number, number])[],
   w: number,
   h: number,
   tilt: number,
   { room, side } = NOTHING,
-): { cam: Camera; cover: number } {
-  const [y0, y1] = [-EDGE.top, mh + EDGE.bottom];
+): { cam: Camera; close: Camera } {
   const at = (px: number) => {
-    let cy = mh / 2;
-    let l = lens({ cx: mw / 2, cy, px, tilt }, w, h);
-    // Slide up or down until the board's near and far edges are as far from the frame's.
-    for (let i = 0; i < 12; i++) {
-      const off = project(l, 0, y0).y + project(l, 0, y1).y - h;
-      cy += off / 2 / px;
-      l = lens({ cx: mw / 2, cy, px, tilt }, w, h);
+    let cam: Camera = { cx: 500, cy: 300, px, tilt };
+    let s = spread(lens(cam, w, h), lands);
+    // Slide the board until there's as much sea on either side of the lands.
+    for (let i = 0; i < 14; i++) {
+      const x = (s.x0 + s.x1 - side - w) / 2 / px;
+      const y = (s.y0 + s.y1 - h) / 2 / px;
+      cam = { ...cam, cx: cam.cx + x, cy: cam.cy + y };
+      s = spread(lens(cam, w, h), lands);
     }
-    return { l, wide: project(l, mw + EDGE.side, y1).x * 2 - w, tall: project(l, 0, y1).y * 2 - h };
+    return { cam, wide: s.x1 - s.x0, tall: s.y1 - s.y0 };
   };
   const biggest = (fits: (px: number) => boolean) => {
     let [lo, hi] = [0.01, 12];
@@ -157,10 +180,10 @@ export function wholeMap(
   const byWidth = biggest((px) => at(px).wide <= w - side);
   const byHeight = biggest((px) => at(px).tall <= h - 2 * room);
   const px = Math.min(byWidth, byHeight);
-  const { cx, cy } = at(px).l;
   return {
-    cam: { cx: cx - side / 2 / px, cy, px, tilt },
-    cover: Math.min(3, Math.max(byWidth, byHeight) / px),
+    cam: at(px).cam,
+    // Where the two are much the same, closer still means closer.
+    close: at(Math.min(px * 3, Math.max(byWidth, byHeight, px * 1.35))).cam,
   };
 }
 
@@ -180,14 +203,15 @@ export function hold(
   const px = Math.min(whole.px * maxZoom, Math.max(whole.px, cam.px));
   const l = lens({ ...cam, px }, w, h);
   const [top, bottom] = [downAt(l, room), downAt(l, h - room)];
-  const fit = (c: number, lo: number, hi: number) =>
-    lo >= hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, c));
+  // Wherever all of it is seen from is always allowed.
+  const fit = (c: number, lo: number, hi: number, home: number) =>
+    Math.min(Math.max(hi, home), Math.max(Math.min(lo, home), c));
   const half = w / 2 / px;
   return {
     tilt: cam.tilt,
     px,
-    cx: fit(cam.cx, half - side / px - EDGE.side, mw + EDGE.side - half),
-    cy: fit(cam.cy, -EDGE.top - top / px, mh + EDGE.bottom - bottom / px),
+    cx: fit(cam.cx, half - side / px - EDGE.side, mw + EDGE.side - half, whole.cx),
+    cy: fit(cam.cy, -EDGE.top - top / px, mh + EDGE.bottom - bottom / px, whole.cy),
   };
 }
 

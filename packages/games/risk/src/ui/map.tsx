@@ -3,6 +3,7 @@
 import {
   useCallback,
   useDeferredValue,
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -18,6 +19,8 @@ import { armyColour } from './armies';
 import { useAction } from './battle';
 import { Board, type Flood } from './board';
 import { project, reach, type Lens, type Sheet } from './camera';
+import { SeaDecor } from './decor';
+import { ink, onLight } from './ink';
 import { shortName } from './names';
 import { borderLines, Garrisons, Marchers, SeaLife, Skirmish, TableDice } from './pieces';
 import './risk.css';
@@ -83,28 +86,30 @@ const NONE: readonly string[] = [];
 /** How wide one tile of the engraved sea is, in map units. */
 const SEA_TILE = 170;
 
-/** The board's plane covers the frame exactly, however it leans. A sheet lies on it. */
-function Laid({
-  lens: l,
-  sheet,
-  opacity,
-  under,
-  children,
-}: {
-  lens: Lens;
-  sheet: Sheet;
-  opacity?: number;
-  under?: boolean;
-  children: ReactNode;
-}) {
-  const r = reach(l);
+/** One drawing of the board: the sea's ornaments, the lands inked on a canvas, and what's tapped. */
+function Print({ map, sheet, children }: { map: MapDef; sheet: Sheet; children: ReactNode }) {
   const { x0, y0, x1, y1, px } = sheet;
-  // The drawing itself stays put while the view moves; only this transform changes.
-  const drawing = useMemo(
-    () => (
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const draw = useCallback(() => {
+    if (canvas.current && svg.current) ink(canvas.current, svg.current, { x0, y0, x1, y1, px });
+  }, [x0, y0, x1, y1, px]);
+  // Before the page is painted: a drawing in a new place always has its lands.
+  useLayoutEffect(draw, [draw, children]);
+  useEffect(() => onLight(draw), [draw]);
+  const box = {
+    viewBox: `${x0} ${y0} ${x1 - x0} ${y1 - y0}`,
+    preserveAspectRatio: 'none',
+  };
+  return (
+    <>
+      <svg {...box} aria-hidden="true">
+        <SeaDecor map={map} />
+      </svg>
+      <canvas ref={canvas} />
       <svg
-        viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`}
-        preserveAspectRatio="none"
+        {...box}
+        ref={svg}
         style={
           {
             '--px': px,
@@ -115,8 +120,36 @@ function Laid({
       >
         {children}
       </svg>
+    </>
+  );
+}
+
+/** The board's plane covers the frame exactly, however it leans. A sheet lies on it. */
+function Laid({
+  lens: l,
+  map,
+  sheet,
+  opacity,
+  under,
+  children,
+}: {
+  lens: Lens;
+  map: MapDef;
+  sheet: Sheet;
+  opacity?: number;
+  under?: boolean;
+  children: ReactNode;
+}) {
+  const r = reach(l);
+  const { x0, y0, x1, y1, px } = sheet;
+  // The drawing itself stays put while the view moves; only this transform changes.
+  const drawing = useMemo(
+    () => (
+      <Print map={map} sheet={{ x0, y0, x1, y1, px }}>
+        {children}
+      </Print>
     ),
-    [x0, y0, x1, y1, px, children],
+    [map, x0, y0, x1, y1, px, children],
   );
   return (
     <div
@@ -169,7 +202,8 @@ export function RiskMap({
 
   // The border everyone's looking at: the fight on the table, or the attack being aimed.
   const front = fight ? { from: fight.battle.from, to: fight.battle.to } : aim;
-  const view = useView(box, map.viewBox, {
+  const lands = useMemo(() => map.territories.map((t) => t.label), [map]);
+  const view = useView(box, map.viewBox, lands, {
     tilt,
     zoomable,
     panel,
@@ -291,12 +325,12 @@ export function RiskMap({
           }}
         >
           <div aria-hidden="true">
-            <Laid lens={l} sheet={under} under>
+            <Laid lens={l} map={map} sheet={under} under>
               {softBoard}
             </Laid>
           </div>
           <div role={onPick ? 'group' : 'img'} aria-label={`Map of ${map.name}`}>
-            <Laid lens={l} sheet={sheet} opacity={clear}>
+            <Laid lens={l} map={map} sheet={sheet} opacity={clear}>
               {sharpBoard}
             </Laid>
           </div>

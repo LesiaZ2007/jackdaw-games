@@ -14,7 +14,7 @@ test('Whereabouts takes a pin from a tap and the arrow keys, then shows how far 
     .click();
   await page.getByRole('button', { name: 'Start Whereabouts' }).click();
   const map = page.getByRole('application', { name: /^Map of the world/ });
-  await expect(page.locator('.wha-land')).toBeVisible();
+  await expect(page.locator('.wha-world canvas').last()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Tap the map' })).toBeDisabled();
 
   for (const [width, height] of [

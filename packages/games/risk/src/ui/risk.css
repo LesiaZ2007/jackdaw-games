@@ -75,12 +75,21 @@
 .rk-drawing--under {
   pointer-events: none;
 }
-.rk-drawing > svg {
+.rk-drawing > :is(svg, canvas) {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
+}
+/* Inked on the canvas from these (ink.ts); here they only say how. */
+.rk-ink {
+  visibility: hidden;
+}
+.rk-terr__tap {
+  fill: #fff;
+  fill-opacity: 0;
+  stroke: none;
 }
 .rk-cliff {
   fill: var(--rk-cliff);
@@ -387,7 +396,6 @@
 
 .rk-terr__land {
   fill: color-mix(in srgb, var(--rk-own) 38%, var(--rk-land));
-  transition: opacity 280ms var(--ease-out);
 }
 .rk-terr__edge {
   fill: none;
@@ -408,9 +416,8 @@
 .rk-terr:focus {
   outline: none;
 }
-.rk-terr:focus-visible .rk-terr__line {
+.rk-terr:focus-visible .rk-terr__tap {
   stroke: var(--or);
-  stroke-opacity: 1;
   stroke-width: 3px;
   vector-effect: non-scaling-stroke;
 }
@@ -420,9 +427,6 @@
 }
 .rk-terr.is-dim .rk-terr__edge {
   stroke: color-mix(in srgb, var(--rk-own) 35%, var(--rk-land));
-}
-.rk-terr {
-  transition: opacity 280ms var(--ease-out);
 }
 .rk-terr.is-target .rk-terr__line {
   stroke-width: calc(2.4px / var(--px));
@@ -453,10 +457,8 @@
   stroke-dasharray: 1.6 1.2;
   stroke-opacity: 0.4;
 }
-.rk-terr__fog {
-  pointer-events: none;
-}
 .rk-fog-line {
+  fill: none;
   stroke: var(--ink-2);
   stroke-opacity: 0.32;
   stroke-width: 0.55;
@@ -729,6 +731,7 @@
 /* The dock: what you can do now, one plain instruction and its buttons. */
 .rk-dock {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   padding: var(--space-2) 0 var(--space-1);
 }
@@ -1018,6 +1021,7 @@
     z-index: 1;
     grid-area: 1 / 1;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
     margin: var(--gap) 0 0 var(--gap);
     background: var(--paper);
@@ -1077,6 +1081,14 @@
     min-height: 0;
     padding-bottom: 12px;
     border-top: 0;
+  }
+  /* Four of them fit on one line. */
+  .rk--phone .rk-dock__actions {
+    gap: 6px;
+  }
+  .rk--phone .rk-dock__actions > .jd-plaque {
+    flex: 1 1 auto;
+    padding-inline: 8px;
   }
   .rk--watch .rk-watch__continents {
     top: auto;
@@ -1865,10 +1877,7 @@ td.rk-ledger__out {
   .rk-card {
     transition: none;
   }
-  .rk-terr__land {
-    transition: none;
-  }
-  .rk-terr,
+  .rk-terr__tap,
   .rk-die,
   .rk-orders,
   .rk-orders__wax,
@@ -1884,19 +1893,14 @@ td.rk-ledger__out {
 /* Only with a mouse: phones never see these. Movement is left out for reduced motion. */
 @media (hover: hover) and (pointer: fine) {
   /* The territory under the pointer lights up; brighter still where you can pick it. */
-  .rk-terr__land {
-    transition:
-      opacity 280ms var(--ease-out),
-      filter 140ms var(--ease-out);
+  .rk-terr__tap {
+    transition: fill-opacity 140ms var(--ease-out);
   }
-  .rk-terr:hover .rk-terr__land {
-    filter: brightness(1.08) saturate(1.15);
+  .rk-terr:hover .rk-terr__tap {
+    fill-opacity: 0.1;
   }
-  .rk-terr.is-pickable:hover .rk-terr__land {
-    filter: brightness(1.16) saturate(1.35);
-  }
-  .rk-terr.is-pickable:hover .rk-terr__line {
-    stroke-opacity: 1;
+  .rk-terr.is-pickable:hover .rk-terr__tap {
+    fill-opacity: 0.24;
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {

@@ -31,6 +31,9 @@ export interface Shout {
   big: boolean;
 }
 
+/** Something that just happened in the well; a clear comes with what it was. */
+export type Heard = 'land' | 'turn' | 'hold' | 'rubble' | 'out' | ClearOutcome;
+
 export type Input = 'left' | 'right' | 'soft' | 'hard' | 'cw' | 'ccw' | 'half' | 'hold';
 
 /** Soft drop falls this many times faster than gravity (at least SOFT_MIN rows a second). */
@@ -55,11 +58,6 @@ export class Runner {
   shout: Shout | null = null;
   /** What just happened, for the painter; old ones drop off by themselves. */
   fx: Fx[] = [];
-  /** Hears each thing as it happens (sounds and buzzes), set by the screen. */
-  hear: (e: 'land' | 'turn' | 'hold' | 'rubble' | 'out' | ClearOutcome) => void = () => {};
-  /** Held left and right: how long before they slide, and how fast (0 is straight to the wall). */
-  das = 140;
-  arr = 28;
   /** Bumps whenever something the HUD shows changed. */
   version = 0;
 
@@ -84,6 +82,18 @@ export class Runner {
   private send: (a: TetraAction) => Promise<boolean> = async () => false;
   /** The least time between ticks, in ms. */
   private gap: () => number = () => 800;
+
+  /** Hears each thing as it happens (sounds and buzzes). */
+  private hear: (e: Heard) => void = () => {};
+  /** Held left and right: how long before they slide, and how fast (0 is straight to the wall). */
+  private das = 140;
+  private arr = 28;
+
+  handle(slide: { das: number; arr: number }, hear: (e: Heard) => void) {
+    this.das = slide.das;
+    this.arr = slide.arr;
+    this.hear = hear;
+  }
 
   connect(send: (a: TetraAction) => Promise<boolean>, gap: () => number) {
     this.send = send;
@@ -190,7 +200,8 @@ export class Runner {
   step(now: number, dt: number, t: number) {
     this.serverNow = now;
     this.t = t;
-    if (this.fx.length && t - this.fx[0]!.at > FX_MS) this.fx = this.fx.filter((f) => t - f.at <= FX_MS);
+    if (this.fx.length && t - this.fx[0]!.at > FX_MS)
+      this.fx = this.fx.filter((f) => t - f.at <= FX_MS);
     const v = this.view;
     if (!v) return;
     if (this.playing(now)) {

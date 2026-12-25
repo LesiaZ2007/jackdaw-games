@@ -210,10 +210,14 @@ export function paintWell(c: HTMLCanvasElement, well: string, s: number, o: Pain
     g.beginPath();
     for (const [x, y] of cells) {
       const [l, r, u, d] = [gx + x * s, gx + (x + 1) * s, gy + y * s, gy + (y + 1) * s];
-      if (!has(x, y - 1)) (g.moveTo(l, u), g.lineTo(r, u));
-      if (!has(x, y + 1)) (g.moveTo(l, d), g.lineTo(r, d));
-      if (!has(x - 1, y)) (g.moveTo(l, u), g.lineTo(l, d));
-      if (!has(x + 1, y)) (g.moveTo(r, u), g.lineTo(r, d));
+      const edge = (x1: number, y1: number, x2: number, y2: number) => {
+        g.moveTo(x1, y1);
+        g.lineTo(x2, y2);
+      };
+      if (!has(x, y - 1)) edge(l, u, r, u);
+      if (!has(x, y + 1)) edge(l, d, r, d);
+      if (!has(x - 1, y)) edge(l, u, l, d);
+      if (!has(x + 1, y)) edge(r, u, r, d);
     }
     g.stroke();
     g.globalAlpha = 1;

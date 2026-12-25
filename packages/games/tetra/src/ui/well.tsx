@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { cellsOf, type Kind } from '../sim';
 import { fitCanvas, loadGlass, paintWell } from './paint';
 
@@ -40,6 +40,53 @@ export function Well({
   }, [well, dim, lines]);
   return <canvas ref={ref} className={className ?? 'ttr-well'} role="img" aria-label={label} />;
 }
+
+/**
+ * The stone window a well stands in: a four-centred arch over the two rows where glass appears,
+ * a sill, and in the left jamb a red block for every row of rubble that player is owed. Its size
+ * comes from `--cell`, set by whatever holds it.
+ */
+export function Lancet({
+  owing = 0,
+  high,
+  className,
+  children,
+}: {
+  owing?: number;
+  /** The glass is near the top. */
+  high?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={`ttr-win${className ? ` ${className}` : ''}`} data-high={high || undefined}>
+      <div className="ttr-win__light">
+        {children}
+        <svg
+          className="ttr-win__head"
+          viewBox="0 0 100 20"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            className="ttr-win__spandrel"
+            d="M-1 21V-1H101V21C101 9 84 4.5 50 0C16 4.5-1 9-1 21Z"
+          />
+          <path className="ttr-win__rib" d="M0 20C0 9 16 4.5 50 .6C84 4.5 100 9 100 20" />
+        </svg>
+      </div>
+      <span
+        className="ttr-owe"
+        style={{ '--n': Math.min(20, owing) } as CSSProperties}
+        role={owing > 0 ? 'img' : undefined}
+        aria-label={owing > 0 ? `${owing} rows of rubble owed` : undefined}
+      />
+    </div>
+  );
+}
+
+/** True when the glass has reached the top six rows. */
+export const isHigh = (well: string) => /[^.]/.test(well.slice(0, 80));
 
 const NAMES: Record<Kind, string> = {
   I: 'Bar',

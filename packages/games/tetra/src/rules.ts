@@ -2,6 +2,7 @@ import {
   type Announcement,
   type GameModule,
   type GameResult,
+  type GameStory,
   type Highlight,
   type RecapEvent,
   type RecapStats,
@@ -15,7 +16,7 @@ import { H, KINDS, W, freshStack, type Incoming, type Pace, type Stack } from '.
 
 /**
  * Tetra, for one to eight. Everyone plays their own well on their own phone, with the same
- * stones in the same order. The phone runs the well itself and reports it every moment or so
+ * glass in the same order. The phone runs the well itself and reports it every moment or so
  * (a `tick`): the well, its counters, the rubble thrown so far, and how much owed rubble it has
  * used. Everything in a tick is cumulative, so a repeated or late tick changes nothing and a
  * refreshed phone picks up where it left off. The server only routes rubble, keeps score, and
@@ -24,7 +25,7 @@ import { H, KINDS, W, freshStack, type Incoming, type Pace, type Stack } from '.
  * - Versus: rubble you throw lands on someone else (Even, Random or Payback). Topped out, you're
  *   out; the last one standing wins the round, and first to the set number of round wins takes
  *   the match. Whoever threw the last rubble at a player who tops out gets the knockout.
- * - Sprint: forty lines, fastest wins. Blitz: two minutes, best score wins.
+ * - Sprint: forty rows, fastest wins. Blitz: two minutes, best score wins.
  *
  * Ticks are never refused (a refusal would pop a toast on the phone): a tick for an old round, or
  * older than what's already in, is simply ignored.
@@ -87,7 +88,7 @@ export const actionSchema = z.discriminatedUnion('type', [
     stack: stackSchema,
     /** Rows used from each owed throw so far, cumulative: [id, rows]. */
     used: z.array(z.tuple([z.number().int().min(0), z.number().int().min(0)])).max(200),
-    /** Sprint: when the fortieth line went, in ms since the round began. */
+    /** Sprint: when the fortieth row went, in ms since the round began. */
     finishMs: z.number().int().min(0).max(SPRINT_CAP_MS).optional(),
   }),
 ]);
@@ -138,6 +139,8 @@ export interface RoundEnd {
   /** Best first. */
   order: string[];
   winner: string | null;
+  /** Rubble each player threw, in `order`. */
+  sent?: number[];
 }
 
 export interface Career {
@@ -165,7 +168,7 @@ export interface TetraState {
   round: number;
   seed: number;
   phase: Phase;
-  /** Stones start falling at this server time (the countdown runs until then). */
+  /** Glass starts falling at this server time (the countdown runs until then). */
   startAt: number;
   /** Blitz: the bell. */
   endsAt: number | null;
@@ -477,8 +480,8 @@ function endRound(s: TetraState, _rng: Rng, now: number): TetraState {
         ? `{${winner}} is the last one standing`
         : out.mode === 'sprint'
           ? w.finishMs !== null
-            ? `{${winner}} clears forty lines in ${fmtTime(w.finishMs)}`
-            : `{${winner}} gets furthest, ${w.stack.lines} lines`
+            ? `{${winner}} clears forty rows in ${fmtTime(w.finishMs)}`
+            : `{${winner}} gets furthest, ${w.stack.lines} rows`
           : `{${winner}} scores ${w.stack.score.toLocaleString('en-GB')}`;
   const matchOver =
     out.mode !== 'versus' || (winner !== null && (wins[winner] ?? 0) >= out.firstTo);
@@ -486,7 +489,10 @@ function endRound(s: TetraState, _rng: Rng, now: number): TetraState {
     ...out,
     wins,
     career,
-    rounds: [...out.rounds, { round: out.round, order, winner }],
+    rounds: [
+      ...out.rounds,
+      { round: out.round, order, winner, sent: order.map((id) => out.boards[id]!.stack.sent) },
+    ],
     recap: [
       ...out.recap,
       {
@@ -560,7 +566,7 @@ function resultOf(s: TetraState, winners: string[], summary: string): GameResult
   const stats: RecapStats =
     s.mode === 'versus'
       ? {
-          columns: ['Rounds', 'KOs', 'Rubble thrown', 'Lines', 'Stones a second'],
+          columns: ['Rounds', 'KOs', 'Rubble thrown', 'Rows', 'Pieces a second'],
           rows: order.map((id) => ({
             playerId: id,
             values: [s.wins[id] ?? 0, c(id).kos, c(id).sent, c(id).lines, pps(c(id))],
@@ -568,7 +574,7 @@ function resultOf(s: TetraState, winners: string[], summary: string): GameResult
         }
       : s.mode === 'sprint'
         ? {
-            columns: ['Time', 'Lines', 'Stones a second'],
+            columns: ['Time', 'Rows', 'Pieces a second'],
             rows: order.map((id) => ({
               playerId: id,
               values: [
@@ -579,7 +585,7 @@ function resultOf(s: TetraState, winners: string[], summary: string): GameResult
             })),
           }
         : {
-            columns: ['Score', 'Lines', 'Stones a second'],
+            columns: ['Score', 'Rows', 'Pieces a second'],
             rows: order.map((id) => ({
               playerId: id,
               values: [s.boards[id]?.stack.score ?? 0, c(id).lines, pps(c(id))],
@@ -601,7 +607,7 @@ function resultOf(s: TetraState, winners: string[], summary: string): GameResult
       .sort((a, b) => c(a).bestSprint! - c(b).bestSprint!)[0];
     if (fast) {
       highlights.push({
-        award: 'Fastest forty lines',
+        award: 'Fastest forty rows',
         playerIds: [fast],
         text: fmtTime(c(fast).bestSprint!),
         value: Math.max(1, SPRINT_CAP_MS - c(fast).bestSprint!),
@@ -621,7 +627,106 @@ function resultOf(s: TetraState, winners: string[], summary: string): GameResult
     standings,
     stats,
     highlights,
+    story: storyOf(s, order),
   };
+}
+
+/** The match in numbers: the closest finish, who threw what, and the best moments. */
+function storyOf(s: TetraState, order: string[]): GameStory {
+  const c = (id: string) => s.career[id] ?? freshCareer();
+  const top = (of: (id: string) => number) =>
+    [...order].sort((a, b) => of(b) - of(a) || order.indexOf(a) - order.indexOf(b))[0]!;
+  const headlines: NonNullable<GameStory['headlines']> = [];
+  const facts: NonNullable<GameStory['facts']> = [];
+  const charts: NonNullable<GameStory['charts']> = [];
+  const bars: NonNullable<GameStory['bars']> = [];
+  const [first, second] = order;
+  if (!first) return {};
+
+  if (s.mode === 'sprint') {
+    const best = s.boards[first]?.finishMs ?? null;
+    if (best !== null)
+      headlines.push({ label: 'Forty rows', value: fmtTime(best), playerId: first });
+    const next = second ? (s.boards[second]?.finishMs ?? null) : null;
+    if (best !== null && next !== null)
+      headlines.push({
+        label: 'Winning margin',
+        value: fmtTime(next - best),
+        detail: `{${first}} over {${second}}`,
+      });
+  } else if (s.mode === 'blitz') {
+    const score = (id: string) => s.boards[id]?.stack.score ?? 0;
+    headlines.push({
+      label: 'Best score',
+      value: score(first).toLocaleString('en-GB'),
+      playerId: first,
+    });
+    if (second)
+      headlines.push({
+        label: 'Winning margin',
+        value: `+${(score(first) - score(second)).toLocaleString('en-GB')}`,
+        detail: `{${first}} over {${second}}`,
+      });
+  } else {
+    const thrown = order.reduce((a, id) => a + c(id).sent, 0);
+    headlines.push({ label: 'Rubble thrown', value: String(thrown), detail: 'rows in all' });
+    const ko = top((id) => c(id).kos);
+    if (c(ko).kos > 0)
+      headlines.push({ label: 'Most knockouts', value: String(c(ko).kos), playerId: ko });
+    if (s.rounds.length > 1 && s.rounds.every((r) => r.sent))
+      charts.push({
+        title: 'Rubble thrown',
+        xLabel: 'Round',
+        series: order.map((id) => {
+          let sum = 0;
+          return {
+            playerId: id,
+            points: [0, ...s.rounds.map((r) => (sum += r.sent?.[r.order.indexOf(id)] ?? 0))],
+          };
+        }),
+      });
+    else if (thrown > 0)
+      bars.push({
+        title: 'Rubble thrown',
+        rows: order.map((id) => ({ playerId: id, value: c(id).sent })),
+      });
+  }
+  headlines.push({
+    label: 'Rows cleared',
+    value: String(order.reduce((a, id) => a + c(id).lines, 0)),
+  });
+
+  if (order.length > 1)
+    bars.push({
+      title: 'Pieces a second',
+      rows: order.map((id) => ({ playerId: id, value: Number(pps(c(id))), display: pps(c(id)) })),
+    });
+
+  const quads = top((id) => c(id).quads);
+  if (c(quads).quads > 0)
+    facts.push({
+      label: 'Four at once',
+      text: `{${quads}} cleared four rows together ${c(quads).quads === 1 ? 'once' : `${c(quads).quads} times`}.`,
+      playerIds: [quads],
+      tone: 'good',
+    });
+  const chain = top((id) => c(id).bestCombo);
+  if (c(chain).bestCombo >= 3)
+    facts.push({
+      label: 'Longest chain',
+      text: `{${chain}} cleared rows with ${c(chain).bestCombo + 1} pieces running.`,
+      playerIds: [chain],
+      tone: 'good',
+    });
+  const thrower = top((id) => c(id).bestThrow);
+  if (s.mode === 'versus' && c(thrower).bestThrow >= 4)
+    facts.push({
+      label: 'Heaviest throw',
+      text: `{${thrower}} sent ${c(thrower).bestThrow} rows of rubble with one piece.`,
+      playerIds: [thrower],
+      tone: 'good',
+    });
+  return { headlines: headlines.slice(0, 4), charts, bars, facts };
 }
 
 function summaryOf(s: TetraState, winner: string): string {
@@ -731,6 +836,9 @@ export const tetra: GameModule<
     );
   },
 
+  // Every seat runs on its own clock, bots included.
+  realTime: true,
+
   waitingOn() {
     return [];
   },
@@ -741,13 +849,13 @@ export const tetra: GameModule<
       if (next.mode === 'versus')
         lines.push(
           next.round === 1
-            ? `First to ${next.firstTo} ${next.firstTo === 1 ? 'round' : 'rounds'}. Stones fall in three…`
-            : `Round ${next.round}. Stones fall in three…`,
+            ? `First to ${next.firstTo} ${next.firstTo === 1 ? 'round' : 'rounds'}. Glass falls in three…`
+            : `Round ${next.round}. Glass falls in three…`,
         );
       else
         lines.push(
           next.mode === 'sprint'
-            ? 'Sprint: forty lines, as fast as you can.'
+            ? 'Sprint: forty rows, as fast as you can.'
             : 'Blitz: two minutes. Score all you can.',
         );
     }
@@ -756,7 +864,7 @@ export const tetra: GameModule<
       if (f.seq <= since) continue;
       if (f.kind === 'ko' && f.by) lines.push(`{${f.by}} knocked out {${f.who}}.`);
       if (f.kind === 'finish' && f.value !== undefined)
-        lines.push(`{${f.who}} cleared forty lines in ${fmtTime(f.value)}.`);
+        lines.push(`{${f.who}} cleared forty rows in ${fmtTime(f.value)}.`);
     }
     if (prev && prev.rounds.length < next.rounds.length && next.mode === 'versus') {
       const r = next.rounds[next.rounds.length - 1]!;

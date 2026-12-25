@@ -1,42 +1,35 @@
 'use client';
 
 import type { GameUi } from '@jackdaw/ui';
+import type { TetraTableView } from '../rules';
+import { helper } from './helper';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
 import { TvScreen } from './tv';
 
-/** Tetra: falling stones cut in heraldic tinctures. It uses Jackdaw's lobby. */
+/** Tetra: falling panes of stained glass. It uses Jackdaw's lobby. */
 export const tetraUi: GameUi = {
-  art: { band: 'azure', field: 'checky', glyph: 'stones' },
+  helper,
+  art: { band: 'azure', field: 'checky', glyph: 'lancet' },
   about: {
     description:
-      'Stones of four squares fall into your well. Turn them, slide them, and fill whole rows to clear them. Play alone against the clock, or against bots and friends: every clear throws rubble into someone else’s well, and the last one standing takes the round.',
+      'Panes of stained glass fall into your window. Turn them, slide them, and fill whole rows to clear them. Play alone against the clock, or against bots and friends: every good clear throws rubble into someone else’s window, and the last one standing takes the round.',
     steps: [
-      'Slide and turn the falling stone, then drop it. A full row clears.',
-      'Hold one stone back for later, and watch the next five coming.',
+      'Drag on the window to slide the falling glass, tap a side to turn it, and flick down to drop it. There are buttons too, and keys on a laptop.',
+      'A full row clears. Each one lights a little more of the old window behind, and forty rows light all of it.',
+      'Hold one piece back for later, and watch the next five coming.',
       'In Versus, clearing two or more rows throws rubble at someone else. Four rows at once, a T turned into its slot, clears back to back and chains of clears all throw more.',
-      'Rubble you’re owed shows as a red bar beside your well. Clear lines before it lands to cancel it; otherwise it rises from the floor after your next stone.',
-      'Stones pile over the top and you’re out. Last one standing wins the round; first to the set number of rounds wins the match.',
-      'Sprint: clear forty lines as fast as you can. Blitz: score all you can in two minutes.',
+      'Rubble on its way to you shows as red blocks beside your window. Clear rows before it lands to stop it; otherwise it rises from the sill after your next piece.',
+      'Glass over the top and you’re out. Last one standing wins the round; first to the set number of rounds wins the match.',
+      'Sprint: clear forty rows as fast as you can. Blitz: score all you can in two minutes.',
     ],
     credit:
-      'Tetra is a falling-block game in the tradition of the stacking puzzles of the 1980s, played by the modern rules: turning with wall kicks, shuffled sets of seven, hold, and rubble thrown between players.',
-    pictures: [
-      {
-        src: '/games/tetra/game-phone.png',
-        alt: 'Tetra on a phone: the well with stones in red, blue, green, gold and purple, the hold and the next five beside it, a rival’s well above, and the pad below.',
-      },
-      {
-        src: '/games/tetra/desktop.png',
-        alt: 'Tetra on the TV: two wells side by side in a Sprint, with names, lines cleared and the clock.',
-        desktop: true,
-      },
-    ],
+      'A falling-block game in the tradition of the 1980s, by the modern rules. The glass, the window behind it and the stone are photographs of medieval work in the Cleveland Museum of Art (CC0): 1919.1.1, 1927.436, 1954.149, 1954.150, 1955.71, 1959.334.a, 1977.89 and 2024.171.1.',
   },
   optionHelp: {
     mode: {
       Versus: 'Everyone plays at once and throws rubble. Needs two or more (bots count).',
-      Sprint: 'Forty lines, fastest wins. Good alone.',
+      Sprint: 'Forty rows, fastest wins. Good alone.',
       Blitz: 'Two minutes, best score wins. Good alone.',
     },
     firstTo: 'Versus only: round wins needed to take the match.',
@@ -45,10 +38,16 @@ export const tetraUi: GameUi = {
       Random: 'Rubble goes to anyone still standing.',
       Payback: 'Rubble goes back to whoever last threw at you.',
     },
-    pace: 'Versus only: how fast stones fall at first, and how quickly they speed up.',
+    pace: 'Versus only: how fast the glass falls at first, and how quickly it speeds up.',
   },
   fit: true,
-  livePollMs: 800,
+  edge: true,
+  livePoll: (t) => {
+    const v = t as TetraTableView;
+    if (v.phase !== 'play') return null;
+    // Alone, the phone needs nothing from the server mid-round.
+    return v.boards.length === 1 ? 7_500 : 1_000;
+  },
   PlayerScreen,
   TvScreen,
   Reveal,

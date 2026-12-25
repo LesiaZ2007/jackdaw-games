@@ -4,10 +4,12 @@
 
 Renju ("connected pearls") is styled as a shallow mother-of-pearl lacquer tray resting on a silk tapestry cloth.
 
-- **Day (Celadon Linen):** surround `#ced6d0`, cloth `#27484c`, board `#d7d0c4`, grid `#3f3a34`, ink `#1f2422`, accent `#8c3b32`, Black pearl `#191c22`, White pearl `#f3ede2`.
-- **Night (Indigo Lacquer):** surround `#141923`, cloth `#0d1824`, board `#54646b`, grid `#1d2329`, ink `#e7e1d5`, accent `#d48f6e`, Black pearl `#14171d` with `#8c98a1` rim, White pearl `#e6dfd2`.
+- **Day:** a red lacquer board `#a8412d` with gold inlaid lines `#edcf98`, on celadon `#ced6d0`.
+- **Night:** oxblood lacquer `#5a1f1f` with old gold `#c39a5e`, on indigo `#141923`.
+- **Pearls:** flat print, each with two bands of nacre along its shaded side and one light. Three tints, so no two neighbors look quite alike. The last one played has a gold ring.
 - **Art:** the tray rail is cut from _The Peach Blossom Spring_, a 14th-century lacquer screen with mother-of-pearl (Cleveland Museum of Art 1978.2, CC0), and the cloth is _Dragons Chasing Flaming Pearls_, silk tapestry (1988.33, CC0). Files: `/games/renju/tray.webp`, `/games/renju/cloth.webp`, and `/games/renju/cloth-dark.webp`. Every layer declares a flat background color fallback so the board remains readable without textures.
-- **Motion:** CSS 3D tray tilt paired with one DPR-capped (max 2) 2D canvas overlay for pearl drops (340 ms with damped bounce), four-in-a-row threat threads (280 ms), winning five-pearl cord lift (1600 ms), loss settle (900 ms), draw parallel cords (700 ms), and new-game flip (650 ms). Reduced motion snaps immediately to the final state.
+- **Dragon:** `/games/renju/dragon.webp` is the blue dragon of that same tapestry, cut from its ground and brightened.
+- **Motion:** a pearl drops, knocks twice on the lacquer and rings it, and the pearls around it are nudged and roll back (620 ms). Four in a row are strung on a gold cord that runs behind them, each hopping in turn. At a win the cord strings the five, the others stand back, and the dragon flies down the line, its body following its head, lighting each pearl with a flame as it passes; it is gone in under 4 of the 5.2 seconds before the results. The board lies flat, so its lines stay true. Reduced motion keeps the cord and flames and leaves out the rest.
 
 ## Rules
 

@@ -1,13 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { Grid, Table, active, screens, type Screen } from '@jackdaw/boards/ui';
 import { seat } from '@jackdaw/boards';
 import type { GameUi } from '@jackdaw/ui';
 import {
   LETTERS,
   SIZE,
-  STAR_POINTS,
   colOf,
   nextColor,
   openingAllows,
@@ -20,81 +19,36 @@ import {
 } from '../board';
 import { evalBlackMove, foulShort } from '../fouls';
 import { helper } from './helper';
-import { Thread } from './thread';
+import { Dragon, flight } from './dragon';
+import { Inlay, Pearl } from './pearls';
 import './renju.css';
 
-function BoardLines() {
-  return (
-    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="rnj-board-svg" aria-hidden="true">
-      <g stroke="var(--grid)" strokeWidth="0.036">
-        {Array.from({ length: SIZE }, (_, j) => (
-          <path key={j} d={`M0.5 ${j + 0.5}H${SIZE - 0.5}M${j + 0.5} 0.5V${SIZE - 0.5}`} />
-        ))}
-      </g>
-      {STAR_POINTS.map((i) => (
-        <circle key={i} cx={colOf(i) + 0.5} cy={rowOf(i) + 0.5} r="0.11" fill="var(--grid)" />
-      ))}
-    </svg>
-  );
-}
-
-function Pearl({ v }: { v: Color }) {
-  const dark = v === 1;
-  return (
-    <svg viewBox="0 0 50 50" className="rnj-pearl" aria-hidden="true">
-      {/* Flat contact shadow ellipse (no blur/glow). */}
-      <ellipse cx="26" cy="28" rx="20.5" ry="18.5" fill="var(--shadow)" opacity="0.24" />
-      <circle
-        cx="25"
-        cy="24"
-        r="20.5"
-        fill={dark ? 'var(--pearl-dark)' : 'var(--pearl-light)'}
-        stroke={dark ? 'var(--pearl-dark-rim)' : 'var(--pearl-light-rim)'}
-        strokeWidth="2.2"
-      />
-      {/* Flat crescent luster shape (no CSS gradient). */}
-      <circle
-        cx="18"
-        cy="17"
-        r="5.6"
-        fill={dark ? 'var(--pearl-dark-shine)' : 'var(--pearl-light-shine)'}
-        opacity={dark ? '0.52' : '0.9'}
-      />
-    </svg>
-  );
+/** How a pearl a square or two away moves when another lands: pushed off, then back. */
+function nudge(i: number, to: number | undefined) {
+  if (to === undefined || i === to) return null;
+  const x = colOf(i) - colOf(to);
+  const y = rowOf(i) - rowOf(to);
+  const far = Math.hypot(x, y);
+  if (far > 2.3) return null;
+  return {
+    '--nx': `${Math.round((x / far) * (16 / far))}%`,
+    '--ny': `${Math.round((y / far) * (16 / far))}%`,
+    '--wait': `${Math.round(200 + far * 34)}ms`,
+  } as CSSProperties;
 }
 
 function Game(screen: Screen<Renju>) {
   const { tableView: t, sendAction: send, me } = screen;
   const p = t.p;
-  const wrapRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
 
   const [ghost, setGhost] = useState<number | undefined>();
   const [shake, setShake] = useState(0);
-  const [droppedSeq, setDroppedSeq] = useState(p.moves);
-  const [liftedWin, setLiftedWin] = useState(false);
-  const [seenPly, setSeenPly] = useState(t.ply);
-  const [fresh, setFresh] = useState(false);
-
-  if (seenPly !== t.ply) {
-    setSeenPly(t.ply);
+  const [seen, setSeen] = useState(t.ply);
+  if (seen !== t.ply) {
+    setSeen(t.ply);
     setGhost(undefined);
-    if (p.moves === 0 && t.ply === 0) setFresh(true);
-    // A move taken back: the next pearl drops again.
-    if (p.moves < droppedSeq) setDroppedSeq(p.moves);
   }
-
-  useEffect(() => {
-    const host = wrapRef.current;
-    if (!host) return;
-    gridRef.current = host.querySelector('.jdduel-grid');
-    if (gridRef.current && p.winLine && p.winLine.length > 0) {
-      gridRef.current.dataset.winColor = String(p.cells[p.winLine[0]!] ?? 1);
-    } else if (gridRef.current) {
-      delete gridRef.current.dataset.winColor;
-    }
-  });
 
   const mine = active(screen);
   const turnC = nextColor(p);
@@ -146,9 +100,8 @@ function Game(screen: Screen<Renju>) {
         : 'win'
     : undefined;
 
-  const lastColor = p.last !== undefined ? (p.cells[p.last.to] as Color | 0) : 0;
-  const hideDropped = !outcome && p.last !== undefined && lastColor !== 0 && droppedSeq < p.moves;
-  const winSet = new Set(liftedWin && outcome && outcome !== 'draw' ? (p.winLine ?? []) : []);
+  const way = t.pauseUntil && p.winLine && p.winLine.length > 4 ? flight(p.winLine) : null;
+  const strung = way?.line ?? p.threats.flat();
 
   const s0Color = seatColor(p, 1);
   const s1Color = seatColor(p, -1);
@@ -247,11 +200,13 @@ function Game(screen: Screen<Renju>) {
       }
     >
       <div
-        ref={wrapRef}
-        className="rnj-tray-wrap"
+        className="rnj-tray"
         data-outcome={outcome}
-        data-fresh={fresh}
-        onAnimationEnd={() => setFresh(false)}
+        data-won={!!way}
+        data-still={!!screen.result}
+        ref={(el) => {
+          gridRef.current = el?.querySelector<HTMLDivElement>('.jdduel-grid') ?? null;
+        }}
       >
         <Grid
           w={SIZE}
@@ -259,7 +214,13 @@ function Game(screen: Screen<Renju>) {
           revision={p.moves}
           selected={mine ? ghost : undefined}
           letters={LETTERS}
-          art={<BoardLines />}
+          art={
+            <Inlay
+              threats={t.pauseUntil ? [] : p.threats}
+              won={way?.line}
+              litAt={screen.result ? [] : (way?.litAt ?? [])}
+            />
+          }
           tap={mine && turnC !== null ? tap : undefined}
           loupe={mine && turnC !== null ? lens : undefined}
           label={(i) =>
@@ -271,12 +232,28 @@ function Game(screen: Screen<Renju>) {
                   ? 'forbidden'
                   : 'empty'
           }
-          paint={({ i, v, selected }) => {
+          paint={({ i, v, moving, selected }) => {
             if (v === 1 || v === -1) {
-              const hidden = (hideDropped && p.last?.to === i) || winSet.has(i);
+              const push = nudge(i, p.last?.to);
+              const order = strung.indexOf(i);
               return (
-                <span className={hidden ? 'rnj-pearl-slot rnj-pearl-hidden' : 'rnj-pearl-slot'}>
-                  <Pearl v={v} />
+                <span
+                  key={push ? p.moves : 'still'}
+                  className="rnj-slot"
+                  data-drop={moving || undefined}
+                  data-nudge={!!push || undefined}
+                  data-strung={order >= 0 || undefined}
+                  style={
+                    order >= 0
+                      ? ({ ...push, '--k': order % 5 } as CSSProperties)
+                      : (push ?? undefined)
+                  }
+                >
+                  <i className="rnj-shadow" />
+                  <i className="rnj-ring" />
+                  <span className="rnj-ball">
+                    <Pearl v={v} tint={i} />
+                  </span>
                 </span>
               );
             }
@@ -302,20 +279,7 @@ function Game(screen: Screen<Renju>) {
             return null;
           }}
         />
-        <Thread
-          gridRef={gridRef}
-          lastMove={
-            p.last && lastColor !== 0
-              ? { to: p.last.to, color: lastColor, seq: p.moves }
-              : undefined
-          }
-          threats={p.threats}
-          winLine={p.winLine}
-          outcome={outcome}
-          seq={p.moves + (outcome ? 1000 : 0)}
-          onDropDone={(doneSeq) => setDroppedSeq(doneSeq)}
-          onLiftChange={(lifted) => setLiftedWin(lifted)}
-        />
+        {way && !screen.result && <Dragon gridRef={gridRef} way={way} />}
       </div>
     </Table>
   );
@@ -327,11 +291,11 @@ export const renjuUi: GameUi = {
   art: { band: 'vert', field: 'semee', glyph: 'pearls' },
   about: {
     description:
-      'Connect five pearls along a mother-of-pearl lacquer tray. Black moves first under the three forbidden rules, while White plays freely.',
+      'Connect five pearls on a red lacquer tray, and the dragon comes for them. Black moves first under the three forbidden rules, while White plays freely.',
     pictures: [
       {
         src: '/games/renju/phone.webp',
-        alt: 'Renju on a phone: black and white pearls on a red lacquer tray, with a thread through four in a row.',
+        alt: 'Renju on a phone: black and white pearls on a red lacquer tray, with four in a row strung on a gold cord.',
       },
       {
         src: '/games/renju/desktop.webp',
@@ -346,7 +310,7 @@ export const renjuUi: GameUi = {
       'Choose Free, Pro, or Swap2 openings in the lobby. Pass twice in a row or fill the board to end in a draw.',
     ],
     credit:
-      'Traditional Renju rules. The tray is cut from The Peach Blossom Spring, a 14th-century lacquer screen inlaid with mother-of-pearl. The cloth is Dragons Chasing Flaming Pearls, a silk tapestry from the 13th century or earlier. Both are in the Cleveland Museum of Art, CC0.',
+      'Traditional Renju rules. The tray is cut from The Peach Blossom Spring, a 14th-century lacquer screen inlaid with mother-of-pearl. The cloth, and the dragon that flies off it, are from Dragons Chasing Flaming Pearls, a silk tapestry from the 13th century or earlier. Both are in the Cleveland Museum of Art, CC0.',
   },
   optionHelp: {
     opening: {

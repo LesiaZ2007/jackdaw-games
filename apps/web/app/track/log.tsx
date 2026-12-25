@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import type { TrackEntry } from '@jackdaw/server';
+import { DIRECT, INSTALLED, LOBBY_LINK } from '@jackdaw/server/source';
 import { Ruled } from '../parts';
 import { ThemeButton } from '../theme-toggle';
-import { placeName, RANGES, rangeStart, sentence, sums } from './sums';
+import { PlaceMap } from './map';
+import { howFar, pageName, placeName, RANGES, rangeStart, sentence, sums } from './sums';
 
 const PAGE = 100;
 const TOP = 10;
@@ -96,16 +98,35 @@ function Log({
 
   return (
     <>
+      <section className="track__where" aria-labelledby="where">
+        <PlaceMap places={total.places} unplaced={total.unplaced} />
+        <Count
+          id="where"
+          title="Where from"
+          none="No visits yet."
+          rows={total.places.map((p) => ({ key: p.key, name: p.key, side: p.count }))}
+        />
+      </section>
       <div className="track__sums">
+        <Count
+          title="How they got here"
+          none="No visits yet."
+          rows={total.sources.map((s) => ({ key: s.key, name: s.key, side: s.count }))}
+        />
+        <Count
+          title="What they looked at"
+          none="No pages yet."
+          rows={total.pages.map((p) => ({
+            key: p.key,
+            name: pageName(p.key, gameName),
+            under: usually(p),
+            side: p.count,
+          }))}
+        />
         <Count
           title="Games played"
           none="No games yet."
           rows={total.games.map((g) => ({ key: g.key, name: gameName(g.key), side: g.count }))}
-        />
-        <Count
-          title="Where from"
-          none="No visits yet."
-          rows={total.places.map((p) => ({ key: p.key, name: p.key, side: p.count }))}
         />
         <Count
           title="People"
@@ -136,6 +157,7 @@ function Log({
                     <b>{sentence(e, gameName)}</b>
                     <span>
                       {[
+                        e.via && viaWords(e.via),
                         e.code && `Lobby ${e.code}`,
                         placeName(e.place),
                         e.device && e.device[0]!.toUpperCase() + e.device.slice(1),
@@ -143,6 +165,16 @@ function Log({
                         .filter(Boolean)
                         .join(' · ')}
                     </span>
+                    {e.pages && (
+                      <p>
+                        {e.pages
+                          .map((p) => {
+                            const far = howFar(p);
+                            return `${pageName(p.path, gameName)}${far ? ` (${far})` : ''}`;
+                          })
+                          .join(' → ')}
+                      </p>
+                    )}
                   </div>
                 </li>
               ))}
@@ -163,12 +195,23 @@ function Log({
   );
 }
 
+const usually = (p: Parameters<typeof howFar>[0]) => {
+  const far = howFar(p);
+  return far ? `Usually ${far}` : undefined;
+};
+
+/** A source as part of a visit's line. */
+const viaWords = (via: string) =>
+  via === DIRECT ? 'Direct' : via === LOBBY_LINK || via === INSTALLED ? via : `From ${via}`;
+
 /** One ruled sheet off the score pad: a name and a number to a line. */
 function Count({
+  id,
   title,
   none,
   rows,
 }: {
+  id?: string;
   title: string;
   none: string;
   rows: { key: string; name: string; under?: string; side: string | number }[];
@@ -176,7 +219,7 @@ function Count({
   const [open, setOpen] = useState(false);
   return (
     <section className="track-pad">
-      <h2>{title}</h2>
+      <h2 id={id}>{title}</h2>
       {rows.length === 0 && <p>{none}</p>}
       <ul>
         {(open ? rows : rows.slice(0, TOP)).map((r) => (

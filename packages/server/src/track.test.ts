@@ -1,10 +1,10 @@
 import type { Lobby } from '@jackdaw/engine';
 import { rps } from '@jackdaw/game-rps';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createHttpHandlers } from './http';
 import { createRoomRuntime } from './runtime';
 import { MemoryStorage } from './storage';
-import { createTracker, trackChanges, trackFrom, type TrackEntry } from './track';
+import { cleanLooks, createTracker, trackChanges, trackFrom, type TrackEntry } from './track';
 
 const WREN = 'token-wren-0123456789';
 const ROOK = 'token-rook-0123456789';
@@ -51,6 +51,8 @@ function setup(track = true) {
         'x-vercel-ip-city': city,
         'x-vercel-ip-country-region': 'SP',
         'x-vercel-ip-country': 'BR',
+        'x-vercel-ip-latitude': '-23.5475',
+        'x-vercel-ip-longitude': '-46.6361',
         'user-agent': agent,
       },
       body: JSON.stringify(body),
@@ -81,7 +83,7 @@ describe('the visit log', () => {
       name: 'Wren',
       code,
       gameId: 'rps',
-      place: { city: 'São Paulo', region: 'SP', country: 'BR' },
+      place: { city: 'São Paulo', region: 'SP', country: 'BR', lat: -23.5, lon: -46.6 },
       device: 'phone',
     });
     expect(entries.find((e) => e.kind === 'joined')).toMatchObject({
@@ -95,13 +97,28 @@ describe('the visit log', () => {
   it('never stores an address or a device token', async () => {
     const env = setup();
     const code = await table(env);
-    await env.http.visit(env.request(WREN, { name: 'Wren' }));
+    await env.http.visit(
+      env.request(WREN, {
+        name: 'Wren',
+        arrived: { from: IP, tag: 'wren@example.test', at: `/r/${code}` },
+      }),
+    );
+    await env.http.visit(
+      env.request(WREN, { pages: [{ path: `/r/${code}` }, { path: '/', depth: 40 }] }),
+    );
     await env.runtime.post(code, WREN, { type: 'start' }, { ip: IP });
     const all = env.storage.wrote.join('\n');
     expect(all).toContain('jackdaw:track:2026-12-25');
     expect(all).not.toContain(IP);
     expect(all).not.toContain(WREN);
     expect(all).not.toContain(ROOK);
+    expect(all).not.toContain('wren@');
+    expect(all).not.toContain('-23.54');
+    expect(all).not.toContain(`/r/${code}`);
+    expect((await env.log()).find((e) => e.kind === 'visit')).toMatchObject({
+      via: 'A lobby link',
+      pages: [{ path: '/', depth: 40 }],
+    });
   });
 
   it('records a game starting and finishing, with its winner', async () => {
@@ -183,6 +200,56 @@ describe('the visit log', () => {
     env.advance(DAY);
     await env.http.visit(env.request(WREN, { name: 'Wren' }));
     expect(await env.log()).toHaveLength(3);
+  });
+
+  it('adds the pages looked at to the visit, even once the UTC day has turned over', async () => {
+    const env = setup();
+    env.advance(11.5 * 60 * 60 * 1000);
+    await env.http.visit(env.request(WREN, { name: 'Wren', arrived: {} }));
+    await env.http.visit(env.request(WREN, { pages: [{ path: '/', depth: 10 }] }));
+    env.advance(60 * 60 * 1000);
+    const pages = [
+      { path: '/', depth: 80, reached: 'Card games' },
+      { path: '/games/risk', depth: 0 },
+    ];
+    await env.http.visit(env.request(WREN, { pages }));
+    const entries = await env.log();
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({ name: 'Wren', via: 'Direct or unknown', pages });
+    // Nobody's visit to add to.
+    await env.http.visit(env.request(ROOK, { pages }));
+    expect(await env.log()).toHaveLength(1);
+  });
+
+  it('keeps only the site’s own pages, tidied', () => {
+    expect(
+      cleanLooks([
+        { path: '/games/risk', depth: 33.4, reached: ` How\na round ${'x'.repeat(100)}` },
+        { path: '/games/risk', depth: 90 },
+        { path: '/r/WREN' },
+        { path: '/track' },
+        { path: '/about?x=1' },
+        { path: '/about', depth: 400, reached: 7 },
+        null,
+        'x',
+      ]),
+    ).toEqual([
+      { path: '/games/risk', depth: 33, reached: `How a round ${'x'.repeat(48)}` },
+      { path: '/about' },
+    ]);
+    expect(cleanLooks({ path: '/' })).toEqual([]);
+    expect(
+      cleanLooks(Array.from({ length: 40 }, (_, i) => ({ path: `/games/g${i}` }))),
+    ).toHaveLength(12);
+  });
+
+  it('reads 90 days in one go', async () => {
+    const env = setup();
+    await table(env);
+    const many = vi.spyOn(env.storage, 'hgetallMany');
+    expect(await env.log()).toHaveLength(2);
+    expect(many).toHaveBeenCalledTimes(1);
+    expect(many.mock.calls[0]![0]).toHaveLength(91);
   });
 
   it('forgets entries after 90 days', async () => {
@@ -267,6 +334,8 @@ describe('the visit log', () => {
     expect(device('Mozilla/5.0 (Linux; Android 16; SM-X910) Chrome/140')).toBe('tablet');
     expect(device('Mozilla/5.0 (iPad; CPU OS 19_0 like Mac OS X) Mobile/15E148')).toBe('tablet');
     expect(trackFrom(new Headers())).toEqual({});
+    const half = { 'x-vercel-ip-latitude': '95', 'x-vercel-ip-longitude': '10' };
+    expect(trackFrom(new Headers(half))).toEqual({});
     expect(trackFrom(new Headers({ 'x-vercel-ip-city': '100%' })).place).toEqual({ city: '100%' });
     expect(
       trackFrom(new Headers({ 'x-vercel-ip-city': `a%0Ab${'x'.repeat(500)}` })).place!.city,

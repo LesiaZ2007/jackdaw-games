@@ -4,11 +4,11 @@ import type { RoomStorage } from './storage';
 /**
  * The visit log behind /track: who came, roughly from where, and what was played. Recorded only
  * when the site's owner turns it on (`RuntimeOptions.track`). Nothing is written for a poll, only
- * when someone visits (once per device per day) or a lobby really changes: opened, joined, a game
- * started or finished.
+ * when someone visits (once per device per day, then a few times as they look around) or a lobby
+ * really changes: opened, joined, a game started or finished.
  *
  * It never holds a client address or a device token: the place is the city the host worked out,
- * and entries are deleted after 90 days.
+ * what sent a visitor is only its name, and entries are deleted after 90 days.
  */
 
 export const TRACK_DAYS = 90;
@@ -27,12 +27,26 @@ export interface TrackPlace {
   region?: string;
   /** Two letters. */
   country?: string;
+  /** Roughly where that is, to a tenth of a degree: the city, not the street. */
+  lat?: number;
+  lon?: number;
+}
+
+/** One of the site's own pages, and how far down it someone got. */
+export interface TrackLook {
+  path: string;
+  /** 0 to 100. Not set when the whole page fit the screen. */
+  depth?: number;
+  /** The last heading they got to. */
+  reached?: string;
 }
 
 /** What a request says about whoever sent it, beyond their address. */
 export interface TrackFrom {
   place?: TrackPlace;
   device?: TrackDevice;
+  /** Visits: what sent them, as `sourceOf` (source.ts) names it. */
+  via?: string;
 }
 
 export interface TrackEntry extends TrackFrom {
@@ -48,6 +62,8 @@ export interface TrackEntry extends TrackFrom {
   /** Finished games. Neither is set when the game was dropped partway. */
   winners?: string[];
   ms?: number;
+  /** Visits: the pages looked at, in order. */
+  pages?: TrackLook[];
 }
 
 const dayOf = (at: number) => new Date(at).toISOString().slice(0, 10);
@@ -63,12 +79,43 @@ function clean(raw: string | null, max: number): string | undefined {
   } catch {
     // Not percent-encoded after all.
   }
-  return (
-    text
-      .replace(/[\p{C}\s]+/gu, ' ')
-      .trim()
-      .slice(0, max) || undefined
-  );
+  return line(text, max);
+}
+
+const line = (text: string, max: number) =>
+  text
+    .replace(/[\p{C}\s]+/gu, ' ')
+    .trim()
+    .slice(0, max) || undefined;
+
+/** The only pages the log keeps. A lobby's address holds its code, so lobbies aren't here. */
+const PAGES = /^\/(?:about|games(?:\/[a-z0-9-]{1,40})?)?$/;
+const MAX_LOOKS = 12;
+
+/** The pages a browser says it showed, made safe to keep. */
+export function cleanLooks(raw: unknown): TrackLook[] {
+  if (!Array.isArray(raw)) return [];
+  const out = new Map<string, TrackLook>();
+  for (const item of raw.slice(0, 50)) {
+    const { path, depth, reached } = (item ?? {}) as Record<string, unknown>;
+    if (typeof path !== 'string' || !PAGES.test(path) || out.has(path)) continue;
+    const heading = typeof reached === 'string' ? line(reached, 60) : undefined;
+    out.set(path, {
+      path,
+      ...(typeof depth === 'number' && depth >= 0 && depth <= 100
+        ? { depth: Math.round(depth) }
+        : {}),
+      ...(heading ? { reached: heading } : {}),
+    });
+    if (out.size === MAX_LOOKS) break;
+  }
+  return [...out.values()];
+}
+
+/** A latitude or longitude to a tenth of a degree. */
+function degrees(raw: string | null, most: number): number | undefined {
+  const n = raw?.trim() ? Number(raw) : NaN;
+  return Math.abs(n) <= most ? Math.round(n * 10) / 10 : undefined;
 }
 
 /**
@@ -79,10 +126,13 @@ export function trackFrom(headers: Headers): TrackFrom {
   const city = clean(headers.get('x-vercel-ip-city'), 60);
   const region = clean(headers.get('x-vercel-ip-country-region'), 10);
   const country = clean(headers.get('x-vercel-ip-country'), 2);
+  const lat = degrees(headers.get('x-vercel-ip-latitude'), 90);
+  const lon = degrees(headers.get('x-vercel-ip-longitude'), 180);
   const place = {
     ...(city ? { city } : {}),
     ...(region ? { region } : {}),
     ...(country ? { country } : {}),
+    ...(lat !== undefined && lon !== undefined ? { lat, lon } : {}),
   };
   const agent = headers.get('user-agent') ?? '';
   const device: TrackDevice | undefined = !agent
@@ -196,28 +246,55 @@ export function createTracker({
   /** Logs a visit unless this device (its hashed token) already has one today. */
   async function visit(deviceKey: string, name: string | undefined, from: TrackFrom) {
     const at = now();
-    if (!(await storage.setIfAbsent(seenKey(dayOf(at), deviceKey), '1', SEEN_TTL_SECONDS))) return;
-    await add([{ kind: 'visit', at, ...(name ? { name } : {}), ...from }]);
+    const id = crypto.randomUUID();
+    if (!(await storage.setIfAbsent(seenKey(dayOf(at), deviceKey), id, SEEN_TTL_SECONDS))) return;
+    const entry: TrackEntry = { kind: 'visit', at, ...(name ? { name } : {}), ...from };
+    await storage.hset(dayKey(dayOf(at)), id, JSON.stringify(entry), TRACK_TTL_SECONDS);
+  }
+
+  /**
+   * Adds the pages a device looked at to its visit, replacing what it said before. They go in a
+   * field of their own beside the visit's, so nothing has to be read and written back.
+   */
+  async function looked(deviceKey: string, pages: TrackLook[]) {
+    if (pages.length === 0) return;
+    // The UTC day can turn over partway through a visit: in the evening, in the Americas.
+    for (const day of [dayOf(now()), dayOf(now() - DAY_MS)]) {
+      const id = await storage.get(seenKey(day, deviceKey));
+      if (!id) continue;
+      // Visits logged before pages were kept left a '1' here instead of their id.
+      if (id !== '1')
+        await storage.hset(dayKey(day), `${id}+`, JSON.stringify(pages), TRACK_TTL_SECONDS);
+      return;
+    }
   }
 
   /** The last `days` UTC days and today so far, newest first. */
   async function list(days: number): Promise<TrackEntry[]> {
     const today = now();
     const count = Math.min(Math.max(Math.floor(days), 0), TRACK_DAYS) + 1;
-    const pages = await Promise.all(
-      Array.from({ length: count }, (_, i) => storage.hgetall(dayKey(dayOf(today - i * DAY_MS)))),
+    // One round trip however long the range: Cloudflare caps the requests a page may make.
+    const logs = await storage.hgetallMany(
+      Array.from({ length: count }, (_, i) => dayKey(dayOf(today - i * DAY_MS))),
     );
-    return pages
-      .flatMap((page) => Object.values(page))
-      .flatMap((raw) => {
-        try {
-          return [JSON.parse(raw) as TrackEntry];
-        } catch {
-          return [];
-        }
-      })
+    const read = <T>(raw: string | undefined): T | undefined => {
+      try {
+        return raw === undefined ? undefined : (JSON.parse(raw) as T);
+      } catch {
+        return undefined;
+      }
+    };
+    return logs
+      .flatMap((log) =>
+        Object.entries(log).flatMap(([id, raw]) => {
+          const entry = id.endsWith('+') ? undefined : read<TrackEntry>(raw);
+          if (!entry) return [];
+          const pages = read<TrackLook[]>(log[`${id}+`]);
+          return [pages ? { ...entry, pages } : entry];
+        }),
+      )
       .sort((a, b) => b.at - a.at);
   }
 
-  return { add, visit, list };
+  return { add, visit, looked, list };
 }

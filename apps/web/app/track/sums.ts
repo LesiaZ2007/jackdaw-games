@@ -1,4 +1,5 @@
-import type { TrackEntry, TrackPlace } from '@jackdaw/server';
+import { HEIGHT, WIDTH } from '@jackdaw/game-whereabouts/geo';
+import type { TrackEntry, TrackLook, TrackPlace } from '@jackdaw/server';
 
 /** The ranges /track offers. */
 export const RANGES = [
@@ -41,6 +42,80 @@ function tally(keys: (string | null | undefined)[]): Tally[] {
     .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key));
 }
 
+/** A place people visited from, and where it goes on the map when the host said. */
+export interface PlaceTally extends Tally {
+  lat?: number;
+  lon?: number;
+}
+
+function places(visits: TrackEntry[]): PlaceTally[] {
+  const spots = new Map<string, { lat: number; lon: number }>();
+  const name = (e: TrackEntry) => placeName(e.place) ?? 'Somewhere unknown';
+  for (const e of visits) {
+    const { lat, lon } = e.place ?? {};
+    if (lat !== undefined && lon !== undefined && !spots.has(name(e)))
+      spots.set(name(e), { lat, lon });
+  }
+  return tally(visits.map(name)).map((t) => ({ ...t, ...spots.get(t.key) }));
+}
+
+const SHAPE = 8 / 5;
+/** The closest the map goes: about 50 degrees across, enough coast to know where you're looking. */
+const CLOSEST = 1000;
+
+/** The part of the map that holds every dot, with room around them. */
+export function frame(dots: { x: number; y: number }[]) {
+  const xs = dots.map((d) => d.x);
+  const ys = dots.map((d) => d.y);
+  const [left, right] = [Math.min(...xs), Math.max(...xs)];
+  const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
+  const w = Math.min(
+    WIDTH,
+    Math.max(CLOSEST, (right - left) * 1.25, (bottom - top) * 1.25 * SHAPE),
+  );
+  const h = w / SHAPE;
+  const y =
+    h > HEIGHT ? (HEIGHT - h) / 2 : Math.min(HEIGHT - h, Math.max(0, (top + bottom) / 2 - h / 2));
+  return { x: (left + right) / 2 - w / 2, y, w, h };
+}
+
+export interface PageTally extends Tally {
+  /** How far down half of the visitors got, of those whose screen didn't fit it all. */
+  depth?: number;
+  /** The heading most of them stopped at. */
+  reached?: string;
+}
+
+function pages(visits: TrackEntry[]): PageTally[] {
+  const looks = visits.flatMap((e) => e.pages ?? []);
+  return tally(looks.map((l) => l.path)).map((t) => {
+    const here = looks.filter((l) => l.path === t.key);
+    const depths = here.flatMap((l) => l.depth ?? []).sort((a, b) => a - b);
+    const depth = depths[Math.floor((depths.length - 1) / 2)];
+    const reached = tally(here.map((l) => l.reached))[0]?.key;
+    return {
+      ...t,
+      ...(depth === undefined ? {} : { depth }),
+      ...(reached ? { reached } : {}),
+    };
+  });
+}
+
+/** What the log calls one of the site's pages. */
+export function pageName(path: string, gameName: (id: string) => string): string {
+  if (path === '/') return 'Front page';
+  if (path === '/games') return 'All the games';
+  if (path === '/about') return 'About';
+  return gameName(path.replace('/games/', ''));
+}
+
+/** "60% down, to Card games". */
+export function howFar({ depth, reached }: Pick<TrackLook, 'depth' | 'reached'>): string | null {
+  if (depth === undefined) return null;
+  if (depth === 0) return 'didn’t scroll';
+  return `${depth === 100 ? 'to the end' : `${depth}% down`}${reached && depth < 100 ? `, to ${reached}` : ''}`;
+}
+
 export interface Person {
   name: string;
   seen: number;
@@ -73,7 +148,11 @@ export function sums(entries: TrackEntry[]) {
     visits: visits.length,
     lobbies: entries.filter((e) => e.kind === 'created').length,
     games: tally(entries.filter((e) => e.kind === 'started').map((e) => e.gameId)),
-    places: tally(visits.map((e) => placeName(e.place) ?? 'Somewhere unknown')),
+    places: places(visits),
+    /** Visits whose place has no spot on the map. */
+    unplaced: visits.filter((e) => e.place?.lat === undefined).length,
+    sources: tally(visits.map((e) => e.via ?? 'Not noted')),
+    pages: pages(visits),
     people: people(entries),
   };
 }

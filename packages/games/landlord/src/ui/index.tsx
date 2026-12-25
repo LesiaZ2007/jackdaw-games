@@ -30,6 +30,7 @@ export const landlordUi: GameUi = {
   },
   helper,
   fit: true,
+  upright: true,
   edge: true,
   PlayerScreen,
   TvScreen,

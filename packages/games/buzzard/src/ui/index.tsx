@@ -8,6 +8,7 @@ import { PlayerScreen, TvScreen } from './screen';
 export const buzzardUi: GameUi = {
   art: { field: 'semee', glyph: 'egg', band: 'gules' },
   fit: true,
+  upright: true,
   edge: true,
   PlayerScreen,
   TvScreen,

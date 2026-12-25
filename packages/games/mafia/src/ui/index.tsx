@@ -59,6 +59,7 @@ export const mafiaUi: GameUi = {
     },
   },
   fit: true,
+  upright: true,
   LobbySeats,
   TvLobby: MafiaTvLobby,
   PlayerScreen,

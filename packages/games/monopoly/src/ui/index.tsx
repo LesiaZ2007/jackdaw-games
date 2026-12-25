@@ -62,6 +62,7 @@ export const monopolyUi: GameUi = {
       'Out of time, the table moves for you: it rolls, lets a deed go, ends your turn, or raises what you owe.',
   },
   fit: true,
+  upright: true,
   PlayerScreen,
   TvScreen,
   WatchScreen,

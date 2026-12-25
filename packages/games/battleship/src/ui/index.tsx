@@ -45,6 +45,7 @@ export const battleshipUi: GameUi = {
       'Out of time, a shot is fired for you. While the fleets are still being placed, yours is laid out for you.',
   },
   fit: true,
+  upright: true,
   edge: true,
   LobbySeats: ({ seats, max, onSeat, onAddBot, reactions }) => (
     <div className="bs-port">

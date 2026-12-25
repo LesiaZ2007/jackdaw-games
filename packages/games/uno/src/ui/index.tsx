@@ -52,6 +52,7 @@ export const unoUi: GameUi = {
     turnTimer: 'Out of time, you draw and play moves on.',
   },
   fit: true,
+  upright: true,
   edge: true,
   LobbySeats,
   PlayerScreen,

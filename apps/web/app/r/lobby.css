@@ -53,6 +53,16 @@
     display: grid;
   }
 }
+/* A phone on its side: the bar is only as tall as its buttons, the height goes to the game. */
+@media (max-height: 500px) and (min-width: 560px) {
+  .lobby-bar {
+    padding-block: calc(1px + env(safe-area-inset-top, 0px)) 1px;
+  }
+  .lobby-bar .jd-iconbtn {
+    border-width: 0;
+    background: none;
+  }
+}
 /* The host's End game: a stop square on phones, spelled out from tablets up. */
 .lobby-bar__end {
   color: var(--gules);
@@ -866,6 +876,62 @@
 }
 .lobby-page--fit .lobby-main:has(> .game-shell--edge) {
   padding: 0;
+}
+/* A game that needs height asks for the phone upright (GameUi.upright). Its width is what tells a
+   phone on its side from an upright one with its keyboard open. */
+.turn-upright {
+  display: none;
+}
+@media (max-height: 500px) and (min-width: 560px) and (pointer: coarse) {
+  .game-shell:has(> .turn-upright) {
+    position: relative;
+  }
+  .turn-upright {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-5);
+    background: var(--table);
+    color: var(--ink);
+  }
+  .turn-upright svg {
+    height: min(150px, 40dvh);
+    fill: var(--paper);
+    stroke: currentColor;
+    stroke-width: 2;
+    animation: turn-upright 700ms var(--ease-out) 300ms both;
+  }
+  .turn-upright h2,
+  .turn-upright p {
+    margin: 0;
+  }
+  .turn-upright h2 {
+    font-size: var(--step-3);
+  }
+  .turn-upright p {
+    margin-block: var(--space-1) var(--space-4);
+    color: var(--ink-2);
+    font-weight: 700;
+  }
+}
+@keyframes turn-upright {
+  from {
+    rotate: 90deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .turn-upright svg {
+    animation: none;
+  }
+}
+/* A phone on its side: the camera notch is at one end, so the game stays clear of both. */
+@media (orientation: landscape) {
+  .lobby-page--fit .lobby-main:has(> .game-shell--edge) {
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  }
 }
 /* A latecomer watching: the note, then the TV screen scaled whole into what's left (TvWindow). */
 .game-watch {

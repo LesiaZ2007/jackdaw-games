@@ -645,6 +645,7 @@ function Sheet({
 export const bridgeUi: GameUi = {
   art: { field: 'wavy', glyph: 'bridge', band: 'azure' },
   fit: true,
+  upright: true,
   edge: true,
   PlayerScreen: ({ view, tableView, me, players, sendAction }) => (
     <Screen t={tableView} me={me} players={players} v={view} send={sendAction} />

@@ -350,7 +350,8 @@ function Laid({ t, players, me }: { t: Board; players: ScreenPlayer[]; me?: stri
   );
 }
 function DealMark({ deal, t, me }: { deal: Deal; t: Board; me?: string }) {
-  const points = me && seatOf(t, me) % 2 ? -deal.points : deal.points;
+  // On the TV there is no "us", so it shows what the deal was worth.
+  const points = !me ? Math.abs(deal.points) : seatOf(t, me) % 2 ? -deal.points : deal.points;
   return (
     <strong className="brg-mark" data-down={!!me && points < 0}>
       {points > 0 ? '+' : points < 0 ? '−' : ''}

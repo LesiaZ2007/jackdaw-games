@@ -20,7 +20,17 @@ export const buzzardUi: GameUi = {
   about: {
     description:
       'A quiz board laid out as a drawer of birds’ eggs. Pick a category and an egg, read the clue, and be the first to buzz with the answer. Bigger eggs hold harder clues and more points.',
-    pictures: [],
+    pictures: [
+      {
+        src: '/games/buzzard/phone.webp',
+        alt: 'Buzzard on a phone: a clue on a cream card, “The still center of a hurricane”, and below it a big speckled egg lit up as the buzzer, with four players’ scores along the bottom.',
+      },
+      {
+        src: '/games/buzzard/desktop.webp',
+        alt: 'Buzzard on a laptop: a drawer of birds’ eggs in five categories, from 100 points at the top to 500 at the bottom, with three eggs already taken and the scores below.',
+        desktop: true,
+      },
+    ],
     steps: [
       'Whoever was right last picks an egg: a category, and how much it’s worth.',
       'Everyone reads the clue. The buzzers open for everyone at the same moment, and the quickest thumb answers.',

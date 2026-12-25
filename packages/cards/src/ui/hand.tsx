@@ -55,7 +55,7 @@ export function Hand({
     ),
   );
   return (
-    <div className="jdck-hand" ref={root} aria-label={title}>
+    <div className="jdck-hand" data-hand ref={root} aria-label={title}>
       {pages && (
         <button
           disabled={!offset}

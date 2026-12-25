@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { GameUi, ScreenPlayer } from '@jackdaw/ui';
 import { face, names, sort, suit, winning, type Code, type Suit } from '@jackdaw/cards';
 import { Card, Hand, Pip, Table, playerName, seatName } from '@jackdaw/cards/ui';
@@ -94,7 +94,11 @@ function Planks({ ours, theirs, post }: { ours: number; theirs: number; post: nu
 }
 
 function Sides({ t, players, me }: { t: Board; players: ScreenPlayer[]; me?: string }) {
+  const top = useSettle(!!t.contract);
   const mine = me ? seatOf(t, me) % 2 : 0;
+  // A trick counts once it has been picked up, so the plank drops as the cards leave.
+  const lying = t.collecting && t.trick.length === 4 ? seatOf(t, t.taker) % 2 : -1;
+  const won = (side: number) => t.won[side]! - Number(side === lying);
   const c = t.contract;
   const need = c ? 6 + c.level : 0;
   const by = c ? seatOf(t, c.by) % 2 : 0;
@@ -103,38 +107,44 @@ function Sides({ t, players, me }: { t: Board; players: ScreenPlayer[]; me?: str
     <div className="brg-side" data-them={side !== mine}>
       <span>
         {[0, 2].map((i) => seatName(players, t.ids[side + i]!, me)).join(' & ')}
-        {t.vulnerable[side] && <em>Vulnerable</em>}
+        {c && t.vulnerable[side] && <em>Vulnerable</em>}
       </span>
       <b>{t.scores[t.ids[side]!]}</b>
-      {(c || t.rubber) && (
+      {(c || t.rubber || !t.laid) && (
         <small>
           {c
-            ? `${t.won[side]} won${t.laid ? '' : `, needs ${goal(side)}`}`
-            : `${t.rubber!.games[side]} ${t.rubber!.games[side] === 1 ? 'game' : 'games'}, ${t.rubber!.below[side]} of 100`}
+            ? `${won(side)} won${t.laid ? '' : `, needs ${goal(side)}`}`
+            : !t.rubber
+              ? t.vulnerable[side]
+                ? 'Vulnerable'
+                : 'Not vulnerable'
+              : `${t.rubber!.games[side]} ${t.rubber!.games[side] === 1 ? 'game' : 'games'}, ${t.rubber!.below[side]} of 100`}
         </small>
       )}
     </div>
   );
   return (
-    <div className="brg-top">
+    <div className="brg-top" ref={top}>
       <div className="brg-sides">
         {pair(mine)}
-        {c && (
+        {c ? (
           <div className="brg-contract" aria-label={`Contract: ${contractText(c)}`}>
             <Slip call={`${c.level}${c.strain}`} />
             <em>{seatName(players, c.by, me)}</em>
             {c.times > 1 && <em>{c.times === 2 ? 'Doubled' : 'Redoubled'}</em>}
           </div>
+        ) : (
+          <div className="brg-contract" data-open="true">
+            <em>Contract</em>
+          </div>
         )}
         {pair(1 - mine)}
       </div>
-      {c && (
-        <Planks
-          ours={t.won[mine]!}
-          theirs={t.won[1 - mine]!}
-          post={by === mine ? need : 13 - need}
-        />
-      )}
+      <Planks
+        ours={won(mine)}
+        theirs={won(1 - mine)}
+        post={c ? (by === mine ? need : 13 - need) : null}
+      />
     </div>
   );
 }
@@ -145,28 +155,111 @@ const around = (t: Board, me?: string) => {
   return [1, 2, 3, 0].map((i) => t.ids[(at + i) % 4]!);
 };
 
+const places = ['w', 'n', 'e', 's'];
+/** The auction as it's bid at a table: each player's cards in a row in front of their seat. */
 function Auction({ t, players, me }: { t: Board; players: ScreenPlayer[]; me?: string }) {
-  const seats = around(t, me);
-  const skip = seats.indexOf(t.ids[t.dealer]!);
-  const cells: (Call | null)[] = [...Array<null>(skip).fill(null), ...t.calls.map((c) => c.call)];
-  const rows = Math.max(1, Math.ceil((cells.length + Number(!t.contract)) / 4));
-  const first = Math.max(0, rows - 5);
+  const calls = t.calls.map((c, i) => ({ ...c, i }));
+  const high = lastBid(t);
   return (
     <div className="brg-auction">
-      <div className="brg-names">
-        {seats.map((id) => (
-          <span key={id} data-piece={id} data-active={t.waiting.includes(id)}>
-            {seatName(players, id, me)}
-          </span>
-        ))}
-      </div>
-      <ol style={{ '--rows': Math.max(3, Math.min(5, rows)) } as CSSProperties}>
-        {cells.slice(first * 4).map((call, i) => (
-          <li key={first * 4 + i}>{call && <Slip call={call} />}</li>
-        ))}
-      </ol>
+      {around(t, me).map((id, at) => {
+        const own = calls.filter((c) => t.ids[c.seat] === id);
+        return (
+          <section key={id} data-at={places[at]}>
+            <span className="brg-plate" data-piece={id} data-active={t.waiting.includes(id)}>
+              {seatName(players, id, me)}
+            </span>
+            <ol aria-label={`Calls by ${playerName(players, id, me)}`}>
+              {own.slice(-5).map(({ call, i }) => (
+                <li
+                  key={i}
+                  data-call={isBid(call) ? 'bid' : call}
+                  data-high={i === high}
+                  aria-label={callText(call)}
+                >
+                  {isBid(call) ? (
+                    <>
+                      <b>{levelOf(call)}</b>
+                      <Strained strain={strainOf(call)} />
+                    </>
+                  ) : (
+                    <b>{call === 'pass' ? 'Pass' : call.toUpperCase()}</b>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        );
+      })}
     </div>
   );
+}
+
+/** When the auction ends, the last bid goes up to the plaque and the other cards are cleared. */
+function useSettle(contract: boolean) {
+  const top = useRef<HTMLDivElement>(null);
+  const lying = useRef<{ node: HTMLElement; box: DOMRect; high: boolean }[]>([]);
+  useLayoutEffect(() => {
+    const el = top.current!.closest<HTMLElement>('.jdck')!;
+    const was = lying.current;
+    lying.current = [];
+    if (!contract) {
+      const note = () => {
+        lying.current = [...el.querySelectorAll<HTMLElement>('.brg-auction li')].map((node) => ({
+          node,
+          box: node.getBoundingClientRect(),
+          high: node.dataset.high === 'true',
+        }));
+      };
+      note();
+      // Again once the newest card has landed.
+      const later = setTimeout(note, 520);
+      return () => clearTimeout(later);
+    }
+    if (!was.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const plaque = el.querySelector<HTMLElement>('.brg-contract')!;
+    const to = plaque.getBoundingClientRect();
+    const base = el.getBoundingClientRect();
+    const scale = base.width / el.offsetWidth || 1;
+    for (const { node, box, high } of was) {
+      const copy = node.cloneNode(true) as HTMLElement;
+      copy.className = 'brg-left';
+      Object.assign(copy.style, {
+        left: (box.x - base.x) / scale + 'px',
+        top: (box.y - base.y) / scale + 'px',
+        width: box.width / scale + 'px',
+        height: box.height / scale + 'px',
+      });
+      copy.style.setProperty('--b', box.height / scale + 'px');
+      el.append(copy);
+      const x = (to.x + to.width / 2 - box.x - box.width / 2) / scale;
+      const y = (to.y + to.height / 2 - box.y - box.height / 2) / scale;
+      const flight = copy.animate(
+        high
+          ? [
+              { transform: 'none', easing: 'cubic-bezier(.3,0,.2,1)' },
+              { transform: 'translateY(-14px) scale(1.35)', offset: 0.35, easing: 'ease-in-out' },
+              { transform: `translate(${x}px,${y}px) scale(1.1)`, opacity: 1, offset: 0.95 },
+              { transform: `translate(${x}px,${y}px) scale(1.1)`, opacity: 0 },
+            ]
+          : [
+              { transform: 'none', opacity: 1 },
+              { transform: 'translateY(26px) rotate(9deg) scale(.8)', opacity: 0 },
+            ],
+        { duration: high ? 900 : 340, easing: 'ease-in', fill: 'forwards' },
+      );
+      flight.onfinish = flight.oncancel = () => copy.remove();
+    }
+    plaque.animate(
+      [
+        { transform: 'scale(.9)', opacity: 0 },
+        { transform: 'scale(1.16)', opacity: 1, offset: 0.4 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 380, delay: 820, fill: 'backwards', easing: 'ease-out' },
+    );
+  });
+  return top;
 }
 
 interface BoxState {
@@ -174,26 +267,34 @@ interface BoxState {
   strain: Strain | null;
 }
 
-const places = ['w', 'n', 'e', 's'];
 /** The trick as it lies between the four seats, the winning card so far ringed. */
 function Compass({ t, players, me }: { t: Board; players: ScreenPlayer[]; me?: string }) {
   const trump = t.contract!.strain;
   const best = t.trick.length ? winning(t.trick, trump === 'n' ? undefined : trump).by : '';
   return (
-    <div className="brg-compass">
+    <div className="brg-compass" data-over={t.collecting}>
       <div>
         {around(t, me).map((id, i) => {
-          const play = t.trick.find((p) => p.by === id);
+          const n = t.trick.findIndex((p) => p.by === id);
           return (
-            <div key={id} className="brg-at" data-at={places[i]} data-best={best === id}>
+            <div
+              key={id}
+              className="brg-at"
+              data-at={places[i]}
+              data-best={best === id}
+              style={{ zIndex: n + 1 }}
+            >
               <span
                 className="brg-plate"
                 data-piece={id}
                 data-active={t.turn === id && !t.collecting}
               >
                 {seatName(players, id, me)}
+                {t.dummy?.id === id && <small>Dummy</small>}
               </span>
-              <span className="brg-spot">{play && <Card card={play.card} from={id} />}</span>
+              <span className="brg-spot">
+                {n >= 0 && <Card card={t.trick[n]!.card} from={id} />}
+              </span>
             </div>
           );
         })}
@@ -203,6 +304,28 @@ function Compass({ t, players, me }: { t: Board; players: ScreenPlayer[]; me?: s
 }
 
 const order: Suit[] = ['s', 'h', 'd', 'c'];
+/** A hand laid out to look at, a row for each suit with trumps first. */
+function Spread({ cards, from, trump }: { cards: Code[]; from: string; trump?: Suit }) {
+  const suits = trump ? [trump, ...order.filter((s) => s !== trump)] : order;
+  return (
+    <div className="brg-spread" data-hand>
+      {suits.map((s) => (
+        <div key={s}>
+          {sort(
+            cards.filter((c) => suit(c) === s),
+            trump,
+          )
+            .reverse()
+            .map((c) => (
+              <span key={c}>
+                <Card card={c} from={from} />
+              </span>
+            ))}
+        </div>
+      ))}
+    </div>
+  );
+}
 /** All four hands as they were dealt, to talk over once a deal is done. */
 function Laid({ t, players, me }: { t: Board; players: ScreenPlayer[]; me?: string }) {
   return (
@@ -227,7 +350,8 @@ function Laid({ t, players, me }: { t: Board; players: ScreenPlayer[]; me?: stri
   );
 }
 function DealMark({ deal, t, me }: { deal: Deal; t: Board; me?: string }) {
-  const points = me && seatOf(t, me) % 2 ? -deal.points : deal.points;
+  // On the TV there is no "us", so it shows what the deal was worth.
+  const points = !me ? Math.abs(deal.points) : seatOf(t, me) % 2 ? -deal.points : deal.points;
   return (
     <strong className="brg-mark" data-down={!!me && points < 0}>
       {points > 0 ? '+' : points < 0 ? '−' : ''}
@@ -296,6 +420,9 @@ function Screen({
         ? { id: t.contract.by, cards: v.partner }
         : null;
   const legal = v?.legal ?? [];
+  const seatAt = top && places[around(t, me).indexOf(top.id)];
+  // The cards of the hand across are played from here; a hand at the side is only looked at.
+  const playable = seatAt === 'n' || seatAt === 's';
   const chosen = selected.filter((c) => legal.includes(c));
   const hand = (cards: Code[], from: string, label?: string) => (
     <Hand
@@ -324,10 +451,16 @@ function Screen({
         t.deals.length,
         t.passedOut,
         t.trick,
-        t.turn,
+        !!t.contract,
+        !!t.dummy,
         t.tricks.length,
         !!t.laid,
       ])}
+      lively={{
+        deal: bidding && t.calls.length < 3 ? `${t.deals.length}/${t.passedOut}` : undefined,
+        dealer: t.ids[t.dealer]!,
+        seats: around(t, me),
+      }}
       collect={!t.trick.length ? t.taker : undefined}
       header={
         <>
@@ -428,12 +561,12 @@ function Screen({
       ) : (
         <>
           {top && (
-            <div className="brg-dummy">
-              <span>
-                {name(top.id)}
-                {top.id === t.dummy?.id ? ', dummy' : ', your partner'}
-              </span>
-              {hand(top.cards, top.id, `${name(top.id)}’s cards`)}
+            <div className="brg-dummy" data-at={seatAt}>
+              {playable ? (
+                hand(top.cards, top.id, `${name(top.id)}’s cards`)
+              ) : (
+                <Spread cards={top.cards} from={top.id} trump={trump} />
+              )}
             </div>
           )}
           <Compass t={t} players={players} me={me} />

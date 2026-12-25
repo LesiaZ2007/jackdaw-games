@@ -8,6 +8,18 @@ The table is Monet's _Bridge over a Pond of Water Lilies_ (1899, Metropolitan Mu
 
 Thirteen planks run under the scores, one per trick. Each pair fills them from its own end, and a red post marks where the contract is made.
 
+Bidding uses the cards of a real bidding box: each player's calls lie overlapped in front of their own seat, white for bids, green for a pass, red and blue for double and redouble, with the highest bid ringed. Your keys, the hint and the call buttons share one tray. The dummy lies at its owner's seat. When you play its cards it is a fan you can tap; when you are defending it is laid out by suit, trumps first, at the side on a wide screen.
+
+## Motion
+
+- The deal goes round from the dealer face down, and your cards turn over as they land. It plays only for a new deal, not when a page is reloaded partway through.
+- A call slides in from its seat; yours comes up from the tray. When the auction ends, the winning bid travels to the contract plaque and the rest are cleared away.
+- The dummy is laid down card by card from its owner's name.
+- A played card is tossed in an arc. When the trick is over the winning card stands out, the four close into a pile and go to the winner, and then the plank drops.
+- With reduced motion, all of it is instant.
+
+The fuller card motion is `lively` on the shared card `Table`; other card games keep the plain slide unless they ask for it.
+
 ## Rules
 
 - A full auction: bids, pass, double and redouble. It ends after three passes. A deal everyone passes is dealt again.

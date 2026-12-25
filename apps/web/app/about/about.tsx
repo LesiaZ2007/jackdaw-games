@@ -107,6 +107,11 @@ export function About() {
             Werewolf). All are in the public domain.
           </li>
           <li>
+            <b>Bridge&rsquo;s bridge:</b> Claude Monet&rsquo;s{' '}
+            <i>Bridge over a Pond of Water Lilies</i>, 1899, from the Metropolitan Museum of Art,
+            New York. Public domain.
+          </li>
+          <li>
             <b>Fish&rsquo;s mosaic:</b> the fish catalogue from Pompeii, about 100 BC, in the
             National Archaeological Museum, Naples. Photo by Carole Raddato, from Wikimedia Commons,
             recolored for the game and used under{' '}

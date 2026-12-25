@@ -412,6 +412,17 @@ export const GLYPHS: Record<string, ReactNode> = {
       <path d="M8 58h48" />
     </g>
   ),
+  /** An arched bridge on two posts, a spade over it (Bridge). */
+  bridge: (
+    <g {...stroke(3)}>
+      <path d="M4 44Q32 24 60 44M4 52Q32 32 60 52M18 45V60M46 45V60M11 40V47M25 35V41M39 35V41M53 40V47" />
+      <path
+        d="M32 4C28 10 18 14 22 20Q26 24 31 20L28 26H36L33 20Q38 24 42 20C46 14 36 10 32 4Z"
+        fill="currentColor"
+        stroke="none"
+      />
+    </g>
+  ),
   hearts: (
     <g {...stroke(3)}>
       <path d="M31 53C16 42 5 33 5 22a14 14 0 0 1 26-7 14 14 0 0 1 26 7C57 33 46 42 31 53Z" />

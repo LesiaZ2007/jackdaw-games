@@ -30,6 +30,7 @@ import { poker } from '@jackdaw/game-poker';
 import { risk } from '@jackdaw/game-risk';
 import { durak } from '@jackdaw/game-durak';
 import { eights } from '@jackdaw/game-eights';
+import { bridge } from '@jackdaw/game-bridge';
 import { hearts } from '@jackdaw/game-hearts';
 import { rps } from '@jackdaw/game-rps';
 import { secretHitler } from '@jackdaw/game-secret-hitler';
@@ -100,6 +101,7 @@ export const games: GameRegistry = {
   [risk.meta.id]: risk,
   [durak.meta.id]: durak,
   [eights.meta.id]: eights,
+  [bridge.meta.id]: bridge,
   [hearts.meta.id]: hearts,
   [rps.meta.id]: rps,
   [secretHitler.meta.id]: secretHitler,

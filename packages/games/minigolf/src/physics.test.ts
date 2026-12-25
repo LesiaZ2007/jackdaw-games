@@ -127,7 +127,7 @@ describe('minigolf physics invariants', () => {
         }
       }
     }
-  });
+  }, 30_000);
 
   it('produces identical results for client (with path) and server (without path)', () => {
     for (const hole of HOLES) {

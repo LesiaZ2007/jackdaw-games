@@ -31,6 +31,7 @@ import { pokerUi } from '@jackdaw/game-poker/ui';
 import { riskUi } from '@jackdaw/game-risk/ui';
 import { durakUi } from '@jackdaw/game-durak/ui';
 import { eightsUi } from '@jackdaw/game-eights/ui';
+import { bridgeUi } from '@jackdaw/game-bridge/ui';
 import { heartsUi } from '@jackdaw/game-hearts/ui';
 import { rpsUi } from '@jackdaw/game-rps/ui';
 import { secretHitlerUi } from '@jackdaw/game-secret-hitler/ui';
@@ -118,6 +119,7 @@ export const gameUis: Record<string, GameUi> = {
   risk: riskUi,
   durak: durakUi,
   eights: eightsUi,
+  bridge: bridgeUi,
   hearts: heartsUi,
   rps: rpsUi,
   'secret-hitler': secretHitlerUi,

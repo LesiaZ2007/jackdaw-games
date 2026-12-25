@@ -65,6 +65,9 @@ importers:
       '@jackdaw/game-blocks4':
         specifier: workspace:*
         version: link:../../packages/games/blocks4
+      '@jackdaw/game-bridge':
+        specifier: workspace:*
+        version: link:../../packages/games/bridge
       '@jackdaw/game-cambio':
         specifier: workspace:*
         version: link:../../packages/games/cambio
@@ -484,6 +487,28 @@ importers:
 
   packages/games/blocks4:
     dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
+  packages/games/bridge:
+    dependencies:
+      '@jackdaw/cards':
+        specifier: workspace:*
+        version: link:../../cards
       '@jackdaw/engine':
         specifier: workspace:*
         version: link:../../engine

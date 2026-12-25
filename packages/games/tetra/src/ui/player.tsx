@@ -30,7 +30,7 @@ import { chime, unlockChime } from './chime';
 import { HandlingSheet, KEY_MOVES } from './handling-sheet';
 import { loadHandling, saveHandling, SLIDES, type Handling } from './handling';
 import { fitCanvas, loadGlass, paintWell } from './paint';
-import { Countdown, feedLine, Pips, roundVerdict, Statline } from './parts';
+import { Countdown, feedLine, Pips, roundVerdict, shortName, Statline } from './parts';
 import { Runner, type Input } from './runner';
 import { isHigh, Lancet, litRows, Shape, Well } from './well';
 import './tetra.css';
@@ -256,7 +256,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, sendAction, now, ..
               aria-label="Everyone else"
             >
               {others.map((b) => (
-                <Rival key={b.id} b={b} v={v} player={players.find((p) => p.id === b.id)} />
+                <Rival key={b.id} b={b} v={v} players={players} />
               ))}
             </ul>
           )}
@@ -387,7 +387,9 @@ function gridVars(n: number) {
 }
 
 /** A swipe faster than this (px a ms) as the finger lifts is a flick. */
-const FLICK = 0.55;
+const FLICK = 0.5;
+/** Going up means nothing else, so a lazier flick will do. */
+const FLICK_UP = 0.25;
 
 /**
  * Playing on the glass: dragging sideways carries the piece a column for every cell, pulling down
@@ -417,11 +419,14 @@ function useSwipe(runner: Runner, canvas: React.RefObject<HTMLCanvasElement | nu
       return;
     }
     if (s.axis !== 'y') return;
-    const from = s.trail.find((p) => e.timeStamp - p.t < 90) ?? s.trail[s.trail.length - 1]!;
-    const speed = (e.clientY - from.y) / Math.max(8, e.timeStamp - from.t);
+    // The speed of the finger's last moves; lifting it always lags a little behind them.
+    const last = s.trail[s.trail.length - 1]!;
+    const from = s.trail.find((p) => last.t - p.t < 90)!;
+    const rested = e.timeStamp - last.t > 80;
+    const speed = rested ? 0 : (last.y - from.y) / Math.max(8, last.t - from.t);
     const total = e.clientY - s.fromY;
     if (speed > FLICK && total > 30) runner.tap('hard');
-    else if (speed < -FLICK && total < -30) runner.tap('hold');
+    else if (speed < -FLICK_UP && total < -30) runner.tap('hold');
   };
 
   return {
@@ -489,15 +494,8 @@ function standing(v: TetraTableView, b: PublicBoard): string {
   return b.score.toLocaleString('en-GB');
 }
 
-function Rival({
-  b,
-  v,
-  player,
-}: {
-  b: PublicBoard;
-  v: TetraPlayerView;
-  player: ScreenPlayer | undefined;
-}) {
+function Rival({ b, v, players }: { b: PublicBoard; v: TetraPlayerView; players: ScreenPlayer[] }) {
+  const player = players.find((p) => p.id === b.id);
   const name = player?.name ?? 'Someone';
   return (
     <li className="ttr-rival" data-out={b.done || undefined}>
@@ -506,7 +504,7 @@ function Rival({
       </Lancet>
       <div className="ttr-rival__who">
         {player && <Token avatar={player.avatar} size={22} title={name} />}
-        <span className="ttr-rival__name">{name}</span>
+        <span className="ttr-rival__name">{shortName(name, players)}</span>
         {v.mode === 'versus' ? (
           <Pips won={v.wins[b.id] ?? 0} of={v.firstTo} />
         ) : (
@@ -541,7 +539,7 @@ function Watch({
         style={{ '--n': show.length, ...gridVars(show.length) } as CSSProperties}
       >
         {show.map((b) => (
-          <Rival key={b.id} b={b} v={v} player={players.find((p) => p.id === b.id)} />
+          <Rival key={b.id} b={b} v={v} players={players} />
         ))}
       </ul>
     </div>

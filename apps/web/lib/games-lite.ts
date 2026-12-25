@@ -173,7 +173,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   hearts: ['', 'Shoot the moon'],
   chess: ['', 'Checkmate'],
   go: ['', 'Surround and capture'],
-  tetra: ['', 'Glaze the window, row by row'],
+  tetra: ['Plays like', 'Tetris'],
   renju: ['Plays like', 'Gomoku'],
   reversi: ['Plays like', 'Othello'],
   mancala: ['', 'Sow, land, capture'],

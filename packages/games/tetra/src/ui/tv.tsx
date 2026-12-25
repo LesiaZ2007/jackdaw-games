@@ -11,7 +11,7 @@ import {
 } from '@jackdaw/ui';
 import { fmtTime, SPRINT_LINES, type TetraTableView } from '../rules';
 import { isHigh, Lancet, Well } from './well';
-import { clockText, Countdown, feedLine, ordinal, Pips, roundVerdict } from './parts';
+import { clockText, Countdown, feedLine, ordinal, Pips, roundVerdict, shortName } from './parts';
 import './tetra.css';
 
 /** Ticks a clock on screens that have no frame loop of their own. */
@@ -62,7 +62,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, players, now }) => {
           ))}
         </ol>
       </header>
-      <div className="ttr-tv__wall">
+      <div className="ttr-tv__wall" data-alone={v.boards.length === 1 || undefined}>
         <div className="ttr-tv__row" style={{ '--n': v.boards.length } as CSSProperties}>
           {v.boards.map((b) => {
             const player = (players as ScreenPlayer[]).find((p) => p.id === b.id);
@@ -96,7 +96,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, players, now }) => {
                 <figcaption>
                   <span className="ttr-tv__name">
                     {player && <Token avatar={player.avatar} />}
-                    <b>{name(b.id)}</b>
+                    <b>{v.boards.length > 4 ? shortName(name(b.id), players) : name(b.id)}</b>
                   </span>
                   {v.mode === 'versus' ? (
                     <span className="ttr-tv__stat">

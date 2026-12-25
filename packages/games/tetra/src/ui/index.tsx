@@ -45,8 +45,9 @@ export const tetraUi: GameUi = {
   livePoll: (t) => {
     const v = t as TetraTableView;
     if (v.phase !== 'play') return null;
-    // Alone, the phone needs nothing from the server mid-round.
-    return v.boards.length === 1 ? 7_500 : 1_000;
+    // Alone, the phone needs nothing from the server mid-round; a TV still follows the glass.
+    const tv = typeof location !== 'undefined' && location.pathname.startsWith('/tv/');
+    return v.boards.length === 1 && !tv ? 7_500 : 1_000;
   },
   PlayerScreen,
   TvScreen,

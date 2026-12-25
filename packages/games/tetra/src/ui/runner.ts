@@ -414,7 +414,7 @@ export class Runner {
     const sub = [
       chained ? 'Back-to-back' : null,
       c.combo >= 1 ? `${c.combo + 1} chain` : null,
-      out > 0 ? `${out} thrown` : null,
+      out > 0 && this.view?.mode === 'versus' ? `${out} thrown` : null,
     ]
       .filter(Boolean)
       .join(' · ');

@@ -17,7 +17,7 @@ export const helper: GameHelper = {
       at: '.ttr-hold',
     },
     {
-      text: 'In Versus, clearing two rows or more throws rubble at someone else. Red blocks beside your window are rubble coming to you: clear rows to stop it.',
+      text: 'In Versus, clearing two rows or more throws rubble at someone else. Red blocks beside your window are rubble coming to you.',
     },
   ],
   now(v: TetraPlayerView, me: string) {

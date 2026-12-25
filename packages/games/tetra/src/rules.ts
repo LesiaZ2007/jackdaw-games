@@ -333,7 +333,13 @@ function tick(s: TetraState, playerId: string, a: TetraAction, rng: Rng, now: nu
             ? `${stack.combo + 1} chain`
             : null;
   if (clearName)
-    out = pushFeed(out, { at: now, kind: 'clear', who: playerId, text: clearName, value: thrown });
+    out = pushFeed(out, {
+      at: now,
+      kind: 'clear',
+      who: playerId,
+      text: clearName,
+      value: out.mode === 'versus' ? thrown : 0,
+    });
 
   if (thrown > 0 && out.mode === 'versus') {
     const to = target(out, playerId, rng);
@@ -733,7 +739,7 @@ function summaryOf(s: TetraState, winner: string): string {
   const last = s.recap[s.recap.length - 1];
   if (s.mode === 'versus') {
     if (s.players.length === 1) return `{${winner}} wins.`;
-    return `{${winner}} wins the match, ${s.wins[winner] ?? 0} rounds to ${Math.max(
+    return `{${winner}} wins the match, ${s.wins[winner] ?? 0} ${s.wins[winner] === 1 ? 'round' : 'rounds'} to ${Math.max(
       0,
       ...s.players.filter((id) => id !== winner).map((id) => s.wins[id] ?? 0),
     )}.`;

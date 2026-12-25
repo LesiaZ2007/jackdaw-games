@@ -167,6 +167,7 @@
 .ttr-phone {
   --side: clamp(50px, 14cqw, 88px);
   --pad: clamp(108px, 19cqh, 148px);
+  position: relative;
   flex: 1;
   min-height: 0;
   container: ttr / size;
@@ -601,10 +602,11 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(var(--c), auto);
-  justify-content: space-evenly;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-content: space-evenly;
+  gap: 0 14px;
 }
 
 .ttr-watch__grid .ttr-rival {
@@ -613,11 +615,20 @@
   --cell: min(calc((var(--side) - 20px) / 10), calc(((100cqh - 60px) / var(--r) - 84px) / 22));
 }
 
+.ttr-watch__grid .ttr-rival {
+  width: var(--side);
+}
+
 .ttr-watch__grid .ttr-rival__who {
-  grid-auto-flow: column;
+  grid-template-columns: auto auto;
   align-items: center;
-  gap: 7px;
+  gap: 5px 7px;
   margin-top: 6px;
+}
+
+.ttr-watch__grid .ttr-pips,
+.ttr-watch__grid .ttr-rival__stat {
+  grid-column: 1 / -1;
 }
 
 /* ----------------------------------------------------------- a laptop */
@@ -696,7 +707,8 @@
     container-type: size;
     align-self: stretch;
     margin: 0;
-    grid-template-columns: repeat(var(--c), auto);
+    display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     align-content: space-evenly;
     gap: 0 16px;
@@ -760,7 +772,7 @@
 }
 
 .ttr-keys {
-  margin: 0;
+  margin: auto 0 0;
   display: grid;
   gap: 5px;
   font-size: 1.0625rem;
@@ -768,9 +780,9 @@
 
 .ttr-keys div {
   display: grid;
-  grid-template-columns: 4.4em max-content;
+  grid-template-columns: 5em max-content;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
 }
 
 .ttr-keys dt {
@@ -818,27 +830,66 @@
   }
 }
 
-/* A phone on its side: the pad stands beside the window. */
+/* A phone on its side: moves under the left thumb, turns and the drop under the right. */
 @container ttr (max-height: 479px) {
   .ttr-stage {
     --pad: 0px;
     --side: 56px;
+  }
+
+  .ttr-next .ttr-shape:nth-child(n + 4),
+  .ttr-numbers .ttr-pips {
+    display: none;
+  }
+
+  .ttr-numbers dl {
+    gap: 3px;
+  }
+
+  .ttr-numbers dd {
+    font-size: 1.1875rem;
   }
 }
 
 @container ttr (max-height: 479px) and (min-width: 560px) {
   .ttr-pad {
     position: absolute;
-    inset: 0 0 0 auto;
-    width: 32cqw;
-    height: 100%;
-    margin: 0;
-    padding: 8px;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(4, 1fr);
+    inset: 0;
+    width: auto;
+    max-width: none;
+    height: auto;
+    padding: 10px;
+    grid-template:
+      'hold hold . . .' 0.7fr
+      'left right . ccw cw' 1fr
+      'soft soft . hard hard' 1fr / 11cqw 11cqw 1fr 11cqw 11cqw;
+    pointer-events: none;
   }
-  .ttr-stage {
-    margin-right: 32cqw;
+
+  .ttr-key {
+    pointer-events: auto;
+  }
+
+  .ttr-key--hold {
+    grid-area: hold;
+  }
+  .ttr-key--left {
+    grid-area: left;
+  }
+  .ttr-key--right {
+    grid-area: right;
+  }
+  .ttr-key--ccw {
+    grid-area: ccw;
+  }
+  .ttr-key--cw {
+    grid-area: cw;
+  }
+  .ttr-key--soft {
+    grid-area: soft;
+  }
+  .ttr-key--hard {
+    grid-area: hard;
   }
 }
 
@@ -959,6 +1010,11 @@
   container-type: size;
 }
 
+/* One window alone takes the whole wall, up beside the clock. */
+.ttr-tv__wall[data-alone] {
+  margin-top: calc(var(--u) * -9);
+}
+
 .ttr-tv__row {
   --jamb: max(5px, calc(var(--u) * 0.9));
   --owe: max(5px, calc(var(--u) * 0.9));
@@ -981,6 +1037,7 @@
 .ttr-tv__one figcaption {
   height: var(--cap);
   box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr);
   padding-top: calc(var(--jamb) * 2);
   display: grid;
   justify-items: center;

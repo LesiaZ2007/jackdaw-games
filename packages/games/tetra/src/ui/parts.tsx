@@ -29,6 +29,12 @@ export function Countdown({ v, now, tv }: { v: TetraTableView; now: number; tv?:
   );
 }
 
+/** A name for a narrow place: computer players go by their bird alone, unless a person has it. */
+export function shortName(name: string, players: readonly { name: string }[]): string {
+  const bird = name.replace(/^Bot (?=\S)/, '');
+  return players.some((p) => p.name === bird) ? name : bird;
+}
+
 /** Round wins as filled and open lozenges. */
 export function Pips({ won, of }: { won: number; of: number }) {
   return (

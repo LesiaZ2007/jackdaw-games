@@ -13,11 +13,11 @@ const MOVES: [string, string][] = [
 
 /** The same on a keyboard. */
 export const KEY_MOVES: [string, string][] = [
-  ['← →', 'Slide'],
-  ['↑ or X', 'Turn right'],
+  ['Left, right', 'Slide'],
+  ['Up or X', 'Turn right'],
   ['Z', 'Turn left'],
   ['A', 'Half turn'],
-  ['↓', 'Pull down'],
+  ['Down', 'Fall faster'],
   ['Space', 'Drop'],
   ['C', 'Hold'],
 ];

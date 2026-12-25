@@ -27,6 +27,8 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 type Send = (a: BuzzardAction) => Promise<boolean>;
 type Name = (id: string) => string;
+/** Longer clues are set smaller, so each one fills its card. */
+const setIn = (q: string) => vars({ '--set': q.length < 45 ? 1.25 : q.length < 62 ? 1.05 : 0.88 });
 
 /** An egg off the plates: a bigger value has a bigger kind of egg. */
 function Egg({ c, value, board }: { c: number; value: number; board: number }) {
@@ -198,7 +200,7 @@ function Shelf({
   return (
     <ul
       className={cx('bzd-shelf', n > 6 && 'bzd-shelf--many')}
-      style={vars({ '--n': n, '--half': n > 5 ? Math.ceil(n / 2) : n })}
+      style={vars({ '--n': n, '--half': n > 4 ? Math.ceil(n / 2) : n })}
       aria-label="Scores"
     >
       {t.players.map((id) => (
@@ -215,7 +217,9 @@ function Shelf({
           )}
         >
           {byId.get(id) && <Token avatar={byId.get(id)!.avatar} size={size} />}
-          <span className="bzd-seat__name">{name(id)}</span>
+          <span className="bzd-seat__name">
+            {n > 6 && t.bots.includes(id) ? name(id).replace(/^Bot /, '') : name(id)}
+          </span>
           <span className={cx('bzd-seat__pts', t.scores[id]! < 0 && 'bzd-seat__pts--low')}>
             {t.scores[id]! < 0 ? pts(t.scores[id]!) : <Tally value={t.scores[id]!} />}
           </span>
@@ -355,7 +359,7 @@ function Tries({
 }) {
   if (!tries.length) return null;
   return (
-    <ul className="bzd-tries">
+    <ul className={cx('bzd-tries', tries.length > 4 && 'bzd-tries--many')}>
       {tries.map((x) => (
         <li key={x.id} className={cx('bzd-try', x.right ? 'bzd-try--right' : 'bzd-try--wrong')}>
           {byId.get(x.id) && <Token avatar={byId.get(x.id)!.avatar} size={size} />}
@@ -421,6 +425,11 @@ function Screen({
   const [tapped, setTapped] = useState('');
   const mineOut = !!me && (cur?.passed.includes(me) || tries.some((x) => x.id === me));
   const buzzed = !!me && (cur?.buzzed.includes(me) || tapped === clueKey);
+  const betting =
+    (t.phase === 'stake' && t.picker === me) || (t.phase === 'lastStake' && v?.myStake === null);
+  const writing =
+    (t.phase === 'answer' && cur!.answering === me) ||
+    (t.phase === 'lastClue' && v?.myText === null);
   const canBuzz = !tv && t.phase === 'clue' && open && !mineOut && !buzzed;
   const buzz = () => {
     if (!canBuzz) return;
@@ -446,6 +455,9 @@ function Screen({
   const status = statusLine(t, name, open);
   const shown = t.shown;
   const last = t.last;
+  // Nobody had it: the egg breaks. Until then, whoever is answering sits on it.
+  const lost = !!shown && !shown.tries.some((x) => x.right);
+  const who = t.phase === 'answer' ? byId.get(cur!.answering!) : undefined;
   // The last answers turn over one by one, lowest score first.
   const order =
     t.phase === 'lastReveal' && shown
@@ -487,7 +499,14 @@ function Screen({
           </span>
         </header>
 
-        <main className={cx('bzd-stage', `bzd-stage--${t.phase}`)}>
+        <main
+          className={cx(
+            'bzd-stage',
+            `bzd-stage--${t.phase}`,
+            v && writing && 'bzd-stage--write',
+            v && betting && 'bzd-stage--bet',
+          )}
+        >
           {t.phase === 'pick' && (
             <Drawer
               t={t}
@@ -505,7 +524,9 @@ function Screen({
                   <b>{cur.cuckoo ? 'Cuckoo’s egg' : pts(cur.value)}</b>
                 </p>
                 {cur.q ? (
-                  <p className="bzd-q">{cur.q}</p>
+                  <p className="bzd-q" style={setIn(cur.q)}>
+                    {cur.q}
+                  </p>
                 ) : (
                   <p className="bzd-q">
                     {t.picker === me
@@ -525,9 +546,10 @@ function Screen({
                       className={cx(
                         'bzd-buzzer',
                         t.phase === 'clue' && (open ? 'bzd-buzzer--open' : 'bzd-buzzer--wait'),
+                        t.phase === 'clue' && mineOut && 'bzd-buzzer--out',
                         buzzed && t.phase === 'clue' && 'bzd-buzzer--hit',
                         shown && 'bzd-buzzer--shown',
-                        shown && !shown.tries.some((x) => x.right) && 'bzd-buzzer--lost',
+                        lost && 'bzd-buzzer--lost',
                       )}
                       style={vars({ '--read': `${Math.max(0, cur.openAt - cur.askedAt)}ms` })}
                       disabled={!canBuzz}
@@ -535,10 +557,11 @@ function Screen({
                       onClick={buzz}
                     >
                       <Egg c={cur.c} value={cur.value} board={t.board} />
-                      {(buzzed || t.phase === 'answer') && (
-                        <svg className="bzd-crack" viewBox="0 0 100 130" aria-hidden="true">
-                          <path d="M14 58l13 9 9-13 12 16 11-15 11 14 9-11 9 8" />
-                        </svg>
+                      {lost && <Egg c={cur.c} value={cur.value} board={t.board} />}
+                      {who && (
+                        <span className="bzd-buzzer__who">
+                          <Token avatar={who.avatar} size={tv ? 128 : 64} />
+                        </span>
                       )}
                       {!tv && t.phase === 'clue' && (
                         <span className="bzd-buzzer__label">
@@ -566,12 +589,6 @@ function Screen({
                     busy={busy}
                     onAnswer={(text) => void send({ type: 'answer', n: t.n, text })}
                   />
-                )}
-                {t.phase === 'answer' && cur.answering !== me && byId.get(cur.answering!) && (
-                  <p className="bzd-who">
-                    <Token avatar={byId.get(cur.answering!)!.avatar} size={tv ? 72 : 40} />
-                    {name(cur.answering!)}
-                  </p>
                 )}
                 {t.phase === 'clue' && v && !mineOut && !buzzed && (
                   <button
@@ -607,12 +624,19 @@ function Screen({
                 key={t.phase === 'lastStake' ? 's' : 'q'}
               >
                 <p className="bzd-card__cat">
-                  <span>{last.cat}</span>
+                  <span>{last.q ? last.cat : 'The category'}</span>
                   <b>Last clue</b>
                 </p>
-                <p className="bzd-q">
-                  {last.q ?? 'This is the category. Stake first, then everyone sees the clue.'}
-                </p>
+                {last.q ? (
+                  <p className="bzd-q" style={setIn(last.q)}>
+                    {last.q}
+                  </p>
+                ) : (
+                  <>
+                    <p className="bzd-q bzd-q--cat">{last.cat}</p>
+                    <p className="bzd-card__say">Stake first, then everyone sees the clue.</p>
+                  </>
+                )}
                 {shown && (
                   <p className="bzd-a bzd-a--late" style={vars({ '--d': `${-gone}ms` })}>
                     {shown.a}
@@ -652,7 +676,7 @@ function Screen({
                     <p className="bzd-note">You wrote “{v.myText}”</p>
                   ))}
                 {t.phase === 'lastReveal' && (
-                  <ul className={cx('bzd-finals', order.length > 6 && 'bzd-finals--many')}>
+                  <ul className={cx('bzd-finals', order.length > 5 && 'bzd-finals--many')}>
                     {order.map((x, i) => (
                       <li
                         key={x.id}

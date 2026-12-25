@@ -1,6 +1,7 @@
 /**
  * Every clue, five to a category from easy to hard, and the last clues. Each was checked against
- * the Wikipedia page in `src`. Server only: the screens must never import this file.
+ * the Wikipedia page in `src`; the everyday second meanings in "Hidden Birds" aren't on those
+ * pages. Server only: the screens must never import this file.
  */
 
 export interface Clue {
@@ -21,14 +22,18 @@ export const CATEGORIES: Category[] = [
     name: 'Birds of a Feather',
     clues: [
       {
-        q: 'The largest living bird, it can’t fly but can outrun a horse',
+        q: 'The largest living bird, it can’t fly but can sprint at 43 miles an hour',
         a: 'Ostrich',
         alt: ['common ostrich'],
         src: 'Common ostrich',
       },
-      { q: 'This pink wader gets its color from the food it eats', a: 'Flamingo', src: 'Flamingo' },
       {
-        q: 'This small bird is the only one that can fly backward for any length of time',
+        q: 'This wader gets its pink color from its food, and often stands on one leg',
+        a: 'Flamingo',
+        src: 'Flamingo',
+      },
+      {
+        q: 'This tiny nectar drinker can hover like a helicopter',
         a: 'Hummingbird',
         src: 'Hummingbird',
       },
@@ -39,7 +44,7 @@ export const CATEGORIES: Category[] = [
         src: 'Peregrine falcon',
       },
       {
-        q: 'A group of these black birds has lived at the Tower of London for centuries, with their wings trimmed',
+        q: 'Legend says the Crown will fall if these black birds ever leave the Tower of London',
         a: 'Ravens',
         alt: ['raven'],
         src: 'Ravens of the Tower of London',
@@ -57,7 +62,7 @@ export const CATEGORIES: Category[] = [
         src: 'Femur',
       },
       {
-        q: 'It’s the largest organ inside the human body, and it can regrow',
+        q: 'The largest internal organ, and the only one that can grow back lost tissue',
         a: 'Liver',
         src: 'Liver',
       },
@@ -82,7 +87,7 @@ export const CATEGORIES: Category[] = [
       { q: 'Its capital is Reykjavik', a: 'Iceland', src: 'Reykjavík' },
       { q: 'This country’s capital is Canberra', a: 'Australia', src: 'Canberra' },
       {
-        q: 'This South American capital sits high in the Andes, and its name means “peace”',
+        q: 'Bolivia’s seat of government, high in the Andes, has a name that means “peace”',
         a: 'La Paz',
         src: 'La Paz',
       },
@@ -128,7 +133,7 @@ export const CATEGORIES: Category[] = [
       {
         q: 'Tofu is made from the milk of this bean',
         a: 'Soybean',
-        alt: ['soy', 'soya', 'soya bean'],
+        alt: ['soy', 'soya', 'soya bean', 'soy bean'],
         src: 'Tofu',
       },
       {
@@ -138,7 +143,7 @@ export const CATEGORIES: Category[] = [
         src: 'Tahini',
       },
       {
-        q: 'This spice, the most expensive by weight, comes from a crocus flower',
+        q: 'This crimson spice, which can top $5,000 a kilogram, comes from a crocus flower',
         a: 'Saffron',
         src: 'Saffron',
       },
@@ -155,7 +160,11 @@ export const CATEGORIES: Category[] = [
         alt: ['quicksilver'],
         src: 'Mercury (element)',
       },
-      { q: 'This gas makes up about 78 percent of dry air', a: 'Nitrogen', src: 'Nitrogen' },
+      {
+        q: 'This gas makes up about 78 percent of Earth’s atmosphere',
+        a: 'Nitrogen',
+        src: 'Nitrogen',
+      },
       {
         q: 'The chemical symbol for this metal is W',
         a: 'Tungsten',
@@ -205,7 +214,7 @@ export const CATEGORIES: Category[] = [
       {
         q: 'The longest river in Asia',
         a: 'Yangtze',
-        alt: ['Yangtse', 'Chang Jiang'],
+        alt: ['Yangtse', 'Yangzi', 'Yangtze River', 'Chang Jiang', 'Changjiang'],
         src: 'Yangtze',
       },
       {
@@ -268,7 +277,11 @@ export const CATEGORIES: Category[] = [
     name: 'On the Chessboard',
     clues: [
       { q: 'This piece only ever moves diagonally', a: 'Bishop', src: 'Bishop (chess)' },
-      { q: 'The only piece that can jump over others', a: 'Knight', src: 'Knight (chess)' },
+      {
+        q: 'The chess piece that moves in an L and jumps over others',
+        a: 'Knight',
+        src: 'Knight (chess)',
+      },
       { q: 'A move of two pieces at once, a king and a rook', a: 'Castling', src: 'Castling' },
       {
         q: 'In 1997 this IBM computer beat Garry Kasparov',
@@ -306,19 +319,19 @@ export const CATEGORIES: Category[] = [
         src: 'Alexander Graham Bell',
       },
       {
-        q: 'The Wright brothers made the first powered flight of one of these in 1903',
+        q: 'The Wright brothers made the first controlled, powered flight of one of these in 1903',
         a: 'Airplane',
         alt: ['aeroplane', 'plane'],
         src: 'Wright brothers',
       },
       {
-        q: 'Johannes Gutenberg brought this machine to Europe in the 1400s',
+        q: 'Johannes Gutenberg invented this machine in the 1400s',
         a: 'Printing press',
         alt: ['movable type printing press'],
         src: 'Johannes Gutenberg',
       },
       {
-        q: 'Alfred Nobel made his fortune with this explosive',
+        q: 'Alfred Nobel is best known for inventing this explosive',
         a: 'Dynamite',
         src: 'Alfred Nobel',
       },
@@ -333,22 +346,18 @@ export const CATEGORIES: Category[] = [
   {
     name: 'Islands',
     clues: [
-      {
-        q: 'Lemurs live in the wild only here and on small islands nearby',
-        a: 'Madagascar',
-        src: 'Lemur',
-      },
+      { q: 'Lemurs are native only to this island', a: 'Madagascar', src: 'Lemur' },
       { q: 'The largest island in the world', a: 'Greenland', src: 'Greenland' },
       {
-        q: 'The giant stone heads called moai stand here',
+        q: 'The giant stone statues called moai stand here',
         a: 'Easter Island',
         alt: ['Rapa Nui'],
         src: 'Moai',
       },
       {
-        q: 'Charles Darwin studied finches on these Pacific islands',
+        q: 'Charles Darwin collected finches on these Pacific islands',
         a: 'Galápagos',
-        alt: ['Galapagos Islands', 'the Galapagos'],
+        alt: ['Galapagos Islands'],
         src: 'Galápagos Islands',
       },
       {
@@ -394,13 +403,12 @@ export const CATEGORIES: Category[] = [
         src: 'Winnie-the-Pooh',
       },
       {
-        q: 'In this Hans Christian Andersen story, a girl feels one small vegetable through twenty mattresses',
+        q: 'In this Hans Christian Andersen story, something small is hidden under twenty mattresses',
         a: 'The Princess and the Pea',
-        alt: ['princess and the pea'],
         src: 'The Princess and the Pea',
       },
       {
-        q: 'This pilot turned author wrote “The Little Prince”',
+        q: 'This French aviator wrote “The Little Prince”',
         a: 'Antoine de Saint-Exupéry',
         alt: ['Saint-Exupery', 'Exupery'],
         src: 'The Little Prince',
@@ -425,8 +433,9 @@ export const CATEGORIES: Category[] = [
       },
       { q: 'An instrument that measures air pressure', a: 'Barometer', src: 'Barometer' },
       {
-        q: 'These wispy clouds high in the sky are named from the Latin for a curl of hair',
+        q: 'These wispy clouds high in the sky are named from the Latin for “curl”',
         a: 'Cirrus',
+        alt: ['cirrus clouds'],
         src: 'Cirrus cloud',
       },
     ],
@@ -450,13 +459,21 @@ export const CATEGORIES: Category[] = [
       {
         q: 'The largest and lowest of the usual orchestra’s bowed strings',
         a: 'Double bass',
-        alt: ['bass', 'contrabass', 'string bass'],
+        alt: [
+          'bass',
+          'contrabass',
+          'string bass',
+          'upright bass',
+          'acoustic bass',
+          'bull fiddle',
+          'bass fiddle',
+        ],
         src: 'Double bass',
       },
       {
         q: 'The full name of the piano, from the Italian for soft and loud',
         a: 'Pianoforte',
-        alt: ['fortepiano'],
+        alt: ['fortepiano', 'piano forte'],
         src: 'Piano',
       },
     ],
@@ -471,9 +488,9 @@ export const CATEGORIES: Category[] = [
         src: 'Great Barrier Reef',
       },
       {
-        q: 'In this fish family with a horse-like head, the males carry the young',
+        q: 'The males of this fish with a horse-like head carry the young',
         a: 'Seahorse',
-        alt: ['seahorses'],
+        alt: ['sea horse'],
         src: 'Seahorse',
       },
       {
@@ -497,7 +514,7 @@ export const CATEGORIES: Category[] = [
       {
         q: 'Chocolate is made from the seeds of this tree',
         a: 'Cacao',
-        alt: ['cocoa'],
+        alt: ['cocoa', 'cacao tree', 'cocoa tree', 'Theobroma cacao'],
         src: 'Chocolate',
       },
       {
@@ -553,11 +570,7 @@ export const CATEGORIES: Category[] = [
       { q: 'This country’s flag has a red maple leaf', a: 'Canada', src: 'Flag of Canada' },
       { q: 'A red circle on white', a: 'Japan', src: 'Flag of Japan' },
       { q: 'A white cross on a red square', a: 'Switzerland', src: 'Flag of Switzerland' },
-      {
-        q: 'The only national flag that does not have four sides',
-        a: 'Nepal',
-        src: 'Flag of Nepal',
-      },
+      { q: 'The only national flag that is not a rectangle', a: 'Nepal', src: 'Flag of Nepal' },
       { q: 'A cedar tree stands on this flag', a: 'Lebanon', src: 'Flag of Lebanon' },
     ],
   },
@@ -589,7 +602,7 @@ export const CATEGORIES: Category[] = [
       {
         q: 'The tallest living kind of tree, found on the coast of California',
         a: 'Coast redwood',
-        alt: ['redwood', 'sequoia', 'California redwood'],
+        alt: ['redwood', 'California redwood', 'coastal redwood', 'Sequoia sempervirens'],
         src: 'Sequoia sempervirens',
       },
     ],
@@ -600,9 +613,9 @@ export const CATEGORIES: Category[] = [
       { q: 'Most people in Brazil speak this language', a: 'Portuguese', src: 'Brazil' },
       { q: 'The word “aloha” comes from this language', a: 'Hawaiian', src: 'Aloha' },
       {
-        q: 'More people have this as their first language than any other',
+        q: 'This Chinese language has nearly a billion native speakers',
         a: 'Mandarin',
-        alt: ['Mandarin Chinese', 'Chinese'],
+        alt: ['Mandarin Chinese'],
         src: 'Mandarin Chinese',
       },
       { q: 'The alphabet of this language is called Hangul', a: 'Korean', src: 'Hangul' },
@@ -681,7 +694,12 @@ export const CATEGORIES: Category[] = [
         alt: ['baduk', 'weiqi'],
         src: 'Go (game)',
       },
-      { q: 'In backgammon, this cube raises the stakes', a: 'Doubling cube', src: 'Backgammon' },
+      {
+        q: 'In backgammon, this cube raises the stakes',
+        a: 'Doubling cube',
+        alt: ['doubling die'],
+        src: 'Backgammon',
+      },
       {
         q: 'A standard domino set, from double blank to double six, has this many tiles',
         a: 'Twenty-eight',
@@ -701,7 +719,7 @@ export const CATEGORIES: Category[] = [
       },
       { q: 'Its name means “three-horned face”', a: 'Triceratops', src: 'Triceratops' },
       {
-        q: 'This plant eater had plates along its back and spikes on its tail',
+        q: 'This plant eater had kite-shaped plates along its back and two pairs of spikes on its tail',
         a: 'Stegosaurus',
         src: 'Stegosaurus',
       },
@@ -749,7 +767,7 @@ export const CATEGORIES: Category[] = [
   {
     name: 'Trees',
     clues: [
-      { q: 'Acorns grow on this tree', a: 'Oak', src: 'Oak' },
+      { q: 'Acorns grow on this tree', a: 'Oak', alt: ['oak tree'], src: 'Oak' },
       {
         q: 'Pandas mostly eat this, a grass that can grow as tall as a tree',
         a: 'Bamboo',
@@ -758,7 +776,7 @@ export const CATEGORIES: Category[] = [
       {
         q: 'Counting these in a trunk tells you a tree’s age',
         a: 'Rings',
-        alt: ['tree rings', 'growth rings'],
+        alt: ['tree rings', 'growth rings', 'annual rings'],
         src: 'Dendrochronology',
       },
       {
@@ -770,7 +788,7 @@ export const CATEGORIES: Category[] = [
       {
         q: 'This tree with fan-shaped leaves is the last living species of its order',
         a: 'Ginkgo',
-        alt: ['ginkgo biloba', 'gingko'],
+        alt: ['ginkgo biloba', 'gingko', 'maidenhair tree'],
         src: 'Ginkgo biloba',
       },
     ],
@@ -800,11 +818,7 @@ export const CATEGORIES: Category[] = [
         alt: ['11'],
         src: 'Association football',
       },
-      {
-        q: 'A game that James Naismith invented in 1891 with peach baskets',
-        a: 'Basketball',
-        src: 'Basketball',
-      },
+      { q: 'James Naismith invented this game in 1891', a: 'Basketball', src: 'Basketball' },
       { q: 'In golf, one stroke under par', a: 'Birdie', src: 'Par (score)' },
     ],
   },
@@ -812,7 +826,7 @@ export const CATEGORIES: Category[] = [
     name: 'Composers',
     clues: [
       {
-        q: 'He went on composing after he lost his hearing, and wrote “Für Elise”',
+        q: 'He went on composing as he grew deaf, and wrote “Für Elise”',
         a: 'Ludwig van Beethoven',
         alt: ['Beethoven'],
         src: 'Ludwig van Beethoven',
@@ -861,9 +875,9 @@ export const CATEGORIES: Category[] = [
         src: 'Waggle dance',
       },
       {
-        q: 'The silkworm eats the leaves of this tree',
+        q: 'The silkworm eats the leaves of this plant',
         a: 'Mulberry',
-        alt: ['white mulberry'],
+        alt: ['white mulberry', 'mulberry tree'],
         src: 'Bombyx mori',
       },
     ],
@@ -980,7 +994,7 @@ export const CATEGORIES: Category[] = [
         src: 'The Phantom of the Opera (1986 musical)',
       },
       {
-        q: 'Shakespeare’s plays were staged at this round London playhouse, first built in 1599',
+        q: 'Shakespeare’s plays were staged at this open-air London playhouse, first built in 1599',
         a: 'The Globe',
         alt: ['Globe', 'Globe Theatre', 'Globe Theater'],
         src: 'Globe Theatre',
@@ -998,7 +1012,7 @@ export const CATEGORIES: Category[] = [
         src: 'Isaac Newton',
       },
       {
-        q: 'He published the theory of general relativity in 1915',
+        q: 'He published the theory of general relativity',
         a: 'Albert Einstein',
         alt: ['Einstein'],
         src: 'General relativity',
@@ -1016,7 +1030,7 @@ export const CATEGORIES: Category[] = [
         src: 'Alexander Fleming',
       },
       {
-        q: 'She wrote the first published program for Babbage’s planned computer',
+        q: 'Her notes hold what is often called the first published computer program',
         a: 'Ada Lovelace',
         alt: ['Lovelace'],
         src: 'Ada Lovelace',
@@ -1026,10 +1040,15 @@ export const CATEGORIES: Category[] = [
   {
     name: 'Cheese Board',
     clues: [
-      { q: 'A Swiss cheese melts in the pot in this shared dish', a: 'Fondue', src: 'Fondue' },
+      {
+        q: 'Everyone dips into one pot of melted cheese and wine in this Swiss dish',
+        a: 'Fondue',
+        alt: ['cheese fondue'],
+        src: 'Fondue',
+      },
       { q: 'This white cheese in brine goes in a Greek salad', a: 'Feta', src: 'Feta' },
       {
-        q: 'Water buffalo milk makes the traditional kind of this Italian cheese',
+        q: 'Water buffalo milk makes the “di bufala” kind of this Italian cheese',
         a: 'Mozzarella',
         src: 'Mozzarella',
       },
@@ -1050,9 +1069,13 @@ export const CATEGORIES: Category[] = [
     clues: [
       { q: 'This god swings a hammer called Mjölnir', a: 'Thor', src: 'Mjölnir' },
       { q: 'Chief of the Norse gods, he gave up an eye for wisdom', a: 'Odin', src: 'Odin' },
-      { q: 'The Valkyries bring fallen warriors to this hall', a: 'Valhalla', src: 'Valhalla' },
       {
-        q: 'The name for the end of the world in Norse myth',
+        q: 'The hall where Odin gathers warriors fallen in battle',
+        a: 'Valhalla',
+        src: 'Valhalla',
+      },
+      {
+        q: 'The battle and disasters that destroy the world in Norse myth',
         a: 'Ragnarök',
         alt: ['Ragnarok'],
         src: 'Ragnarök',
@@ -1069,7 +1092,11 @@ export const CATEGORIES: Category[] = [
     name: 'Clothes Line',
     clues: [
       { q: 'A Scottish man may wear this pleated skirt', a: 'Kilt', src: 'Kilt' },
-      { q: 'This Japanese robe is tied with a sash called an obi', a: 'Kimono', src: 'Kimono' },
+      {
+        q: 'This Japanese robe, whose name means “thing to wear”, is tied with an obi',
+        a: 'Kimono',
+        src: 'Kimono',
+      },
       {
         q: 'Cashmere comes from this animal',
         a: 'Goat',
@@ -1150,7 +1177,7 @@ export const FINALS: (Clue & { cat: string })[] = [
   },
   {
     cat: 'Birds',
-    q: 'Extinct since the 1600s, this flightless bird lived only on Mauritius',
+    q: 'Extinct since the 1600s, this flightless relative of pigeons lived only on Mauritius',
     a: 'Dodo',
     src: 'Dodo',
   },
@@ -1192,7 +1219,7 @@ export const FINALS: (Clue & { cat: string })[] = [
   },
   {
     cat: 'Language',
-    q: 'The language that gave English the words “algebra” and “alcohol”',
+    q: 'The language that gave English the word “algebra”',
     a: 'Arabic',
     src: 'Algebra',
   },

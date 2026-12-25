@@ -1,6 +1,6 @@
 import type { BuzzardTableView } from '../rules';
 
-export const pts = (v: number) => v.toLocaleString('en-US').replace('-', '−');
+export const pts = (v: number) => String(v).replace('-', '−');
 export const signed = (v: number) => (v > 0 ? `+${pts(v)}` : pts(v));
 export const secs = (ms: number) => `${(ms / 1000).toFixed(2)}s`;
 

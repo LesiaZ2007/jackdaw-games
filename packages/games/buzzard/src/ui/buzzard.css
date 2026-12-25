@@ -55,7 +55,7 @@
 .bzd *::before {
   box-sizing: border-box;
 }
-.bzd :is(h2, h3, p, ul) {
+.bzd :where(h2, h3, p, ul) {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -191,10 +191,28 @@
 
 /* The clue */
 .bzd-stage:not(.bzd-stage--pick) {
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(auto, 1fr) minmax(0, 1.35fr);
   gap: 14px;
 }
+/* A list to read: the clue takes only the room it needs, and the egg gives way first. */
+.bzd-stage.bzd-stage--reveal,
+.bzd-stage.bzd-stage--lastReveal {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+/* A stake to set: its slider and buttons get their room first. */
+.bzd-stage.bzd-stage--bet {
+  grid-template-rows: minmax(auto, 1fr) auto;
+}
+/* Something to type: it sits right under the clue, clear of a phone's keyboard. */
+.bzd-stage.bzd-stage--write {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.bzd-stage--write .bzd-side {
+  justify-content: start;
+}
 .bzd-card {
+  display: flex;
+  flex-direction: column;
   color: var(--bzd-ink);
   background: var(--bzd-card);
   padding: 12px 16px 16px;
@@ -206,7 +224,7 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 6px;
+  padding-bottom: 10px;
   font-weight: 800;
   color: var(--bzd-ink-2);
 }
@@ -215,17 +233,24 @@
   color: var(--bzd-ink);
 }
 .bzd-q {
-  font-size: 1.5em;
+  margin-block: auto;
+  font-size: calc(1.62em * var(--set, 1));
   font-weight: 700;
   line-height: 1.24;
   text-wrap: pretty;
 }
 .bzd-a {
-  margin-top: 10px !important;
-  padding-top: 8px !important;
+  margin-top: 10px;
+  padding-top: 8px;
   border-top: 2px solid var(--bzd-ink);
   font: 400 2em/1.1 var(--bzd-type);
   animation: bzd-turn 0.45s var(--ease-out);
+}
+.bzd-q.bzd-q--cat {
+  font: 400 2.5em/1.1 var(--bzd-type);
+}
+.bzd-card__say {
+  font-weight: 700;
 }
 .bzd-a--late {
   animation: bzd-turn 0.45s var(--d) var(--ease-out) backwards;
@@ -285,22 +310,30 @@
   animation: bzd-knock 0.4s;
 }
 .bzd-buzzer--shown {
-  flex-basis: min(24cqh, 200px);
+  flex: 0 50 min(30cqh, 240px);
+  min-height: 0;
 }
+/* Nobody had it: two halves of shell, parted along the break. */
 .bzd-buzzer--lost .bzd-egg {
-  opacity: 0.45;
+  --cut: 0 47%, 12% 53%, 24% 44%, 37% 55%, 50% 45%, 62% 54%, 75% 44%, 88% 53%, 100% 46%;
+  clip-path: polygon(var(--cut), 100% 100%, 0 100%);
 }
-.bzd-crack {
+.bzd-buzzer--lost .bzd-egg + .bzd-egg {
+  clip-path: polygon(var(--cut), 100% 0, 0 0);
+  transform: translate(9%, -9%) rotate(13deg);
+  animation: bzd-break 0.5s var(--ease-out);
+}
+.bzd-buzzer__who {
   position: absolute;
   z-index: 2;
-  height: 78cqh;
-  fill: none;
-  stroke: var(--bzd-wood);
-  stroke-width: 3.5;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  stroke-dasharray: 130;
-  animation: bzd-crack 0.35s ease-out;
+  right: 0;
+  bottom: 0;
+  animation: bzd-lay 0.35s var(--ease-out);
+}
+/* Your go is over: the light goes out. */
+.bzd-buzzer--out {
+  background: var(--bzd-lining-2);
+  box-shadow: inset 0 0 0 5px var(--bzd-hollow);
 }
 .bzd-buzzer__label {
   position: absolute;
@@ -315,7 +348,6 @@
 .bzd-buzzer--open:not(:disabled) .bzd-buzzer__label {
   background: var(--bzd-right);
 }
-.bzd-who,
 .bzd-note {
   display: flex;
   align-items: center;
@@ -455,6 +487,15 @@
   font: 700 0.75em/1.2 var(--font-body);
   color: var(--bzd-ink);
 }
+.bzd-side > .bzd-btn {
+  flex: none;
+}
+/* The egg gives way first; only a full table on the smallest phone ever scrolls its answers. */
+.bzd-tries,
+.bzd-finals {
+  flex: 0 1 auto;
+  overflow-y: auto;
+}
 .bzd-try .bzd-btn {
   color: var(--bzd-ink);
   background: none;
@@ -469,6 +510,8 @@
   gap: 5px;
 }
 .bzd-seat {
+  /* The ink a rising score flashes in. */
+  --win-ink: var(--bzd-blue);
   position: relative;
   min-width: 0;
   display: grid;
@@ -480,10 +523,9 @@
   border-top: 3px solid var(--bzd-wood);
   line-height: 1.1;
 }
-.bzd-seat > :first-child {
-  grid-row: 1 / 3;
-}
 .bzd-seat__name {
+  grid-row: 2;
+  grid-column: 1 / -1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -497,6 +539,7 @@
   color: var(--bzd-on-2);
 }
 .bzd-seat--on {
+  --win-ink: var(--bzd-right);
   color: var(--bzd-ink);
   background: var(--bzd-card);
   border-color: var(--bzd-blue);
@@ -522,6 +565,24 @@
     gap: 8px;
     padding-block: 8px;
   }
+  .bzd-stage--bet .bzd-auk {
+    display: none;
+  }
+  :is(.bzd-stage--reveal, .bzd-stage--lastReveal) .bzd-q {
+    font-size: 1.15em;
+  }
+  .bzd-side:has(.bzd-try:nth-child(3)) .bzd-buzzer {
+    display: none;
+  }
+  .bzd-side {
+    gap: 7px;
+  }
+  .bzd-tries {
+    gap: 4px;
+  }
+  .bzd-try {
+    padding-block: 1px;
+  }
   .bzd-q {
     font-size: 1.3em;
   }
@@ -531,6 +592,27 @@
 }
 /* Many at the table on a phone: token over score, no names. */
 @container bzd (max-width: 699px) {
+  .bzd-stage--write .bzd-auk {
+    display: none;
+  }
+  /* Many answers: two to a row, and "Count it" stands where the points would. */
+  :is(.bzd-tries--many, .bzd-finals--many) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px;
+  }
+  :is(.bzd-tries--many, .bzd-finals--many) .bzd-try {
+    gap: 6px;
+    min-height: 46px;
+    padding: 0 6px 0 4px;
+    border-left-width: 4px;
+    font-size: 0.88em;
+  }
+  :is(.bzd-tries--many, .bzd-finals--many) .bzd-try .bzd-btn {
+    padding-inline: 0.5em;
+  }
+  :is(.bzd-tries--many, .bzd-finals--many) .bzd-btn + .bzd-try__pts {
+    display: none;
+  }
   .bzd-shelf--many .bzd-seat__name {
     font-size: 0.75em;
   }
@@ -539,8 +621,9 @@
     justify-items: center;
     padding: 3px 2px;
   }
-  .bzd-shelf--many .bzd-seat > :first-child {
+  .bzd-shelf--many .bzd-seat__name {
     grid-row: auto;
+    max-width: 100%;
   }
 }
 @container bzd (min-width: 700px) {
@@ -601,8 +684,7 @@
     border-bottom: 2px solid var(--bzd-wood);
   }
   .bzd-stage:not(.bzd-stage--pick) {
-    grid-template: minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr);
-    align-items: center;
+    grid-template: minmax(0, 1fr) / minmax(0, 1.7fr) minmax(0, 1fr);
     gap: 32px;
     width: 100%;
     max-width: 1500px;
@@ -612,10 +694,30 @@
     padding: 24px 32px 32px;
   }
   .bzd-q {
-    font-size: 2em;
+    font-size: calc(min(4em, 5cqw, 9cqh) * var(--set, 1));
+    line-height: 1.18;
+  }
+  /* The answer needs its line too. */
+  :is(.bzd-stage--reveal, .bzd-stage--lastReveal) .bzd-q {
+    font-size: calc(min(3.1em, 3.9cqw, 7cqh) * var(--set, 1));
+  }
+  .bzd-stage.bzd-stage--reveal,
+  .bzd-stage.bzd-stage--lastReveal,
+  .bzd-stage.bzd-stage--bet,
+  .bzd-stage.bzd-stage--write {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .bzd-stage--write .bzd-side {
+    justify-content: center;
   }
   .bzd-a {
-    font-size: 2.6em;
+    font-size: 3.4em;
+  }
+  .bzd-q.bzd-q--cat {
+    font-size: 5.2em;
+  }
+  .bzd-card__say {
+    font-size: 1.4em;
   }
   .bzd-side {
     height: 100%;
@@ -626,6 +728,14 @@
   }
   .bzd-seat {
     padding: 7px 12px;
+    column-gap: 14px;
+  }
+  .bzd-seat > :first-child {
+    grid-row: 1 / 3;
+  }
+  .bzd-seat__name {
+    grid-row: 1;
+    grid-column: 2;
   }
 }
 
@@ -638,6 +748,13 @@
 .bzd--tv .bzd-status {
   font: 400 1.6em/1.1 var(--bzd-type);
   color: var(--bzd-on);
+}
+/* The kit's tokens are sized in px; on a TV they keep their share too. */
+.bzd--tv :is(.bzd-seat, .bzd-try) .jd-token {
+  --z: calc(var(--vh, 1vh) * 5) !important;
+}
+.bzd--tv .bzd-buzzer__who .jd-token {
+  --z: calc(var(--vh, 1vh) * 11.5) !important;
 }
 .bzd--tv :is(.bzd-drawer, .bzd-stage) {
   max-width: none !important;
@@ -669,7 +786,7 @@
 .bzd-finals--many .bzd-try {
   padding-block: 1px;
 }
-.bzd--tv .bzd-finals--many {
+.bzd--tv :is(.bzd-tries--many, .bzd-finals--many) {
   grid-template-columns: 1fr 1fr;
 }
 
@@ -718,12 +835,9 @@
     transform: rotate(7deg);
   }
 }
-@keyframes bzd-crack {
+@keyframes bzd-break {
   from {
-    stroke-dashoffset: 130;
-  }
-  to {
-    stroke-dashoffset: 0;
+    transform: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

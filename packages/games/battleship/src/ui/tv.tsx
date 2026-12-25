@@ -1,165 +1,237 @@
 'use client';
 
-import type { Reaction } from '@jackdaw/engine';
-import {
-  PlayerReaction,
-  Token,
-  useTheme,
-  VerdictMoment,
-  type GameUi,
-  type ScreenPlayer,
-} from '@jackdaw/ui';
-import { cellName, shipOf } from '../fleet';
-import type { BattleshipTableView, Volley } from '../rules';
-import { Chart, lastSinking, hullsFromWrecks } from './chart';
-import { Clock } from './player';
-import { tableMoment, useArrival, useDelayedFelt } from './motion';
+import { useState } from 'react';
+import { useTheme, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
+import type { BattleshipTableView } from '../rules';
+import type { Side } from './camera';
+import { Clock, FleetPanel } from './fleets';
+import { sinkingMoment } from './moments';
+import { rewind } from './shown';
+import { SeaBoard, useSeaClock, volleyLine } from './table';
 import './battleship.css';
 
-/**
- * Battleship on the TV, read from the sofa. Both charts show only what has been fired at, plus
- * a ship once it has sunk. The last shot is stamped beside the name over the chart it landed
- * on, never across the chart itself, and that ship goes down if the volley finished it.
- */
+/** Everything a screen with no seat shows: shots and wrecks, never a ship still afloat. */
+function usePublicTable(t: BattleshipTableView, players: ScreenPlayer[]) {
+  const byId = new Map(players.map((p) => [p.id, p]));
+  const name = (id: string | null) => (id && byId.get(id)?.name) || 'Someone';
+  const seq = t.last?.seq ?? 0;
+  const clock = useSeaClock(seq);
+  const [felt, setFelt] = useState(seq);
+  const caughtUp = clock.done >= seq;
+  const moment =
+    clock.done > felt
+      ? sinkingMoment(
+          t.log.find((volley) => volley.seq === clock.done),
+          null,
+        )
+      : null;
+  return {
+    byId,
+    name,
+    seq,
+    clock,
+    caughtUp,
+    moment,
+    dismiss: () => setFelt(clock.done),
+    boards: rewind(t.boards, t.log, clock.landed),
+    lines: headline(t, name, clock.landed, caughtUp),
+    ids: [t.players[0] ?? '', t.players[1] ?? ''] as [string, string],
+  };
+}
+
 export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...props }) => {
   const t = tableView as BattleshipTableView;
   const look = useTheme();
-  const players = props.players as ScreenPlayer[];
-  const byId = new Map(players.map((p) => [p.id, p]));
-  const name = (id: string) => byId.get(id)?.name ?? 'Someone';
-  const seq = t.last?.seq ?? 0;
-  const arrived = useArrival(seq);
-  const fresh = arrived != null && t.last?.seq === arrived ? t.last : null;
-  const [moment, dismiss] = useDelayedFelt(seq, tableMoment(t.last));
-
+  const s = usePublicTable(t, props.players as ScreenPlayer[]);
   return (
     <div className="bs bs-tv" data-look={look}>
       <header className="bs-tv__head">
-        <p className="bs-tv__line">{tvStatus(t, name)}</p>
-        <Clock at={t.phase === 'place' ? t.placeBy : t.actBy} now={now} />
+        <TvFleet side={0} t={t} s={s} reactions={reactions} />
+        <div className="bs-tv__say" role="status">
+          <h2>{s.lines[0]}</h2>
+          <p>{s.lines[1]}</p>
+          <Clock at={t.phase === 'place' ? t.placeBy : t.actBy} now={now} />
+        </div>
+        <TvFleet side={1} t={t} s={s} reactions={reactions} />
       </header>
-
-      <div className="bs-tv__charts">
-        {t.players.map((id) => {
-          const board = t.boards[id];
-          const shotHere = fresh?.at === id ? fresh : null;
-          return (
-            <section key={id} className={`bs-tv__seat${t.last?.at === id ? ' is-target' : ''}`}>
-              <div className="bs-tv__top">
-                <Seat id={id} t={t} players={byId} reactions={reactions} name={name} />
-                {t.last?.at === id && <Stamp volley={t.last} fresh={fresh?.seq === t.last.seq} />}
-              </div>
-              <div className="bs-tv__board">
-                <Chart
-                  label={`${name(id)}'s sea`}
-                  size="tv"
-                  target={t.last?.at === id}
-                  reverseSea={id === t.players[1]}
-                  decisive={t.winner && t.last?.at === id ? lastSinking(t.last.shots) : undefined}
-                  cells={board?.cells ?? []}
-                  hulls={hullsFromWrecks(board?.wrecks ?? [])}
-                  fresh={shotHere}
-                  sinking={shotHere ? shotHere.sunk.map((w) => w.id) : []}
-                  settling={null}
-                  tally={{ afloat: board?.afloat ?? 0, sunk: board?.wrecks.length ?? 0 }}
-                  interactive={false}
-                />
-              </div>
-            </section>
-          );
-        })}
-      </div>
-
-      {moment && (
+      <PublicSea t={t} s={s} rest={0} turn="tv" />
+      {s.moment && (
         <VerdictMoment
-          key={`${t.last?.seq ?? 0}-${moment.title}`}
+          key={s.clock.done}
           size="tv"
-          outcome={moment.outcome}
-          title={moment.title}
-          detail={moment.detail}
-          ms={2600}
-          onDone={dismiss}
+          outcome={s.moment.outcome}
+          title={s.moment.title}
+          detail={s.moment.detail}
+          ms={1800}
+          onDone={s.dismiss}
         />
       )}
     </div>
   );
 };
 
-function Stamp({ volley, fresh }: { volley: Volley; fresh: boolean }) {
-  const sunk = volley.sunk.length > 0;
-  const hit = volley.shots.some((shot) => shot.result === 'hit' || shot.result === 'sunk');
-  const word = sunk ? 'Sunk' : hit ? 'Hit' : 'Miss';
-  const where = volley.shots
-    .map((shot) => {
-      const kind = shot.result === 'sunk' && shot.ship ? shipOf(shot.ship).name : shot.result;
-      return `${cellName(shot.cell)} ${kind}`;
-    })
-    .join('  ·  ');
-  return (
-    <p
-      className={`bs-stamp bs-stamp--${word.toLowerCase()}${fresh ? ' is-fresh' : ''}`}
-      role="status"
-    >
-      <span className="bs-stamp__word">{word}</span>
-      <span className="bs-stamp__where">{where}</span>
-    </p>
-  );
-}
+type Shared = ReturnType<typeof usePublicTable>;
 
-function Seat({
-  id,
+function TvFleet({
+  side,
   t,
-  players,
+  s,
   reactions,
-  name,
 }: {
-  id: string;
+  side: Side;
   t: BattleshipTableView;
-  players: Map<string, ScreenPlayer>;
-  reactions: Reaction[];
-  name: (id: string) => string;
+  s: Shared;
+  reactions: Parameters<typeof FleetPanel>[0]['reactions'];
 }) {
-  const p = players.get(id);
-  const turn = t.toAct === id || (t.phase === 'place' && !t.boards[id]?.ready);
+  const id = s.ids[side];
   return (
-    <h3 className={`bs-tv__who${turn ? ' is-turn' : ''}`}>
-      <span className="bs-tv__tok">
-        {p && <Token avatar={p.avatar} size={72} />}
-        <PlayerReaction reactions={reactions} playerId={id} />
-      </span>
-      <span className="bs-tv__id">
-        <span className="bs-tv__name" title={name(id)}>
-          {name(id)}
-        </span>
-        {t.phase === 'place' && (
-          <span className="bs-tv__afloat">{t.boards[id]?.ready ? 'Fleet placed' : 'Placing'}</span>
-        )}
-      </span>
-    </h3>
+    <FleetPanel
+      id={id}
+      player={s.byId.get(id)}
+      title={s.name(id)}
+      board={s.boards[id]}
+      reactions={reactions}
+      active={isActive(t, id, s.caughtUp)}
+      size={72}
+    />
   );
 }
 
-export function tvStatus(t: BattleshipTableView, name: (id: string) => string) {
-  if (t.phase === 'show' || t.phase === 'over') {
-    return t.winner ? (
-      <>
-        {name(t.winner)} sunk the fleet ·{' '}
-        <span className="bs-number">{t.boards[t.winner]?.afloat}</span> still afloat
-      </>
-    ) : (
-      'The battle is over'
-    );
-  }
+function isActive(t: BattleshipTableView, id: string, caughtUp: boolean) {
+  return t.phase === 'place' ? !t.boards[id]?.ready : t.toAct === id && caughtUp;
+}
+
+function PublicSea({
+  t,
+  s,
+  rest,
+  turn,
+  onWide,
+  onSide,
+}: {
+  t: BattleshipTableView;
+  s: Shared;
+  rest: Side;
+  turn: string;
+  onWide?: (wide: boolean) => void;
+  onSide?: (side: Side) => void;
+}) {
+  return (
+    <SeaBoard
+      names={[`${s.name(s.ids[0])}’s sea`, `${s.name(s.ids[1])}’s sea`]}
+      onLanded={s.clock.onLanded}
+      onDone={s.clock.onDone}
+      onWide={onWide}
+      onSide={onSide}
+      scene={{
+        ids: s.ids,
+        boards: t.boards,
+        ships: {},
+        log: t.log,
+        seq: s.seq,
+        me: null,
+        rest,
+        key: turn,
+        picked: [],
+        held: null,
+      }}
+    />
+  );
+}
+
+/**
+ * Battleship for someone watching on a phone: the same table, resting on the sea under fire, with
+ * the other a scroll or a tap away.
+ */
+export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
+  tableView,
+  reactions,
+  now,
+  ...props
+}) => {
+  const t = tableView as BattleshipTableView;
+  const look = useTheme();
+  const s = usePublicTable(t, props.players as ScreenPlayer[]);
+  const [wide, setWide] = useState(false);
+  const [looked, setLooked] = useState<{ turn: string; side: Side } | null>(null);
+  const [asked, setAsked] = useState(0);
+  const turn = `${t.phase}:${s.clock.done}:${t.toAct}`;
+  const target = t.toAct ? t.players.find((id) => id !== t.toAct) : t.last?.at;
+  const usual: Side = target === s.ids[1] ? 1 : 0;
+  const side = looked?.turn === turn ? looked.side : usual;
+  return (
+    <div className="bs bs--phone bs--watch" data-look={look}>
+      <header className="bs-bar">
+        <div className="bs-bar__say" role="status">
+          <h2 className="bs-bar__status">{s.lines[0]}</h2>
+          <p className="bs-bar__line">{s.lines[1]}</p>
+        </div>
+        <Clock at={t.phase === 'place' ? t.placeBy : t.actBy} now={now} />
+      </header>
+      <PublicSea
+        t={t}
+        s={s}
+        rest={side}
+        turn={`${turn}:${asked}`}
+        onWide={setWide}
+        onSide={(to) => setLooked({ turn, side: to })}
+      />
+      <footer className="bs-dock">
+        <div className="bs-fleets">
+          {s.ids.map((id, i) => (
+            <FleetPanel
+              key={id}
+              id={id}
+              player={s.byId.get(id)}
+              title={s.name(id)}
+              board={s.boards[id]}
+              reactions={reactions}
+              active={isActive(t, id, s.caughtUp)}
+              current={side === i}
+              onSelect={
+                wide
+                  ? undefined
+                  : () => {
+                      setAsked(asked + 1);
+                      setLooked({ turn, side: i as Side });
+                    }
+              }
+            />
+          ))}
+        </div>
+      </footer>
+      {s.moment && (
+        <VerdictMoment
+          key={s.clock.done}
+          outcome={s.moment.outcome}
+          title={s.moment.title}
+          detail={s.moment.detail}
+          ms={1500}
+          onDone={s.dismiss}
+        />
+      )}
+    </div>
+  );
+};
+
+function headline(
+  t: BattleshipTableView,
+  name: (id: string | null) => string,
+  landed: number,
+  caughtUp: boolean,
+): [string, string] {
+  const last = t.log.find((volley) => volley.seq === landed);
+  const told = last ? `${name(last.by)} ${volleyLine(last)}` : 'No shots yet';
   if (t.phase === 'place') {
     const waiting = t.players.filter((id) => !t.boards[id]?.ready).map(name);
-    return waiting.length ? `${waiting.join(' and ')} still placing` : 'Both fleets are placed';
+    return [
+      'Placing the fleets',
+      waiting.length ? `Waiting for ${waiting.join(' and ')}` : 'Ready',
+    ];
   }
-  if (!t.toAct) return 'Hold on';
-  return t.salvo > 1 ? (
-    <>
-      {name(t.toAct)} fires <span className="bs-number">{t.salvo}</span>
-    </>
-  ) : (
-    `${name(t.toAct)}'s shot`
-  );
+  const flying = t.log.find((volley) => volley.seq > landed);
+  if (flying) return [`${name(flying.by)} fires`, told];
+  if (!caughtUp && last) return [told, ''];
+  if (t.phase !== 'fire') return [`${name(t.winner)} sank the whole fleet`, told];
+  return [t.salvo > 1 ? `${name(t.toAct)} fires ${t.salvo}` : `${name(t.toAct)} is aiming`, told];
 }

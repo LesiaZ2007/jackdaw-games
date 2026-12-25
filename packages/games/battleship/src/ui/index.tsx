@@ -4,8 +4,7 @@ import { helper } from './helper';
 import { SeatTrack, type GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
-import { TvScreen } from './tv';
-import { WatchScreen } from './watch';
+import { TvScreen, WatchScreen } from './tv';
 
 /** Battleship: a printed naval chart. It uses Jackdaw's lobby. */
 export const battleshipUi: GameUi = {

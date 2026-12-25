@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   battleCamera,
   between,
+  covers,
   EDGE,
   hold,
   lens,
   pin,
   project,
+  sheetFor,
   unproject,
   wholeMap,
 } from './camera';
@@ -91,5 +93,33 @@ describe('the war table camera', () => {
     expect(between(a, b, 0)).toEqual(a);
     expect(between(a, b, 1)).toEqual(b);
     expect(between(a, b, 0.5).px).toBeCloseTo(2);
+  });
+});
+
+describe('the sheet a moving view is drawn on', () => {
+  const size: [number, number] = [1000, 640];
+  const frames: [number, number][] = [
+    [390, 600],
+    [1440, 800],
+    [1920, 1080],
+  ];
+  it.each(frames)('has all of a flight in a %i by %i frame, and stays small', (w, h) => {
+    const { cam } = wholeMap(size, w, h, 38);
+    for (const to of [
+      battleCamera([60, 110], [120, 130], w, h, cam),
+      battleCamera([900, 540], [960, 560], w, h, cam),
+      battleCamera([60, 110], [960, 130], w, h, cam),
+    ]) {
+      const s = sheetFor(lens(cam, w, h), to, size);
+      for (let u = 0; u <= 1; u += 0.05)
+        expect(covers(s, lens(between(cam, to, u), w, h), size)).toBe(true);
+      expect((s.x1 - s.x0) * (s.y1 - s.y0) * s.px ** 2).toBeLessThan(4.01 * w * h);
+    }
+  });
+  it('leaves room to drag by hand, but not without end', () => {
+    const cam = { cx: 500, cy: 320, px: 4, tilt: 38 };
+    const s = sheetFor(lens(cam, 390, 600), null, size);
+    expect(covers(s, lens({ ...cam, cx: 520 }, 390, 600), size)).toBe(true);
+    expect(covers(s, lens({ ...cam, cx: 700 }, 390, 600), size)).toBe(false);
   });
 });

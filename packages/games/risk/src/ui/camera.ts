@@ -1,7 +1,8 @@
 /*
  * The war table's camera. The board is a flat drawing tipped back like a map on a table; pieces
  * that stand on it (soldiers, counts, ships) are drawn upright in the frame, at the spots these
- * functions give. The drawing itself is panned and zoomed by its viewBox, so it stays sharp.
+ * functions give. The drawing itself is redrawn for every view that holds still, so it's sharp;
+ * while the view moves, one drawing (a sheet) is slid and scaled, or slow phones can't keep up.
  */
 
 /** What's in the frame: the map point at its center, pixels per map unit there, and the tilt. */
@@ -66,6 +67,71 @@ export function unproject(l: Lens, sx: number, sy: number): [number, number] {
 export function reach(l: Lens): { half: number; top: number; bottom: number } {
   const top = downAt(l, 0);
   return { half: l.w / 2 / near(l, top), top, bottom: downAt(l, l.h) };
+}
+
+/** The part of the drawing on the page, in map units, and the pixels per map unit it's drawn at. */
+export interface Sheet {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  px: number;
+}
+
+/** What one view needs drawn: all that's in the frame. */
+export function sheetAt(l: Lens): Sheet {
+  const r = reach(l);
+  const half = r.half / l.px;
+  return {
+    x0: l.cx - half,
+    y0: l.cy + r.top / l.px,
+    x1: l.cx + half,
+    y1: l.cy + r.bottom / l.px,
+    px: l.px,
+  };
+}
+
+/** Nothing is drawn beyond the board's rim. */
+const onBoard = (s: Sheet, [mw, mh]: [number, number]): Sheet => ({
+  x0: Math.max(s.x0, -EDGE.side),
+  y0: Math.max(s.y0, -EDGE.top),
+  x1: Math.min(s.x1, mw + EDGE.side),
+  y1: Math.min(s.y1, mh + EDGE.top),
+  px: s.px,
+});
+
+/** Whether a sheet has all that a view shows of the board. */
+export function covers(s: Sheet, l: Lens, size: [number, number]): boolean {
+  const v = onBoard(sheetAt(l), size);
+  const slip = 0.01;
+  return v.x0 >= s.x0 - slip && v.y0 >= s.y0 - slip && v.x1 <= s.x1 + slip && v.y1 <= s.y1 + slip;
+}
+
+/** A sheet is never drawn bigger than this many frames. */
+const MOST_FRAMES = 4;
+
+/**
+ * One sheet for a moving view: a flight's whole way (`to` is where it lands), or, by hand, the
+ * view with some room around it.
+ */
+export function sheetFor(l: Lens, to: Camera | null, size: [number, number]): Sheet {
+  const all = Array.from({ length: to ? 9 : 1 }, (_, i) =>
+    sheetAt(to ? lens(between(l, to, i / 8), l.w, l.h) : l),
+  );
+  const room = (to ? 0.03 : 0.35) * (l.w / l.px);
+  const s = onBoard(
+    {
+      x0: Math.min(...all.map((a) => a.x0)) - room,
+      y0: Math.min(...all.map((a) => a.y0)) - room,
+      x1: Math.max(...all.map((a) => a.x1)) + room,
+      y1: Math.max(...all.map((a) => a.y1)) + room,
+      px: l.px,
+    },
+    size,
+  );
+  const most = Math.sqrt((MOST_FRAMES * l.w * l.h) / ((s.x1 - s.x0) * (s.y1 - s.y0)));
+  // Between the two ends' sizes, so neither end looks soft or has lines much too thick.
+  return { ...s, px: Math.min(most, to ? Math.sqrt(l.px * to.px) : l.px) };
 }
 
 /** Moves the camera so the map point `at` sits at the spot (sx, sy) of the frame. */

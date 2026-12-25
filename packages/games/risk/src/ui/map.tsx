@@ -142,16 +142,17 @@ export function RiskMap({
     }
   }
 
-  // The drawing covers the frame exactly, however it leans.
+  // The board's plane covers the frame exactly, however it leans. The sheet drawn on it is just
+  // as big while the view is still; a moving view slides and scales it.
   const r = reach(l);
-  const [x0, y0] = [l.cx - r.half / l.px, l.cy + r.top / l.px];
-  const [pw, ph] = [2 * r.half, r.bottom - r.top];
+  const { x0, y0, x1, y1, px } = view.sheet;
+  const [pw, ph] = [(x1 - x0) * px, (y1 - y0) * px];
   // Water only where the board is, or it would be a huge layer when zoomed in.
   const sea = {
-    left: Math.max(0, -x0 * l.px),
-    top: Math.max(0, -y0 * l.px),
-    right: Math.min(pw, (mw - x0) * l.px),
-    bottom: Math.min(ph, (mh - y0) * l.px),
+    left: Math.max(0, -x0 * px),
+    top: Math.max(0, -y0 * px),
+    right: Math.min(pw, (mw - x0) * px),
+    bottom: Math.min(ph, (mh - y0) * px),
   };
 
   // Roundels about 22px across on screen, names about 11px tall, whatever the zoom. On the TV
@@ -184,51 +185,63 @@ export function RiskMap({
           style={{
             left: l.w / 2 - r.half,
             top: l.h / 2 + r.top,
-            width: pw,
-            height: ph,
+            width: 2 * r.half,
+            height: r.bottom - r.top,
             transformOrigin: `${r.half}px ${-r.top}px`,
             transform: `perspective(${l.eye}px) rotateX(${l.tilt}deg)`,
           }}
         >
-          {sea.right > sea.left && sea.bottom > sea.top && (
-            <div
-              className="rk-sea"
-              style={{
-                left: sea.left,
-                top: sea.top,
-                width: sea.right - sea.left,
-                height: sea.bottom - sea.top,
-                backgroundSize: SEA_TILE * l.px,
-                backgroundPosition: `${-x0 * l.px - sea.left}px ${-y0 * l.px - sea.top}px`,
-              }}
-            />
-          )}
-          <svg
-            viewBox={`${x0} ${y0} ${pw / l.px} ${ph / l.px}`}
-            preserveAspectRatio="none"
-            role={onPick ? 'group' : 'img'}
-            aria-label={`Map of ${map.name}`}
-            style={
-              {
-                '--px': l.px,
-                '--soft': Math.sqrt(l.px),
-                '--cliff': `${Math.min(11, 9 / Math.sqrt(l.px))}px`,
-              } as CSSProperties
-            }
+          <div
+            className="rk-sheet"
+            style={{
+              width: pw,
+              height: ph,
+              ...(view.moving && {
+                willChange: 'transform',
+                transform: `translate(${(x0 - l.cx) * l.px + r.half}px, ${(y0 - l.cy) * l.px - r.top}px) scale(${l.px / px})`,
+              }),
+            }}
           >
-            <Board
-              map={map}
-              owner={owner}
-              seats={seats}
-              selected={selected}
-              targets={targets}
-              raised={ups}
-              flood={flood}
-              fog={fog}
-              onPick={tap}
-              uid={uid}
-            />
-          </svg>
+            {sea.right > sea.left && sea.bottom > sea.top && (
+              <div
+                className="rk-sea"
+                style={{
+                  left: sea.left,
+                  top: sea.top,
+                  width: sea.right - sea.left,
+                  height: sea.bottom - sea.top,
+                  backgroundSize: SEA_TILE * px,
+                  backgroundPosition: `${-x0 * px - sea.left}px ${-y0 * px - sea.top}px`,
+                }}
+              />
+            )}
+            <svg
+              viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`}
+              preserveAspectRatio="none"
+              role={onPick ? 'group' : 'img'}
+              aria-label={`Map of ${map.name}`}
+              style={
+                {
+                  '--px': px,
+                  '--soft': Math.sqrt(px),
+                  '--cliff': `${Math.min(11, 9 / Math.sqrt(px))}px`,
+                } as CSSProperties
+              }
+            >
+              <Board
+                map={map}
+                owner={owner}
+                seats={seats}
+                selected={selected}
+                targets={targets}
+                raised={ups}
+                flood={flood}
+                fog={fog}
+                onPick={tap}
+                uid={uid}
+              />
+            </svg>
+          </div>
         </div>
         <div className="rk-pieces" aria-hidden="true">
           <SeaLife map={map} lens={l} />

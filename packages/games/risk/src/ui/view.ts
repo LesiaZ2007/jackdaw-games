@@ -6,19 +6,28 @@ import { stillMotion } from './battle';
 import {
   battleCamera,
   between,
+  covers,
   hold,
   lens,
   pin,
   project,
+  sheetAt,
+  sheetFor,
   unproject,
   wholeMap,
   type Camera,
+  type Sheet,
 } from './camera';
 
 type Spot = [number, number];
 
 const MAX_ZOOM = 8;
 const FLIGHT_MS = 850;
+/** Frames narrower than this are phones'. */
+const NARROW = 520;
+const PHONE_TILT = 14;
+/** A view moved by hand is drawn sharp again once it has been still this long. */
+const SETTLE_MS = 160;
 const ease = (u: number) => (u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2);
 
 /** The size of an element on the page (the TV scales its page to the screen, and so must names). */
@@ -46,10 +55,12 @@ function useFrame(el: RefObject<HTMLElement | null>, first: Spot): Spot {
 export function useView(
   box: RefObject<HTMLElement | null>,
   size: Spot,
-  { tilt, zoomable, goal }: { tilt: number; zoomable: boolean; goal: [Spot, Spot] | null },
+  { tilt: lean, zoomable, goal }: { tilt: number; zoomable: boolean; goal: [Spot, Spot] | null },
 ) {
   const [w, h] = useFrame(box, size);
   const [mw, mh] = size;
+  // On a phone the board lies flatter: small lands are hard to tell apart and tap when it leans.
+  const tilt = zoomable && w < NARROW ? Math.min(lean, PHONE_TILT) : lean;
   const { cam: whole, cover } = useMemo(() => wholeMap([mw, mh], w, h, tilt), [mw, mh, w, h, tilt]);
   /** Where the view rests when nobody's fighting (null until you move it). */
   const [rest, setRest] = useState<Camera | null>(null);
@@ -62,33 +73,56 @@ export function useView(
   const cam = air ?? home;
   const l = lens(cam, w, h);
 
+  // While the view moves, one sheet of the drawing is moved with it (see camera.ts).
+  const [moving, setMoving] = useState<{ to: Camera | null } | null>(null);
+  const [kept, setKept] = useState<Sheet | null>(null);
+  let sheet = sheetAt(l);
+  if (moving) {
+    // By hand, a zoom far from the size it's drawn at needs a new one too.
+    const far = !moving.to && kept && Math.abs(Math.log(l.px / kept.px)) > 1;
+    if (kept && !far && covers(kept, l, size)) sheet = kept;
+    else setKept((sheet = sheetFor(l, moving.to, size)));
+  } else if (kept) setKept(null);
+  const settle = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(settle.current), []);
+
   // Each fight is flown to once: moving the map lets go of it.
   const wanted = goal ? goal.flat().join(' ') : '';
   const [dropped, setDropped] = useState('');
   if (dropped && dropped !== wanted) setDropped('');
   const going = wanted === dropped ? '' : wanted;
 
-  const live = useRef({ l, home, cam });
+  const live = useRef({ l, home, cam, air });
   useLayoutEffect(() => {
-    live.current = { l, home, cam };
+    live.current = { l, home, cam, air };
   });
 
-  useEffect(() => {
+  // Before the page is painted, so that raising the lands and drawing the flight's sheet is one
+  // redraw of the board, not two.
+  useLayoutEffect(() => {
+    // Nowhere to go and nothing in the air: the first look, or a view you've taken over.
+    if (!going && !live.current.air) return;
     const from = live.current.cam;
     const g = going.split(' ').map(Number);
     const to = going ? battleCamera([g[0]!, g[1]!], [g[2]!, g[3]!], w, h, whole) : null;
-    const ms = stillMotion() ? 0 : FLIGHT_MS;
+    const still = stillMotion();
+    if (!still) {
+      clearTimeout(settle.current);
+      setKept(null);
+      setMoving({ to: to ?? live.current.home });
+      setAir(from);
+    }
     let start = 0;
     let id = requestAnimationFrame(function step(t) {
-      start ||= t;
-      const u = ms ? Math.min(1, (t - start) / ms) : 1;
-      const end = to ?? live.current.home;
-      setAir((a) => {
-        // Nothing in the air and nowhere to go: the first look, or a view you've taken over.
-        if (!a && !to) return null;
-        return u < 1 ? between(from, end, ease(u)) : to;
-      });
+      // The clock starts a frame late, or a slow phone would miss the take-off.
+      if (!start && !still) {
+        id = requestAnimationFrame((t2) => step((start = t2)));
+        return;
+      }
+      const u = still ? 1 : Math.min(1, (t - start) / FLIGHT_MS);
+      setAir(u < 1 ? between(from, to ?? live.current.home, ease(u)) : to);
       if (u < 1) id = requestAnimationFrame(step);
+      else setMoving(null);
     });
     return () => cancelAnimationFrame(id);
   }, [going, w, h, whole]);
@@ -96,10 +130,13 @@ export function useView(
   /** Put the view somewhere by hand. */
   const moveTo = (c: Camera) => {
     const next = keep(c);
-    live.current = { l: lens(next, w, h), home: next, cam: next };
+    live.current = { l: lens(next, w, h), home: next, cam: next, air: null };
     setRest(next);
     setAir(null);
     if (wanted) setDropped(wanted);
+    if (!moving || moving.to) setMoving({ to: null });
+    clearTimeout(settle.current);
+    settle.current = setTimeout(() => setMoving(null), SETTLE_MS);
   };
   const zoomTo = (px: number, sx: number, sy: number) => {
     const at = unproject(live.current.l, sx, sy);
@@ -171,6 +208,9 @@ export function useView(
   const isWhole = cam.px < whole.px * 1.01;
   return {
     lens: l,
+    /** The part of the drawing to put on the page, and whether it's being moved about. */
+    sheet,
+    moving: !!moving,
     whole,
     isWhole,
     toggle: () => moveTo(isWhole ? open : whole),

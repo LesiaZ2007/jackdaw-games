@@ -70,7 +70,11 @@
   position: absolute;
   overflow: hidden;
 }
-.rk-plane > svg {
+.rk-sheet {
+  position: absolute;
+  transform-origin: 0 0;
+}
+.rk-sheet > svg {
   position: absolute;
   inset: 0;
   width: 100%;

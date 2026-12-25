@@ -653,6 +653,13 @@ export const GLYPHS: Record<string, ReactNode> = {
       <path d="M28 40v1M36 40v1M30 51h4" />
     </g>
   ),
+  lancet: (
+    <g {...stroke(2.6)}>
+      <path d="M14 55V29C14 19 22 12 32 7c10 5 18 12 18 22v26z" />
+      <path d="M32 7v12M14 31h12v12H14M26 43h12v12M38 43V31h12M38 31V19H26v12h12" />
+      <path d="M26 31h12v12H26z" fill="currentColor" />
+    </g>
+  ),
   pearls: (
     <g {...stroke(2.6)}>
       <path d="M11 49L53 15" />

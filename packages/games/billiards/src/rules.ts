@@ -404,7 +404,11 @@ function buildResult(s: BilliardsState): GameResult | null {
     },
     story: {
       headlines: [
-        { label: 'Balls sunk', value: `${total}`, detail: `in ${s.shot} shots` },
+        {
+          label: 'Balls sunk',
+          value: `${total}`,
+          detail: `in ${s.shot} ${s.shot === 1 ? 'shot' : 'shots'}`,
+        },
         ...(runner.best >= 2
           ? [
               {
@@ -593,7 +597,7 @@ export const billiards: GameModule<
             round: s.racks + 1,
             actor: playerId,
             text: `${who} took the rack: ${r.won.why}`,
-            tag: `${s.rackShot + 1} shots`,
+            tag: `${s.rackShot + 1} ${s.rackShot + 1 === 1 ? 'shot' : 'shots'}`,
             tone: 'good',
             key: true,
           },

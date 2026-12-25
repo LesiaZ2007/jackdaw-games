@@ -365,8 +365,8 @@
   max-width: 620px;
   margin-inline: auto;
 }
-.blr-tools[data-off] > * {
-  opacity: 0.6;
+.blr-tools[data-off] > * > * {
+  opacity: 0.4;
 }
 
 .blr-key {
@@ -512,6 +512,13 @@
 
 /* Many sides on a narrow phone: token over name. */
 @container blr (max-width: 560px) {
+  /* Two lines kept for the status, so the table never changes size mid-game. */
+  .blr-status {
+    min-height: 48px;
+  }
+  .blr-sides[data-n='2'] :is(.blr-side__balls, .blr-side__open) {
+    flex: 1 0 100%;
+  }
   .blr-sides:not([data-n='2']) .blr-side {
     justify-content: center;
     padding: 5px 4px;
@@ -528,6 +535,34 @@
     max-width: 100%;
     font-size: 0.9375rem;
   }
+  .blr-sides:not([data-n='2']) .blr-side__wins {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+  }
+  .blr-sides:not(:is([data-n='2'], [data-n='3'])) .blr-side__who {
+    max-width: 100%;
+    flex-basis: 100%;
+  }
+  .blr-sides:not(:is([data-n='2'], [data-n='3'])) .blr-who {
+    flex: 1;
+  }
+  .blr-sides:not(:is([data-n='2'], [data-n='3'])) .blr-who > :first-child {
+    align-self: flex-start;
+    margin-left: -2px;
+  }
+  .blr-status:has(.blr-order) {
+    display: grid;
+    grid-auto-flow: row;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    min-height: 52px;
+  }
+  .blr-status .blr-order + p {
+    font-size: 0.9375rem;
+    text-wrap: nowrap;
+  }
   .blr-sides[data-n='3'] .blr-mini {
     width: 17px;
     height: 17px;
@@ -537,10 +572,60 @@
   }
 }
 
+/* Room to spare: bigger balls, and with two players the status sits between them. */
+@container blr (min-width: 600px) and (min-height: 431px) {
+  .blr-phone .blr-mini {
+    width: 24px;
+    height: 24px;
+  }
+  .blr-phone .blr-side {
+    min-height: 50px;
+    padding: 6px 14px;
+  }
+  .blr-phone .blr-who b {
+    font-size: 1.1875rem;
+  }
+  .blr-phone .blr-side__wins {
+    font-size: 1.625rem;
+  }
+  .blr-phone .blr-status p {
+    font-size: 1.0625rem;
+  }
+}
+@container blr (min-width: 960px) and (min-height: 431px) {
+  .blr-side__balls,
+  .blr-side__who {
+    flex-wrap: nowrap;
+  }
+  .blr-head:has(.blr-sides[data-n='2']):not(:has(.blr-who + .blr-who)) .blr-side {
+    flex-wrap: nowrap;
+  }
+  .blr-head:has(.blr-sides[data-n='2']):not(:has(.blr-who + .blr-who)) {
+    --mid: 330px;
+    max-width: 1240px;
+  }
+  .blr-tv .blr-head:has(.blr-sides[data-n='2']):not(:has(.blr-who + .blr-who)) {
+    --mid: 620px;
+    max-width: none;
+  }
+  .blr-head:has(.blr-sides[data-n='2']):not(:has(.blr-who + .blr-who)) > * {
+    grid-area: 1 / 1;
+  }
+  .blr-head:has(.blr-sides[data-n='2']):not(:has(.blr-who + .blr-who)) .blr-sides {
+    column-gap: calc(var(--mid) + 12px);
+  }
+  .blr-head:has(.blr-sides[data-n='2']):not(:has(.blr-who + .blr-who)) .blr-status {
+    justify-self: center;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    width: var(--mid);
+  }
+}
+
 /* A phone on its side: the table keeps the height, everything else stands beside it. */
 @container blr (max-height: 430px) and (min-aspect-ratio: 13 / 10) {
   .blr-lay {
-    grid-template: 'room head' minmax(0, 1fr) 'room tools' auto / minmax(0, 1fr) 228px;
+    grid-template: 'room head' minmax(0, 1fr) 'room tools' auto / minmax(0, 1fr) 250px;
   }
   .blr-head {
     align-content: start;
@@ -548,15 +633,41 @@
   .blr-sides {
     grid-auto-flow: row;
   }
+  .blr-sides[data-n='2'] :is(.blr-side__balls, .blr-side__open) {
+    flex: 1 0 100%;
+  }
+  .blr-sides:not([data-n='2']) .blr-side {
+    flex-wrap: nowrap;
+    padding-block: 3px;
+  }
+  .blr-sides:not(:is([data-n='2'], [data-n='3'])) {
+    grid: auto-flow / 1fr 1fr;
+  }
+  .blr-status {
+    flex-wrap: wrap;
+    gap: 2px 10px;
+  }
+  .blr-status p {
+    font-size: 0.9375rem;
+  }
+  .blr-tools {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    height: auto;
+  }
+  .blr-key {
+    width: auto;
+    height: 44px;
+  }
+  .blr-pull {
+    grid-column: 1 / -1;
+    order: 1;
+    height: 52px;
+  }
   .blr-pad {
     left: auto;
     right: 0;
-  }
-  .blr-key {
-    width: 44px;
-  }
-  .blr-pull__word {
-    font-size: 0.9375rem;
+    bottom: 0;
   }
 }
 
@@ -573,6 +684,9 @@
 .blr-tv .blr-side {
   padding: 10px 18px;
   gap: 6px 18px;
+}
+.blr-tv .blr-sides:not([data-n='2']) .blr-side {
+  flex-wrap: nowrap;
 }
 .blr-tv .blr-who {
   gap: 12px;

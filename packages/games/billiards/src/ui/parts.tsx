@@ -44,7 +44,7 @@ export function MiniBall({ n, down }: { n: number; down?: boolean }) {
 function Balls({ v, side }: { v: BilliardsView; side: number }) {
   if (v.mode === 'Nine-ball') return null;
   const own = ownBalls(v, side);
-  if (!own.length) return <span className="blr-side__open">Any ball but the 8</span>;
+  if (!own.length) return <span className="blr-side__open">Open table</span>;
   const left = own.filter((n) => v.balls[n]);
   if (v.mode === 'Eight-ball' && !left.length) {
     return (
@@ -74,6 +74,8 @@ export function Sides({
   tv?: boolean;
 }) {
   const up = v.phase === 'play' ? shooterOf(v) : null;
+  // Six names in a row: "Bot Wren" is "Wren" there.
+  const short = (name: string) => (v.sides.length > 3 ? name.replace(/^Bot /, '') : name);
   return (
     <ul className="blr-sides" data-n={v.sides.length} aria-label="Players">
       {v.sides.map((ids, i) => (
@@ -91,7 +93,7 @@ export function Sides({
               return (
                 <span key={id} className="blr-who" data-up={id === up || undefined}>
                   {p && <Token avatar={p.avatar} size={tv ? 52 : 26} away={p.online === false} />}
-                  <b>{nameOf(players, id, me)}</b>
+                  <b>{short(nameOf(players, id, me))}</b>
                 </span>
               );
             })}
@@ -151,7 +153,12 @@ export function statusOf(
         ? on[0] === 8
           ? 'the 8'
           : GROUP[side]
-        : null;
+        : v.mode === 'Eight-ball' && mine
+          ? 'any ball but the 8'
+          : null;
+  if (before && !l!.foul && l!.text.startsWith(`{${id}}`)) {
+    return `${say(l!.text, players, me)} and ${mine ? 'play' : 'plays'} on${goal ? `, ${goal}` : ''}.`;
+  }
   return `${before}${mine ? 'Your shot' : `${who} to play`}${goal ? `, ${goal}` : ''}.`;
 }
 

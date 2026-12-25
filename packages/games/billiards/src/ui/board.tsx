@@ -52,18 +52,21 @@ export function Board({
     s.quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     stage.current = s;
     const fit = () => {
-      const w = room.current!.clientWidth;
-      const h = room.current!.clientHeight;
+      // A resize can still be on its way when the screen has just gone.
+      if (!room.current || !table.current) return;
+      const w = room.current.clientWidth;
+      const h = room.current.clientHeight;
       if (!w || !h) return;
-      const upright = h > w;
+      // It doesn't turn over for a line of text more or less.
+      const upright = s.upright ? h > w * 0.88 : h > w;
       const ratio = upright ? FULL_H / FULL_W : FULL_W / FULL_H;
       const width = Math.floor(Math.min(w, h * ratio));
-      const el = table.current!;
+      const el = table.current;
       el.style.width = `${width}px`;
       el.style.height = `${width / ratio}px`;
       el.dataset.upright = String(upright);
       // Drawn at the size it's seen: a TV's stage is scaled to its window.
-      const seen = room.current!.getBoundingClientRect().width / w || 1;
+      const seen = room.current.getBoundingClientRect().width / w || 1;
       s.resize(width, upright, Math.min(3, Math.max(1, devicePixelRatio * seen)));
     };
     fit();

@@ -95,7 +95,9 @@ function opening(v: BilliardsView): Hold {
   let best = { angle: angleOf(FOOT_X - x, H / 2 - y), far: Infinity };
   if (v.rackShot) {
     for (const n of legalTargets(v)) {
-      const p = v.balls[n]!;
+      // The 8 itself is down once a rack is won.
+      const p = v.balls[n];
+      if (!p) continue;
       const dx = p[0] / 100 - x;
       const dy = p[1] / 100 - y;
       const far = Math.sqrt(dx * dx + dy * dy);
@@ -165,6 +167,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, now
     const shot: Shot = { angle: h.angle, power: Math.round(h.power), sx: h.sx, sy: h.sy };
     const from = v.hand === 'none' ? v.balls : v.balls.map((p, n) => (n ? p : place));
     strike(from, shot, Math.max(1, (shot.power / POWER_MAX) * 260));
+    setHold({ ...h, power: 0 });
     setSpinOpen(false);
     const action: BilliardsAction = {
       type: 'shoot',

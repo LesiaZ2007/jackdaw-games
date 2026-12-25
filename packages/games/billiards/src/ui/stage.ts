@@ -1,4 +1,5 @@
 import {
+  CORNER,
   CUSHIONS,
   direction,
   H,
@@ -471,7 +472,15 @@ export class Stage {
     const thin = Math.max(4, 1.5 / this.cssK);
     if (a.kitchen && a.hand !== 'none') {
       g.fillStyle = 'rgb(241 233 214 / 0.1)';
-      g.fillRect(0, 0, HEAD_X, H);
+      // Not over the pockets: they stay black holes.
+      g.beginPath();
+      g.moveTo(CORNER, 0);
+      g.lineTo(HEAD_X, 0);
+      g.lineTo(HEAD_X, H);
+      g.lineTo(CORNER, H);
+      g.lineTo(0, H - CORNER);
+      g.lineTo(0, CORNER);
+      g.fill();
     }
     if (a.hand !== 'none') {
       g.strokeStyle = a.hand === 'bad' ? `rgb(${RED.join(' ')})` : line;

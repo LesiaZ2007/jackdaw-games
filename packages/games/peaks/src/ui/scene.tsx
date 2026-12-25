@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useId, type CSSProperties, type ReactNode } from 'react';
 import { bitsIn, isFree, SPOTS } from '../day';
 
 export const NAMES = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -13,8 +13,10 @@ export const neighbors = (rank: number): [number, number] => [
   rank === 13 ? 1 : rank + 1,
 ];
 
-/** Quiet ink-wash mountain scroll ground. */
+/** The silk behind the mountains, which goes from morning to dusk as the hours are turned. */
 export function Sky({
+  hour = 0,
+  hours = 1,
   dark,
   className = '',
   children,
@@ -26,7 +28,15 @@ export function Sky({
   className?: string;
   children?: ReactNode;
 }) {
-  return <div className={`tpk-sky${dark ? ' is-dark' : ''} ${className}`}>{children}</div>;
+  const late = Math.round((100 * hour) / Math.max(1, hours - 1));
+  return (
+    <div
+      className={`tpk-sky${dark ? ' is-dark' : ''} ${className}`}
+      style={{ '--late': `${late}%` } as CSSProperties}
+    >
+      {children}
+    </div>
+  );
 }
 
 /** Three stamped summit seals shown when a day is cleared. */
@@ -46,11 +56,13 @@ export function SummitSeals({ small }: { small?: boolean }) {
   );
 }
 
-/** The mountains drawn small as flat tiles for TV and results. */
+/** The mountains drawn small for the TV and the results: the painting, less the cards taken. */
 export function Mountains({ gone }: { gone: number; hour?: number; hours?: number }) {
   const step = 1.1;
   const tall = 1.5;
-  const w = 0.88;
+  const w = 0.94;
+  const id = useId();
+  const tall4 = 3 * step + tall;
   return (
     <svg
       className="tpk-mini"
@@ -59,6 +71,20 @@ export function Mountains({ gone }: { gone: number; hour?: number; hours?: numbe
       role="img"
       aria-label={`${28 - bitsIn(gone)} cards standing`}
     >
+      <clipPath id={id}>
+        {SPOTS.map(({ row, x }, i) =>
+          gone & (1 << i) ? null : (
+            <rect key={i} x={x + (1 - w) / 2} y={row * step} width={w} height={tall} rx="0.08" />
+          ),
+        )}
+      </clipPath>
+      <image
+        href="/games/peaks/scroll.webp"
+        width="10"
+        height={tall4}
+        preserveAspectRatio="xMidYMax slice"
+        clipPath={`url(#${id})`}
+      />
       {SPOTS.map(({ row, x }, i) => {
         const y = row * step;
         const free = isFree(gone, i);

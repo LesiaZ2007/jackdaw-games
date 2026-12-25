@@ -1,11 +1,20 @@
 /*
- * TriPeaks: ink-wash mountains over blank silk. Cards stand as clean tiles; free cards have a
- * raised lip, and cards that match the current rank get the accent edge.
+ * TriPeaks: the three peaks are one painting, a blue-green scroll of 1113, and every card is a slice
+ * of it with its rank on a paper slip. Taking cards takes the painting apart. Cards behind others
+ * are in shade; ones that fit the card in play are raised with a red slip.
  */
 .tpk {
   --tpk-surround: #d7d8cd;
   --tpk-text: #1d3437;
   --tpk-surface: #ecede4;
+  --tpk-day: #dfe5d6;
+  --tpk-dusk: #cf9a63;
+  --tpk-slip: #f3eedc;
+  --tpk-slip-ink: #1b2a2c;
+  --tpk-red: #9a3022;
+  --tpk-paint: 1;
+  --tpk-veil: rgb(18 34 40 / 0.36);
+  --tpk-slip-far: #cfcbb6;
   --tpk-piece: #21393d;
   --tpk-blocked: #abbdb6;
   --tpk-blocked-fg: #1d3437;
@@ -34,6 +43,13 @@
     --tpk-surround: #162529;
     --tpk-text: #e4ebe4;
     --tpk-surface: #334c50;
+    --tpk-day: #2a4750;
+    --tpk-dusk: #2b1c2c;
+    --tpk-slip: #d9d3bd;
+    --tpk-red: #8c2b1f;
+    --tpk-paint: 0.8;
+    --tpk-veil: rgb(8 18 24 / 0.5);
+    --tpk-slip-far: #97957f;
     --tpk-piece: #f1f4ea;
     --tpk-blocked: #527071;
     --tpk-blocked-fg: #f1f4ea;
@@ -50,6 +66,13 @@
   --tpk-surround: #162529;
   --tpk-text: #e4ebe4;
   --tpk-surface: #334c50;
+  --tpk-day: #2a4750;
+  --tpk-dusk: #2b1c2c;
+  --tpk-slip: #d9d3bd;
+  --tpk-red: #8c2b1f;
+  --tpk-paint: 0.8;
+  --tpk-veil: rgb(8 18 24 / 0.5);
+  --tpk-slip-far: #97957f;
   --tpk-piece: #f1f4ea;
   --tpk-blocked: #527071;
   --tpk-blocked-fg: #f1f4ea;
@@ -78,7 +101,8 @@
   container-type: size;
   position: relative;
   overflow: hidden;
-  background: var(--tpk-surface);
+  background: color-mix(in srgb, var(--tpk-dusk) var(--late, 0%), var(--tpk-day));
+  transition: background-color 600ms;
   isolation: isolate;
 }
 .tpk-sky::before {
@@ -104,42 +128,17 @@
 .tpk-main {
   flex: 1;
   min-height: 0;
-  --w: min(calc((100cqw - 16px) / 10), calc((100cqh - 72px) / 4.2), 84px);
-  --card-h: calc(var(--w) * 1.38);
-  --step: calc(var(--w) * 0.86);
-  --gap: 3px;
 }
 .tpk-main > * {
-  --w: min(calc((100cqw - 16px) / 10), calc((100cqh - 72px) / 4.2), 84px);
-  --card-h: calc(var(--w) * 1.38);
-  --step: calc(var(--w) * 0.86);
-  --gap: 3px;
-}
-@container (max-height: 360px) {
-  .tpk-main > * {
-    --w: min(calc((100cqw - 12px) / 10), calc((100cqh - 46px) / 3.9), 72px);
-    --card-h: calc(var(--w) * 1.32);
-    --step: calc(var(--w) * 0.78);
-    --gap: 2px;
-  }
-}
-@container (max-aspect-ratio: 4 / 5) {
-  .tpk-main > * {
-    --w: min(calc((100cqw - 10px) / 10), 46px);
-    --gap: 2px;
-    --step: min(calc(var(--w) * 1.9), calc((100cqh - 72px) / 4.25));
-    --card-h: calc(var(--step) * 1.25);
-  }
-  .tpk-rock {
-    padding-top: calc(var(--w) * 0.24);
-  }
-  .tpk-rock b {
-    font-size: clamp(20px, calc(var(--w) * 0.62), 34px);
-  }
-  .tpk-rock .is-ten {
-    font-size: clamp(20px, calc(var(--w) * 0.5), 30px);
-    letter-spacing: -0.07em;
-  }
+  --gap: 2px;
+  --w: min((100cqw - 10px) / 10, (100cqh - 60px) / 4, 150px);
+  --step: min(var(--w) * 2.9, (100cqh - 70px) / 4.25);
+  --card-h: calc(var(--step) * 1.25);
+  /* The painting, laid across all four rows and cut up by the cards. */
+  --all-w: calc(var(--w) * 10);
+  --all-h: calc(var(--step) * 4.25);
+  --art-w: max(var(--all-w), var(--all-h) * 1.77);
+  --rank: min(var(--w) * 0.78, var(--step) * 0.44, 76px);
 }
 
 .tpk-head {
@@ -201,73 +200,106 @@
 .tpk-rock {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding-top: calc(var(--w) * 0.16);
-  background: var(--tpk-blocked);
-  border: 1px solid var(--tpk-rule);
+  background: url('/games/peaks/scroll.webp') var(--tpk-blocked) no-repeat;
+  background-size: var(--art-w) auto;
+  background-position: calc((var(--all-w) - var(--art-w)) / 2 - var(--x) * var(--w))
+    calc(var(--all-h) - var(--art-w) / 1.77 - var(--row) * var(--step));
+  border: 1px solid var(--tpk-slip-ink);
   border-radius: 4px;
-  color: var(--tpk-blocked-fg);
+  /* Behind others: a flat veil over the painting, not over the rank. */
+  box-shadow: inset 0 0 0 999px var(--tpk-veil);
+  filter: brightness(var(--tpk-paint));
   transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
     box-shadow 180ms ease,
     transform 180ms var(--ease-out);
 }
+/* The rank, on a slip of paper pasted across the top of the card. */
 .tpk-rock b {
-  font: 800 clamp(20px, calc(var(--w) * 0.56), 44px) / 1 var(--tpk-font-rank);
+  width: 100%;
+  padding: 0.1em 0 0.15em;
+  text-align: center;
+  background: var(--tpk-slip-far);
+  border-bottom: 1px solid var(--tpk-slip-ink);
+  color: var(--tpk-slip-ink);
+  font: 800 var(--rank) / 1 var(--tpk-font-rank);
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 .tpk-rock .is-ten {
-  font-size: clamp(20px, calc(var(--w) * 0.44), 35px);
-  letter-spacing: -0.06em;
+  font-size: calc(var(--rank) * 0.88);
+  line-height: 1.136;
+  letter-spacing: -0.09em;
+  text-indent: -0.09em;
 }
 
-/* Summit seal dot (pure CSS, keeps button text strictly as the rank) */
-.is-top .tpk-rock::before {
-  content: '';
+/* A summit reached: a red seal pressed on the sky where it stood. */
+.tpk-stamp {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 6px;
-  height: 6px;
-  border-radius: 1px;
-  background: var(--tpk-accent);
-  opacity: 0.7;
+  left: calc(50cqw + (var(--x) - 4.5) * var(--w));
+  top: calc(100cqh - 14px - 3 * var(--step) - var(--card-h) + var(--step) * 0.3);
+  z-index: 0;
+  translate: -50% 0;
+  rotate: -5deg;
+  padding: 0.24em 0.34em;
+  border: 2px solid var(--tpk-red);
+  outline: 1px solid var(--tpk-red);
+  outline-offset: 2px;
+  background: var(--tpk-red);
+  color: var(--tpk-slip);
+  font: 800 clamp(22px, var(--w) * 0.42, 44px) / 1 var(--tpk-font-rank);
+  animation: tpk-press 420ms 260ms var(--ease-out) backwards;
+}
+@keyframes tpk-press {
+  from {
+    opacity: 0;
+    scale: 2.2;
+  }
 }
 
-/* Free cards: pale silk surface and a raised lip */
+/* On its way to the card in play. */
+.tpk-flying {
+  position: absolute;
+  z-index: 30;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 2px solid var(--tpk-slip-ink);
+  border-radius: 5px;
+  background: url('/games/peaks/scroll.webp') var(--tpk-blocked) 78% 60% / 700px auto;
+  box-shadow: 0 10px 18px -6px rgb(0 0 0 / 0.5);
+  pointer-events: none;
+}
+
+/* Free cards are in the light. */
 .tpk-slab.is-free {
   cursor: pointer;
 }
 .tpk-slab.is-free .tpk-rock {
-  background: var(--tpk-surface);
-  color: var(--tpk-piece);
-  border: 1.5px solid var(--tpk-piece);
-  box-shadow: 0 4px 0 var(--tpk-piece);
-  transform: translateY(-2px);
+  border-width: 1.5px;
+  box-shadow: 0 3px 0 var(--tpk-slip-ink);
 }
 
-/* Playable cards: accent border and raised accent lip */
-.tpk-slab.is-free.is-fit .tpk-rock {
-  border: 2px solid var(--tpk-accent);
-  box-shadow: 0 4px 0 var(--tpk-accent);
-  transform: translateY(-5px);
+.tpk-slab.is-free .tpk-rock b {
+  background: var(--tpk-slip);
 }
-.tpk-slab.is-free.is-fit .tpk-rock::after {
-  content: '';
-  position: absolute;
-  inset: auto 4px 4px;
-  height: 3px;
-  background: var(--tpk-accent);
+
+/* One that fits the card in play: raised, with a red slip. */
+.tpk-slab.is-free.is-fit .tpk-rock {
+  border-width: 2px;
+  box-shadow: 0 9px 0 var(--tpk-slip-ink);
+  transform: translateY(-9px);
+}
+.tpk-slab.is-free.is-fit .tpk-rock b {
+  background: var(--tpk-red);
+  color: var(--tpk-slip);
 }
 
 .tpk-slab.is-gone {
-  opacity: 0;
   visibility: hidden;
-  transform: translateY(-26px) scale(0.86);
+  transition: none;
   pointer-events: none;
 }
 .tpk-slab:focus-visible {
@@ -279,7 +311,7 @@
 }
 @media (hover: hover) {
   .tpk-slab.is-free:not(:disabled):hover .tpk-rock {
-    transform: translateY(-7px);
+    transform: translateY(-12px);
   }
 }
 .tpk-slab.is-no-0 .tpk-rock b {
@@ -392,44 +424,51 @@
   background: var(--tpk-accent);
 }
 
-/* Current card and its two legal neighbors (wrapping K <-> A) */
+/* The card in play, painted like the rest, between the two ranks that go on it. */
 .tpk-match {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 .tpk-nbr {
-  min-width: 28px;
-  height: 34px;
-  padding: 0 5px;
+  min-width: 34px;
+  height: 44px;
+  padding: 0 4px;
   display: grid;
   place-items: center;
-  border: 1.5px dashed var(--tpk-rule);
+  border: 2px dashed var(--tpk-text);
   border-radius: 4px;
   color: var(--tpk-text);
-  font: 800 16px/1 var(--tpk-font-rank);
+  font: 800 24px/1 var(--tpk-font-rank);
   font-variant-numeric: tabular-nums;
 }
 .tpk-sun {
-  min-width: 48px;
-  height: 52px;
-  padding: 0 8px;
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--tpk-piece);
-  border-radius: 4px;
-  background: var(--tpk-surface);
-  color: var(--tpk-piece);
-  box-shadow: 0 3px 0 var(--tpk-piece);
+  position: relative;
+  box-sizing: border-box;
+  width: 66px;
+  height: 92px;
+  overflow: hidden;
+  border: 2px solid var(--tpk-slip-ink);
+  border-radius: 5px;
+  background: url('/games/peaks/scroll.webp') var(--tpk-blocked) 78% 60% / 700px auto;
+  box-shadow: 0 4px 0 var(--tpk-slip-ink);
+}
+:is(.tpk-sun, .tpk-flying) b {
+  display: block;
+  padding: 0.06em 0 0.14em;
+  background: var(--tpk-slip);
+  border-bottom: 1.5px solid var(--tpk-slip-ink);
+  color: var(--tpk-slip-ink);
+  text-align: center;
+  font: 800 50px/1 var(--tpk-font-rank);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
 }
 .tpk-sun b {
-  font: 800 28px/1 var(--tpk-font-rank);
-  font-variant-numeric: tabular-nums;
-  animation: tpk-up 240ms var(--ease-out) backwards;
+  animation: tpk-up 60ms 380ms backwards;
 }
 @keyframes tpk-up {
   from {
-    transform: scale(0.7);
     opacity: 0;
   }
 }
@@ -437,43 +476,68 @@
 .tpk-meta {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  margin: 0;
   font: 600 13px/1.15 var(--font-body);
 }
 .tpk-meta b {
-  font: 800 20px/1 var(--tpk-font-rank);
+  font: 800 30px/1 var(--tpk-font-rank);
   font-variant-numeric: tabular-nums;
+  animation: tpk-bump 360ms 300ms var(--ease-out) backwards;
+}
+@keyframes tpk-bump {
+  40% {
+    transform: scale(1.5);
+  }
 }
 
+/* The rest of the pack, face down: tap it to turn the next hour. */
 .tpk-turn {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-width: 126px;
-  height: 48px;
-  padding: 0 14px;
-  border: 2px solid var(--tpk-text);
-  border-radius: 3px;
-  background: var(--tpk-surface);
-  color: var(--tpk-piece);
-  font: 800 19px/1 var(--tpk-font-rank);
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 72px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--tpk-text);
   cursor: pointer;
   touch-action: manipulation;
   white-space: nowrap;
-  transition:
-    background-color 180ms,
-    color 180ms,
-    border-color 180ms;
+}
+.tpk-turn__pack {
+  box-sizing: border-box;
+  width: 58px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--tpk-slip-ink);
+  border-radius: 5px;
+  background: var(--tpk-red);
+  color: var(--tpk-slip);
+  outline: 1.5px solid var(--tpk-slip);
+  outline-offset: -7px;
+  box-shadow:
+    3px 3px 0 -1px var(--tpk-slip),
+    3px 3px 0 0 var(--tpk-slip-ink),
+    6px 6px 0 -1px var(--tpk-slip),
+    6px 6px 0 0 var(--tpk-slip-ink);
+  transition: transform 160ms var(--ease-out);
 }
 .tpk-turn b {
-  font-size: 22px;
+  font: 800 30px/1 var(--tpk-font-rank);
   font-variant-numeric: tabular-nums;
 }
-.tpk-turn.is-due {
-  background: var(--tpk-accent);
-  color: var(--tpk-accent-fg);
-  border-color: var(--tpk-accent);
+.tpk-turn__say {
+  font: 700 15px/1 var(--font-body);
+}
+.tpk-turn.is-due .tpk-turn__pack {
+  animation: tpk-due 1.3s var(--ease-out) infinite;
+}
+@keyframes tpk-due {
+  40% {
+    transform: translateY(-7px);
+  }
 }
 .tpk-turn:active:not(:disabled) {
   transform: translateY(2px);
@@ -499,30 +563,28 @@
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 400px) {
+@media (max-width: 370px) {
   .tpk-ground {
-    gap: 6px;
-    padding: 12px 8px 8px;
-  }
-  .tpk-meta {
-    display: none;
-  }
-  .tpk-turn {
-    min-width: 112px;
-    padding: 0 10px;
-    font-size: 17px;
+    gap: 4px;
+    padding-inline: 8px;
   }
   .tpk-nbr {
-    min-width: 24px;
-    height: 30px;
-    font-size: 14px;
+    min-width: 28px;
+    font-size: 20px;
   }
+}
+/* A short screen: the card in play and the pack get smaller, not the mountains. */
+@media (max-height: 680px) {
   .tpk-sun {
-    min-width: 44px;
-    height: 46px;
+    width: 54px;
+    height: 66px;
   }
-  .tpk-sun b {
-    font-size: 24px;
+  :is(.tpk-sun, .tpk-flying) b {
+    font-size: 40px;
+  }
+  .tpk-turn__pack {
+    width: 48px;
+    height: 46px;
   }
 }
 
@@ -543,21 +605,22 @@
   opacity: 0;
   transform: translateY(-0.8px);
 }
+.tpk-mini image {
+  filter: brightness(var(--tpk-paint));
+}
 .tpk-mini rect {
-  stroke: var(--tpk-rule);
+  stroke: var(--tpk-slip-ink);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
-  shape-rendering: crispEdges;
-  fill: var(--tpk-blocked);
+  fill: var(--tpk-slip-ink);
+  fill-opacity: 0.32;
 }
 .tpk-mini .is-free rect {
-  fill: var(--tpk-surface);
-  stroke: var(--tpk-piece);
-  stroke-width: 1.5px;
+  fill-opacity: 0;
+  stroke-width: 2px;
 }
 .tpk-mini .is-top-seal {
-  fill: var(--tpk-accent);
-  stroke: none;
+  display: none;
 }
 
 /* ── TV & watch ────────────────────────────────────────────────────────── */

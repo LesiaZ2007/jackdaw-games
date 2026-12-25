@@ -99,10 +99,11 @@ export const contractText = (c: Contract) =>
 
 /** Who is vulnerable: by the deal in a set match, by games won in a rubber. */
 export function vulnerable(
-  s: Pick<State, 'options' | 'history' | 'dealer' | 'rubber'>,
+  s: Pick<State, 'options' | 'history' | 'dealer' | 'rubber' | 'scored'>,
 ): [boolean, boolean] {
   if (s.options.match === 'Rubber') return [s.rubber.games[0] > 0, s.rubber.games[1] > 0];
-  const n = s.history.length % 4;
+  // A finished deal is still on the table, scored as it was played.
+  const n = (s.history.length - Number(s.scored)) % 4;
   if (n === 0) return [false, false];
   if (n === 3) return [true, true];
   return [s.dealer % 2 === 0, s.dealer % 2 === 1];

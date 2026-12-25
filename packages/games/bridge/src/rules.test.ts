@@ -132,6 +132,14 @@ describe('the play', () => {
     expect(moves(led, 'Robin').length).toBeGreaterThan(0);
     expect(moves(led, 'Wren')).toEqual([]);
   });
+  it('keeps a deal’s vulnerability until the next is dealt', () => {
+    const s = { ...fresh(), dealer: 0, history: [{}] as State['history'], scored: true };
+    expect(bridge.getTableView(s).vulnerable).toEqual([false, false]);
+    expect(bridge.getTableView({ ...s, dealer: 1, scored: false }).vulnerable).toEqual([
+      false,
+      true,
+    ]);
+  });
   it('never shows a hand that should be hidden', () => {
     const s = bid(fresh(4), '1n pass pass pass');
     const hidden = (view: unknown, cards: Code[]) =>
@@ -215,7 +223,6 @@ describe('bots', () => {
     const rng = createRng(77);
     let honest = 0;
     let said = 0;
-    let level = 0;
     const count: Record<number, number> = {};
     for (let n = 0; n < 400; n++) {
       const cards = rng.shuffle(deck());
@@ -236,7 +243,7 @@ describe('bots', () => {
       }
       const top = standing(calls);
       if (!top) continue;
-      level = Number(top.call[0]);
+      const level = Number(top.call[0]);
       count[level] = (count[level] ?? 0) + 1;
       if (process.env.SHOW && n < 25)
         console.log(

@@ -107,6 +107,12 @@ export function About() {
             Werewolf). All are in the public domain.
           </li>
           <li>
+            <b>Bridge&rsquo;s bridges:</b> Utagawa Hiroshige&rsquo;s{' '}
+            <i>Sudden Shower over Shin-Ōhashi Bridge and Atake</i> and{' '}
+            <i>Bamboo Quay by Kyōbashi Bridge</i>, both 1857, from{' '}
+            <i>One Hundred Famous Views of Edo</i>. Public domain, by way of Wikimedia Commons.
+          </li>
+          <li>
             <b>Fish&rsquo;s mosaic:</b> the fish catalogue from Pompeii, about 100 BC, in the
             National Archaeological Museum, Naples. Photo by Carole Raddato, from Wikimedia Commons,
             recolored for the game and used under{' '}

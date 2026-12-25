@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 const shots = process.env.E2E_SHOTS;
-for (const game of ['Hearts', 'Durak', 'Crazy Eights']) {
+for (const game of ['Hearts', 'Bridge', 'Durak', 'Crazy Eights']) {
   test(game + ' plays with bots on phone and TV', async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 375, height: 667 } });
     const page = await context.newPage();
@@ -13,7 +13,7 @@ for (const game of ['Hearts', 'Durak', 'Crazy Eights']) {
       .getByRole('button', { name: new RegExp(game) })
       .first()
       .click();
-    for (let i = 0; i < (game === 'Hearts' ? 3 : 1); i++)
+    for (let i = 0; i < (game === 'Hearts' || game === 'Bridge' ? 3 : 1); i++)
       await page.getByRole('button', { name: 'Add a computer player' }).first().click();
     await page.getByRole('button', { name: 'Start ' + game }).click();
     const hand = page.locator('.jdck-hand');
@@ -48,6 +48,11 @@ for (const game of ['Hearts', 'Durak', 'Crazy Eights']) {
       for (let i = 1; i < 3; i++) await choices.nth(i).click();
       await page.getByRole('button', { name: /Pass them/ }).click();
       await expect(page.locator('.jdck-event')).not.toHaveText(/Pass three/);
+    } else if (game === 'Bridge') {
+      const pass = page.getByRole('button', { name: 'Pass', exact: true });
+      await expect(pass).toBeEnabled({ timeout: 30000 });
+      await pass.click();
+      await expect(page.locator('.brg-auction')).toContainText('Pass');
     } else {
       const action = page.locator('.jdck-actions button:enabled');
       await expect(choices.or(action).first()).toBeVisible({ timeout: 30000 });

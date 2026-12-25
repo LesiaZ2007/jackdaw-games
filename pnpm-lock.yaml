@@ -65,6 +65,9 @@ importers:
       '@jackdaw/game-blocks4':
         specifier: workspace:*
         version: link:../../packages/games/blocks4
+      '@jackdaw/game-bridge':
+        specifier: workspace:*
+        version: link:../../packages/games/bridge
       '@jackdaw/game-cambio':
         specifier: workspace:*
         version: link:../../packages/games/cambio

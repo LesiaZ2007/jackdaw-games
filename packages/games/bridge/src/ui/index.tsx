@@ -7,7 +7,6 @@ import { isBid, levelOf, meaning, shape, strainOf, type Call } from '../bidding'
 import {
   callText,
   contractText,
-  dummyOf,
   seatOf,
   type Action,
   type Deal,
@@ -104,13 +103,13 @@ function Sides({ t, players, me }: { t: Board; players: ScreenPlayer[]; me?: str
         {t.vulnerable[side] && <em>Vulnerable</em>}
       </span>
       <b>{t.scores[t.ids[side]!]}</b>
-      <small>
-        {c
-          ? `${t.won[side]} of ${goal(side)} tricks`
-          : t.rubber
-            ? `${t.rubber.games[side]} ${t.rubber.games[side] === 1 ? 'game' : 'games'}, ${t.rubber.below[side]} of 100`
-            : 'points'}
-      </small>
+      {(c || t.rubber) && (
+        <small>
+          {c
+            ? `${t.won[side]} won${t.laid ? '' : `, needs ${goal(side)}`}`
+            : `${t.rubber!.games[side]} ${t.rubber!.games[side] === 1 ? 'game' : 'games'}, ${t.rubber!.below[side]} of 100`}
+        </small>
+      )}
     </div>
   );
   return (
@@ -120,6 +119,7 @@ function Sides({ t, players, me }: { t: Board; players: ScreenPlayer[]; me?: str
         {c && (
           <div className="brg-contract" aria-label={`Contract: ${contractText(c)}`}>
             <Slip call={`${c.level}${c.strain}`} />
+            <em>{seatName(players, c.by, me)}</em>
             {c.times > 1 && <em>{c.times === 2 ? 'Doubled' : 'Redoubled'}</em>}
           </div>
         )}
@@ -154,7 +154,6 @@ function Auction({ t, players, me }: { t: Board; players: ScreenPlayer[]; me?: s
         {seats.map((id) => (
           <span key={id} data-piece={id} data-active={t.waiting.includes(id)}>
             {seatName(players, id, me)}
-            {t.ids[t.dealer] === id && <em>dealt</em>}
           </span>
         ))}
       </div>
@@ -190,8 +189,6 @@ function Compass({ t, players, me }: { t: Board; players: ScreenPlayer[]; me?: s
                 data-active={t.turn === id && !t.collecting}
               >
                 {seatName(players, id, me)}
-                {t.contract!.by === id && <em>declarer</em>}
-                {dummyOf(t) === id && <em>dummy</em>}
               </span>
               <span className="brg-spot">{play && <Card card={play.card} from={id} />}</span>
             </div>
@@ -278,7 +275,7 @@ function Screen({
   const said = last < 0 ? null : t.calls[last]!;
   const saying =
     t.options.hints && said
-      ? `{${t.ids[said.seat]}}’s ${callText(said.call)}: ${meaning(t.calls.slice(0, last), said.seat, said.call).text}.`
+      ? `${said.seat === seat && me ? 'Your' : `{${t.ids[said.seat]}}’s`} ${callText(said.call)}: ${meaning(t.calls.slice(0, last), said.seat, said.call).text}.`
       : '';
   const points =
     v && t.options.hints && calls.length ? `You have ${shape(v.hand).points} points. ` : '';

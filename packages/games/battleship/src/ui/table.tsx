@@ -9,7 +9,7 @@ import {
   type PointerEvent,
   type RefObject,
 } from 'react';
-import { prefersReducedMotion, useTheme } from '@jackdaw/ui';
+import { usePrefersReducedMotion, useTheme } from '@jackdaw/ui';
 import { cellName, GRID, shipOf, type Dir, type ShipId } from '../fleet';
 import type { LaidShip, Mark, Volley } from '../rules';
 import { bowAt } from './camera';
@@ -63,6 +63,7 @@ export function SeaBoard({
   tableRef?: RefObject<SeaTable | null>;
 } & Partial<SeaEvents>) {
   const dark = useTheme() === 'dark';
+  const calm = usePrefersReducedMotion();
   const canvas = useRef<HTMLCanvasElement>(null);
   const own = useRef<SeaTable | null>(null);
   const events = useRef<Partial<SeaEvents>>({});
@@ -95,7 +96,7 @@ export function SeaBoard({
       aim,
       low: !!hand,
       dark,
-      calm: prefersReducedMotion(),
+      calm,
     });
   });
 

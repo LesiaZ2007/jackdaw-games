@@ -257,6 +257,8 @@ export class SeaTable {
   private time = 0;
   private last = 0;
   private odd = false;
+  /** With motion off: the table has changed since it was last drawn. */
+  private stale = true;
   private puffed = 0;
   private raf = 0;
   private gone = false;
@@ -286,6 +288,7 @@ export class SeaTable {
     const first = !this.input;
     if (input.key !== this.input?.key) this.pan = null;
     this.input = input;
+    this.stale = true;
     this.pal = input.dark ? NIGHT : DAY;
     if (first || input.seq < this.seq) {
       this.round++;
@@ -335,6 +338,7 @@ export class SeaTable {
     const near = flat(this.frame, 0);
     const to = (y: number) => Math.max(far.y, Math.min(near.y, y));
     const calm = this.input.calm;
+    this.stale = true;
     this.cam.y = to(this.cam.y - pixels / square);
     this.speed.y = calm ? 0 : -glide / square;
     this.pan = to(this.cam.y + this.speed.y * 0.3);
@@ -707,6 +711,15 @@ export class SeaTable {
       return;
     }
     const passed = (ms - this.last) / 1000;
+    // Motion off, and nothing to finish: the picture stands as it is until something changes.
+    if (this.input.calm && !this.playing && !this.bits.length && !this.rings.length) {
+      this.last = ms;
+      if (!this.stale) return;
+      this.stale = false;
+      this.step(0);
+      this.models.flat().forEach((m) => (m.seen = 1));
+      return this.draw();
+    }
     // With only the swell and the smoke moving, half the frames are plenty.
     this.odd = !this.odd;
     if (this.odd && passed < 0.03 && !this.lively()) return;

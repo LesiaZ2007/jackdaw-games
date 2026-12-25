@@ -4,11 +4,13 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { ClientMessage, LobbySnapshot } from '@jackdaw/engine';
 import { AvatarButton, Chits, Plaque, ReactionBar, Sheet, Token } from '@jackdaw/ui';
+import { catalogEntry } from '@/lib/catalog';
 import { forgetSeat } from '@/lib/identity';
 import { ThemeChoice } from '../../theme-toggle';
 import { CasinoGive, LeaveTable } from './casino';
 import { HelperSwitch } from './helper';
 import { AlertSettings } from './alert-settings';
+import { SimpleSwitch } from './simple';
 
 /**
  * A step that can't be undone takes two taps, as in Avalon: the first arms it for four seconds,
@@ -230,6 +232,7 @@ export function MenuSheet({
           <h3 className="jd-label">Look</h3>
           <ThemeChoice />
         </div>
+        {s.status === 'in_game' && catalogEntry(s.session?.gameId)?.ui?.simple && <SimpleSwitch />}
       </section>
 
       {inGame && s.session && (

@@ -45,6 +45,7 @@ export const battleshipUi: GameUi = {
   },
   fit: true,
   edge: true,
+  simple: true,
   // Drawing back, the guns, the flight and a salvo's last shell.
   talkLag: 3500,
   LobbySeats: ({ seats, max, onSeat, onAddBot, reactions }) => (

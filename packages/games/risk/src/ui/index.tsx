@@ -77,6 +77,7 @@ export const riskUi: GameUi = {
   fit: true,
   edge: 'watch',
   roomy: true,
+  simple: true,
   LobbySeats,
   TvLobby: RiskTvLobby,
   PlayerScreen,

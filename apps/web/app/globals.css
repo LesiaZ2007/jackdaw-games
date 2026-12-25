@@ -254,3 +254,20 @@ a {
   outline: 3px solid var(--or);
   outline-offset: 2px;
 }
+
+/* The simplified view (GameUi.simple): everything in the game is where it ends up at once. */
+[data-simple] .game-shell :is(*, *::before, *::after) {
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  transition-delay: 0ms !important;
+}
+
+/* Words you can't edit never show a text cursor, not even with the browser's caret browsing on. */
+html {
+  caret-color: transparent;
+}
+:is(input, textarea, [contenteditable]) {
+  caret-color: auto;
+}

@@ -56,7 +56,7 @@ export const TvScreen: GameUi['TvScreen'] = ({
           fog={t.fog}
           names
           scale={1.6}
-          tilt={24}
+          tilt={15}
         />
       </div>
       <aside className="rk-tv__side">

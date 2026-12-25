@@ -227,7 +227,7 @@
   opacity: 0;
 }
 .rk-aim.is-firing {
-  animation: rk-kick 300ms var(--wait) ease-out var(--times);
+  animation: rk-kick 190ms var(--wait) ease-out var(--times);
 }
 @keyframes rk-kick {
   30% {

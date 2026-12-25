@@ -65,6 +65,7 @@ export function Garrisons({
   armies,
   seats,
   away,
+  size,
   onPick,
 }: {
   map: MapDef;
@@ -74,6 +75,8 @@ export function Garrisons({
   seats: readonly string[];
   /** Lands whose soldiers are off at the border. */
   away: readonly string[];
+  /** How much bigger than usual they stand while the whole map is in view (the TV). */
+  size: number;
   onPick?: (territory: string) => void;
 }) {
   return [...map.territories]
@@ -84,7 +87,11 @@ export function Garrisons({
       const p = project(l, t.label[0], t.label[1]);
       if (!inFrame(l, p.x, p.y, 90)) return null;
       return (
-        <div key={t.id} className="rk-army" style={place(p.x, p.y, sizeAt(l, p.f))}>
+        <div
+          key={t.id}
+          className="rk-army"
+          style={place(p.x, p.y, Math.max(sizeAt(l, p.f), Math.min(size * sizeAt(l, p.f), 0.62)))}
+        >
           <Men
             who={who}
             n={menFor(armies[t.id] ?? 0)}
@@ -198,7 +205,7 @@ function Line({
                       key={`${volley.seq}-${n}`}
                       x={left + (dir > 0 ? 56 : -4)}
                       dir={dir}
-                      wait={volley.wait + i * 90 + n * 300}
+                      wait={volley.wait + i * 90 + n * 190}
                     />
                   ))}
               </div>

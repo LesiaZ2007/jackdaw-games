@@ -64,7 +64,7 @@ function nameLines(name: string): string[] {
 }
 
 /** Lettered above their roundels on the TV, where a neighbor's would cover the name below. */
-const NAME_ABOVE = new Set(['great-britain', 'yakutsk', 'eastern-australia']);
+const NAME_ABOVE = new Set(['great-britain', 'iceland', 'yakutsk', 'eastern-australia']);
 
 const NONE: readonly string[] = [];
 
@@ -157,7 +157,7 @@ export function RiskMap({
   // Roundels about 22px across on screen, names about 11px tall, whatever the zoom. On the TV
   // the roundels grow with `scale` and the names reach about 17px (readable across a room),
   // shortened and kept apart by the paper halo around each name.
-  const R = 11 * scale * Math.min(1, Math.max(0.72, l.px / 0.62));
+  const R = 11 * (scale > 1 ? scale * 0.86 : 1) * Math.min(1, Math.max(0.72, l.px / 0.62));
   const font = scale > 1 ? 10.5 * scale : 11;
   const lettered = names || l.px > 1.15;
   const linesOf = (name: string) => nameLines(scale > 1 ? shortName(name) : name);
@@ -239,6 +239,7 @@ export function RiskMap({
             armies={armies}
             seats={seats}
             // The winners stand in the land they took once the line is gone.
+            size={scale > 1 ? 1.25 : 1}
             away={front ? [front.from, front.to] : NONE}
             onPick={tap}
           />

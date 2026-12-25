@@ -60,7 +60,7 @@ const DECOR: Record<MapId, Decor> = {
       europe: [384, 158],
       africa: [436, 418],
       asia: [905, 258],
-      australia: [940, 545],
+      australia: [915, 540],
     },
     sea: <Cartouche at={[118, 535]} w={176} title="The World" sub="Drawn for Jackdaw" />,
   },

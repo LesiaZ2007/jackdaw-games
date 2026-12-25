@@ -27,7 +27,7 @@ import {
 } from '../rules';
 import { preview, W } from '../sim';
 import { chime, unlockChime } from './chime';
-import { HandlingSheet } from './handling-sheet';
+import { HandlingSheet, KEY_MOVES } from './handling-sheet';
 import { loadHandling, saveHandling, SLIDES, type Handling } from './handling';
 import { fitCanvas, loadGlass, paintWell } from './paint';
 import { Countdown, feedLine, Pips, roundVerdict, Statline } from './parts';
@@ -321,17 +321,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, sendAction, now, ..
               </ol>
             )}
             <dl className="ttr-keys">
-              {(
-                [
-                  ['← →', 'Slide'],
-                  ['↑ or X', 'Turn right'],
-                  ['Z', 'Turn left'],
-                  ['A', 'Half turn'],
-                  ['↓', 'Pull down'],
-                  ['Space', 'Drop'],
-                  ['C', 'Hold'],
-                ] as const
-              ).map(([k, what]) => (
+              {KEY_MOVES.map(([k, what]) => (
                 <div key={k}>
                   <dt>{k}</dt>
                   <dd>{what}</dd>

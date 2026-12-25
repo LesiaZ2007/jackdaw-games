@@ -11,6 +11,17 @@ const MOVES: [string, string][] = [
   ['Flick up', 'Hold it for later'],
 ];
 
+/** The same on a keyboard. */
+export const KEY_MOVES: [string, string][] = [
+  ['← →', 'Slide'],
+  ['↑ or X', 'Turn right'],
+  ['Z', 'Turn left'],
+  ['A', 'Half turn'],
+  ['↓', 'Pull down'],
+  ['Space', 'Drop'],
+  ['C', 'Hold'],
+];
+
 /** How the controls feel, the sound, and what each swipe does. */
 export function HandlingSheet({
   open,
@@ -38,16 +49,23 @@ export function HandlingSheet({
           value={value.sound ? 'On' : 'Off'}
           onPick={(s) => onChange({ ...value, sound: s === 'On' })}
         />
-        <dl className="ttr-sheet__moves">
-          {MOVES.map(([how, what]) => (
-            <div key={how}>
-              <dt>{how}</dt>
-              <dd>{what}</dd>
-            </div>
-          ))}
-        </dl>
+        <Moves list={MOVES} kind="touch" />
+        <Moves list={KEY_MOVES} kind="keys" />
       </div>
     </Sheet>
+  );
+}
+
+function Moves({ list, kind }: { list: [string, string][]; kind: 'touch' | 'keys' }) {
+  return (
+    <dl className={`ttr-sheet__moves ttr-sheet__moves--${kind}`}>
+      {list.map(([how, what]) => (
+        <div key={how}>
+          <dt>{how}</dt>
+          <dd>{what}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

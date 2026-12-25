@@ -187,8 +187,8 @@
     calc((100cqh - var(--pad) - 36px - 2 * var(--jamb)) / 22)
   );
   --high: calc(22 * var(--cell) + 2 * var(--jamb));
-  flex: 1;
-  min-height: 0;
+  flex: none;
+  margin-block: auto;
   display: grid;
   grid-template:
     'hold mine next' auto
@@ -630,17 +630,20 @@
     --jamb: 10px;
     --owe: 10px;
     grid-template:
+      'rivals hold mine next' auto
+      'rivals numbers mine next' minmax(0, 1fr)
+      'rivals numbers mine tune' auto / minmax(0, 1fr) var(--side) auto var(--side);
+    padding-inline: 26px;
+  }
+
+  [data-alone] .ttr-stage {
+    grid-template:
       'rivals hold mine next extra' auto
       'rivals numbers mine next extra' minmax(0, 1fr)
       'rivals numbers mine tune extra' auto / minmax(0, 1fr) var(--side) auto var(--side) minmax(
         0,
         1fr
       );
-    padding-inline: 26px;
-  }
-
-  [data-alone] .ttr-stage {
-    grid-template-columns: minmax(0, 1fr) var(--side) auto var(--side) minmax(0, 1fr);
   }
 
   .ttr-numbers {
@@ -673,12 +676,11 @@
     gap: 18px;
   }
 
-  .ttr-extra {
+  [data-alone] .ttr-extra {
     grid-area: extra;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    align-items: flex-start;
+    justify-content: flex-end;
     gap: 20px;
     min-height: 0;
   }
@@ -766,7 +768,7 @@
 
 .ttr-keys div {
   display: grid;
-  grid-template-columns: 5.2em 1fr;
+  grid-template-columns: 4.4em max-content;
   align-items: baseline;
   gap: 10px;
 }
@@ -780,18 +782,38 @@
   margin: 0;
 }
 
+/* Room for the keys and what just happened as well as everyone's windows. */
+@container ttr (min-width: 1300px) and (min-height: 480px) {
+  .ttr-phone:not([data-alone]) .ttr-stage {
+    grid-template:
+      'rivals hold mine next extra' auto
+      'rivals numbers mine next extra' minmax(0, 1fr)
+      'rivals numbers mine tune extra' auto / minmax(0, 1fr) var(--side) auto var(--side) 210px;
+  }
+  .ttr-phone:not([data-alone]) .ttr-extra {
+    grid-area: extra;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 0;
+  }
+}
+
 /* With a mouse and keyboard there's no pad, and the glass takes its room. */
 @media (hover: hover) and (pointer: fine) {
   .ttr-stage {
     --pad: 0px;
   }
-  .ttr-pad {
+  .ttr-pad,
+  .ttr-sheet__moves--touch {
     display: none;
   }
 }
 
 @media not all and (hover: hover) and (pointer: fine) {
-  .ttr-keys {
+  .ttr-keys,
+  .ttr-sheet__moves--keys {
     display: none;
   }
 }

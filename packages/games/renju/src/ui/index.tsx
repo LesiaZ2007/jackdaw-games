@@ -295,7 +295,7 @@ export const renjuUi: GameUi = {
     pictures: [
       {
         src: '/games/renju/phone.webp',
-        alt: 'Renju on a phone: black and white pearls on a red lacquer tray, with four in a row strung on a gold cord.',
+        alt: 'Renju on a phone: black and white pearls on a red lacquer tray, set on a dark tapestry.',
       },
       {
         src: '/games/renju/desktop.webp',

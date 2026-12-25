@@ -11,6 +11,17 @@ export const billiardsUi: GameUi = {
   about: {
     description:
       'Pocket billiards on a table fit for Versailles. Turn your aim, pull the cue back and let go: the balls knock, spin and run on for real. Play eight-ball one against one or in two teams, race to the 9, or guard your own five balls at cutthroat.',
+    pictures: [
+      {
+        src: '/games/billiards/phone.webp',
+        alt: 'Billiards on a phone: a green table in an inlaid frame, the cue behind the white ball and a line to the ball it will hit.',
+      },
+      {
+        src: '/games/billiards/desktop.webp',
+        alt: 'Billiards on a laptop: a green table in an inlaid frame, the cue behind the white ball and a line to the ball it will hit, with both players’ balls above.',
+        desktop: true,
+      },
+    ],
     steps: [
       'Drag on the table to aim, or tap a ball. Pull the cue at the bottom back for power, and let go to shoot. With a mouse, press on the table and pull back.',
       'Sink a ball of yours and you shoot again. Miss and the table passes on.',

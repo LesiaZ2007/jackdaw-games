@@ -68,6 +68,7 @@
     "@jackdaw/game-spoons": "workspace:*",
     "@jackdaw/game-stars": "workspace:*",
     "@jackdaw/game-sudoku": "workspace:*",
+    "@jackdaw/game-tetra": "workspace:*",
     "@jackdaw/game-trapcat": "workspace:*",
     "@jackdaw/game-ultimate": "workspace:*",
     "@jackdaw/game-uno": "workspace:*",

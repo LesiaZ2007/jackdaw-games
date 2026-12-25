@@ -26,6 +26,8 @@ const FLIGHT_MS = 850;
 /** Frames narrower than this are phones'. */
 const NARROW = 520;
 const PHONE_TILT = 14;
+/** What the buttons floating over an upright phone's map take at its top and bottom. */
+const PHONE_ROOM = 60;
 /** A view moved by hand is drawn sharp again once it has been still this long. */
 const SETTLE_MS = 160;
 const ease = (u: number) => (u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2);
@@ -60,13 +62,20 @@ export function useView(
   const [w, h] = useFrame(box, size);
   const [mw, mh] = size;
   // On a phone the board lies flatter: small lands are hard to tell apart and tap when it leans.
-  const tilt = zoomable && w < NARROW ? Math.min(lean, PHONE_TILT) : lean;
-  const { cam: whole, cover } = useMemo(() => wholeMap([mw, mh], w, h, tilt), [mw, mh, w, h, tilt]);
+  // There's no table round it either: the sea runs on past every edge.
+  const openSea = zoomable && w < NARROW;
+  const tilt = openSea ? Math.min(lean, PHONE_TILT) : lean;
+  const room = openSea && h > w ? PHONE_ROOM : 0;
+  const bounds = openSea ? null : size;
+  const { cam: whole, cover } = useMemo(
+    () => wholeMap([mw, mh], w, h, tilt, room),
+    [mw, mh, w, h, tilt, room],
+  );
   /** Where the view rests when nobody's fighting (null until you move it). */
   const [rest, setRest] = useState<Camera | null>(null);
   /** Where a flight has got to. */
   const [air, setAir] = useState<Camera | null>(null);
-  const keep = (c: Camera) => hold(c, [mw, mh], w, h, whole, MAX_ZOOM);
+  const keep = (c: Camera) => hold(c, [mw, mh], w, h, whole, MAX_ZOOM, room);
   // Without zooming (the TV) it comes a touch closer: only water is lost, at the near corners.
   const open: Camera = { ...whole, px: whole.px * (zoomable ? cover : Math.min(cover, 1.08)) };
   const home = keep(rest ?? open);
@@ -80,8 +89,8 @@ export function useView(
   if (moving) {
     // By hand, a zoom far from the size it's drawn at needs a new one too.
     const far = !moving.to && kept && Math.abs(Math.log(l.px / kept.px)) > 1;
-    if (kept && !far && covers(kept, l, size)) sheet = kept;
-    else setKept((sheet = sheetFor(l, moving.to, size)));
+    if (kept && !far && covers(kept, l, bounds)) sheet = kept;
+    else setKept((sheet = sheetFor(l, moving.to, bounds)));
   } else if (kept) setKept(null);
   const settle = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(settle.current), []);
@@ -104,7 +113,7 @@ export function useView(
     if (!going && !live.current.air) return;
     const from = live.current.cam;
     const g = going.split(' ').map(Number);
-    const to = going ? battleCamera([g[0]!, g[1]!], [g[2]!, g[3]!], w, h, whole) : null;
+    const to = going ? battleCamera([g[0]!, g[1]!], [g[2]!, g[3]!], w, h, whole, room) : null;
     const still = stillMotion();
     if (!still) {
       clearTimeout(settle.current);
@@ -125,7 +134,7 @@ export function useView(
       else setMoving(null);
     });
     return () => cancelAnimationFrame(id);
-  }, [going, w, h, whole]);
+  }, [going, w, h, whole, room]);
 
   /** Put the view somewhere by hand. */
   const moveTo = (c: Camera) => {
@@ -212,12 +221,15 @@ export function useView(
     sheet,
     moving: !!moving,
     whole,
+    /** No table round the board: the sea fills the frame. */
+    openSea,
     isWhole,
     toggle: () => moveTo(isWhole ? open : whole),
     /** Bring a spot into the frame if it's outside it or right at its edge. */
     show: (at: Spot) => {
       const p = project(l, ...at);
-      const seen = p.x > w * 0.1 && p.x < w * 0.9 && p.y > h * 0.1 && p.y < h * 0.9;
+      const edge = Math.max(h * 0.1, room);
+      const seen = p.x > w * 0.1 && p.x < w * 0.9 && p.y > edge && p.y < h - edge;
       if (!seen && !air) setRest(keep({ ...cam, cx: at[0], cy: at[1] }));
     },
     /** True if the last touch was a drag or a pinch, not a tap. */

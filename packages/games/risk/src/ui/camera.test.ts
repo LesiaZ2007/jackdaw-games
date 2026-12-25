@@ -123,3 +123,31 @@ describe('the sheet a moving view is drawn on', () => {
     expect(covers(s, lens({ ...cam, cx: 700 }, 390, 600), size)).toBe(false);
   });
 });
+
+describe('the open sea on phones', () => {
+  const size: [number, number] = [1000, 620];
+  const [w, h, tilt, room] = [390, 600, 14, 60];
+  const { cam, cover } = wholeMap(size, w, h, tilt, room);
+
+  it('keeps the board clear of the buttons at the top and bottom when it opens', () => {
+    const l = lens(hold({ ...cam, px: cam.px * cover }, size, w, h, cam, 8, room), w, h);
+    expect(project(l, 0, -EDGE.top).y).toBeGreaterThan(room - 1);
+    expect(project(l, 0, size[1] + EDGE.bottom).y).toBeLessThan(h - room + 1);
+  });
+  it('lets the far edges be dragged out from under them, and no further', () => {
+    for (const [cy, y, at] of [
+      [-9000, -EDGE.top, room],
+      [9000, size[1] + EDGE.bottom, h - room],
+    ] as const) {
+      const l = lens(hold({ cx: 500, cy, px: 3, tilt }, size, w, h, cam, 8, room), w, h);
+      expect(project(l, 500, y).y).toBeCloseTo(at, 3);
+    }
+  });
+  it('draws water past the edge of the board, for a flight to a border at its corner', () => {
+    const to = battleCamera([60, 40], [120, 30], w, h, cam, room);
+    const s = sheetFor(lens(cam, w, h), to, null);
+    expect(s.y0).toBeLessThan(-EDGE.top);
+    for (let u = 0; u <= 1; u += 0.05)
+      expect(covers(s, lens(between(cam, to, u), w, h), null)).toBe(true);
+  });
+});

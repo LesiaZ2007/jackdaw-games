@@ -872,6 +872,16 @@
     display: inline;
   }
 }
+/* A game that runs edge to edge on an upright phone only (Risk's map). */
+@media (max-width: 519.98px) {
+  .lobby-page--fit .lobby-main:has(> .game-shell.game-shell--edge-phone) {
+    --side: 0px;
+    padding: 0;
+  }
+  .lobby-page--fit .lobby-main:has(> .game-shell.game-shell--edge-phone) > .helper-line {
+    margin-bottom: 0;
+  }
+}
 /* With the game's own watch screen the note is one quiet line above it. */
 .game-watch--phone {
   gap: var(--space-2);
@@ -879,6 +889,14 @@
 .game-watch--phone .spectator {
   padding: var(--space-2) var(--space-3);
   font-size: var(--step--1);
+}
+@media (max-width: 519.98px) {
+  .game-watch--phone.game-shell--edge-phone {
+    gap: 0;
+  }
+  .game-shell--edge-phone > .spectator {
+    border-width: 0 0 2px;
+  }
 }
 /* A phone on its side keeps the note to a line, leaving the height to the table. */
 @media (max-height: 500px) {

@@ -110,7 +110,8 @@ test('risk: a whole turn on the phone, seen by the other phone and the TV', asyn
   expect(target).not.toBeNull();
   await mover.locator(`[data-roundel="${target}"]`).dispatchEvent('click');
   await mover.getByRole('button', { name: 'Roll' }).click();
-  await expect(mover.locator('.rk-dice')).toBeVisible();
+  // The mover's dice land on the map itself.
+  await expect(mover.locator('.rk-throw')).toBeVisible();
   await expect(tv.locator('.rk-dice')).toBeVisible();
 
   // Finish: move in if we took it, stop attacking, and end the turn.

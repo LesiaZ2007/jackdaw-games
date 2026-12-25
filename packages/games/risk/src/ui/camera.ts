@@ -91,17 +91,23 @@ export function sheetAt(l: Lens): Sheet {
   };
 }
 
+/** The board a sheet is cut from: its size, or null where the sea runs on without end (phones). */
+type Bounds = [number, number] | null;
+
 /** Nothing is drawn beyond the board's rim. */
-const onBoard = (s: Sheet, [mw, mh]: [number, number]): Sheet => ({
-  x0: Math.max(s.x0, -EDGE.side),
-  y0: Math.max(s.y0, -EDGE.top),
-  x1: Math.min(s.x1, mw + EDGE.side),
-  y1: Math.min(s.y1, mh + EDGE.top),
-  px: s.px,
-});
+const onBoard = (s: Sheet, size: Bounds): Sheet =>
+  size
+    ? {
+        x0: Math.max(s.x0, -EDGE.side),
+        y0: Math.max(s.y0, -EDGE.top),
+        x1: Math.min(s.x1, size[0] + EDGE.side),
+        y1: Math.min(s.y1, size[1] + EDGE.top),
+        px: s.px,
+      }
+    : s;
 
 /** Whether a sheet has all that a view shows of the board. */
-export function covers(s: Sheet, l: Lens, size: [number, number]): boolean {
+export function covers(s: Sheet, l: Lens, size: Bounds): boolean {
   const v = onBoard(sheetAt(l), size);
   const slip = 0.01;
   return v.x0 >= s.x0 - slip && v.y0 >= s.y0 - slip && v.x1 <= s.x1 + slip && v.y1 <= s.y1 + slip;
@@ -114,7 +120,7 @@ const MOST_FRAMES = 4;
  * One sheet for a moving view: a flight's whole way (`to` is where it lands), or, by hand, the
  * view with some room around it.
  */
-export function sheetFor(l: Lens, to: Camera | null, size: [number, number]): Sheet {
+export function sheetFor(l: Lens, to: Camera | null, size: Bounds): Sheet {
   const all = Array.from({ length: to ? 9 : 1 }, (_, i) =>
     sheetAt(to ? lens(between(l, to, i / 8), l.w, l.h) : l),
   );
@@ -140,12 +146,16 @@ export function pin(l: Lens, at: [number, number], sx: number, sy: number): Came
   return { cx: l.cx + at[0] - x, cy: l.cy + at[1] - y, px: l.px, tilt: l.tilt };
 }
 
-/** The camera that shows the whole board, and how much closer it can come before it fills the frame. */
+/**
+ * The camera that shows the whole board, and how much closer it can come before it fills the frame.
+ * `room` is kept clear at the frame's top and bottom, for the buttons that float there on phones.
+ */
 export function wholeMap(
   [mw, mh]: [number, number],
   w: number,
   h: number,
   tilt: number,
+  room = 0,
 ): { cam: Camera; cover: number } {
   const [y0, y1] = [-EDGE.top, mh + EDGE.bottom];
   const at = (px: number) => {
@@ -169,7 +179,7 @@ export function wholeMap(
     return lo;
   };
   const byWidth = biggest((px) => at(px).wide <= w);
-  const byHeight = biggest((px) => at(px).tall <= h);
+  const byHeight = biggest((px) => at(px).tall <= h - 2 * room);
   const px = Math.min(byWidth, byHeight);
   const { cx, cy } = at(px).l;
   return {
@@ -178,7 +188,10 @@ export function wholeMap(
   };
 }
 
-/** Keeps the board in the frame: no panning far past its edges, no zooming out past all of it. */
+/**
+ * Keeps the board in the frame: no panning far past its edges (only as far as brings them out from
+ * under what floats in the `room`), no zooming out past all of it.
+ */
 export function hold(
   cam: Camera,
   [mw, mh]: [number, number],
@@ -186,17 +199,19 @@ export function hold(
   h: number,
   whole: Camera,
   maxZoom: number,
+  room = 0,
 ): Camera {
   const px = Math.min(whole.px * maxZoom, Math.max(whole.px, cam.px));
-  const r = reach(lens({ ...cam, px }, w, h));
-  const fit = (c: number, lo: number, hi: number, middle: number) =>
-    lo >= hi ? middle : Math.min(hi, Math.max(lo, c));
+  const l = lens({ ...cam, px }, w, h);
+  const [top, bottom] = [downAt(l, room), downAt(l, h - room)];
+  const fit = (c: number, lo: number, hi: number) =>
+    lo >= hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, c));
   const half = w / 2 / px;
   return {
     tilt: cam.tilt,
     px,
-    cx: fit(cam.cx, half - EDGE.side, mw + EDGE.side - half, mw / 2),
-    cy: fit(cam.cy, -EDGE.top - r.top / px, mh + EDGE.bottom - r.bottom / px, whole.cy),
+    cx: fit(cam.cx, half - EDGE.side, mw + EDGE.side - half),
+    cy: fit(cam.cy, -EDGE.top - top / px, mh + EDGE.bottom - bottom / px),
   };
 }
 
@@ -207,9 +222,11 @@ export function battleCamera(
   w: number,
   h: number,
   whole: Camera,
+  room = 0,
 ): Camera {
+  const tall = h - 2 * room;
   const [dx, dy] = [Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])];
-  const px = Math.min(h * 0.0048, (w * 0.62) / Math.max(dx, 1), (h * 0.6) / Math.max(dy, 1));
+  const px = Math.min(tall * 0.0048, (w * 0.62) / Math.max(dx, 1), (tall * 0.6) / Math.max(dy, 1));
   return {
     cx: (a[0] + b[0]) / 2,
     cy: (a[1] + b[1]) / 2 - 8,

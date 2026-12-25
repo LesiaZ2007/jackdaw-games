@@ -160,6 +160,19 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   const turnP = players.find((x) => x.id === t.turn);
   const [ordersOpen, closeOrders] = useOrders(t, me);
+  // The armies as they stood before the throw, until the dice land. (Winners' first men are in the
+  // taken land already.)
+  const b = rolling ? t.battle : null;
+  const before = b
+    ? {
+        ...t,
+        armies: {
+          ...t.armies,
+          [b.from]: t.armies[b.from]! + (b.conquered ? t.armies[b.to]! : 0) + b.attackerLost,
+          [b.to]: (b.conquered ? 0 : t.armies[b.to]!) + b.defenderLost,
+        },
+      }
+    : t;
   const waitingDraft = t.seats.filter((x) => !t.draftDone.includes(x)).map(name);
 
   let dock;
@@ -203,7 +216,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   else if (t.phase === 'attack')
     dock = (
       <AttackDock
-        t={t}
+        t={before}
         map={map}
         from={from}
         to={to}
@@ -213,19 +226,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       />
     );
   else if (t.phase === 'occupy' && rolling && t.battle)
-    // The attack as it stood, until the dice land.
     dock = (
       <AttackDock
-        t={{
-          ...t,
-          armies: {
-            ...t.armies,
-            // The winners' first men are in the taken land already.
-            [t.battle.from]:
-              t.armies[t.battle.from]! + t.armies[t.battle.to]! + t.battle.attackerLost,
-            [t.battle.to]: t.battle.defenderLost,
-          },
-        }}
+        t={before}
         map={map}
         from={t.battle.from}
         to={t.battle.to}

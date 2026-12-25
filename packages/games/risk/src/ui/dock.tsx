@@ -12,13 +12,16 @@ function Dock({
   title,
   children,
   hint,
+  wait,
 }: {
   title: string;
   hint?: ReactNode;
+  /** Nothing to do: on a phone the last battle's dice show above it instead of buttons. */
+  wait?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <section className="rk-dock" aria-label={title}>
+    <section className={`rk-dock${wait ? ' rk-dock--wait' : ''}`} aria-label={title}>
       <p className="rk-dock__title">{title}</p>
       {hint && <p className="rk-dock__hint">{hint}</p>}
       {children && <div className="rk-dock__actions">{children}</div>}
@@ -279,5 +282,5 @@ export function FortifyDock({
 }
 
 export function WaitDock({ title, hint }: { title: string; hint?: string }) {
-  return <Dock title={title} hint={hint} />;
+  return <Dock title={title} hint={hint} wait />;
 }

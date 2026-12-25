@@ -23,7 +23,8 @@
   --uno-ground: url('/games/uno/ground.webp');
   /* The stitching in the color in play is lightened on the dark cloth. */
   --uno-lit: 0%;
-  --uno-dim: 1;
+  --uno-dim: 0.7;
+  --uno-sat: 0.6;
   --uno-stitch: color-mix(in srgb, #fff var(--uno-lit), var(--uno-now, var(--uno-r)));
 }
 @media (prefers-color-scheme: dark) {
@@ -36,7 +37,7 @@
     --shadow: rgba(0, 0, 0, 0.5);
     --uno-ground: url('/games/uno/ground-dark.webp');
     --uno-lit: 34%;
-    --uno-dim: 0.52;
+    --uno-dim: 0.42;
   }
 }
 :root[data-theme='dark'] :is(.uno, .uno-table) {
@@ -48,7 +49,7 @@
   --shadow: rgba(0, 0, 0, 0.5);
   --uno-ground: url('/games/uno/ground-dark.webp');
   --uno-lit: 34%;
-  --uno-dim: 0.52;
+  --uno-dim: 0.42;
 }
 .uno {
   position: relative;
@@ -161,7 +162,8 @@
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  filter: brightness(var(--uno-dim));
+  /* Quieter than the cards, so they and the names stand out from it. */
+  filter: saturate(var(--uno-sat)) contrast(0.8) brightness(var(--uno-dim));
 }
 .uno-cloth__piece {
   position: absolute;

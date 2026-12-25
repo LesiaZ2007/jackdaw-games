@@ -11,7 +11,7 @@ import {
   type KeystoneAction,
   type KeystonePlayerView,
 } from '../rules';
-import { Arch, Clock, inOrder, plural } from './parts';
+import { Arch, Clock, DoorText, inOrder, plural } from './parts';
 import './keystone.css';
 
 /** Words go in together, this long after the first of them. */
@@ -188,7 +188,6 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   const score = (id: string) => (id === v.me ? points : v.points[id]!);
   const ranked = [...v.players].sort((a, b) => score(b) - score(a));
-  const shown = word || said?.text || '';
 
   return (
     <div className={`kst kst--phone${solo ? ' is-solo' : ''}`}>
@@ -215,7 +214,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       )}
       <div className="kst-scene">
         <Arch letters={inOrder(letters)} onLetter={type} pressed={hit} label="The letters">
-          <text
+          <DoorText
             key={word ? 'word' : `said${said?.n ?? 0}`}
             className={
               word ? 'kst-word' : `kst-said${said ? (said.good ? ' is-good' : ' is-no') : ''}`
@@ -223,13 +222,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             x="448"
             y="590"
             textAnchor="middle"
-            style={{
-              fontSize: word
-                ? Math.min(150, 640 / Math.max(1, word.length))
-                : said?.good
-                  ? Math.min(140, 780 / shown.length)
-                  : Math.min(56, 860 / Math.max(1, shown.length)),
-            }}
+            size={word ? 150 : said?.good ? 140 : 56}
           >
             {word
               ? [...word].map((c, i) => (
@@ -238,7 +231,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                   </tspan>
                 ))
               : (said?.text ?? '')}
-          </text>
+          </DoorText>
         </Arch>
       </div>
       <p className="sr-only" role="status">

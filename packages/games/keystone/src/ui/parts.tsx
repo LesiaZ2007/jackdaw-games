@@ -1,6 +1,14 @@
 'use client';
 
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+  type SVGProps,
+} from 'react';
 
 export const plural = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
 
@@ -106,6 +114,21 @@ export function Arch({
     </svg>
   );
 }
+/** How much of the doorway a word may fill: it's 466 wide between the piers. */
+const DOOR = 420;
+
+/** Text in the doorway, as large as `size` and never so wide that it runs onto the stones. */
+export function DoorText({ size, ...rest }: { size: number } & SVGProps<SVGTextElement>) {
+  const ref = useRef<SVGTextElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    el.style.fontSize = `${size}px`;
+    const wide = el.getComputedTextLength();
+    if (wide > DOOR) el.style.fontSize = `${(size * DOOR) / wide}px`;
+  });
+  return <text ref={ref} {...rest} />;
+}
+
 /** The arch with its letters as dealt. */
 export const inOrder = (letters: string): string =>
   letters.slice(1, 4) + letters[0]! + letters.slice(4);

@@ -186,6 +186,7 @@ function BettingBoard({
   tab = 'outside',
   onTab,
   won,
+  others = [],
 }: {
   draft: Map<BetSpot, number>;
   chipSize?: number;
@@ -197,6 +198,8 @@ function BettingBoard({
   tab?: 'outside' | 'numbers';
   onTab?: (t: 'outside' | 'numbers') => void;
   won?: number;
+  /** Everyone else's chips on the table. */
+  others?: { player: ScreenPlayer; bets: readonly BetItem[] }[];
 }) {
   const [over, setOver] = useState<BetSpot | null>(null);
   const lit = coverOf(over && onAddSpot ? [over] : [...draft.keys()]);
@@ -212,6 +215,10 @@ function BettingBoard({
     // The pile wears the color of the largest chip it holds, and grows as chips are added.
     const kind = Math.max(0, sizes.filter((n) => n <= amt).length - 1);
     const n = spot[0] === 'n' ? Number(spot.slice(1)) : null;
+    const theirs = others.flatMap(({ player, bets }) => {
+      const chips = bets.reduce((sum, b) => sum + (b.spot === spot ? b.chips : 0), 0);
+      return chips ? [{ player, chips }] : [];
+    });
     const fate = won === undefined ? '' : spotWins(spot, won) ? ' is-paid' : ' is-swept';
     return (
       <button
@@ -226,13 +233,29 @@ function BettingBoard({
           throwChip(e);
           onAddSpot?.(spot);
         }}
-        aria-label={amt > 0 ? `${label}, ${amt} play chips staked` : label}
+        aria-label={[
+          label,
+          amt > 0 && `${amt} play chips staked`,
+          ...theirs.map((t) => `${t.player.name} has ${t.chips}`),
+        ]
+          .filter(Boolean)
+          .join(', ')}
       >
         {FIGURES[spot] && (
           <img src={`/games/roulette/${FIGURES[spot]}.webp`} alt="" draggable={false} />
         )}
         <span className="rlt-spot__label">{label}</span>
         {note && <small>{note}</small>}
+        {theirs.length > 0 && (
+          <span className={`rlt-theirs${fate}`} aria-hidden="true">
+            {theirs.slice(0, theirs.length > 3 ? 2 : 3).map(({ player, chips }) => (
+              <span key={player.id} className="rlt-theirs__chip" title={`${player.name}: ${chips}`}>
+                <Token avatar={player.avatar} size={18} />
+              </span>
+            ))}
+            {theirs.length > 3 && <b>+{theirs.length - 2}</b>}
+          </span>
+        )}
         {amt > 0 && (
           <span
             key={amt}
@@ -294,8 +317,8 @@ function BettingBoard({
         )}
       </div>
 
-      <div className="rlt-board-top" hidden={!onAddSpot}>
-        <div className="rlt-chips" role="group" aria-label="Play chip size">
+      <div className={`rlt-board-top${onAddSpot ? '' : ' is-kept'}`}>
+        <div className="rlt-chips" hidden={!onAddSpot} role="group" aria-label="Play chip size">
           {sizes.map((val, i) => (
             <button
               key={val}
@@ -358,6 +381,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     }
   }
 
+  const others = players
+    .filter((p) => p.id !== me && v.placed?.[p.id]?.length)
+    .map((player) => ({ player, bets: v.placed[player.id]! }));
   const myChips = v.chips[me] ?? 0;
   const sizes = chipValues(myChips);
   const chipSize = sizes.includes(picked) ? picked : sizes[1]!;
@@ -477,6 +503,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               maxChips={myChips}
               tab={tab}
               onTab={setTab}
+              others={others}
             />
             <div className="rlt-actions">
               <button
@@ -527,25 +554,11 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                 )
               }
               maxChips={chipsShown(v, me, landed)}
+              tab={tab}
+              onTab={setTab}
+              others={others}
               won={v.phase === 'result' && landed ? v.lastOutcome?.pocket : undefined}
             />
-          </div>
-        )}
-
-        {v.phase === 'bet' && !betting && (
-          <div className="rlt-locked">
-            {v.myBets && v.myBets.length > 0 ? (
-              <ul className="rlt-mybets" aria-label="Your bets">
-                {v.myBets.map((b) => (
-                  <li key={b.spot}>
-                    <span>{spotLabel(b.spot)}</span>
-                    <strong>{b.chips}</strong>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="rlt-note">{isOut ? 'Watching this spin.' : 'Passed this spin.'}</p>
-            )}
           </div>
         )}
 

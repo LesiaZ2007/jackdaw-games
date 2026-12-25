@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react';
 import { Token, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import type { SoundingsReveal } from '../rules';
 import { Chart, Flag, Mine } from './chart';
+import { Sea } from './sea';
 import './soundings.css';
 
 /** Every board finished: flat water with numbers, mines shown on sand squares. */
@@ -23,7 +24,17 @@ function Charts({
         return (
           <li key={n}>
             <div className="snd-frame">
-              <Chart cols={chart.cols} rows={chart.rows}>
+              <Chart
+                cols={chart.cols}
+                rows={chart.rows}
+                sea={
+                  <Sea
+                    cols={chart.cols}
+                    rows={chart.rows}
+                    land={chart.cells.map((c) => c === -1)}
+                  />
+                }
+              >
                 <div className="snd-grid">
                   {chart.cells.map((c, i) => (
                     <span

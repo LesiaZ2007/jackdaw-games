@@ -1,10 +1,18 @@
 import type { CSSProperties, ReactNode } from 'react';
 
-/** A classic Minesweeper flag: mast, pedestal, and triangular pennant. */
-export const Flag = ({ wrong }: { wrong?: boolean }) => (
-  <svg className={`snd-flag${wrong ? ' is-wrong' : ''}`} viewBox="0 0 24 24" aria-hidden="true">
-    <path className="snd-flag__pole" d="M8 4v15M5 19h10" />
-    <path className="snd-flag__cloth" d="M8 4.5l10.5 4.2L8 13z" />
+/** A pennant on a mast, stuck in a little heap of sand. `planted` drops it in; it flies while up. */
+export const Flag = ({ wrong, planted }: { wrong?: boolean; planted?: boolean }) => (
+  <svg
+    className={`snd-flag${wrong ? ' is-wrong' : ''}${planted ? ' is-planted' : ''}`}
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+  >
+    <path className="snd-flag__pole" d="M8 3v17" />
+    <path
+      className="snd-flag__cloth"
+      d="M8 3.500C11 2 13.500 6 19.500 6.800 15 8.500 12 14 8 12.800Z"
+    />
+    <path className="snd-flag__heap" d="M2.500 21.500Q5 17 8 17.500T14.500 21.500Z" />
     {wrong && <path className="snd-flag__x" d="M4 4l16 16M20 4L4 20" />}
   </svg>
 );
@@ -32,12 +40,15 @@ export function Chart({
   cols,
   rows,
   turned,
+  sea,
   children,
   label,
 }: {
   cols: number;
   rows: number;
   turned?: boolean;
+  /** The drawn chart under the squares. */
+  sea?: ReactNode;
   children?: ReactNode;
   label?: string;
 }) {
@@ -50,6 +61,7 @@ export function Chart({
       role="group"
       aria-label={label}
     >
+      {sea}
       {children}
     </div>
   );

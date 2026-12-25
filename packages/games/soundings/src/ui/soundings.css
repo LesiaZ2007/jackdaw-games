@@ -19,6 +19,8 @@
   --snd-flag-cloth: #932f49;
   --snd-mine-fill: #122d43;
   --snd-mine-dot: #e3ebe7;
+  --snd-foam: #f6faf5;
+  --snd-smoke: #45555f;
   --snd-n1: #0b3f8c;
   --snd-n2: #175a2d;
   --snd-n3: #932f49;
@@ -57,6 +59,8 @@
     --snd-flag-cloth: #ffacaa;
     --snd-mine-fill: #f0f5ef;
     --snd-mine-dot: #23455c;
+    --snd-foam: #dfeef0;
+    --snd-smoke: #06101a;
     --snd-n1: #a7d0ff;
     --snd-n2: #9ce0a8;
     --snd-n3: #ffacaa;
@@ -85,6 +89,8 @@
   --snd-flag-cloth: #ffacaa;
   --snd-mine-fill: #f0f5ef;
   --snd-mine-dot: #23455c;
+  --snd-foam: #dfeef0;
+  --snd-smoke: #06101a;
   --snd-n1: #a7d0ff;
   --snd-n2: #9ce0a8;
   --snd-n3: #ffacaa;
@@ -181,6 +187,21 @@
 .snd-ship.is-sunk {
   transform: rotate(-22deg) scale(0.8);
   opacity: 0.24;
+  animation: snd-founder 900ms var(--ease-out);
+}
+@keyframes snd-founder {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-5px) rotate(14deg);
+  }
+  60% {
+    opacity: 0.8;
+    transform: translateY(2px) rotate(-38deg);
+  }
 }
 
 .snd-left {
@@ -255,12 +276,11 @@
   .snd-main.is-solo .snd-ornament {
     display: block;
   }
-  .snd-ornament--compass {
-    width: clamp(72px, 10vw, 128px);
-    height: auto;
+  .snd-main.is-solo .snd-sheet {
+    --margin: 232px;
   }
-  .snd-ornament--serpent {
-    width: clamp(90px, 13vw, 160px);
+  .snd-ornament {
+    width: 96px;
     height: auto;
   }
 }
@@ -268,21 +288,28 @@
   .snd-ornament {
     display: block;
   }
+  .snd-main .snd-sheet {
+    --margin: 232px;
+  }
 }
 
 .snd-frame {
+  position: relative;
   padding: 2px;
   background: var(--snd-ink);
   flex: none;
 }
 .snd-sheet .snd-frame {
-  --c: min(calc((100cqw - 12px) / var(--w)), calc((100cqh - 12px) / var(--h)), 64px);
+  --c: min(
+    calc((100cqw - 12px - var(--margin, 0px)) / var(--w)),
+    calc((100cqh - 12px) / var(--h)),
+    64px
+  );
 }
 .snd-chart {
   position: relative;
   width: calc(var(--c) * var(--cols));
   height: calc(var(--c) * var(--rows));
-  overflow: hidden;
   background: var(--snd-water);
 }
 
@@ -302,7 +329,7 @@
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: var(--snd-water);
+  background: none;
   color: inherit;
   display: grid;
   place-items: center;
@@ -314,43 +341,78 @@ span.snd-cell {
   cursor: default;
 }
 
-/* Covered square: clearly raised, stippled sand */
-.snd-cell.is-land {
-  background-color: var(--snd-sand);
-  background-image:
-    radial-gradient(var(--snd-sand-dot) 1px, transparent 1px),
-    radial-gradient(var(--snd-sand-dot) 1px, transparent 1px);
-  background-size: 10px 10px;
-  background-position:
-    0 0,
-    5px 5px;
-  border-top: 2px solid var(--snd-sand-hi);
-  border-left: 2px solid var(--snd-sand-hi);
-  border-right: 2px solid var(--snd-sand-lo);
-  border-bottom: 2px solid var(--snd-sand-lo);
+/* The chart draws the sand and the water; the squares over it only hold what's on them. */
+.snd-sea,
+.snd-spray {
+  position: absolute;
+  pointer-events: none;
 }
-.snd-cell.is-land.is-waiting {
-  opacity: 0.72;
+.snd-sea {
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-
-/* Opened square: flat pale water */
-.snd-cell.is-open {
-  background: var(--snd-water);
-  border-right: 1px solid var(--snd-water-line);
-  border-bottom: 1px solid var(--snd-water-line);
+.snd-spray {
+  z-index: 3;
+  left: calc(var(--c) * -2);
+  top: calc(var(--c) * -2);
+  width: calc(var(--c) * (var(--cols) + 4));
+  height: calc(var(--c) * (var(--rows) + 4));
 }
-
-/* Mine that ended the game */
-.snd-cell.is-hit {
-  background: var(--snd-accent);
-  color: var(--snd-accent-fg);
-  border: 2px solid var(--snd-ink);
+/* A tap presses the sand down until the answer comes back. */
+.snd-cell.is-land::before {
+  content: '';
+  position: absolute;
+  inset: 7%;
+  border-radius: 16%;
+  background: var(--snd-sand-lo);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 90ms,
+    transform 130ms var(--ease-out);
+}
+.snd-cell.is-land:active::before,
+.snd-cell.is-land.is-waiting::before {
+  opacity: 0.6;
+  transform: none;
+}
+.snd-cell > * {
+  position: relative;
 }
 .snd-cell.is-hit .snd-mine {
   fill: var(--snd-accent-fg);
 }
 .snd-cell.is-hit .snd-mine__dot {
   fill: var(--snd-accent);
+}
+/* Numbers and mines surface as their square goes under. */
+.is-fresh > .snd-num,
+.is-fresh > .snd-mine {
+  animation: snd-surface 420ms cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--at) + 110ms) both;
+}
+@keyframes snd-surface {
+  from {
+    opacity: 0;
+    transform: translateY(34%) scale(0.4);
+  }
+}
+/* A mine that's still floating bobs. */
+.is-open > .snd-mine {
+  animation: snd-bob 2.6s ease-in-out infinite alternate;
+}
+.is-open.is-fresh > .snd-mine {
+  animation:
+    snd-surface 420ms var(--ease-out) calc(var(--at) + 110ms) both,
+    snd-bob 2.6s ease-in-out calc(var(--at) + 540ms) infinite alternate;
+}
+@keyframes snd-bob {
+  from {
+    transform: translateY(-3%) rotate(-7deg);
+  }
+  to {
+    transform: translateY(5%) rotate(7deg);
+  }
 }
 
 .snd-cell:focus-visible {
@@ -360,7 +422,8 @@ span.snd-cell {
 }
 @media (hover: hover) and (pointer: fine) {
   .snd-cell.is-land:hover {
-    border-color: var(--snd-ink);
+    box-shadow: inset 0 0 0 2px var(--snd-ink);
+    border-radius: 14%;
   }
 }
 
@@ -404,7 +467,52 @@ span.snd-cell {
   fill: none;
   stroke: var(--snd-flag-pole);
   stroke-width: 2.3;
-  stroke-linecap: square;
+  stroke-linecap: round;
+}
+.snd-flag__heap {
+  fill: var(--snd-sand-lo);
+}
+.snd-flag.is-planted {
+  transform-origin: 33% 88%;
+  animation: snd-plant 420ms var(--at, 0ms) both;
+}
+/* Down fast, a squash as it bites, then it quivers to rest. */
+@keyframes snd-plant {
+  0% {
+    opacity: 0;
+    transform: translateY(-120%) rotate(-24deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.7);
+  }
+  12% {
+    opacity: 1;
+  }
+  34% {
+    transform: translateY(5%) scale(1.12, 0.8);
+  }
+  52% {
+    transform: rotate(11deg) scale(0.97, 1.05);
+  }
+  70% {
+    transform: rotate(-6deg);
+  }
+  86% {
+    transform: rotate(2deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.snd-grid .snd-flag__cloth {
+  transform-origin: 8px 8px;
+  animation: snd-fly 1.9s ease-in-out infinite alternate;
+}
+@keyframes snd-fly {
+  from {
+    transform: skewY(-5deg) scaleX(1);
+  }
+  to {
+    transform: skewY(7deg) scaleX(0.88);
+  }
 }
 .snd-flag__cloth {
   fill: var(--snd-flag-cloth);

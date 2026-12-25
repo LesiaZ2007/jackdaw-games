@@ -412,6 +412,14 @@ export const GLYPHS: Record<string, ReactNode> = {
       <path d="M8 58h48" />
     </g>
   ),
+  /** A speckled egg with a crack across it (Buzzard). */
+  egg: (
+    <g {...stroke(3)}>
+      <path d="M32 5C20 5 11 24 11 38a21 21 0 0 0 42 0C53 24 44 5 32 5Z" />
+      <path d="M11 37l8 5 6-8 7 9 7-9 6 8 8-5" />
+      <path d="M27 17h1M36 14h1M35 24h1M24 26h1M28 52h1M38 50h1" strokeWidth="5" />
+    </g>
+  ),
   /** An arched bridge on two posts, a spade over it (Bridge). */
   bridge: (
     <g {...stroke(3)}>

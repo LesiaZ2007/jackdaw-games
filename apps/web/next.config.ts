@@ -50,6 +50,7 @@ const config: NextConfig = {
     '@jackdaw/game-durak',
     '@jackdaw/game-eights',
     '@jackdaw/game-bridge',
+    '@jackdaw/game-buzzard',
     '@jackdaw/game-hearts',
     '@jackdaw/game-rps',
     '@jackdaw/game-risk',

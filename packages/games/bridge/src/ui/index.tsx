@@ -655,7 +655,17 @@ export const bridgeUi: GameUi = {
   about: {
     description:
       'The classic partnership card game. Bid with your partner for how many tricks you’ll take, then play the hand and take them.',
-    pictures: [],
+    pictures: [
+      {
+        src: '/games/bridge/phone.webp',
+        alt: 'Bridge on a phone: a trick over Monet’s footbridge, your partner’s hand laid out above and yours below.',
+      },
+      {
+        src: '/games/bridge/desktop.webp',
+        alt: 'Bridge on a laptop: a trick over Monet’s footbridge, your partner’s hand laid out above and yours below.',
+        desktop: true,
+      },
+    ],
     steps: [
       'Partners sit across from each other. Everyone gets 13 cards.',
       'Take turns to bid. A bid is a number and a suit: 2♠ promises 8 tricks (6 plus the number) with spades as trumps. NT means no trumps. Each bid must be higher than the last.',

@@ -1,12 +1,10 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useRef, useState } from 'react';
 import {
   Plaque,
   PlayerReaction,
-  prefersReducedMotion,
   Token,
-  useCountdown,
   useTheme,
   VerdictMoment,
   type GameUi,
@@ -14,6 +12,7 @@ import {
 } from '@jackdaw/ui';
 import {
   aimSquares,
+  cellName,
   SHIPS,
   shipOf,
   span,
@@ -22,16 +21,20 @@ import {
   type Placement,
   type ShipId,
 } from '../fleet';
-import type { BattleshipAction, BattleshipPlayerView, Mark, OwnShip, Wreck } from '../rules';
-import { Chart, lastSinking, hullsFromShips, hullsFromWrecks, HULL, ShipArt } from './chart';
-import { feltMoment, useArrival, useDelayedFelt } from './motion';
+import type { BattleshipAction, BattleshipPlayerView, LaidShip } from '../rules';
+import { bowAt, type Side } from './camera';
+import { Clock, FleetPanel, ShipArt } from './fleets';
+import { sinkingMoment } from './moments';
+import type { SeaTable } from './sea';
+import { rewind } from './shown';
+import { SeaBoard, useSeaClock, volleyLine, type Held, type SeaHand } from './table';
 import './battleship.css';
 
 type Draft = Partial<Record<ShipId, { dir: Dir; at: number }>>;
 
 /**
- * Battleship on a phone: one printed chart at a time (both, side by side, on a laptop), the
- * ships in the dock while you place, and a shot that flies into the square you named.
+ * Battleship in the hand: both seas on one table. A phone rests on the sea that matters and
+ * scrolls to the other; wider screens show the two side by side.
  */
 export const PlayerScreen: GameUi['PlayerScreen'] = ({
   view,
@@ -44,449 +47,335 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const look = useTheme();
   const players = props.players as ScreenPlayer[];
   const byId = new Map(players.map((p) => [p.id, p]));
-  const name = (id: string) => byId.get(id)?.name ?? 'Someone';
+  const name = (id: string | null) => (id && byId.get(id)?.name) || 'Someone';
   const foe = v.players.find((id) => id !== v.me) ?? v.me;
 
-  const [focus, setFocus] = useState<'fleet' | 'sea'>(v.phase === 'place' ? 'fleet' : 'sea');
   const [dir, setDir] = useState<Dir>('h');
   const [picked, setPicked] = useState<ShipId>('carrier');
   const [draft, setDraft] = useState<Draft>({});
+  const [held, setHeld] = useState<Held | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [salvo, setSalvo] = useState<number[]>([]);
-  const [settling, setSettling] = useState<ShipId | null>(null);
   const [aim, setAim] = useState<number | null>(null);
+  const [wide, setWide] = useState(false);
+  const [felt, setFelt] = useState(v.last?.seq ?? 0);
+  const tableRef = useRef<SeaTable | null>(null);
 
   const seq = v.last?.seq ?? 0;
-  const arrived = useArrival(seq);
-  const fresh = arrived != null && v.last?.seq === arrived ? v.last : null;
-  const [moment, dismiss] = useDelayedFelt(seq, feltMoment(v.last, v.me));
-
-  useEffect(() => {
-    if (!settling) return;
-    const t = window.setTimeout(() => setSettling(null), prefersReducedMotion() ? 0 : 680);
-    return () => window.clearTimeout(t);
-  }, [settling]);
-
-  const landedAt = v.last?.at;
-  // A shot at you opens your chart; your own shot stays on theirs. Placement keeps yours.
-  const focusKey = `${v.phase}:${seq}:${landedAt ?? ''}`;
-  const [trackedFocus, setTrackedFocus] = useState(focusKey);
-  if (trackedFocus !== focusKey) {
-    setTrackedFocus(focusKey);
-    if (v.phase === 'place') setFocus('fleet');
-    else if (!landedAt) setFocus(v.toAct === v.me ? 'sea' : 'fleet');
-    else {
-      setFocus(landedAt === v.me ? 'fleet' : 'sea');
-      setSalvo([]);
-    }
-  }
+  const clock = useSeaClock(seq);
+  const caughtUp = clock.done >= seq;
+  const boards = rewind(v.boards, v.log, clock.landed);
 
   const placing = v.phase === 'place' && !v.ready;
-  // The preview is local. Leaving placement drops it, and it is never part of a view.
-  if (!placing && aim !== null) setAim(null);
-  const firing = v.phase === 'fire' && v.toAct === v.me && !busy;
-  const mine = placing ? draftShips(draft) : v.ships;
-  const sinking = fresh?.at === v.me ? fresh.sunk.map((w) => w.id) : [];
-  const theirSinking = fresh?.at === foe ? fresh.sunk.map((w) => w.id) : [];
+  const myTurn = v.phase === 'fire' && v.toAct === v.me && caughtUp;
+  const firing = myTurn && !busy;
 
-  const lay = (cell: number) => {
-    const spec = shipOf(picked);
-    const cells = span(cell, dir, spec.len);
+  // The sea to rest on: yours to place ships and while they aim, theirs for your shot. A tap on
+  // a fleet or a scroll looks at the other until the turn moves on.
+  const turn = `${v.phase}:${v.ready}:${clock.done}:${v.toAct}`;
+  const [looked, setLooked] = useState<{ turn: string; side: Side } | null>(null);
+  const [asked, setAsked] = useState(0);
+  const usual: Side =
+    v.phase === 'fire' ? (myTurn ? 1 : 0) : v.phase === 'place' ? 0 : v.last?.at === v.me ? 0 : 1;
+  const chosen = looked?.turn === turn ? looked : null;
+  const side = chosen?.side ?? usual;
+
+  const laid = placing ? draftShips(draft) : v.ships;
+  const grip = placing ? held : null;
+  const over = grip
+    ? aimSquares(grip.at, grip.dir, shipOf(grip.id).len, takenExcept(draft, grip.id))
+    : null;
+
+  const lay = (id: ShipId, way: Dir, at: number) => {
+    const spec = shipOf(id);
+    const cells = span(at, way, spec.len);
     if (!cells) {
       setNote(`${spec.name} hangs off the chart.`);
       return;
     }
-    const taken = takenExcept(draft, picked);
-    if (cells.some((square) => taken.has(square))) {
-      setNote("Ships can't share a square.");
-      return;
-    }
-    if (cells.some((square) => touchesFleet(square, taken))) {
+    if (cells.some((square) => touchesFleet(square, takenExcept(draft, id)))) {
       setNote('Leave a water square between ships.');
       return;
     }
-    setDraft({ ...draft, [picked]: { dir, at: cell } });
-    setSettling(picked);
+    const next = { ...draft, [id]: { dir: way, at } };
+    setDraft(next);
     setNote(null);
-    const next = SHIPS.find((ship) => ship.id !== picked && !draft[ship.id]);
-    if (next) setPicked(next.id);
+    setPicked(SHIPS.find((ship) => !next[ship.id])?.id ?? id);
+  };
+
+  /** Turns a ship already on the water about the square it's held by, or its middle. */
+  const turnShip = (id: ShipId, cell?: number) => {
+    const at = draft[id];
+    if (!at) return;
+    const { len } = shipOf(id);
+    const cells = span(at.at, at.dir, len) ?? [];
+    const grab = Math.max(0, cell === undefined ? len >> 1 : cells.indexOf(cell));
+    const pivot = cells[grab] ?? at.at;
+    const way: Dir = at.dir === 'h' ? 'v' : 'h';
+    const spot: [number, number] = [(pivot % 10) + 0.5, Math.floor(pivot / 10) + 0.5];
+    setDir(way);
+    lay(id, way, bowAt(spot, way, len, grab));
   };
 
   const lock = async () => {
-    const ships: Placement[] = [];
-    for (const spec of SHIPS) {
-      const laid = draft[spec.id];
-      if (!laid) return;
-      ships.push({ id: spec.id, dir: laid.dir, at: laid.at });
-    }
+    const ships: Placement[] = SHIPS.flatMap(({ id }) => {
+      const at = draft[id];
+      return at ? [{ id, ...at }] : [];
+    });
     setBusy(true);
     const ok = await sendAction({ type: 'place', ships } satisfies BattleshipAction);
     setBusy(false);
     if (!ok) setNote('That fleet was refused. Move a ship and try again.');
   };
 
-  const fire = async (cell: number) => {
-    if (!firing) return;
-    if (v.boards[foe]!.cells[cell] !== 'blank') return;
+  const send = async (cells: number[]) => {
+    setBusy(true);
+    setAim(null);
+    tableRef.current?.call(cells);
+    const ok = await sendAction({ type: 'fire', cells } satisfies BattleshipAction);
+    setBusy(false);
+    if (ok) setSalvo([]);
+    else tableRef.current?.recall();
+  };
+
+  const fire = (cell: number) => {
+    if (!firing || v.boards[foe]?.cells[cell] !== 'blank') return;
     if (v.salvo <= 1) {
-      setBusy(true);
-      await sendAction({ type: 'fire', cells: [cell] });
-      setBusy(false);
+      void send([cell]);
       return;
     }
     setSalvo((prev) => {
       if (prev.includes(cell)) return prev.filter((square) => square !== cell);
-      if (prev.length >= v.salvo) return prev;
-      return [...prev, cell];
+      return prev.length >= v.salvo ? prev : [...prev, cell];
     });
-    setNote(null);
   };
 
-  const sendSalvo = async () => {
-    if (salvo.length !== v.salvo) return;
-    setBusy(true);
-    const ok = await sendAction({ type: 'fire', cells: salvo });
-    setBusy(false);
-    if (ok) setSalvo([]);
-  };
+  const hand: SeaHand | null = placing
+    ? {
+        kind: 'place',
+        ship: picked,
+        dir,
+        laid,
+        onHold: (next) => {
+          if (next?.lifted) setNote(null);
+          if (next?.id !== held?.id || next?.at !== held?.at || next?.lifted !== held?.lifted)
+            setHeld(next);
+        },
+        onLay: lay,
+        onTurn: turnShip,
+      }
+    : firing
+      ? { kind: 'fire', onAim: setAim, onFire: fire }
+      : null;
 
+  const aimed = firing && aim !== null && v.boards[foe]?.cells[aim] === 'blank' ? aim : null;
+  const [title, line] = headline(v, {
+    name,
+    aimed,
+    landed: clock.landed,
+    busy,
+    caughtUp,
+    ship: picked,
+    draft,
+  });
+  const lost = v.log.find((volley) => volley.seq === clock.done);
+  const moment = clock.done > felt ? sinkingMoment(lost, v.me) : null;
   const ready = SHIPS.every((ship) => draft[ship.id]);
-  const showFleet = focus === 'fleet';
-  const spec = shipOf(picked);
-  const preview =
-    placing && aim !== null ? aimSquares(aim, dir, spec.len, takenExcept(draft, picked)) : null;
-  const ghost = preview
-    ? { id: picked, dir, cells: preview.cells, illegal: preview.illegal }
-    : null;
 
   return (
     <div className="bs bs--phone" data-look={look}>
-      <header className={v.phase === 'place' ? 'bs-bar bs-bar--place' : 'bs-bar'}>
-        <div>
-          <h2 className="bs-bar__status">{statusLine(v, name)}</h2>
-          {placing && (
-            <span>
-              {spec.name} · {spec.len} squares · Leave a gap
-            </span>
-          )}
-          {v.winner && <span className="bs-number">{v.boards[v.winner]?.afloat} still afloat</span>}
+      <header className="bs-bar">
+        <div className="bs-bar__say" role="status">
+          <h2 className="bs-bar__status">{title}</h2>
+          <p className={note && placing ? 'bs-bar__line is-note' : 'bs-bar__line'}>
+            {(placing && note) || line}
+          </p>
         </div>
+        {v.phase === 'place' &&
+          v.players.map((id) => (
+            <span key={id} className={v.boards[id]?.ready ? 'bs-crew is-ready' : 'bs-crew'}>
+              {byId.get(id) && <Token avatar={byId.get(id)!.avatar} size={36} />}
+              <PlayerReaction reactions={reactions} playerId={id} />
+            </span>
+          ))}
         <Clock at={v.phase === 'place' ? v.placeBy : v.actBy} now={now} />
       </header>
 
-      <ChartTabs
-        ids={[v.me, foe]}
-        players={byId}
-        reactions={reactions}
-        me={v.me}
-        current={showFleet ? v.me : foe}
-        onSelect={(id) => setFocus(id === v.me ? 'fleet' : 'sea')}
-        active={(id) => v.toAct === id || (v.phase === 'place' && !v.boards[id]?.ready)}
+      <SeaBoard
+        tableRef={tableRef}
+        names={['Your sea', `${name(foe)}’s sea`]}
+        hand={hand}
+        onLanded={clock.onLanded}
+        onDone={clock.onDone}
+        onWide={setWide}
+        onSide={(to) => setLooked({ turn, side: to })}
+        scene={{
+          ids: [v.me, foe],
+          boards: v.boards,
+          ships: { [v.me]: laid },
+          log: v.log,
+          seq,
+          me: v.me,
+          rest: side,
+          key: `${turn}:${asked}`,
+          picked: salvo,
+          held:
+            grip && over
+              ? {
+                  id: grip.id,
+                  dir: grip.dir,
+                  cells: over.cells,
+                  illegal: over.illegal,
+                  lifted: grip.lifted,
+                }
+              : null,
+        }}
       />
-
-      <div className="bs-stage">
-        <div className="bs-boards">
-          <div className={showFleet ? '' : 'is-back'}>
-            <Chart
-              label="Your fleet"
-              decisive={v.winner && v.last?.at === v.me ? lastSinking(v.last.shots) : undefined}
-              size="phone"
-              cells={v.boards[v.me]?.cells ?? []}
-              hulls={hullsFromShips(mine)}
-              fresh={fresh?.at === v.me ? fresh : null}
-              sinking={sinking}
-              settling={settling}
-              tally={tallyOf(v.boards[v.me])}
-              ghost={ghost}
-              onAim={placing ? setAim : undefined}
-              interactive={placing}
-              onCell={placing ? lay : undefined}
-            />
-          </div>
-          <div className={showFleet ? 'is-back' : ''}>
-            <Chart
-              label="Their sea"
-              target
-              decisive={v.winner && v.last?.at === foe ? lastSinking(v.last.shots) : undefined}
-              size="phone"
-              cells={v.boards[foe]?.cells ?? []}
-              hulls={hullsFromWrecks(v.boards[foe]?.wrecks ?? [])}
-              fresh={fresh?.at === foe ? fresh : null}
-              sinking={theirSinking}
-              settling={null}
-              tally={tallyOf(v.boards[foe])}
-              selected={salvo}
-              interactive={firing}
-              onCell={firing ? (cell) => void fire(cell) : undefined}
-            />
-          </div>
-        </div>
-      </div>
-
-      {note && (
-        <p className="bs-note" role="status">
-          {note}
-        </p>
-      )}
 
       <footer className="bs-dock">
         {placing ? (
           <>
-            <div className="bs-ships" role="list" aria-label="Your ships">
-              {SHIPS.map((spec) => {
-                const laid = Boolean(draft[spec.id]);
-                return (
-                  <button
-                    key={spec.id}
-                    type="button"
-                    role="listitem"
-                    className={`bs-shipbtn${picked === spec.id ? ' is-on' : ''}${laid ? ' is-laid' : ''}`}
-                    style={{ '--hull': HULL[spec.id] } as CSSProperties}
-                    aria-pressed={picked === spec.id}
-                    aria-label={`${spec.name}, ${spec.len} squares${laid ? ', placed' : ''}`}
-                    onClick={() => {
-                      setPicked(spec.id);
-                      const laidShip = draft[spec.id];
-                      if (laidShip) setDir(laidShip.dir);
-                    }}
-                  >
-                    <ShipArt id={spec.id} />
-                    <span className="bs-shipbtn__name">
-                      {spec.name}
-                      {laid && <span className="bs-placed"> ✓</span>}
-                    </span>
-                  </button>
-                );
-              })}
+            <div className="bs-ships" role="group" aria-label="Your ships">
+              {SHIPS.map((spec) => (
+                <button
+                  key={spec.id}
+                  type="button"
+                  className={`bs-shipbtn${draft[spec.id] ? ' is-laid' : ''}`}
+                  aria-pressed={picked === spec.id}
+                  aria-label={`${spec.name}, ${spec.len} squares${draft[spec.id] ? ', placed' : ''}`}
+                  onClick={() => {
+                    setPicked(spec.id);
+                    setDir(draft[spec.id]?.dir ?? dir);
+                  }}
+                >
+                  <ShipArt id={spec.id} />
+                  <span>{spec.name}</span>
+                </button>
+              ))}
             </div>
             <div className="bs-actions">
               <button
                 type="button"
                 className="bs-dir"
-                aria-pressed={dir === 'h'}
-                onClick={() => setDir((d) => (d === 'h' ? 'v' : 'h'))}
+                onClick={() =>
+                  draft[picked] ? turnShip(picked) : setDir((d) => (d === 'h' ? 'v' : 'h'))
+                }
               >
-                {dir === 'h' ? 'Horizontal' : 'Vertical'}
+                Turn ship
               </button>
               <Plaque go disabled={!ready || busy} onClick={() => void lock()}>
                 Fleet ready
               </Plaque>
             </div>
           </>
-        ) : firing && v.salvo > 1 ? (
-          <div className="bs-actions">
-            <p className="bs-salvo">
-              {salvo.length} of {v.salvo} chosen
-            </p>
-            <Plaque go disabled={salvo.length !== v.salvo || busy} onClick={() => void sendSalvo()}>
-              Fire salvo
-            </Plaque>
-          </div>
         ) : (
-          <div className="bs-strips">
-            <div className={showFleet ? '' : 'is-back'}>
-              <FleetStrip label="Your ships" ships={ownStrip(v)} />
+          <>
+            {v.firing === 'salvo' && v.phase === 'fire' && (
+              <div className="bs-actions">
+                <p className="bs-salvo">
+                  {firing ? `${salvo.length} of ${v.salvo} chosen` : 'Salvo'}
+                </p>
+                <Plaque
+                  go
+                  disabled={!firing || salvo.length !== v.salvo}
+                  onClick={() => void send(salvo)}
+                >
+                  Fire salvo
+                </Plaque>
+              </div>
+            )}
+            <div className="bs-fleets">
+              {([v.me, foe] as const).map((id, i) => (
+                <FleetPanel
+                  key={id}
+                  id={id}
+                  player={byId.get(id)}
+                  title={id === v.me ? 'Your fleet' : name(id)}
+                  board={boards[id]}
+                  ships={id === v.me ? v.ships : undefined}
+                  reactions={reactions}
+                  active={v.toAct === id && caughtUp}
+                  current={side === i}
+                  onSelect={
+                    wide
+                      ? undefined
+                      : () => {
+                          setAsked(asked + 1);
+                          setLooked({ turn, side: i as Side });
+                        }
+                  }
+                />
+              ))}
             </div>
-            <div className={showFleet ? 'is-back' : ''}>
-              <FleetStrip label="Their ships" ships={foeStrip(v.boards[foe]?.wrecks ?? [])} />
-            </div>
-          </div>
+          </>
         )}
       </footer>
 
       {moment && (
         <VerdictMoment
-          key={`${v.last?.seq ?? 0}-${moment.title}`}
+          key={clock.done}
           outcome={moment.outcome}
           title={moment.title}
           detail={moment.detail}
-          ms={moment.outcome === 'reveal' ? 1600 : 2800}
-          onDone={dismiss}
+          ms={1500}
+          onDone={() => setFelt(clock.done)}
         />
       )}
     </div>
   );
 };
 
-/** One labeled switch on phones. Both chart owners stay visible on wider tables. */
-export function ChartTabs({
-  ids,
-  players,
-  reactions,
-  me,
-  current,
-  onSelect,
-  active,
-}: {
-  ids: string[];
-  players: Map<string, ScreenPlayer>;
-  reactions: Parameters<typeof PlayerReaction>[0]['reactions'];
-  me?: string;
-  current: string;
-  onSelect: (id: string) => void;
-  active: (id: string) => boolean;
-}) {
-  const items = ids.map((id) => {
-    const p = players.get(id);
-    const name = p?.name ?? 'Someone';
-    const title = me ? (id === me ? 'Your fleet' : 'Their sea') : `${name}’s sea`;
-    const token = (
-      <span className="bs-name__tok">
-        {p && <Token avatar={p.avatar} size={36} />}
-        <PlayerReaction reactions={reactions} playerId={id} />
-      </span>
-    );
-    const owner = id === me ? 'You' : name;
-    return { id, title, token, owner, active: active(id) };
-  });
-  return (
-    <>
-      <div className="bs-names">
-        {items.map(({ id, owner, token, active }) => (
-          <span key={id} className={active ? 'bs-name is-turn' : 'bs-name'}>
-            {token}
-            <b>{owner}</b>
-          </span>
-        ))}
-      </div>
-      <div className="bs-switch" role="tablist" aria-label="Which chart">
-        {items.map(({ id, title, token, owner, active }) => (
-          <button
-            type="button"
-            role="tab"
-            key={id}
-            aria-label={title}
-            aria-selected={current === id}
-            onClick={() => onSelect(id)}
-            className={active ? 'is-turn' : undefined}
-          >
-            {token}
-            <span className="bs-name__text">
-              {me && <b>{owner}</b>}
-              <span>{title}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function tallyOf(board: { afloat: number; wrecks: readonly unknown[] } | undefined) {
-  return { afloat: board?.afloat ?? 5, sunk: board?.wrecks.length ?? 0 };
-}
-
 function takenExcept(draft: Draft, picked: ShipId): Set<number> {
-  const taken = new Set<number>();
-  for (const spec of SHIPS) {
-    if (spec.id === picked) continue;
-    const laid = draft[spec.id];
-    if (!laid) continue;
-    for (const square of span(laid.at, laid.dir, spec.len) ?? []) taken.add(square);
-  }
-  return taken;
+  return new Set(
+    draftShips(draft)
+      .filter((ship) => ship.id !== picked)
+      .flatMap((ship) => ship.cells),
+  );
 }
 
-function draftShips(draft: Draft): OwnShip[] {
-  const ships: OwnShip[] = [];
-  for (const spec of SHIPS) {
-    const laid = draft[spec.id];
-    if (!laid) continue;
-    const cells = span(laid.at, laid.dir, spec.len);
-    if (!cells) continue;
-    ships.push({ id: spec.id, name: spec.name, dir: laid.dir, cells, hits: 0, sunk: false });
-  }
-  return ships;
+function draftShips(draft: Draft): LaidShip[] {
+  return SHIPS.flatMap(({ id, len }) => {
+    const at = draft[id];
+    const cells = at && span(at.at, at.dir, len);
+    return cells ? [{ id, dir: at.dir, cells }] : [];
+  });
 }
 
-function statusLine(v: BattleshipPlayerView, name: (id: string) => string) {
-  const foe = v.players.find((id) => id !== v.me);
-  if (v.phase === 'show' || v.phase === 'over') {
-    return v.winner === v.me ? 'You sunk the fleet' : `${name(v.winner ?? '')} sunk the fleet`;
-  }
+/** Two short lines, always two, so the table under them never changes size. */
+function headline(
+  v: BattleshipPlayerView,
+  s: {
+    name: (id: string | null) => string;
+    aimed: number | null;
+    landed: number;
+    busy: boolean;
+    caughtUp: boolean;
+    ship: ShipId;
+    draft: Draft;
+  },
+): [string, string] {
+  const who = (id: string) => (id === v.me ? 'You' : s.name(id));
+  const last = v.log.find((volley) => volley.seq === s.landed);
+  const told = last ? `${who(last.by)} ${volleyLine(last)}` : 'No shots yet';
   if (v.phase === 'place') {
-    if (!v.ready) return 'Lay your fleet';
-    return foe && !v.boards[foe]?.ready ? `Waiting for ${name(foe)}` : 'Both fleets are placed';
+    const foe = v.players.find((id) => id !== v.me) ?? v.me;
+    if (v.ready) return ['Fleet ready', `Waiting for ${s.name(foe)}`];
+    const all = SHIPS.every((ship) => s.draft[ship.id]);
+    return all
+      ? ['Fleet laid', 'Drag a ship to move it, tap to turn it']
+      : [`Place your ${shipOf(s.ship).name.toLowerCase()}`, 'Drag to place, tap a ship to turn it'];
   }
-  if (v.toAct === v.me)
-    return v.salvo > 1 ? (
-      <>
-        Choose <span className="bs-number">{v.salvo}</span> squares
-      </>
-    ) : (
-      'Your shot'
-    );
-  return v.toAct ? `${name(v.toAct)} is aiming` : 'Hold on';
-}
-
-function Clock({ at, now }: { at: number | null; now: () => number }) {
-  const left = useCountdown(at, now);
-  if (left === null) return null;
-  const m = Math.floor(left / 60);
-  const s = String(left % 60).padStart(2, '0');
-  return (
-    <span className={left <= 10 ? 'bs-clock is-low' : 'bs-clock'} role="timer">
-      {m}:{s}
-    </span>
-  );
-}
-
-export { Clock };
-
-interface StripShip {
-  id: ShipId;
-  name: string;
-  /** One entry per square of the ship, true where it was hit. */
-  pips: boolean[];
-  sunk: boolean;
-}
-
-/** Your ships, with every hit they've taken. */
-function ownStrip(v: BattleshipPlayerView): StripShip[] {
-  const marks: readonly Mark[] = v.boards[v.me]?.cells ?? [];
-  return v.ships.map((ship) => ({
-    id: ship.id,
-    name: ship.name,
-    pips: ship.cells.map((cell) => marks[cell] === 'hit' || marks[cell] === 'sunk'),
-    sunk: ship.sunk,
-  }));
-}
-
-/** Their ships: you only learn which ones are sunk, so a ship still afloat shows no hits. */
-function foeStrip(wrecks: readonly Wreck[]): StripShip[] {
-  const sunk = new Set(wrecks.map((w) => w.id));
-  return SHIPS.map((spec) => ({
-    id: spec.id,
-    name: spec.name,
-    pips: Array.from({ length: spec.len }, () => sunk.has(spec.id)),
-    sunk: sunk.has(spec.id),
-  }));
-}
-
-/** Each ship drawn to scale, with a square for each of its squares, red where it was hit. */
-function FleetStrip({ label, ships }: { label: string; ships: StripShip[] }) {
-  if (ships.length === 0) return null;
-  return (
-    <ul className="bs-strip" aria-label={label}>
-      {ships.map((ship) => {
-        const hits = ship.pips.filter(Boolean).length;
-        return (
-          <li
-            key={ship.id}
-            className={ship.sunk ? 'is-sunk' : ''}
-            style={{ '--hull': HULL[ship.id] } as CSSProperties}
-            aria-label={`${ship.name}, ${ship.sunk ? 'sunk' : hits ? `${hits} hit` : 'afloat'}`}
-          >
-            <ShipArt id={ship.id} />
-            <span className="bs-strip__pips" aria-hidden="true">
-              {ship.pips.map((hit, i) => (
-                <span key={i} className={hit ? 'is-hit' : ''} />
-              ))}
-            </span>
-          </li>
-        );
-      })}
-    </ul>
-  );
+  const flying = v.log.find((volley) => volley.seq > s.landed);
+  if (flying || (s.busy && v.toAct === v.me))
+    return [flying && flying.by !== v.me ? `${s.name(flying.by)} fires` : 'Firing', told];
+  if (!s.caughtUp && last) return [told, ''];
+  if (v.phase !== 'fire')
+    return [
+      v.winner === v.me ? 'You sank the whole fleet' : `${s.name(v.winner)} sank your fleet`,
+      told,
+    ];
+  if (v.toAct !== v.me) return [`${s.name(v.toAct)} is aiming`, told];
+  if (s.aimed !== null) return [`Aiming at ${cellName(s.aimed)}`, told];
+  return [v.salvo > 1 ? `Choose ${v.salvo} squares` : 'Your shot', told];
 }

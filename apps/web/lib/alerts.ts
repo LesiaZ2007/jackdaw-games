@@ -54,11 +54,16 @@ export function useAlertPrefs(): AlertPrefs {
 // ── The chime ─────────────────────────────────────────────────────────────────────────────
 let audio: AudioContext | null = null;
 
-/** Browsers only allow sound after a tap, so the audio is unlocked on the first one. */
-function unlockAudio() {
+/** Opening the audio can hold the page up for a third of a second, so it's done in a quiet moment. */
+function openAudio() {
   if (audio || typeof AudioContext === 'undefined') return;
   audio = new AudioContext();
-  void audio.resume().catch(() => {});
+}
+
+/** Browsers only allow sound after a tap, so the audio is unlocked on the first one. */
+function unlockAudio() {
+  openAudio();
+  void audio?.resume().catch(() => {});
 }
 
 /** Two soft bell notes, a fourth apart, made on the spot (no sound files). */
@@ -111,10 +116,12 @@ export function useTurnAlert(snapshot: LobbySnapshot | null) {
   useEffect(() => {
     const unlock = () => unlockAudio();
     window.addEventListener('pointerdown', unlock, { once: true });
+    const opening = setTimeout(openAudio, 1500);
     const clear = () => !document.hidden && flagTitle(false);
     document.addEventListener('visibilitychange', clear);
     return () => {
       window.removeEventListener('pointerdown', unlock);
+      clearTimeout(opening);
       document.removeEventListener('visibilitychange', clear);
       flagTitle(false);
     };

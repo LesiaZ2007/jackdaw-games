@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { systemText, type ChatMessage, type LobbySnapshot } from '@jackdaw/engine';
-import { Chits, ReconnectingStrip, Sheet, Toast, type LobbyChat } from '@jackdaw/ui';
+import { Chits, ReconnectingStrip, Sheet, Toast, type GameUi, type LobbyChat } from '@jackdaw/ui';
 import { Notice } from '../../parts';
 import { catalogEntry } from '@/lib/catalog';
 import { screenPlayers } from '@/lib/lobby-view';
@@ -28,6 +28,9 @@ import '../lobby.css';
 import '../../scenes.css';
 
 const TILES = ['gules', 'azure', 'vert', 'sable'];
+
+/** Whether a game starts with table talk folded away. */
+const wantsRoom = (ui: GameUi | undefined) => ui?.roomy ?? ui?.edge === true;
 
 /** The engine's chat line when the host ends a game early (`endGame` in lobby.ts). */
 const ENDED_EARLY = 'The host ended the game early.';
@@ -241,8 +244,7 @@ export function LobbyRoom({ code }: { code: string }) {
   const talk = useTalk();
   const foldable = wide && !ownChat && status === 'in_game';
   const folded =
-    foldable &&
-    (talk ? talk === 'folded' : Boolean(catalogEntry(snapshot?.session?.gameId)?.ui?.roomy));
+    foldable && (talk ? talk === 'folded' : wantsRoom(catalogEntry(snapshot?.session?.gameId)?.ui));
   const docked = ownChat ? wideOwn : wide && !folded;
   const seenAt = useChatSeen(code, snapshot?.chat, docked || panel === 'chat');
 
@@ -348,6 +350,8 @@ export function LobbyRoom({ code }: { code: string }) {
 
   const me = snapshot.me;
   const isHost = snapshot.hostId === me;
+  const talkLag =
+    status === 'in_game' ? catalogEntry(snapshot.session?.gameId)?.ui?.talkLag : undefined;
   const unread = unreadCount(snapshot.chat, me, seenAt);
 
   return (
@@ -410,6 +414,7 @@ export function LobbyRoom({ code }: { code: string }) {
               players={players}
               send={send}
               onFold={foldable ? () => setTalk('folded') : undefined}
+              lag={talkLag}
             />
           </aside>
         )}
@@ -449,7 +454,7 @@ export function LobbyRoom({ code }: { code: string }) {
         className="chat-sheet"
       >
         <div className="chat-sheet__body">
-          <Chat snapshot={snapshot} players={players} send={send} />
+          <Chat snapshot={snapshot} players={players} send={send} lag={talkLag} />
         </div>
       </Sheet>
       {reconnecting && <ReconnectingStrip />}

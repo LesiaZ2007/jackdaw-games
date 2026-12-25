@@ -480,7 +480,7 @@
   .ychsl--play .ychsl-sea {
     --boat: clamp(92px, 20cqh, 170px);
     grid-area: 1 / 1 / 2 / -1;
-    height: clamp(150px, 31cqh, 280px);
+    height: clamp(120px, 27cqh, 280px);
   }
   .ychsl--play .ychsl-crew {
     display: none;

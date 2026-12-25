@@ -159,8 +159,9 @@ export interface GameUi {
    */
   edge?: boolean | 'watch';
   /**
-   * The bigger the better (a map to look around on): on a laptop, table talk starts folded away
-   * behind the bar's button, so the game has the whole window.
+   * On a laptop, table talk starts folded away behind the bar's button, so the game has the whole
+   * window. A game drawn to the edges (`edge: true`) does this unless it says `false`, as a game
+   * that is mostly talk should.
    */
   roomy?: boolean;
   /**
@@ -168,6 +169,11 @@ export interface GameUi {
    * players are asked to turn it upright, and can play on as it is if they'd rather.
    */
   upright?: boolean;
+  /**
+   * How long a move takes to play out on the screen, in ms. The game's own lines in table talk wait
+   * this long, so they never tell the outcome before the table shows it.
+   */
+  talkLag?: number;
   /**
    * A real-time game polls this often while it runs, in ms, instead of the usual 1.5s, so everyone's
    * progress on a watching phone or the TV keeps up. Keep it at 600 or more: polls are rate limited.

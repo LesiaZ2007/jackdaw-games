@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 
+// It opens squares blind, so now and then it hits three mines and the game ends: deal again.
+test.describe.configure({ retries: 2 });
+
 test('Minesweeper: the board keeps its place once the hint has gone', async ({ browser }) => {
   const page = await (
     await browser.newContext({ viewport: { width: 375, height: 667 } })

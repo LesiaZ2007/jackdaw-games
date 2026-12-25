@@ -4,10 +4,9 @@ import { helper } from './helper';
 import { SeatTrack, type GameUi } from '@jackdaw/ui';
 import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
-import { TvScreen } from './tv';
-import { WatchScreen } from './watch';
+import { TvScreen, WatchScreen } from './tv';
 
-/** Battleship: a printed naval chart. It uses Jackdaw's lobby. */
+/** Battleship: model ships on two seas in trays, on a teal table. It uses Jackdaw's lobby. */
 export const battleshipUi: GameUi = {
   helper,
   art: { band: 'azure', field: 'fretty', glyph: 'ship' },
@@ -26,11 +25,11 @@ export const battleshipUi: GameUi = {
     pictures: [
       {
         src: '/games/battleship/phone.webp',
-        alt: 'Battleship on a phone: your shots on a printed sea chart, with rings for misses, crosses for hits, a sunk submarine, and their fleet below.',
+        alt: 'Battleship on a phone: their sea in a white tray on a teal table, with rings where shots missed and fires where they hit.',
       },
       {
         src: '/games/battleship/desktop.webp',
-        alt: 'Battleship on a laptop: your fleet and their sea side by side as printed charts, with both fleets listed below.',
+        alt: 'Battleship on a laptop: your sea and theirs side by side in white trays on a teal table, with model ships, fires and smoke.',
         desktop: true,
       },
     ],
@@ -45,8 +44,9 @@ export const battleshipUi: GameUi = {
       'Out of time, a shot is fired for you. While the fleets are still being placed, yours is laid out for you.',
   },
   fit: true,
-  upright: true,
   edge: true,
+  // Drawing back, the guns, the flight and a salvo's last shell.
+  talkLag: 3500,
   LobbySeats: ({ seats, max, onSeat, onAddBot, reactions }) => (
     <div className="bs-port">
       <SeatTrack

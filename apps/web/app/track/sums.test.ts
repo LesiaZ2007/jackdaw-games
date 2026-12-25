@@ -37,7 +37,7 @@ describe('/track sums', () => {
       'rook joined',
       'Wren opened a lobby for Risk',
       'Wren visited',
-      'Someone new visited',
+      'Someone visited',
     ]);
     expect(
       sentence({ kind: 'finished', at, gameId: 'risk', winners: ['Wren'], ms: 42 * min }, names),

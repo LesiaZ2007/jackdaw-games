@@ -68,9 +68,27 @@
 
 .track__sums {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   align-items: start;
   gap: var(--space-5);
+}
+@media (min-width: 640px) {
+  .track__sums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+  }
+  /* People is the long one, so it gets a column to itself. */
+  .track-pad:last-child {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}
+@media (min-width: 1000px) {
+  .track__sums {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+  .track-pad:last-child {
+    grid-area: auto;
+  }
 }
 .track-pad {
   padding: var(--space-4);

@@ -113,7 +113,7 @@ function Log({
           rows={total.people.map((p) => ({
             key: p.name.toLowerCase(),
             name: p.name,
-            under: [p.games === 1 ? '1 game' : `${p.games} games`, p.place]
+            under: [p.games > 0 && (p.games === 1 ? '1 game' : `${p.games} games`), p.place]
               .filter(Boolean)
               .join(' · '),
             side: p.seen >= rangeStart(now, 1) ? clock.format(p.seen) : shortDay.format(p.seen),

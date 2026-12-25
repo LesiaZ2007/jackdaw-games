@@ -89,7 +89,7 @@ function table(e: TrackEntry): string {
 
 /** One entry as a sentence, without its time or place. */
 export function sentence(e: TrackEntry, gameName: (id: string) => string): string {
-  const who = e.name ?? 'Someone new';
+  const who = e.name ?? 'Someone';
   const game = e.gameId ? gameName(e.gameId) : 'a game';
   switch (e.kind) {
     case 'visit':

@@ -147,13 +147,15 @@ export function RiskMap({
   const r = reach(l);
   const { x0, y0, x1, y1, px } = view.sheet;
   const [pw, ph] = [(x1 - x0) * px, (y1 - y0) * px];
-  // Water only where the board is, or it would be a huge layer when zoomed in.
-  const sea = {
-    left: Math.max(0, -x0 * px),
-    top: Math.max(0, -y0 * px),
-    right: Math.min(pw, (mw - x0) * px),
-    bottom: Math.min(ph, (mh - y0) * px),
-  };
+  // Water only where the board is, except on phones, where it runs on past every edge.
+  const sea = view.openSea
+    ? { left: 0, top: 0, right: pw, bottom: ph }
+    : {
+        left: Math.max(0, -x0 * px),
+        top: Math.max(0, -y0 * px),
+        right: Math.min(pw, (mw - x0) * px),
+        bottom: Math.min(ph, (mh - y0) * px),
+      };
 
   // Roundels about 22px across on screen, names about 11px tall, whatever the zoom. On the TV
   // the roundels grow with `scale` and the names reach about 17px (readable across a room),
@@ -178,7 +180,9 @@ export function RiskMap({
     : [];
 
   return (
-    <div className={`rk-map ${zoomable ? 'rk-map--zoom' : ''} ${className ?? ''}`}>
+    <div
+      className={`rk-map ${zoomable ? 'rk-map--zoom' : ''} ${view.openSea ? 'rk-map--sea' : ''} ${className ?? ''}`}
+    >
       <div className="rk-view" ref={box} {...view.gestures}>
         <div
           className="rk-plane"

@@ -20,6 +20,7 @@ import {
   Fan,
   Ledger,
   nameOf,
+  purseOf,
   Result,
   Stack,
   Table,
@@ -116,9 +117,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     const counter = from.querySelector<HTMLElement>('.bljmq-counter');
     if (counter && root.current && place.current) toss(root.current, counter, place.current);
   };
-  /** Everything you have, on the table or off it, which sets the sizes of your counters. */
-  const purse =
-    chips + (v.phase === 'bet' ? (v.bets[me] ?? 0) : hands.reduce((n, x) => n + x.bet, 0));
+  const purse = purseOf(v, me);
   const shown = v.phase === 'play' ? v.round : v.round - 1;
 
   const slow = (
@@ -151,9 +150,10 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               {hands.map((x, k) => (
                 <span key={k} className={`${k === i && hands.length > 1 ? 'is-live' : ''}`}>
                   <Fan cards={x.cards} at={`${shown}-${me}-${k}`} owner={me} />
-                  <span className="bljmq-sum">
+                  <span className="bljmq-sum" data-chips={`bet:${me}`}>
                     <b>{totalText(x.cards, x.done)}</b>
-                    {x.outcome ? <Result h={x} /> : <Stack amount={x.bet} purse={purse} />}
+                    {x.outcome && <Result h={x} />}
+                    <Stack amount={x.bet} purse={purse} leaving={!!x.outcome} />
                   </span>
                 </span>
               ))}

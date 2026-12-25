@@ -3,7 +3,14 @@
 import type { Code } from '@jackdaw/cards';
 import { FrenchCard, Pack, useDeal } from '@jackdaw/cards/ui';
 import type { Reaction } from '@jackdaw/engine';
-import { PlayerReaction, Token, type ScreenPlayer } from '@jackdaw/ui';
+import {
+  asChips,
+  PlayerReaction,
+  Token,
+  useChipFlights,
+  type ChipFlight,
+  type ScreenPlayer,
+} from '@jackdaw/ui';
 import type { CSSProperties, ReactNode } from 'react';
 import { count } from '../hand';
 import { active, owesBet, type BlackjackView, type Hand, type Outcome } from '../rules';
@@ -78,18 +85,79 @@ export function Counter({ art, worth }: { art: string; worth?: number }) {
     </span>
   );
 }
-/** A bet as the fewest counters that make it, in the sizes that suit the `purse` it came from. */
-export function Stack({ amount, purse }: { amount: number; purse: number }) {
-  const out: string[] = [];
-  let left = amount;
-  for (const c of countersFor(purse).reverse())
-    while (left >= c.worth && out.length < 6) {
-      out.push(c.art);
-      left -= c.worth;
+const countersIn = (amount: number, purse: number, most: number): string[] =>
+  asChips(
+    amount,
+    countersFor(purse).map((c) => c.worth),
+    most,
+  ).map((i) => ARTS[i]!);
+
+/** All a player has, on the table or off it, which sets the sizes of their counters. */
+export const purseOf = (v: BlackjackView, id: string): number =>
+  v.chips[id]! +
+  (v.phase === 'bet'
+    ? (v.bets[id] ?? 0)
+    : (v.hands[id] ?? []).reduce((n, h) => n + (h.outcome ? 0 : h.bet), 0));
+
+const onHands = (v: BlackjackView, id: string): number =>
+  v.phase === 'bet'
+    ? (v.bets[id] ?? 0)
+    : v.phase === 'play'
+      ? (v.hands[id] ?? []).reduce((n, h) => n + h.bet, 0)
+      : 0;
+
+/** Bets sliding out, doubles added, and each hand gathered in or paid once the dealer is done. */
+function moves(a: BlackjackView, b: BlackjackView, me?: string): ChipFlight[] {
+  const out: ChipFlight[] = [];
+  const look = (n: number, id: string) =>
+    countersIn(n, purseOf(b, id), 4).map((art) => `bljmq-fly is-${art}`);
+  if (b.log.length > a.log.length) {
+    const wait = dealerWait(b);
+    for (const e of b.log.slice(a.log.length)) {
+      const bet = (b.hands[e.id] ?? []).reduce((n, h) => n + h.bet, 0);
+      const at = `bet:${e.id}`;
+      if (e.net < 0) out.push({ from: at, to: 'house', chips: look(-e.net, e.id), after: wait });
+      else {
+        if (e.net) out.push({ from: 'house', to: at, chips: look(e.net, e.id), after: wait });
+        out.push({
+          from: at,
+          to: `purse:${e.id}`,
+          chips: look(bet + e.net, e.id),
+          after: wait + (e.net ? 800 : 0),
+        });
+      }
     }
-  if (!out.length && amount) out.push('round');
+    return out;
+  }
+  if (a.round !== b.round) return out;
+  for (const id of b.ids) {
+    const more = onHands(b, id) - onHands(a, id);
+    // Your own bet was thrown from the tray, counter by counter.
+    if (more > 0 && !(id === me && a.phase === 'bet'))
+      out.push({
+        from: `purse:${id}`,
+        to: `bet:${id}`,
+        chips: look(more, id),
+        hold: a.phase === 'bet' && b.phase === 'bet',
+      });
+  }
+  return out;
+}
+
+/** A bet as the fewest counters that make it, in the sizes that suit the `purse` it came from. */
+export function Stack({
+  amount,
+  purse,
+  leaving,
+}: {
+  amount: number;
+  purse: number;
+  /** The hand is over: they stay until the dealer's cards have turned. */
+  leaving?: boolean;
+}) {
+  const out = countersIn(amount, purse, 6);
   return (
-    <span className="bljmq-stack">
+    <span className={`bljmq-stack${leaving ? ' is-leaving' : ''}`} aria-hidden={leaving}>
       <span aria-hidden="true">
         {out.map((art, i) => (
           <Counter key={i} art={art} />
@@ -155,6 +223,7 @@ export function Table({
       )
       .join()}`,
   );
+  useChipFlights(root, v, (a, b) => moves(a, b, me));
   const seats = v.ids.filter((id) => id !== me);
   const dealt = v.dealer.length > 0;
   const spread = Math.min(seats.length > 5 ? 162 : 150, seats.length * 42);
@@ -171,7 +240,7 @@ export function Table({
         <div className="bljmq-pack is-shoe">
           <Pack kind="shoe" high={7} />
         </div>
-        <div className="bljmq-pack">
+        <div className="bljmq-pack" data-chips="house">
           <Pack kind="discard" high={2} />
         </div>
         <div className="bljmq-dealer" key={shown}>
@@ -207,14 +276,17 @@ export function Table({
                 }
               >
                 {bet !== undefined ? (
-                  <Stack amount={bet} purse={v.chips[id]! + bet} />
+                  <span data-chips={`bet:${id}`}>
+                    <Stack amount={bet} purse={purseOf(v, id)} />
+                  </span>
                 ) : (
                   <span className="bljmq-hands">
                     {hands.map((h, i) => (
                       <span key={i} className={h.outcome ? `is-${h.outcome}` : ''}>
                         <Fan cards={h.cards} at={`${shown}-${id}-${i}`} owner={id} small />
-                        <span className="bljmq-sum">
+                        <span className="bljmq-sum" data-chips={`bet:${id}`}>
                           {h.outcome ? <Result h={h} /> : <b>{totalText(h.cards, h.done)}</b>}
+                          <Stack amount={h.bet} purse={purseOf(v, id)} leaving={!!h.outcome} />
                         </span>
                       </span>
                     ))}
@@ -224,7 +296,7 @@ export function Table({
                   {p && <Token avatar={p.avatar} size={tv ? 52 : 26} away={p.online === false} />}
                   <span>
                     <span className="bljmq-name">{nameOf(players, id)}</span>
-                    <b key={v.log.length} className="is-late">
+                    <b key={v.log.length} className="is-late" data-chips={`purse:${id}`}>
                       {v.chips[id]}
                     </b>
                   </span>
@@ -236,6 +308,7 @@ export function Table({
         </ul>
       </div>
       {children}
+      {me && <span className="bljmq-pocket" data-chips={`purse:${me}`} aria-hidden="true" />}
     </div>
   );
 }

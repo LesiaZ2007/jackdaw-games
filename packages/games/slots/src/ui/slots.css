@@ -582,12 +582,12 @@ span.slt-lever {
     margin-left: auto;
   }
   .cps-tv .slt-pays li {
-    min-height: 70px;
+    min-height: 56px;
     font-size: 30px;
   }
   .cps-tv .slt-pays img {
-    width: 58px;
-    height: 58px;
+    width: 48px;
+    height: 48px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

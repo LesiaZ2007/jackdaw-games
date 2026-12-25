@@ -22,6 +22,8 @@ export function flyFrom(
   const dy = from.top + from.height / 2 - (to.top + to.height / 2);
   const s = from.width / w;
   const spin = opts.spin ?? 0;
+  // Its own tilt (a card in a fanned hand), so it lands at the angle it keeps.
+  const rest = getComputedStyle(el).rotate;
   // The separate translate/scale/rotate properties, so a playable card's lift and a pile card's
   // tilt (both `transform`) stay put underneath and nothing jumps when the flight ends.
   el.animate(
@@ -33,7 +35,7 @@ export function flyFrom(
         opacity: opts.fade ? 0 : 1,
       },
       { opacity: 1, offset: 0.25 },
-      { translate: '0px 0px', scale: '1', rotate: '0deg', opacity: 1 },
+      { translate: '0px 0px', scale: '1', rotate: rest === 'none' ? '0deg' : rest, opacity: 1 },
     ],
     {
       duration: opts.duration ?? 420,

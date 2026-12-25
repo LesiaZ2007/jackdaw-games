@@ -17,8 +17,8 @@ function Phrases({
 }) {
   return (
     <ol className={`scw scw-reveal${tv ? ' scw-reveal--tv' : ''}`} aria-label="The phrases">
-      {rv.phrases.map((p) => (
-        <li key={p.text}>
+      {rv.phrases.map((p, i) => (
+        <li key={i}>
           <Phrase words={p.text.split(' ').map((w) => [...w])} label={p.text} />
           {p.setter && (
             <small>From {players.find((x) => x.id === p.setter)?.name ?? 'someone'}</small>

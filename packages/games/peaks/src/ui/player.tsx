@@ -4,8 +4,9 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { clockMs, useMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import { finished, plural, ranking, tookOf } from '@jackdaw/race';
 import { Lanes, LastCall, LaterVerdict, place, useTick } from '@jackdaw/race/ui';
-import { cleared, isFree, isOver, playable, replay, SPOTS, step, TURN } from '../day';
+import { cleared, isFree, isOver, playable, replay, SPOTS, step, SUMMIT, TURN } from '../day';
 import { left, type DayView, type PeaksAction, type PeaksPlayerView } from '../rules';
+import { flyCard } from './fly';
 import { NAMES, neighbors, say, Sky, SummitSeals } from './scene';
 import './peaks.css';
 
@@ -102,6 +103,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const [prevRank, nextRank] = neighbors(day.up);
 
   const [no, setNo] = useState<{ card: number; n: number } | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  /** The summits in the order they were reached. */
+  const reached = moves.filter((m) => m >= 0 && SPOTS[m]!.row === 0);
   const play = (move: number) => {
     if (!live) return;
     const to = step(deal, day, move, shown.hours);
@@ -110,6 +114,14 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       return;
     }
     navigator.vibrate?.(8);
+    const el = root.current;
+    flyCard(
+      el,
+      el?.querySelector(move === TURN ? '.tpk-turn__pack' : `[data-spot="${move}"] .tpk-rock`),
+      el?.querySelector('.tpk-sun'),
+      NAMES[to.up]!,
+      move === TURN,
+    );
     make(move, isOver(deal, to, shown.hours));
   };
 
@@ -120,7 +132,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   };
 
   return (
-    <div className={`tpk tpk--phone${solo ? ' is-solo' : ''}`}>
+    <div className={`tpk tpk--phone${solo ? ' is-solo' : ''}`} ref={root}>
       <Sky hour={day.hour} hours={shown.hours} dark={over && !won} className="tpk-main">
         <header className="tpk-head">
           <strong aria-label={`${plural(earlier + day.points, 'point')}`}>
@@ -159,6 +171,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             return (
               <button
                 key={i}
+                data-spot={i}
                 type="button"
                 className={`tpk-slab${free ? ' is-free' : ''}${canTake ? ' is-fit' : ''}${gone ? ' is-gone' : ''}${row === 0 ? ' is-top' : ''}${no?.card === i ? ` is-no-${no.n % 2}` : ''}`}
                 style={{ '--row': row, '--x': x, zIndex: row + 1 } as CSSProperties}
@@ -175,6 +188,16 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               </button>
             );
           })}
+          {reached.map((spot, k) => (
+            <span
+              key={`s${spot}`}
+              className="tpk-stamp"
+              style={{ '--row': 0, '--x': SPOTS[spot]!.x } as CSSProperties}
+              aria-label={`Summit, ${SUMMIT[k]} points`}
+            >
+              +{SUMMIT[k]}
+            </span>
+          ))}
         </div>
       </Sky>
 
@@ -204,7 +227,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         </div>
 
         <p className="tpk-meta">
-          <b>+{day.run + 1}</b>
+          <b key={day.run}>+{day.run + 1}</b>
           <span>next card</span>
         </p>
 
@@ -214,8 +237,13 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           disabled={!live || hoursLeft === 0 || waits}
           onClick={() => play(TURN)}
         >
-          {hoursLeft ? 'Next hour' : 'Last light'}
-          {hoursLeft > 0 && <b>{hoursLeft}</b>}
+          <span className="tpk-turn__pack" aria-hidden="true">
+            {hoursLeft > 0 && <b>{hoursLeft}</b>}
+          </span>
+          <span className="tpk-turn__say">
+            {hoursLeft ? 'Next hour' : 'Last light'}
+            {hoursLeft > 0 && <span className="sr-only">, {hoursLeft} left</span>}
+          </span>
         </button>
       </div>
 

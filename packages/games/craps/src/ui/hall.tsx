@@ -76,7 +76,7 @@ export function Hall({
     }) as CSSProperties;
   return (
     <div className="crp-hall">
-      <img src="/games/craps/hall.webp" alt="" />
+      <img src="/games/craps/hall.webp" alt="" data-chips="house" />
       {dice && (
         <div
           className="crp-dice"

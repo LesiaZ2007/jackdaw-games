@@ -7,11 +7,14 @@ import { LastCall, Lanes, LaterVerdict, place, useTick } from '@jackdaw/race/ui'
 import type { ScarecrowAction, ScarecrowPlayerView } from '../rules';
 import { Keys } from './keys';
 import { Fence, Phrase, spoken } from './parts';
+import { Swaps } from './swaps';
 import { Turns } from './turns';
 import './scarecrow.css';
 
-export const PlayerScreen: GameUi['PlayerScreen'] = (props) =>
-  (props.view as ScarecrowPlayerView).setting ? <Turns {...props} /> : <Race {...props} />;
+export const PlayerScreen: GameUi['PlayerScreen'] = (props) => {
+  const v = props.view as ScarecrowPlayerView;
+  return v.swap ? <Swaps {...props} /> : v.setting ? <Turns {...props} /> : <Race {...props} />;
+};
 
 /** Hangman on a phone: the phrase on its rules, the fence below it, and the letters. */
 const Race: GameUi['PlayerScreen'] = ({ view, sendAction, now, reactions, ...props }) => {

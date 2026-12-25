@@ -122,10 +122,29 @@ export interface Clear {
 }
 const NOTHING: Clear = { room: 0, side: 0 };
 
-/** What a land takes up round the spot its armies stand on, in map units: soldiers stand up. */
-const LAND = { left: 44, right: 76, up: 46, down: 66 };
+/** Sea kept round the lands, in map units: the coast's shadow, and the names lettered below. */
+const LAND = { left: 10, right: 10, up: 8, down: 28 };
 
-/** The part of the frame these lands take up, in pixels. */
+/** The points a board must show: the corners of each land, and the head of the soldier on it. */
+export function extent(
+  lands: readonly { path: string; label: readonly [number, number] }[],
+): [number, number][] {
+  return lands.flatMap(({ path, label: [x, y] }) => {
+    const n = (path.match(/-?[\d.]+/g) ?? []).map(Number);
+    const xs = [x, ...n.filter((_, i) => i % 2 === 0)];
+    const ys = [y - 46, ...n.filter((_, i) => i % 2 === 1)];
+    const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
+    const [y0, y1] = [Math.min(...ys), Math.max(...ys)];
+    return [
+      [x0, y0],
+      [x1, y0],
+      [x0, y1],
+      [x1, y1],
+    ] as [number, number][];
+  });
+}
+
+/** The part of the frame these points and the sea round them take up, in pixels. */
 export function spread(l: Lens, lands: readonly (readonly [number, number])[]) {
   const all = lands.map(([x, y]) => {
     const p = project(l, x, y);

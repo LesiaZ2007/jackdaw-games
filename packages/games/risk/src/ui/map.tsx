@@ -18,7 +18,7 @@ import type { Battle } from '../rules';
 import { armyColour } from './armies';
 import { useAction } from './battle';
 import { Board, type Flood } from './board';
-import { project, reach, type Lens, type Sheet } from './camera';
+import { extent, project, reach, type Lens, type Sheet } from './camera';
 import { SeaDecor } from './decor';
 import { ink, onLight } from './ink';
 import { shortName } from './names';
@@ -202,7 +202,7 @@ export function RiskMap({
 
   // The border everyone's looking at: the fight on the table, or the attack being aimed.
   const front = fight ? { from: fight.battle.from, to: fight.battle.to } : aim;
-  const lands = useMemo(() => map.territories.map((t) => t.label), [map]);
+  const lands = useMemo(() => extent(map.territories), [map]);
   const view = useView(box, map.viewBox, lands, {
     tilt,
     zoomable,

@@ -1,3 +1,4 @@
+import { MAPS } from '../maps';
 import { describe, expect, it } from 'vitest';
 import {
   battleCamera,
@@ -8,6 +9,7 @@ import {
   lens,
   pin,
   project,
+  extent,
   sharpSheet,
   spread,
   underSheet,
@@ -31,6 +33,18 @@ const FRAMES: [number, number][] = [
 ];
 
 describe('the war table camera', () => {
+  it('shows all of every land of every map on a TV', () => {
+    for (const map of Object.values(MAPS)) {
+      const cam = wholeMap(extent(map.territories), 1240, 890, 15).cam;
+      const l = lens(cam, 1240, 890);
+      for (const t of map.territories)
+        for (const [, x, y] of t.path.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)) {
+          const p = project(l, Number(x), Number(y));
+          expect(p.x > 0 && p.x < 1240 && p.y > 0 && p.y < 890, `${map.id} ${t.id}`).toBe(true);
+        }
+    }
+  });
+
   it('finds the map point under any spot in the frame', () => {
     for (const [w, h] of FRAMES) {
       const l = lens({ cx: 480, cy: 300, px: 1.7, tilt: 42 }, w, h);

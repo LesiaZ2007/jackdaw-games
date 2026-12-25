@@ -79,6 +79,13 @@
   aspect-ratio: auto;
   margin: 22px auto 0;
 }
+/* A tablet's seats are bigger, and need more of it. */
+@container (min-width: 600px) {
+  .pk-stage .pk-table {
+    height: max(180px, min(100cqh - 114px, 620px));
+    margin-top: 36px;
+  }
+}
 .pk--phone > .pk__head {
   padding: var(--space-2) var(--space-4);
   background: var(--paper);
@@ -863,8 +870,10 @@
   }
   .pk--phone .pk-stage .pk-table {
     width: min(100cqw - 110px, 920px);
-    height: min(100cqh - 120px, 700px);
+    /* A seat's name and chips hang further below the rim than its tag stands above it. */
+    height: min(100cqh - 156px, 700px);
     margin: 0;
+    translate: 0 -17px;
   }
   .pk--phone > .pk-me {
     grid-row: 2 / 4;

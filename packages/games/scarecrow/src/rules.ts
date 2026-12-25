@@ -19,6 +19,18 @@ import { z } from 'zod';
 import { KINDS, phrasesOf, type Kind } from './bank';
 import { meta } from './meta';
 import {
+  checkSwapGuess,
+  checkWriter,
+  closeSwap,
+  handOver,
+  openSwap,
+  through,
+  writerFor,
+  writesFor,
+  type LastSwap,
+  type Swap,
+} from './swap';
+import {
   checkGuesser,
   checkSetter,
   closeTurn,
@@ -38,14 +50,15 @@ import {
  * letter that isn't there brings a crow, and the seventh crow ends the phrase. A phrase found is
  * worth one point and one more for each crow that never came; the quicker run breaks a tie. The
  * server holds the phrases, so a phone only ever learns the letters it has found. The phrases come
- * from the bank, or the players take turns putting them in (turns.ts).
+ * from the bank, the players take turns putting them in (turns.ts), or everyone writes one for
+ * somebody else (swap.ts).
  */
 export const CROWS = 7;
 export const MAX_PHRASES = 10;
 
 export const optionsSchema = z.object({
   /** Missing in lobbies saved before players could choose. */
-  from: z.enum(['list', 'players']).default('list').describe('Phrases from'),
+  from: z.enum(['list', 'players', 'eachOther']).default('list').describe('Phrases from'),
   turns: z.number().int().min(1).max(3).default(1).describe('Turns each'),
   phrases: z.number().int().min(1).max(MAX_PHRASES).describe('Phrases'),
   kind: z.enum(['any', 'animals', 'food', 'places', 'home', 'sayings']).describe('About'),
@@ -80,6 +93,11 @@ export interface ScarecrowState {
   /** Set while players take turns putting in phrases. */
   setting?: Setting;
   last?: LastPhrase;
+  /** Set while everyone writes for each other. */
+  swap?: Swap;
+  /** Secret from everyone but its writer: the phrases each player was given, round by round. */
+  given?: Record<string, Phrase[]>;
+  lastSwap?: LastSwap;
 }
 
 /** What the table may see of a player's phrase: which places are filled, never with what. */
@@ -93,6 +111,9 @@ export interface ScarecrowTableView {
   /** Taking turns: whose phrase it is, how far everyone is, and the phrase before it. */
   setting?: Setting & { n: number };
   last?: LastPhrase;
+  /** Writing for each other: the round, who is ready, and how the last one went. */
+  swap?: Swap & { n: number };
+  lastSwap?: LastSwap;
 }
 export interface PhraseView {
   /** The phrase, word by word; null where the letter hasn't been found. */
@@ -111,6 +132,8 @@ export interface ScarecrowPlayerView extends ScarecrowTableView {
   /** The phrase this player is on, or null once done. */
   phrase: PhraseView | null;
   finished: PhraseView[];
+  /** Writing for each other: who I write for, who writes for me, and what I wrote. */
+  pair?: { to: string; from: string; wrote?: string };
 }
 export interface ScarecrowReveal {
   phrases: { text: string; kind: string; setter?: string; crows: Record<string, number | null> }[];
@@ -134,17 +157,24 @@ function phraseView(p: Phrase, tried: string[], over: boolean): PhraseView {
 /** The phrase a player is on: their own pace through the bank, or the turn everyone shares. */
 const boardFor = (s: ScarecrowState, id: string): number => boardOf(s.run, id);
 
+/** Player `id`'s phrase on board `n`: everyone's the same, unless they write for each other. */
+const phraseFor = (s: ScarecrowState, id: string, n: number): Phrase | undefined =>
+  s.given ? s.given[id]?.[n] : s.phrases[n];
+
 function tableView(s: ScarecrowState): ScarecrowTableView {
   return {
     run: s.run,
     ...(s.setting ? { setting: { ...s.setting, n: boardFor(s, s.setting.setter) } } : {}),
     ...(s.last ? { last: s.last } : {}),
+    ...(s.swap ? { swap: { ...s.swap, n: boardFor(s, s.run.players[0]!) } } : {}),
+    ...(s.lastSwap ? { lastSwap: s.lastSwap } : {}),
     progress: Object.fromEntries(
       s.run.players.map((id) => {
         // Once done, the last phrase stays up.
         const n = Math.min(boardOf(s.run, id), s.run.count - 1);
-        const p = s.phrases[n];
-        if (!p) return [id, { filled: [], crows: 0 }];
+        const p = phraseFor(s, id, n);
+        // While they're being written, not even a phrase's length shows.
+        if (!p || (s.swap?.stage === 'write' && !s.run.over)) return [id, { filled: [], crows: 0 }];
         const v = phraseView(p, s.tried[id]![n] ?? [], false);
         return [
           id,
@@ -159,17 +189,26 @@ export const pointsFor = (crows: number): number => (crows >= CROWS ? 0 : 1 + CR
 
 function result(s: ScarecrowState, early: boolean) {
   const seen = Math.max(0, ...s.run.players.map((id) => boardOf(s.run, id)));
-  const phrases = s.phrases.slice(0, Math.max(seen, early ? 0 : s.run.count)).map((p, n) => ({
-    text: p.text,
-    kind: p.kind ? (KINDS[p.kind] as string) : '',
-    ...(s.setting ? { setter: s.run.players[n % s.run.players.length]! } : {}),
-    crows: Object.fromEntries(
-      s.run.players.map((id) => [
-        id,
-        s.run.done[id]![n]?.won ? missesIn(p.text, s.tried[id]![n] ?? []).length : null,
-      ]),
-    ),
-  }));
+  const crowsOf = (id: string, text: string, n: number) =>
+    s.run.done[id]![n]?.won ? missesIn(text, s.tried[id]![n] ?? []).length : null;
+  const phrases: ScarecrowReveal['phrases'] = s.given
+    ? Array.from({ length: seen }, (_, n) =>
+        s.run.players.map((id) => {
+          const p = s.given![id]![n]!;
+          return {
+            text: p.text,
+            kind: p.kind ? (KINDS[p.kind] as string) : '',
+            setter: writerFor(s.run.players, id, n),
+            crows: { [id]: crowsOf(id, p.text, n) },
+          };
+        }),
+      ).flat()
+    : s.phrases.slice(0, Math.max(seen, early ? 0 : s.run.count)).map((p, n) => ({
+        text: p.text,
+        kind: p.kind ? (KINDS[p.kind] as string) : '',
+        ...(s.setting ? { setter: s.run.players[n % s.run.players.length]! } : {}),
+        crows: Object.fromEntries(s.run.players.map((id) => [id, crowsOf(id, p.text, n)])),
+      }));
   // Nobody guesses their own phrase.
   for (const p of phrases) if (p.setter) delete p.crows[p.setter];
   const facts: { label: string; text: string; playerIds?: string[]; tone?: 'good' | 'bad' }[] = [];
@@ -185,7 +224,7 @@ function result(s: ScarecrowState, early: boolean) {
   const wrong = new Map<string, number>();
   for (const id of s.run.players)
     s.tried[id]!.forEach((tried, n) =>
-      missesIn(s.phrases[n]!.text, tried ?? []).forEach((c) =>
+      missesIn(phraseFor(s, id, n)!.text, tried ?? []).forEach((c) =>
         wrong.set(c, (wrong.get(c) ?? 0) + 1),
       ),
     );
@@ -209,7 +248,8 @@ function result(s: ScarecrowState, early: boolean) {
               rows: s.run.players.map((playerId) => ({
                 playerId,
                 value: s.tried[playerId]!.reduce(
-                  (n, tried, i) => n + missesIn(s.phrases[i]!.text, tried ?? []).length,
+                  (n, tried, i) =>
+                    n + missesIn(phraseFor(s, playerId, i)!.text, tried ?? []).length,
                   0,
                 ),
               })),
@@ -218,7 +258,7 @@ function result(s: ScarecrowState, early: boolean) {
         }
       : {}),
   });
-  return s.setting ? turnsResult(s.run, base) : base;
+  return s.setting || s.swap ? turnsResult(s.run, base, s.swap?.earned) : base;
 }
 
 /** Puts a phrase in play for everyone but the setter. */
@@ -235,8 +275,34 @@ function nextTurn(s: ScarecrowState, now: number): ScarecrowState {
   return { ...s, run, last, setting: run.over ? s.setting! : openTurn(run, n + 1, now) };
 }
 
-const bankPhrase = (s: ScarecrowState, rng: Rng): Phrase =>
-  rng.pick(phrasesOf('any').filter((p) => !s.phrases.some((q) => q.text === p.text)));
+const bankPhrase = (s: ScarecrowState, rng: Rng): Phrase => {
+  const used = [...s.phrases, ...Object.values(s.given ?? {}).flat()];
+  return rng.pick(phrasesOf('any').filter((p) => !used.some((q) => q.text === p.text)));
+};
+
+/** Gives `id`'s phrase to the player they write for this round. */
+function give(s: ScarecrowState, id: string, p: Phrase, clue: string, now: number): ScarecrowState {
+  const n = boardFor(s, id);
+  const to = writesFor(s.run.players, id, n);
+  return {
+    ...s,
+    given: { ...s.given, [to]: [...s.given![to]!, p] },
+    swap: handOver(s.run, s.swap!, id, n, clue, now),
+  };
+}
+
+/** Ends the round for everyone, and has them write again unless that was the last. */
+function nextRound(s: ScarecrowState, now: number): ScarecrowState {
+  const n = boardFor(s, s.run.players[0]!);
+  const text = (id: string) => s.given![id]![n]!.text;
+  const { run, last, earned } = closeSwap(s.run, s.swap!, text, n, now, pointsFor);
+  return {
+    ...s,
+    run,
+    lastSwap: last,
+    swap: run.over ? { ...s.swap!, earned } : openSwap(now, earned),
+  };
+}
 
 /** Milliseconds a bot thinks before each letter. */
 function botWait(level: BotLevel, key: string): number {
@@ -258,7 +324,7 @@ export const scarecrow: GameModule<
   defaultOptions: (n) => ({ from: 'list', turns: 1, phrases: n === 1 ? 1 : 3, kind: 'any' }),
 
   validateOptions: (o, n) =>
-    o.from === 'players' && n < 2 ? 'Taking turns needs at least two players.' : null,
+    o.from !== 'list' && n < 2 ? 'Writing your own phrases needs at least two players.' : null,
 
   setup({ playerIds, options, rng, now }) {
     const tried = Object.fromEntries(playerIds.map((id) => [id, []]));
@@ -266,6 +332,14 @@ export const scarecrow: GameModule<
       const run = startRun(rng.shuffle(playerIds), playerIds.length * options.turns, now);
       return { run, phrases: [], tried, setting: openTurn(run, 0, now) };
     }
+    if (options.from === 'eachOther')
+      return {
+        run: startRun(rng.shuffle(playerIds), options.turns, now),
+        phrases: [],
+        tried,
+        swap: openSwap(now),
+        given: Object.fromEntries(playerIds.map((id) => [id, []])),
+      };
     return {
       run: startRun(playerIds, options.phrases, now, 90_000),
       phrases: rng.shuffle(phrasesOf(options.kind)).slice(0, options.phrases),
@@ -289,6 +363,23 @@ export const scarecrow: GameModule<
         finished: [],
       };
     }
+    if (s.swap) {
+      const p = s.swap.stage === 'guess' && !s.run.over ? phraseFor(s, me, board) : undefined;
+      const inRun = s.run.players.includes(me) && !s.run.over;
+      const to = inRun ? writesFor(s.run.players, me, board) : '';
+      const wrote = s.swap.ready.includes(me) ? s.given![to]?.[board]?.text : undefined;
+      return {
+        ...tableView(s),
+        me,
+        board,
+        since: s.swap.since,
+        phrase: p ? phraseView(p, mine[board] ?? [], s.swap.out[me] !== undefined) : null,
+        finished: [],
+        ...(inRun
+          ? { pair: { to, from: writerFor(s.run.players, me, board), ...(wrote ? { wrote } : {}) } }
+          : {}),
+      };
+    }
     return {
       ...tableView(s),
       me,
@@ -302,29 +393,39 @@ export const scarecrow: GameModule<
 
   applyAction(s, id, action, rng, now) {
     if (action.type === 'set') {
-      if (!s.setting) throw new GameError('NO_TURNS', 'The phrases come from the list this time.');
-      checkSetter(s.run, s.setting, id, action.board !== boardFor(s, id));
+      const stale = action.board !== boardFor(s, id);
+      if (s.swap) checkWriter(s.run, s.swap, id, stale);
+      else if (s.setting) checkSetter(s.run, s.setting, id, stale);
+      else throw new GameError('NO_TURNS', 'The phrases come from the list this time.');
+      const put = (p: Phrase, clue: string) =>
+        s.swap ? give(s, id, p, clue, now) : withPhrase(s, p, clue, now);
       if (action.text === undefined) {
         const p = bankPhrase(s, rng);
-        return withPhrase(s, p, KINDS[p.kind!], now);
+        return put(p, KINDS[p.kind!]);
       }
       const text = tidy(action.text);
       const problem = phraseProblem(text);
       if (problem) throw new GameError('BAD_PHRASE', problem);
-      return withPhrase(s, { text }, action.clue?.trim().replace(/\s+/g, ' ') ?? '', now);
+      return put({ text }, action.clue?.trim().replace(/\s+/g, ' ') ?? '');
     }
-    if (s.setting) checkGuesser(s.run, s.setting, id, action.board !== boardFor(s, id));
+    if (s.swap) checkSwapGuess(s.run, s.swap, id, action.board !== boardFor(s, id));
+    else if (s.setting) checkGuesser(s.run, s.setting, id, action.board !== boardFor(s, id));
     else checkTurn(s.run, id, action.board);
     const mine = s.tried[id]!;
     const before = mine[action.board] ?? [];
     if (before.includes(action.letter))
       throw new GameError('REPEAT', `You already tried ${action.letter.toUpperCase()}.`);
-    const { text } = s.phrases[action.board]!;
+    const { text } = phraseFor(s, id, action.board)!;
     const next = [...before, action.letter];
     const tried = { ...s.tried, [id]: [...mine.slice(0, action.board), next] };
     const crows = missesIn(text, next).length;
     const won = solved(text, next);
     if (!won && crows < CROWS) return { ...s, tried };
+    if (s.swap) {
+      const swap = through(s.swap, id, won, crows, now);
+      const on = { ...s, tried, swap };
+      return s.run.players.every((x) => swap.out[x]) ? nextRound(on, now) : on;
+    }
     if (s.setting) {
       const out = { ...s.setting.out, [id]: { won, crows, at: now } };
       const limitAt = Math.min(s.setting.limitAt, now + HURRY_MS);
@@ -353,12 +454,28 @@ export const scarecrow: GameModule<
   },
 
   nextTimer: (s) =>
-    s.setting
+    s.swap
       ? s.run.over
         ? null
-        : { id: `${s.setting.stage}${boardFor(s, s.setting.setter)}`, at: s.setting.limitAt }
-      : runTimer(s.run),
+        : { id: `${s.swap.stage}${boardFor(s, s.run.players[0]!)}`, at: s.swap.limitAt }
+      : s.setting
+        ? s.run.over
+          ? null
+          : { id: `${s.setting.stage}${boardFor(s, s.setting.setter)}`, at: s.setting.limitAt }
+        : runTimer(s.run),
   onTimer: (s, timer, rng, now) => {
+    if (s.swap) {
+      const due = `${s.swap.stage}${boardFor(s, s.run.players[0]!)}`;
+      if (s.run.over || timer !== due || now < s.swap.limitAt) return s;
+      if (s.swap.stage === 'guess') return nextRound(s, now);
+      // Anyone still writing gets one from the list.
+      return s.run.players
+        .filter((id) => !s.swap!.ready.includes(id))
+        .reduce((on, id) => {
+          const p = bankPhrase(on, rng);
+          return give(on, id, p, KINDS[p.kind!], now);
+        }, s);
+    }
     if (s.setting) {
       const due = `${s.setting.stage}${boardFor(s, s.setting.setter)}`;
       if (s.run.over || timer !== due || now < s.setting.limitAt) return s;
@@ -370,14 +487,24 @@ export const scarecrow: GameModule<
     return run === s.run ? s : { ...s, run };
   },
   waitingOn: (s) =>
-    !s.setting
-      ? runWaiting(s.run)
-      : s.run.over
+    s.swap
+      ? s.run.over
         ? []
-        : s.setting.stage === 'write'
-          ? [s.setting.setter]
-          : guessersOf(s.run, s.setting).filter((id) => !s.setting!.out[id]),
+        : s.run.players.filter((id) =>
+            s.swap!.stage === 'write' ? !s.swap!.ready.includes(id) : !s.swap!.out[id],
+          )
+      : !s.setting
+        ? runWaiting(s.run)
+        : s.run.over
+          ? []
+          : s.setting.stage === 'write'
+            ? [s.setting.setter]
+            : guessersOf(s.run, s.setting).filter((id) => !s.setting!.out[id]),
   announce(prev, next) {
+    if (next.swap)
+      return prev?.swap
+        ? []
+        : [`Write a phrase for somebody else, then guess yours. ${CROWS} crows and it's lost.`];
     if (next.setting)
       return prev?.setting ? [] : [`Take turns putting in a phrase. ${CROWS} crows and it's lost.`];
     return announceRun(
@@ -398,6 +525,11 @@ export const scarecrow: GameModule<
     const turn = view.setting;
     if (turn?.stage === 'write')
       return turn.setter === playerId && now > turn.since + botWait(level, `${playerId}:${turn.n}`)
+        ? { type: 'set', board: view.board }
+        : null;
+    if (view.swap?.stage === 'write')
+      return !view.swap.ready.includes(playerId) &&
+        now > view.swap.since + botWait(level, `${playerId}:${view.swap.n}`)
         ? { type: 'set', board: view.board }
         : null;
     if (!p || p.answer !== undefined) return null;

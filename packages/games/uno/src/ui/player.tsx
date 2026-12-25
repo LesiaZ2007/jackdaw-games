@@ -23,7 +23,7 @@ import {
 import { buzz, flyFrom } from './fly';
 import { handSlots, perRowFor } from './hand-layout';
 import { GameCard, Swatch } from './pieces';
-import { UnoTable } from './table';
+import { Cloth, UnoTable } from './table';
 import './uno.css';
 
 /** "Round 2 · first to 200". */
@@ -130,7 +130,11 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const canDraw = mine && v.drawn === null && !busy;
 
   return (
-    <div className="uno uno--phone">
+    <div
+      className="uno uno--phone"
+      style={{ '--uno-now': `var(--uno-${v.colour})` } as CSSProperties}
+    >
+      <Cloth colour={v.colour} />
       <header className="uno__head">
         <h2 className="jd-display">
           {v.phase === 'play'

@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
-import { Token, type ScreenPlayer } from '@jackdaw/ui';
+import { useEffect, useState, type ReactNode, type Ref } from 'react';
+import { asChips, Token, type ScreenPlayer } from '@jackdaw/ui';
 import { chipSizes, gain, signed, type Bank } from '../index';
 import './chips.css';
 
@@ -36,6 +36,10 @@ export function useCountdown(until: number | null, now: () => number): number | 
   }, [until, now]);
   return until === null ? null : Math.max(0, Math.ceil((until - at) / 1000));
 }
+
+/** Chips worth `amount`, for `useChipFlights`, in the sizes that suit what the player has. */
+export const flying = (amount: number, chips: number, most = 5): string[] =>
+  asChips(amount, chipSizes(chips), most).map((i) => `cps-fly is-${i}`);
 
 /** The chip size in hand: the one picked, or the second smallest that suits these chips. */
 export function useChipSize(chips: number): [number, (n: number) => void] {
@@ -114,7 +118,7 @@ export function Purses({
                 {signed(won)}
               </span>
             )}
-            <strong>{num(bank.chips[id]!)}</strong>
+            <strong data-chips={`purse:${id}`}>{num(bank.chips[id]!)}</strong>
           </li>
         );
       })}
@@ -125,6 +129,7 @@ export function Purses({
 /** The phone and laptop screen: a line of facts, the scene, and the panel you bet from. */
 export function Table({
   className,
+  root,
   round,
   bank,
   me,
@@ -133,6 +138,8 @@ export function Table({
   children,
 }: {
   className: string;
+  /** Where chips fly (`useChipFlights`). */
+  root?: Ref<HTMLDivElement>;
   round: ReactNode;
   bank: Bank;
   me: string | null;
@@ -142,12 +149,12 @@ export function Table({
 }) {
   const mine = me !== null && bank.ids.includes(me);
   return (
-    <div className={`cps ${className}`}>
+    <div className={`cps ${className}`} ref={root}>
       <header className="cps-head">
         <strong className="cps-head__round">{round}</strong>
         {seconds !== null && seconds !== undefined && <span className="cps-clock">{seconds}s</span>}
         {mine && (
-          <span className="cps-purse">
+          <span className="cps-purse" data-chips={`purse:${me}`}>
             <strong>{num(bank.chips[me]!)}</strong> chips
             {gain(bank, me) !== 0 && <small>{signed(gain(bank, me))}</small>}
           </span>
@@ -161,6 +168,7 @@ export function Table({
 
 export function TvTable({
   className,
+  root,
   title,
   round,
   seconds,
@@ -168,6 +176,7 @@ export function TvTable({
   children,
 }: {
   className: string;
+  root?: Ref<HTMLDivElement>;
   title: string;
   round: ReactNode;
   seconds?: number | null;
@@ -175,7 +184,7 @@ export function TvTable({
   children: ReactNode;
 }) {
   return (
-    <div className={`cps cps-tv ${className}`}>
+    <div className={`cps cps-tv ${className}`} ref={root}>
       <section className="cps-scene">{scene}</section>
       <aside className="cps-tv__side">
         <h2>{title}</h2>

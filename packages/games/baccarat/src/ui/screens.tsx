@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, type MouseEvent } from 'react';
+import { useRef, useState, type MouseEvent, type RefObject } from 'react';
 import { signed, staked } from '@jackdaw/chips';
 import {
   ChipTray,
+  flying,
   nameOf,
   NoChips,
   num,
@@ -14,7 +15,15 @@ import {
   useCountdown,
   useHeld,
 } from '@jackdaw/chips/ui';
-import { toss, useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
+import {
+  toss,
+  useChipFlights,
+  useMoment,
+  VerdictMoment,
+  type ChipFlight,
+  type GameUi,
+  type ScreenPlayer,
+} from '@jackdaw/ui';
 import {
   playing,
   SIDES,
@@ -24,7 +33,7 @@ import {
   type Coup,
   type Spot,
 } from '../rules';
-import { Card, dealMs, Hunt } from './cards';
+import { Card, dealMs, Hunt, on } from './cards';
 import './baccarat.css';
 
 const NAMES: Record<Spot, [string, string]> = {
@@ -59,6 +68,49 @@ function Road({ v, most }: { v: BaccaratTable; most?: number }) {
         ))}
     </ol>
   );
+}
+
+/**
+ * Everyone's bets slide out as the cards start, and once the hand is called the house gathers
+ * what lost and pays what won. `held` still shows the last hand while this one is dealt.
+ */
+function useTableChips(
+  v: BaccaratTable,
+  held: BaccaratTable,
+  me?: string,
+): RefObject<HTMLDivElement | null> {
+  const root = useRef<HTMLDivElement>(null);
+  const each = (f: (id: string, side: 'player' | 'banker' | 'tie', n: number) => ChipFlight[]) =>
+    Object.entries(v.last?.bets ?? {}).flatMap(([id, b]) =>
+      (['player', 'banker', 'tie'] as const).flatMap((side) =>
+        on(b, side) ? f(id, side, on(b, side)) : [],
+      ),
+    );
+  const look = (n: number, id: string) => flying(n, v.bank.chips[id]!, 4);
+  useChipFlights(root, v.hand, (a, b) =>
+    b > a
+      ? each((id, side, n) =>
+          id === me ? [] : [{ from: `purse:${id}`, to: `stake:${side}`, chips: look(n, id) }],
+        )
+      : [],
+  );
+  useChipFlights(root, held.hand, (a, b) => {
+    const c = v.last;
+    if (b <= a || !c) return [];
+    return each((id, side, n) => {
+      const at = `stake:${side}`;
+      // A pair can pay on the hand that lost.
+      const pair = side !== 'tie' && c.bets[id]?.[side === 'player' ? 'pairP' : 'pairB'];
+      const paid = side === c.side || (pair && c.net[id]! > 0);
+      if (!paid && c.side !== 'tie') return [{ from: at, to: 'house', chips: look(n, id) }];
+      const net = Math.max(0, c.net[id] ?? 0);
+      return [
+        ...(net ? [{ from: 'house', to: at, chips: look(net, id), after: 250 }] : []),
+        { from: at, to: `purse:${id}`, chips: look(n + net, id), after: net ? 1000 : 400 },
+      ];
+    });
+  });
+  return root;
 }
 
 /** The chip in hand flies from the tray to the spot. */
@@ -172,6 +224,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, players, sendAc
   const v = view as BaccaratView;
   const ps = players as ScreenPlayer[];
   const { held, settled } = useHeld(v, v.hand, dealMs(v.last));
+  const root = useTableChips(v, held, me);
   const seconds = useCountdown(v.phase === 'bet' ? v.until : null, now);
   const chips = held.bank.chips[me] ?? 0;
   const [draft, setDraft] = useState<{ hand: number; bets: Bets }>({ hand: -1, bets: {} });
@@ -210,6 +263,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, players, sendAc
   return (
     <Table
       className="bac"
+      root={root}
       round={heading(v)}
       bank={held.bank}
       me={me}
@@ -294,11 +348,13 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, players, sendAc
 export const TvScreen: GameUi['TvScreen'] = ({ tableView, players, now }) => {
   const v = tableView as BaccaratTable;
   const { held, settled } = useHeld(v, v.hand, dealMs(v.last));
+  const root = useTableChips(v, held);
   const ps = players as ScreenPlayer[];
   const seconds = useCountdown(v.phase === 'bet' ? v.until : null, now);
   return (
     <TvTable
       className="bac"
+      root={root}
       title="Baccarat"
       round={settled && v.phase === 'show' && v.last ? called(v.last) : heading(v)}
       seconds={seconds}
@@ -324,10 +380,12 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, players, now }) => {
 export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, players }) => {
   const v = tableView as BaccaratTable;
   const { held, settled } = useHeld(v, v.hand, dealMs(v.last));
+  const root = useTableChips(v, held);
   const ps = players as ScreenPlayer[];
   return (
     <Table
       className="bac"
+      root={root}
       round={`${heading(v)} · Watching`}
       bank={held.bank}
       me={null}

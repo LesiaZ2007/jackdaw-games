@@ -130,7 +130,12 @@ export function closeTurn(
 }
 
 /** Everyone plays each turn together, so the shared result's times say nothing here. */
-export function turnsResult(run: Run, base: GameResult | null): GameResult | null {
+export function turnsResult(
+  run: Run,
+  base: GameResult | null,
+  /** Writing for each other: what each player's phrases earned. */
+  earned?: Record<string, number>,
+): GameResult | null {
   if (!base) return null;
   const top = Math.max(...run.players.map((id) => pointsOf(run, id)));
   const { highlights: _quickest, ...rest } = base;
@@ -140,7 +145,7 @@ export function turnsResult(run: Run, base: GameResult | null): GameResult | nul
     summary: base.winners.length
       ? `${plural(top, 'point')}${base.winners.length > 1 ? ', a tie' : ''}`
       : 'Nobody scored',
-    roundName: 'Lap',
+    roundName: earned ? 'Round' : 'Lap',
     ...(base.story
       ? { story: { ...base.story, headlines: base.story.headlines?.slice(0, 1) } }
       : {}),
@@ -152,10 +157,11 @@ export function turnsResult(run: Run, base: GameResult | null): GameResult | nul
           String(pointsOf(run, playerId)),
           String(found(playerId)),
           String(
-            run.done[playerId]!.filter((e) => e.note === 'Set it').reduce(
-              (n, e) => n + e.points,
-              0,
-            ),
+            earned?.[playerId] ??
+              run.done[playerId]!.filter((e) => e.note === 'Set it').reduce(
+                (n, e) => n + e.points,
+                0,
+              ),
           ),
         ],
       })),

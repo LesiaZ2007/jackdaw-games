@@ -1,8 +1,18 @@
 'use client';
 
-import { useEffect, useMemo, useState, type CSSProperties, type MouseEvent } from 'react';
 import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type RefObject,
+} from 'react';
+import {
+  asChips,
   toss,
+  useChipFlights,
   Token,
   useMoment,
   useTheme,
@@ -173,6 +183,92 @@ const throwChip = (e: MouseEvent<HTMLElement>) => {
   if (table && chip) toss(table, chip, e.currentTarget);
 };
 
+/**
+ * Everyone's chips slide out as they bet, and once the ball is down the house pays the winners.
+ * A screen without the board has the wheel to put them by.
+ */
+function useTableChips(
+  v: RouletteTableView,
+  landed: boolean,
+  me?: string,
+): RefObject<HTMLDivElement | null> {
+  const root = useRef<HTMLDivElement>(null);
+  const look = (n: number, id: string, most = 4) =>
+    asChips(n, chipValues(v.chips[id] ?? 0), most).map((i) => `rlt-chip rlt-fly is-${i}`);
+  useChipFlights(root, v.placed, (a, b) =>
+    Object.entries(b ?? {}).flatMap(([id, bets]) =>
+      id === me || a?.[id]?.length || !bets.length
+        ? []
+        : [
+            ...bets.slice(0, 5).map((x, i) => ({
+              from: `purse:${id}`,
+              to: `spot:${x.spot}`,
+              chips: look(x.chips, id, 2),
+              after: i * 120,
+            })),
+            {
+              from: `purse:${id}`,
+              to: `bets:${id}`,
+              hold: true,
+              chips: look(
+                bets.reduce((n, x) => n + x.chips, 0),
+                id,
+              ),
+            },
+          ],
+    ),
+  );
+  useChipFlights(root, landed ? v.settledCount : v.settledCount - 1, (a, b) =>
+    b <= a
+      ? []
+      : (v.lastOutcome?.entries ?? [])
+          .filter((e) => e.net !== 0)
+          .map((e) =>
+            e.net > 0
+              ? {
+                  from: 'house',
+                  to: `purse:${e.playerId}`,
+                  chips: look(e.net, e.playerId, 6),
+                  after: 500,
+                }
+              : { from: `bets:${e.playerId}`, to: 'house', chips: look(-e.net, e.playerId) },
+          ),
+  );
+  return root;
+}
+
+/** What everyone has on the table, for a screen without the board. */
+function TableBets({
+  v,
+  players,
+  landed,
+  tv,
+}: {
+  v: RouletteTableView;
+  players: ScreenPlayer[];
+  landed: boolean;
+  tv?: boolean;
+}) {
+  if (v.phase === 'over' || (v.phase === 'result' && landed)) return null;
+  return (
+    <ul className="rlt-table-bets" aria-label="Chips on the table">
+      {players.map((p) => {
+        const n = (v.placed?.[p.id] ?? []).reduce((sum, b) => sum + b.chips, 0);
+        if (!n) return null;
+        const kind = asChips(n, chipValues((v.chips[p.id] ?? 0) + n))[0]!;
+        return (
+          <li key={p.id} data-chips={`bets:${p.id}`}>
+            <span className={`rlt-chip is-${kind}`}>
+              <span>{n}</span>
+            </span>
+            <Token avatar={p.avatar} size={tv ? 48 : 26} />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 const FIGURES: Partial<Record<BetSpot, string>> = { low: 'fall', high: 'climb' };
 
 /** The layout. Once the ball is down, `won` pays the piles that called it and sweeps the rest. */
@@ -186,6 +282,7 @@ function BettingBoard({
   tab = 'outside',
   onTab,
   won,
+  others = [],
 }: {
   draft: Map<BetSpot, number>;
   chipSize?: number;
@@ -197,6 +294,8 @@ function BettingBoard({
   tab?: 'outside' | 'numbers';
   onTab?: (t: 'outside' | 'numbers') => void;
   won?: number;
+  /** Everyone else's chips on the table. */
+  others?: { player: ScreenPlayer; bets: readonly BetItem[] }[];
 }) {
   const [over, setOver] = useState<BetSpot | null>(null);
   const lit = coverOf(over && onAddSpot ? [over] : [...draft.keys()]);
@@ -212,11 +311,16 @@ function BettingBoard({
     // The pile wears the color of the largest chip it holds, and grows as chips are added.
     const kind = Math.max(0, sizes.filter((n) => n <= amt).length - 1);
     const n = spot[0] === 'n' ? Number(spot.slice(1)) : null;
+    const theirs = others.flatMap(({ player, bets }) => {
+      const chips = bets.reduce((sum, b) => sum + (b.spot === spot ? b.chips : 0), 0);
+      return chips ? [{ player, chips }] : [];
+    });
     const fate = won === undefined ? '' : spotWins(spot, won) ? ' is-paid' : ' is-swept';
     return (
       <button
         key={spot}
         type="button"
+        data-chips={`spot:${spot}`}
         className={`rlt-spot${cls ? ` ${cls}` : ''}${amt > 0 ? ' is-bet' : ''}${n !== null && (won === undefined ? lit.has(n) : won === n) ? ' is-lit' : ''}`}
         style={style}
         disabled={disabled || !onAddSpot || left <= 0}
@@ -226,13 +330,29 @@ function BettingBoard({
           throwChip(e);
           onAddSpot?.(spot);
         }}
-        aria-label={amt > 0 ? `${label}, ${amt} play chips staked` : label}
+        aria-label={[
+          label,
+          amt > 0 && `${amt} play chips staked`,
+          ...theirs.map((t) => `${t.player.name} has ${t.chips}`),
+        ]
+          .filter(Boolean)
+          .join(', ')}
       >
         {FIGURES[spot] && (
           <img src={`/games/roulette/${FIGURES[spot]}.webp`} alt="" draggable={false} />
         )}
         <span className="rlt-spot__label">{label}</span>
         {note && <small>{note}</small>}
+        {theirs.length > 0 && (
+          <span className={`rlt-theirs${fate}`} aria-hidden="true">
+            {theirs.slice(0, theirs.length > 3 ? 2 : 3).map(({ player, chips }) => (
+              <span key={player.id} className="rlt-theirs__chip" title={`${player.name}: ${chips}`}>
+                <Token avatar={player.avatar} size={18} />
+              </span>
+            ))}
+            {theirs.length > 3 && <b>+{theirs.length - 2}</b>}
+          </span>
+        )}
         {amt > 0 && (
           <span
             key={amt}
@@ -294,8 +414,8 @@ function BettingBoard({
         )}
       </div>
 
-      <div className="rlt-board-top" hidden={!onAddSpot}>
-        <div className="rlt-chips" role="group" aria-label="Play chip size">
+      <div className={`rlt-board-top${onAddSpot ? '' : ' is-kept'}`}>
+        <div className="rlt-chips" hidden={!onAddSpot} role="group" aria-label="Play chip size">
           {sizes.map((val, i) => (
             <button
               key={val}
@@ -337,6 +457,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 }) => {
   const v = view as RoulettePlayerView;
   const landed = useLanded(v.settledCount) === v.settledCount;
+  const root = useTableChips(v, landed, me);
   const ground = groundArt(useTheme() === 'dark');
   const players = props.players as ScreenPlayer[];
   const countdown = useCountdown(v.deadline, clockNow);
@@ -358,6 +479,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     }
   }
 
+  const others = players
+    .filter((p) => p.id !== me && v.placed?.[p.id]?.length)
+    .map((player) => ({ player, bets: v.placed[player.id]! }));
   const myChips = v.chips[me] ?? 0;
   const sizes = chipValues(myChips);
   const chipSize = sizes.includes(picked) ? picked : sizes[1]!;
@@ -433,7 +557,11 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                 : 'Tap spots to bet play chips, or pass.';
 
   return (
-    <div className={`rlt rlt--play${v.phase === 'result' ? ' is-result' : ''}`} style={ground}>
+    <div
+      className={`rlt rlt--play${v.phase === 'result' ? ' is-result' : ''}`}
+      style={ground}
+      ref={root}
+    >
       <header className="rlt-head">
         <div className="rlt-head__left">
           <strong>
@@ -442,14 +570,16 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           <span className="rlt-head__tag">Play chips only</span>
         </div>
         <div className="rlt-head__right">
-          <span className="rlt-purse">{chipsShown(v, me, landed)} chips</span>
+          <span className="rlt-purse" data-chips={`purse:${me}`}>
+            {chipsShown(v, me, landed)} chips
+          </span>
           {v.phase === 'bet' && countdown !== null && (
             <span className="rlt-timer">{countdown}s</span>
           )}
         </div>
       </header>
 
-      <section className="rlt-stage" aria-label="Wheel of Fortune">
+      <section className="rlt-stage" data-chips="house" aria-label="Wheel of Fortune">
         <FortuneWheel
           pocket={v.lastOutcome?.pocket ?? null}
           settledCount={v.settledCount}
@@ -477,6 +607,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               maxChips={myChips}
               tab={tab}
               onTab={setTab}
+              others={others}
             />
             <div className="rlt-actions">
               <button
@@ -527,25 +658,11 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                 )
               }
               maxChips={chipsShown(v, me, landed)}
+              tab={tab}
+              onTab={setTab}
+              others={others}
               won={v.phase === 'result' && landed ? v.lastOutcome?.pocket : undefined}
             />
-          </div>
-        )}
-
-        {v.phase === 'bet' && !betting && (
-          <div className="rlt-locked">
-            {v.myBets && v.myBets.length > 0 ? (
-              <ul className="rlt-mybets" aria-label="Your bets">
-                {v.myBets.map((b) => (
-                  <li key={b.spot}>
-                    <span>{spotLabel(b.spot)}</span>
-                    <strong>{b.chips}</strong>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="rlt-note">{isOut ? 'Watching this spin.' : 'Passed this spin.'}</p>
-            )}
           </div>
         )}
 
@@ -600,7 +717,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                     {res.net > 0 ? `+${res.net}` : res.net}
                   </span>
                 )}
-                <strong className="rlt-player__chips">{chipsShown(v, id, landed)}</strong>
+                <strong className="rlt-player__chips" data-chips={`purse:${id}`}>
+                  {chipsShown(v, id, landed)}
+                </strong>
               </li>
             );
           })}
@@ -615,14 +734,16 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...props }) => {
   const v = tableView as RouletteTableView;
   const landed = useLanded(v.settledCount) === v.settledCount;
+  const root = useTableChips(v, landed);
   const ground = groundArt(useTheme() === 'dark');
   const players = props.players as ScreenPlayer[];
   const countdown = useCountdown(v.deadline, clockNow);
   const ranked = rankedBy(v, landed);
 
   return (
-    <div className="rlt rlt-tv" style={ground}>
-      <div className="rlt-tv__stage">
+    <div className="rlt rlt-tv" style={ground} ref={root}>
+      <div className="rlt-tv__stage" data-chips="house">
+        <TableBets v={v} players={players} landed={landed} tv />
         <FortuneWheel
           pocket={v.lastOutcome?.pocket ?? null}
           settledCount={v.settledCount}
@@ -654,7 +775,9 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...prop
                 ) : ready ? (
                   <span className="rlt-tv__tag">Ready</span>
                 ) : null}
-                <strong className="rlt-tv__chips">{chipsShown(v, id, landed)}</strong>
+                <strong className="rlt-tv__chips" data-chips={`purse:${id}`}>
+                  {chipsShown(v, id, landed)}
+                </strong>
               </li>
             );
           })}
@@ -668,11 +791,12 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...prop
 export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, players }) => {
   const v = tableView as RouletteTableView;
   const landed = useLanded(v.settledCount) === v.settledCount;
+  const root = useTableChips(v, landed);
   const ground = groundArt(useTheme() === 'dark');
   const ps = players as ScreenPlayer[];
   const ranked = rankedBy(v, landed);
   return (
-    <div className="rlt rlt-watch" style={ground}>
+    <div className="rlt rlt-watch" style={ground} ref={root}>
       <header className="rlt-head">
         <div className="rlt-head__left">
           <strong>
@@ -681,7 +805,8 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, pla
           <span className="rlt-head__tag">Watching · Play chips</span>
         </div>
       </header>
-      <div className="rlt-watch__stage">
+      <div className="rlt-watch__stage" data-chips="house">
+        <TableBets v={v} players={players as ScreenPlayer[]} landed={landed} />
         <FortuneWheel
           pocket={v.lastOutcome?.pocket ?? null}
           settledCount={v.settledCount}
@@ -698,7 +823,9 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, pla
               {p && <Token avatar={p.avatar} size={22} />}
               <span className="rlt-player__name">{nameOf(ps, id)}</span>
               {v.loaned[id] && <span className="rlt-badge is-loan">Loan</span>}
-              <strong className="rlt-player__chips">{chipsShown(v, id, landed)}</strong>
+              <strong className="rlt-player__chips" data-chips={`purse:${id}`}>
+                {chipsShown(v, id, landed)}
+              </strong>
             </li>
           );
         })}

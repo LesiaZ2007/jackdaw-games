@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ChipTray,
+  flying,
   nameOf,
   NoChips,
   num,
@@ -12,7 +13,13 @@ import {
   useChipSize,
   useHeld,
 } from '@jackdaw/chips/ui';
-import { useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
+import {
+  useChipFlights,
+  useMoment,
+  VerdictMoment,
+  type GameUi,
+  type ScreenPlayer,
+} from '@jackdaw/ui';
 import { left, PAYS, potOf, score, SYMBOLS, type Pull, type SlotsView } from '../rules';
 import { Machine, spinMs, Symbols } from './machine';
 import './slots.css';
@@ -70,8 +77,24 @@ const Gain = ({ p, tick }: { p: Pull | undefined; tick: number }) =>
     </p>
   ) : null;
 
+/** The stake drops into the machine as the reels start, and a win is carried to its owner. */
+function useCoins(v: SlotsView, id: string | null, pulls: number, settled: boolean) {
+  const root = useRef<HTMLDivElement>(null);
+  const p = id ? v.last[id] : undefined;
+  const look = (n: number, most: number) => flying(n, v.bank.chips[id!]!, most);
+  useChipFlights(root, pulls, (a, b) =>
+    b > a && p ? [{ from: `purse:${id}`, to: 'machine', chips: look(p.stake, 3) }] : [],
+  );
+  useChipFlights(root, settled ? pulls : pulls - 1, (a, b) =>
+    b > a && p && p.paid + p.pot > 0
+      ? [{ from: 'machine', to: `purse:${id}`, chips: look(p.paid + p.pot, 6), after: 500 }]
+      : [],
+  );
+  return root;
+}
+
 const Pot = ({ v }: { v: SlotsView }) => (
-  <p className="slt-pot">
+  <p className="slt-pot" data-chips="machine">
     Pot <strong>{num(potOf(v))}</strong>
   </p>
 );
@@ -118,6 +141,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, players, sendAc
   const v = view as SlotsView;
   const ps = players as ScreenPlayer[];
   const { held, settled } = useHeld(v, v.done[me] ?? 0, spinMs(v.last[me]?.line));
+  const root = useCoins(v, me, v.done[me] ?? 0, settled);
   const chips = held.bank.chips[me] ?? 0;
   const [size, pick] = useChipSize(chips);
   const [busy, setBusy] = useState(false);
@@ -141,6 +165,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, players, sendAc
   return (
     <Table
       className="slt"
+      root={root}
       round={`${pulls} ${pulls === 1 ? 'pull' : 'pulls'} left`}
       bank={held.bank}
       me={me}
@@ -222,11 +247,13 @@ function useTurns(v: SlotsView): SlotsView {
 export const TvScreen: GameUi['TvScreen'] = ({ tableView, players }) => {
   const v = useTurns(tableView as SlotsView);
   const { held, settled } = useHeld(v, total(v), spinMs(v.latest ? v.last[v.latest]?.line : null));
+  const root = useCoins(v, v.latest, total(v), settled);
   const ps = players as ScreenPlayer[];
   const p = v.latest ? v.last[v.latest] : undefined;
   return (
     <TvTable
       className="slt"
+      root={root}
       title="Slots"
       round={`${v.pulls} pulls each`}
       scene={
@@ -253,11 +280,13 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, players }) => {
 export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, players }) => {
   const v = useTurns(tableView as SlotsView);
   const { held, settled } = useHeld(v, total(v), spinMs(v.latest ? v.last[v.latest]?.line : null));
+  const root = useCoins(v, v.latest, total(v), settled);
   const ps = players as ScreenPlayer[];
   const p = v.latest ? v.last[v.latest] : undefined;
   return (
     <Table
       className="slt"
+      root={root}
       round="Watching"
       bank={held.bank}
       me={null}

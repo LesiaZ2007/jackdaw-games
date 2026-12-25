@@ -25,11 +25,12 @@ export const scarecrowUi: GameUi = {
       },
     ],
     steps: [
-      'The host picks where phrases come from: the list, or the players, one at a time.',
+      'The host picks where phrases come from: the list, one player at a time, or everyone writing one for somebody else.',
       'Tap a letter. If it’s in the phrase, it goes in everywhere it belongs.',
       'If it isn’t, a crow lands on the fence. Seven crows and the phrase is theirs.',
       'A phrase found with no crows is worth 7 points, and one less for each crow.',
       'Taking turns, whoever chose the phrase scores the crows an average guesser drew, but nothing if nobody finds it.',
+      'Writing for each other, everyone writes at once and gets a different phrase. You score a point for each crow yours drew, if it was found.',
       'Most points wins. With the list, speed breaks a tie, and once someone finishes the rest have a minute and a half.',
     ],
     credit:
@@ -39,8 +40,9 @@ export const scarecrowUi: GameUi = {
     from: {
       list: 'Everyone races through the same phrases.',
       players: 'One player puts in a phrase and everyone else guesses it.',
+      eachOther: 'Everyone writes a phrase for somebody else, all at once, then guesses their own.',
     },
-    turns: 'How many phrases each player puts in, when players choose them.',
+    turns: 'How many phrases each player writes, when players write them.',
     phrases: 'From the list: everyone gets the same ones, in the same order.',
     kind: {
       any: 'A bit of everything.',

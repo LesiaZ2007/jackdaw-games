@@ -305,6 +305,8 @@
   font-weight: 500;
 }
 .mjong-hand {
+  position: relative;
+  z-index: 1;
   grid-row: 5;
   display: grid;
   gap: 5px;

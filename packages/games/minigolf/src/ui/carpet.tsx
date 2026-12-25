@@ -52,8 +52,6 @@ export interface AimState {
   power: number;
   /** Active drag flag to highlight power arc and aiming line. */
   active: boolean;
-  /** The first stretch the putt would roll, bounces included. */
-  line: Point[];
 }
 
 export interface CarpetBoardProps {
@@ -759,16 +757,22 @@ export function CarpetBoard({
                 strokeWidth="6"
               />
             )}
-            {(['var(--mg-ball-ink)', 'var(--mg-ball)'] as const).map((ink, i) => (
-              <polyline
-                key={ink}
-                points={aim.line.map((p) => `${p.x},${p.y}`).join(' ')}
-                stroke={ink}
-                strokeWidth={i ? 4 : 7}
-                strokeDasharray="0.1 13"
-                opacity={i ? 1 : 0.6}
-              />
-            ))}
+            {/* Only which way and how hard, never where it ends up: more dots, and bigger, with power */}
+            {Array.from({ length: 3 + Math.round(aim.power / 20) }, (_, i) => {
+              const far = 30 + i * (13 + aim.power * 0.05);
+              const r = (3 + aim.power * 0.035) * (1 - i * 0.055);
+              return (
+                <circle
+                  key={i}
+                  cx={myBall.x + Math.cos(aimRad) * far}
+                  cy={myBall.y + Math.sin(aimRad) * far}
+                  r={r}
+                  fill="var(--mg-ball)"
+                  stroke="var(--mg-ball-ink)"
+                  strokeWidth="2"
+                />
+              );
+            })}
           </g>
         )}
 

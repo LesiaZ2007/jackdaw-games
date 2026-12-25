@@ -45,8 +45,11 @@ export function MjTile({
   ariaLabel,
   onClick,
   disabled,
+  tile,
 }: {
   kind: TileKind;
+  /** Which of the 136 it is, so its moves can be followed. */
+  tile?: number;
   showCorner?: boolean;
   size?: TileSize;
   selected?: boolean;
@@ -116,6 +119,7 @@ export function MjTile({
       <button
         type="button"
         className={cls}
+        data-tile={tile}
         aria-label={ariaLabel ?? tileName(kind)}
         aria-pressed={selected}
         disabled={disabled}

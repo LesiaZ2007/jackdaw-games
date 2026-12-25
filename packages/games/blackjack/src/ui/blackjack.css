@@ -129,6 +129,8 @@
   position: absolute;
   left: var(--x);
   top: var(--y);
+  /* Its own width even by the table's edge, so the name there keeps its letters */
+  width: max-content;
   translate: -50% -50%;
   display: grid;
   justify-items: center;
@@ -243,6 +245,67 @@
   padding: 0 6px;
   font-size: 14px;
   line-height: 17px;
+}
+
+/* Won or lost: they lie where the result will land, until the dealer is done */
+.bljmq .bljmq-stack.is-leaving {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  animation: bljmq-leave 1ms var(--wait, 0ms) linear both;
+}
+.bljmq .bljmq-stack.is-leaving > b {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bljmq .bljmq-stack.is-leaving {
+    display: none;
+  }
+}
+/* Beside a hand's total: a small pile and its number */
+.bljmq-seats .bljmq-sum .bljmq-stack {
+  --chip: 17px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.bljmq-seats .bljmq-sum .bljmq-stack > b {
+  margin: 0;
+}
+.bljmq-tv .bljmq-seats .bljmq-sum .bljmq-stack {
+  --chip: calc(3.2 * var(--vh, 1vh));
+}
+@keyframes bljmq-leave {
+  to {
+    visibility: hidden;
+  }
+}
+.bljmq-fly {
+  width: var(--fly, 30px);
+  height: var(--fly, 30px);
+  background: center / contain no-repeat;
+  filter: var(--bj-dim) drop-shadow(0 3px 2px #2a242088);
+}
+.bljmq-tv {
+  --fly: 58px;
+}
+.bljmq-fly.is-round {
+  background-image: url('/games/blackjack/round.webp');
+}
+.bljmq-fly.is-scallop {
+  background-image: url('/games/blackjack/scallop.webp');
+}
+.bljmq-fly.is-oblong {
+  background-image: url('/games/blackjack/oblong.webp');
+}
+.bljmq-fly.is-octagon {
+  background-image: url('/games/blackjack/octagon.webp');
+}
+.bljmq-pocket {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
 }
 
 /* ── You ────────────────────────────────────────────────────────────── */

@@ -23,7 +23,7 @@ Each hole borrows the four gardens and crossing paths of a 17th-century Persian 
 The carpet and its SVG fallback rotate together for landscape play. Water, slopes, curbs, the gate, cup, ball, and aim line stay in the foreground at their course coordinates.
 
 - **Depth.** The course is seen from above and slightly in front. Curbs, gates, paddles, trees and the flag are stacked copies of their own outline, each a step higher (`ui/solids.tsx`), sorted back to front with the ball among them. Water and the cup lie below the carpet. The carpet itself is drawn once per hole.
-- **Aiming.** Dots show the first stretch of the roll with its bounces, never the moving obstacles.
+- **Aiming.** Drag back anywhere and let go; sliding back to where you started calls it off. A short straight row of dots shows the direction and grows with the power. It never shows bounces or where the ball will stop.
 
 ## Countdown
 

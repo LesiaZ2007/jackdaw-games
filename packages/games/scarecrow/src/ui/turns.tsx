@@ -9,10 +9,18 @@ import { phraseProblem, tidy, type LastPhrase } from '../turns';
 import { Keys } from './keys';
 import { Fence, Phrase, spoken } from './parts';
 
-const split = (text: string) => text.split(' ').map((w) => [...w]);
+export const split = (text: string) => text.split(' ').map((w) => [...w]);
 
 /** The setter's card: a phrase, a clue if they like, or one from the list. */
-function Writer({ onSet }: { onSet: (text?: string, clue?: string) => Promise<unknown> }) {
+export function Writer({
+  onSet,
+  title = 'Your turn to choose',
+  hint = 'Up to 24 letters. A few crows each is the best score for you.',
+}: {
+  onSet: (text?: string, clue?: string) => Promise<unknown>;
+  title?: string;
+  hint?: string;
+}) {
   const [text, setText] = useState('');
   const [clue, setClue] = useState('');
   const [busy, setBusy] = useState(false);
@@ -31,7 +39,7 @@ function Writer({ onSet }: { onSet: (text?: string, clue?: string) => Promise<un
         if (clean && !problem && !busy) void send(clean, clue.trim());
       }}
     >
-      <h2>Your turn to choose</h2>
+      <h2>{title}</h2>
       <label>
         <span>A word or phrase</span>
         <input
@@ -45,7 +53,7 @@ function Writer({ onSet }: { onSet: (text?: string, clue?: string) => Promise<un
         />
       </label>
       <p id="scw-problem" className={problem ? 'is-bad' : ''} role="status">
-        {problem ?? 'Up to 24 letters. A few crows each is the best score for you.'}
+        {problem ?? hint}
       </p>
       <label>
         <span>A clue, if you like</span>

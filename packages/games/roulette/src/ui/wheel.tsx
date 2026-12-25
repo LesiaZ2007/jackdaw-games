@@ -86,14 +86,15 @@ const arcade = (r: number, low: number, high: number, n: number) =>
   }).join('');
 
 /**
- * The six riders of the Hortus Deliciarum's wheel, around the bowl's rim: [x, y, width, height],
+ * The six riders of the Hortus Deliciarum's wheel, around the bowl's rim, four of them still
+ * holding their piece of the old wooden one: [x, y, width, height],
  * then the middle of the head, which wears the ring when the rider is you.
  */
 const RIDERS = {
-  climb: [66, 14, 128, 180, 109, 38],
-  hang: [76, 366, 120, 179, 95, 399],
-  fall: [388, 30, 170, 171, 520, 60],
-  drop: [444, 362, 96, 202, 522, 517],
+  climb: [71, 20, 130, 174, 109, 38],
+  hang: [78, 368, 116, 174, 95, 399],
+  fall: [391, 34, 164, 167, 520, 60],
+  drop: [446, 358, 93, 201, 522, 517],
   fallen: [240, 436, 112, 152, 295, 557],
   reign: [212, -14, 176, 186, 300, 17],
 } as const;

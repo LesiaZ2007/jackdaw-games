@@ -23,6 +23,7 @@
   --uno-ground: url('/games/uno/ground.webp');
   /* The stitching in the color in play is lightened on the dark cloth. */
   --uno-lit: 0%;
+  --uno-dim: 1;
   --uno-stitch: color-mix(in srgb, #fff var(--uno-lit), var(--uno-now, var(--uno-r)));
 }
 @media (prefers-color-scheme: dark) {
@@ -35,6 +36,7 @@
     --shadow: rgba(0, 0, 0, 0.5);
     --uno-ground: url('/games/uno/ground-dark.webp');
     --uno-lit: 34%;
+    --uno-dim: 0.52;
   }
 }
 :root[data-theme='dark'] :is(.uno, .uno-table) {
@@ -46,8 +48,11 @@
   --shadow: rgba(0, 0, 0, 0.5);
   --uno-ground: url('/games/uno/ground-dark.webp');
   --uno-lit: 34%;
+  --uno-dim: 0.52;
 }
 .uno {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -89,9 +94,102 @@
   place-items: center;
   container-type: size;
 }
+/* The table is the whole stage: big piles in the middle, the others round the top. */
 .uno-stage .uno-table {
-  width: max(200px, min(100cqw - 72px, (100cqh - 64px) / 1.02));
-  margin: 14px auto 0;
+  --uno-tok: clamp(32px, min(14cqw, 13cqh), 76px);
+  --uno-pile: clamp(56px, min(31cqw, 29cqh), 190px);
+  container-type: size;
+  width: 100%;
+  max-width: 1100px;
+  height: 100%;
+  aspect-ratio: auto;
+  margin: 0 auto;
+}
+.uno-stage .uno-table:is([data-count='7'], [data-count='8'], [data-count='9'], [data-count='10']) {
+  --uno-tok: clamp(30px, min(10.5cqw, 10cqh), 64px);
+  --uno-pile: clamp(56px, min(27cqw, 28cqh), 180px);
+}
+.uno-stage .uno-mat {
+  inset: 0;
+  border-radius: 0;
+}
+.uno-stage .uno-middle {
+  inset: 32% 0 11%;
+}
+.uno-stage .uno-deck .uno-card {
+  --w: calc(var(--uno-pile) * 0.72);
+}
+/* You: one line along the near edge, so the piles get the room. */
+.uno-stage .uno-seat--near {
+  width: auto;
+  translate: -50% -108%;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 14px;
+}
+.uno-stage .uno-seat--near .jd-token {
+  --z: 34px;
+}
+.uno-stage .uno-seat--near .uno-seat__count {
+  font-size: 18px;
+}
+.uno-stage .uno-seat--near :is(.uno-tag, .uno-call) {
+  inset: auto auto calc(100% + 6px);
+  font-size: 20px;
+}
+.uno-seat--hit .uno-seat__tok {
+  animation: uno-knock 520ms var(--ease-out);
+}
+@keyframes uno-knock {
+  20% {
+    translate: -9px 0;
+    rotate: -9deg;
+  }
+  45% {
+    translate: 8px 0;
+    rotate: 7deg;
+  }
+  70% {
+    translate: -4px 0;
+    rotate: -3deg;
+  }
+}
+
+/* ── The cloth ─────────────────────────────────────────────────────────── */
+.uno-cloth {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  filter: brightness(var(--uno-dim));
+}
+.uno-cloth__piece {
+  position: absolute;
+  inset: 0;
+  background: var(--uno-r) url('/games/uno/cloth-r.webp') center top / 360px;
+}
+.uno-cloth__piece--y {
+  background-color: var(--uno-y);
+  background-image: url('/games/uno/cloth-y.webp');
+}
+.uno-cloth__piece--g {
+  background-color: var(--uno-g);
+  background-image: url('/games/uno/cloth-g.webp');
+}
+.uno-cloth__piece--b {
+  background-color: var(--uno-b);
+  background-image: url('/games/uno/cloth-b.webp');
+}
+.uno-cloth__piece.is-spreading {
+  animation: uno-spread 900ms 260ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes uno-spread {
+  from {
+    clip-path: circle(0 at 50% 45%);
+  }
+  to {
+    clip-path: circle(110% at 50% 45%);
+  }
 }
 
 /* ── Cards ─────────────────────────────────────────────────────────────── */
@@ -304,18 +402,27 @@ button.uno-card:focus-visible {
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: var(--uno-stitch);
-  stroke-width: 1.5;
+  stroke: var(--uno-stock);
+  stroke-width: 4;
   stroke-linejoin: round;
-  transition: stroke 400ms;
-  animation: uno-turn 60s linear infinite;
+  /* A change of direction turns the whole line over. */
+  animation: uno-swing 700ms var(--ease-out);
 }
-.uno-arrows--back {
+.uno-arrows ellipse {
+  opacity: 0.75;
+  animation: uno-run 1.6s linear infinite;
+}
+.uno-arrows--back ellipse {
   animation-direction: reverse;
 }
-@keyframes uno-turn {
+@keyframes uno-run {
   to {
-    rotate: 360deg;
+    stroke-dashoffset: -23;
+  }
+}
+@keyframes uno-swing {
+  from {
+    scale: -1 1;
   }
 }
 .uno-middle {
@@ -351,7 +458,7 @@ button.uno-card:focus-visible {
   cursor: default;
 }
 .uno-deck:not(:disabled) .uno-card:last-of-type {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--uno-stock);
   outline-offset: 3px;
   animation: uno-nudge 1.6s var(--ease-out) infinite;
 }
@@ -446,7 +553,7 @@ button.uno-card:focus-visible {
   color: var(--uno-stock);
   border: 3px solid var(--uno-stock);
   box-shadow: 0 0 0 2px var(--uno-ink);
-  font: 400 clamp(26px, 11cqw, 72px) / 1 var(--font-display);
+  font: 400 clamp(34px, 19cqw, 130px) / 1 var(--font-display);
   white-space: nowrap;
   pointer-events: none;
   animation: uno-flash 1.3s var(--ease-out) both;
@@ -476,7 +583,7 @@ button.uno-card:focus-visible {
   --ring-bg: var(--paper);
   position: absolute;
   z-index: 2;
-  width: calc(var(--uno-tok) * 2.1);
+  width: max(calc(var(--uno-tok) * 2.1), min(25cqw, 170px));
   translate: -50% calc(var(--uno-tok) * -0.5);
   display: grid;
   justify-items: center;
@@ -492,9 +599,8 @@ button.uno-card:focus-visible {
 }
 .uno-seat__name {
   max-width: 100%;
-  padding: 1px 6px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: flex;
+  padding: 1px 5px;
   white-space: nowrap;
   background: var(--paper);
   border: 1.5px solid var(--ink);
@@ -502,6 +608,11 @@ button.uno-card:focus-visible {
   font: 800 clamp(12px, 3.6cqw, 22px) / 1.25 var(--font-plaque);
   letter-spacing: 0.03em;
   text-transform: uppercase;
+}
+.uno-seat__who {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .uno-seat--me .uno-seat__name {
   background: var(--ink);
@@ -515,8 +626,8 @@ button.uno-card:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 .uno-seat--turn .jd-token {
-  outline: 3px solid var(--uno-now);
-  outline-offset: calc(var(--uno-tok) * 0.12);
+  outline: 4px solid var(--uno-stock);
+  outline-offset: calc(var(--uno-tok) * 0.08);
   animation: uno-turn-ring 1.4s var(--ease-out) infinite;
 }
 @keyframes uno-turn-ring {
@@ -694,7 +805,7 @@ button.uno-card:focus-visible {
    each row spread across the width and centered. Cards slide to their new places as the hand
    changes. */
 .uno-hand {
-  --w: clamp(52px, 16cqw, 84px);
+  --w: clamp(60px, 23cqw, 104px);
   --lift: calc(var(--w) * 0.2);
   /* How far each row sits below the one before: enough of every card above stays showing to
      read its corner and tap it, never under a thumb's height. */
@@ -703,7 +814,7 @@ button.uno-card:focus-visible {
 }
 .uno-hand__cards {
   position: relative;
-  height: calc(var(--lift) + var(--w) * 1.48 + (var(--rows) - 1) * var(--row-step));
+  height: calc(var(--lift) + var(--w) * 1.6 + (var(--rows) - 1) * var(--row-step));
 }
 .uno-hand .uno-card {
   --w: inherit;
@@ -711,7 +822,10 @@ button.uno-card:focus-visible {
   --step: min(max(var(--w) * 0.9, 44px), (100cqw - var(--w)) / max(1, var(--rn) - 1));
   position: absolute;
   left: calc((100cqw - var(--w) - (var(--rn) - 1) * var(--step)) / 2 + var(--c) * var(--step));
-  top: calc(var(--lift) + var(--r) * var(--row-step));
+  /* Held in a shallow fan: the ends sit lower and lean out. */
+  --off: calc(var(--c) - (var(--rn) - 1) / 2);
+  top: calc(var(--lift) + var(--r) * var(--row-step) + var(--off) * var(--off) * var(--w) * 0.011);
+  rotate: calc(var(--off) * 1.5deg);
   width: var(--w);
   transition:
     left 280ms var(--ease-out),
@@ -880,7 +994,12 @@ button.uno-card:focus-visible {
   overflow: hidden;
   background-size: 900px;
 }
+.uno-tv > .uno-cloth .uno-cloth__piece {
+  background-size: 720px;
+}
 .uno-tv__head {
+  color: var(--uno-stock);
+  text-shadow: 0 3px 0 var(--uno-ink);
   grid-column: 1;
   display: flex;
   align-items: baseline;
@@ -897,7 +1016,7 @@ button.uno-card:focus-visible {
 }
 .uno-tv__head p {
   margin: 0 0 0 auto;
-  color: var(--ink-2);
+  color: var(--uno-stock);
   font: 700 28px var(--font-plaque);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -928,8 +1047,8 @@ button.uno-card:focus-visible {
   position: absolute;
   inset: 10% 8%;
   border-radius: 50%;
-  border: 12px dashed var(--uno-stitch);
-  transition: border-color 600ms;
+  border: 8px dashed var(--uno-stock);
+  opacity: 0.75;
 }
 .uno-tv__middle {
   position: absolute;
@@ -949,7 +1068,7 @@ button.uno-card:focus-visible {
   grid-area: 1 / 1;
 }
 .uno-tv__deck .uno-card {
-  --w: 140px;
+  --w: 150px;
 }
 .uno-tv__under1 {
   translate: 5px 5px;
@@ -977,7 +1096,7 @@ button.uno-card:focus-visible {
   grid-area: 1 / 1;
 }
 .uno-tv__pile .uno-card {
-  --w: 200px;
+  --w: 205px;
 }
 .uno-tv__old {
   rotate: var(--tilt);
@@ -998,6 +1117,7 @@ button.uno-card:focus-visible {
 }
 .uno-tv__colour {
   align-self: center;
+  text-shadow: none;
   display: inline-flex;
   align-items: baseline;
   gap: 14px;
@@ -1105,8 +1225,8 @@ button.uno-card:focus-visible {
 }
 .uno-tv__seat.is-turn .uno-tv__tok {
   box-shadow:
-    0 0 0 7px var(--paper),
-    0 0 0 13px var(--ink);
+    0 0 0 5px var(--uno-ink),
+    0 0 0 15px var(--uno-stock);
   animation: uno-tv-lift 1.6s var(--ease-out) infinite;
 }
 @keyframes uno-tv-lift {
@@ -1279,10 +1399,10 @@ button.uno-card:focus-visible {
   }
   /* Room under your seat for its tag ("Skipped"), clear of your hand. */
   .uno--phone > .uno-stage {
-    padding-bottom: 36px;
+    padding-bottom: 0;
   }
   .uno--phone > .uno-hand {
-    --w: clamp(92px, 9cqw, 128px);
+    --w: clamp(100px, 10.5cqw, 150px);
     grid-column: 1;
     grid-row: 3;
     align-self: end;
@@ -1326,6 +1446,7 @@ button.uno-card:focus-visible {
   gap: var(--space-1);
   min-height: 168px;
   padding-top: var(--space-1);
+  background: var(--paper);
   border-top: 2px solid var(--rule);
 }
 .uno-watch ol {
@@ -1362,6 +1483,9 @@ button.uno-card:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .uno-arrows,
+  .uno-arrows ellipse,
+  .uno-seat--hit .uno-seat__tok,
+  .uno-cloth__piece.is-spreading,
   .uno-land,
   .uno-seat--turn .jd-token,
   .uno-seat--landing .uno-seat__tok,

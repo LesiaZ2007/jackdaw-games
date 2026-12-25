@@ -35,7 +35,7 @@ export const Card = ({ c, deal, wait }: { c: Code; deal?: string; wait?: number 
 );
 
 /** Which side each bet lies on. */
-const on = (b: Bets, side: Side): number =>
+export const on = (b: Bets, side: Side): number =>
   side === 'tie'
     ? (b.tie ?? 0)
     : side === 'player'
@@ -53,9 +53,9 @@ function Stake({
   players: ScreenPlayer[];
 }) {
   const ids = Object.keys(bets).filter((id) => on(bets[id]!, side) > 0);
-  if (!ids.length) return <div className="bac-stake" />;
+  if (!ids.length) return <div className="bac-stake" data-chips={`stake:${side}`} />;
   return (
-    <div className="bac-stake">
+    <div className="bac-stake" data-chips={`stake:${side}`}>
       {ids.slice(0, 5).map((id) => {
         const p = players.find((x) => x.id === id);
         return p && <Token key={id} avatar={p.avatar} size={26} />;
@@ -118,7 +118,7 @@ export function Hunt({
     <div className="bac-hunt" ref={root}>
       <div className="bac-wood" />
       <div className="bac-cloth">
-        <span className="bac-pack">
+        <span className="bac-pack" data-chips="house">
           <Pack kind="discard" high={2} />
         </span>
         <span className="bac-pack is-shoe">

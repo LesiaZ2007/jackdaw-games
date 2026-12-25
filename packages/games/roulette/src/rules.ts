@@ -173,6 +173,8 @@ export interface SpinPlayerResult {
   net: number;
   loaned: boolean;
   out: boolean;
+  /** What they had on the table. */
+  bets?: BetItem[];
 }
 
 export interface SpinOutcome {
@@ -191,7 +193,7 @@ export interface RouletteState {
   chips: Record<string, number>;
   loaned: Record<string, boolean>;
   out: Record<string, boolean>;
-  /** Server-only map of submitted bets for this spin (never leaked during 'bet'). */
+  /** Server-only map of submitted bets for this spin (public once placed, as chips on a table are). */
   currentBets: Record<string, BetItem[]>;
   /** Previous spin's bets per player (only returned to that player for "Same again"). */
   lastBets: Record<string, BetItem[]>;
@@ -213,7 +215,7 @@ export interface RouletteState {
   brought?: Record<string, number>;
 }
 
-/** Public view safe for TV and every phone. Never contains unrevealed spin outcomes or other players' bets during betting. */
+/** Public view safe for TV and every phone. Never contains unrevealed spin outcomes, or bets that haven't been placed yet. */
 export interface RouletteTableView {
   ids: string[];
   totalSpins: number;
@@ -223,8 +225,10 @@ export interface RouletteTableView {
   chips: Record<string, number>;
   loaned: Record<string, boolean>;
   out: Record<string, boolean>;
-  /** Players who have already placed bets or passed this spin (no amounts or spots leaked). */
+  /** Players who have already placed bets or passed this spin. */
   submittedIds: string[];
+  /** The chips on the table: everyone's placed bets, and the settled ones until the next spin. */
+  placed: Record<string, BetItem[]>;
   wheelHistory: number[];
   lastOutcome: SpinOutcome | null;
   settledCount: number;
@@ -272,6 +276,10 @@ function toTableView(s: RouletteState): RouletteTableView {
     loaned: { ...s.loaned },
     out: { ...s.out },
     submittedIds: Object.keys(s.currentBets),
+    placed:
+      s.phase === 'bet'
+        ? { ...s.currentBets }
+        : Object.fromEntries((s.lastOutcome?.entries ?? []).map((e) => [e.playerId, e.bets ?? []])),
     wheelHistory: [...s.wheelHistory],
     lastOutcome: s.lastOutcome,
     settledCount: s.settledCount,
@@ -338,6 +346,7 @@ function resolveSpin(s: RouletteState, rng: Rng, now: number): RouletteState {
       net,
       loaned: gotLoan,
       out: isOut,
+      bets,
     });
   }
 

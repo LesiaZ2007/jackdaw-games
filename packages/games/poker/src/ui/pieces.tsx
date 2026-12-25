@@ -1,6 +1,7 @@
 'use client';
 
 import type { CSSProperties } from 'react';
+import { asChips } from '@jackdaw/ui';
 import { cardText, rankOf, suitOf, type Card, type Suit } from '../cards';
 
 const SUIT_PATH: Record<Suit, string> = {
@@ -85,27 +86,61 @@ export function PlayingCard({
   );
 }
 
-/** A small stack of chips with the amount beside it. */
+const SIZES = [1, 5, 25, 100, 500, 2500] as const;
+/** The class of each chip in an amount, for the ones that fly. */
+export const chipLooks = (amount: number, most = 5): string[] =>
+  asChips(amount, SIZES, most).map((c) => `pk-chip is-${c}`);
+
+/** Chips on the cloth, seen from your seat: stacks of up to five, the largest at the bottom. */
+function Pile({ amount, most }: { amount: number; most: number }) {
+  const all = asChips(amount, SIZES, most);
+  const stacks = Array.from({ length: Math.ceil(all.length / 5) }, (_, k) =>
+    all.slice(k * 5, k * 5 + 5),
+  );
+  return (
+    <span className="pk-chips__pile" aria-hidden="true">
+      {stacks.map((stack, k) => (
+        <span key={k}>
+          {stack.map((c, i) => (
+            <i key={i} className={`is-${c}`} />
+          ))}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** A bet: its chips with the amount beside them. */
 export function ChipStack({
   amount,
   className,
   style,
+  at,
 }: {
   amount: number;
   className?: string;
   style?: CSSProperties;
+  /** The name chips fly to and from it by. */
+  at?: string;
 }) {
   return (
-    <span className={['pk-chips', className].filter(Boolean).join(' ')} style={style}>
-      <span className="pk-chips__pile" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </span>
+    <span
+      className={['pk-chips', className].filter(Boolean).join(' ')}
+      style={style}
+      data-chips={at}
+    >
+      <Pile amount={amount} most={5} />
       <b>{amount.toLocaleString('en-GB')}</b>
     </span>
   );
 }
+
+/** Everything in the middle, in stacks that grow with it. */
+export const PotPile = ({ amount }: { amount: number }) => (
+  <span className="pk-chips pk-pot__pile">
+    <Pile amount={amount} most={15} />
+  </span>
+);
 
 /** "1,250". */
 export const chips = (n: number) => n.toLocaleString('en-GB');

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { MemoryStorage, storageFromEnv } from './storage';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { MemoryStorage, storageFromEnv, UpstashStorage } from './storage';
 
 describe('MemoryStorage', () => {
   it('expires keys after their TTL', async () => {
@@ -26,6 +26,22 @@ describe('MemoryStorage', () => {
     await s.hset('seen', 'p1', '100', 60);
     await s.hset('seen', 'p2', '200', 60);
     expect(await s.hgetall('seen')).toEqual({ p1: '100', p2: '200' });
+  });
+});
+
+describe('UpstashStorage', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('reads many hashes in one request, in order', async () => {
+    const fetch = vi.fn(async (_url: string, init: { body: string }) => {
+      const commands = JSON.parse(init.body) as string[][];
+      return Response.json(commands.map(([, key]) => ({ result: key === 'b' ? [] : ['k', key] })));
+    });
+    vi.stubGlobal('fetch', fetch);
+    const s = new UpstashStorage('https://x', 't');
+    expect(await s.hgetallMany(['a', 'b', 'c'])).toEqual([{ k: 'a' }, {}, { k: 'c' }]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch.mock.calls[0]![0]).toBe('https://x/pipeline');
   });
 });
 

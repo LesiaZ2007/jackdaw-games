@@ -27,6 +27,8 @@ export interface RoomStorage {
   ): Promise<boolean>;
   hset(key: string, field: string, value: string, ttlSeconds: number): Promise<void>;
   hgetall(key: string): Promise<Record<string, string>>;
+  /** Several hashes in one round trip, in the order asked. */
+  hgetallMany(keys: string[]): Promise<Record<string, string>[]>;
 }
 
 type Entry = { value: string; expiresAt: number };
@@ -86,6 +88,16 @@ export class MemoryStorage implements RoomStorage {
   async hgetall(key: string) {
     return Object.fromEntries(this.live(this.hashes, key)?.fields ?? []);
   }
+  async hgetallMany(keys: string[]) {
+    return Promise.all(keys.map((key) => this.hgetall(key)));
+  }
+}
+
+/** Upstash gives a hash as one flat list: field, value, field, value. */
+function unflatten(flat: string[] | null | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (let i = 0; i + 1 < (flat?.length ?? 0); i += 2) out[flat![i]!] = flat![i + 1]!;
+  return out;
 }
 
 /** Upstash Redis REST client. Each call is one HTTP request; Upstash bills per command. */
@@ -109,7 +121,7 @@ export class UpstashStorage implements RoomStorage {
     return body.result as T;
   }
 
-  private async pipeline(commands: (string | number)[][]): Promise<void> {
+  private async pipeline<T>(commands: (string | number)[][]): Promise<T[]> {
     const res = await fetch(`${this.url}/pipeline`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${this.token}`, 'Content-Type': 'application/json' },
@@ -118,9 +130,10 @@ export class UpstashStorage implements RoomStorage {
     });
     if (!res.ok) throw new Error(`Upstash pipeline failed: ${res.status}`);
     // Upstash answers 200 with an error per command that failed.
-    const results = (await res.json()) as { error?: string }[];
+    const results = (await res.json()) as { result?: T; error?: string }[];
     const failed = results.find((r) => r?.error);
     if (failed) throw new Error(`Upstash pipeline failed: ${failed.error}`);
+    return results.map((r) => r.result as T);
   }
 
   get(key: string) {
@@ -172,10 +185,12 @@ export class UpstashStorage implements RoomStorage {
     ]);
   }
   async hgetall(key: string) {
-    const flat = (await this.command<string[] | null>(['HGETALL', key])) ?? [];
-    const out: Record<string, string> = {};
-    for (let i = 0; i + 1 < flat.length; i += 2) out[flat[i]!] = flat[i + 1]!;
-    return out;
+    return unflatten(await this.command<string[] | null>(['HGETALL', key]));
+  }
+  async hgetallMany(keys: string[]) {
+    if (keys.length === 0) return [];
+    const flat = await this.pipeline<string[] | null>(keys.map((key) => ['HGETALL', key]));
+    return flat.map(unflatten);
   }
 }
 

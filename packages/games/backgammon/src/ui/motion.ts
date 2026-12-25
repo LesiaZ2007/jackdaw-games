@@ -16,7 +16,7 @@ export function useArrival(seq: number): number | null {
   }
   useEffect(() => {
     if (arrived == null) return;
-    const t = window.setTimeout(() => setArrived(null), 1800);
+    const t = window.setTimeout(() => setArrived(null), 4200);
     return () => window.clearTimeout(t);
   }, [arrived]);
   return arrived;

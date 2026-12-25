@@ -391,7 +391,7 @@
   --ck-n: var(--bgm-string);
 }
 .bgm-ck__disc,
-rect.bgm-ck {
+.bgm-ck rect {
   fill: var(--ck);
   stroke: var(--ck-edge);
   stroke-width: 2.5;
@@ -487,17 +487,8 @@ rect.bgm-ck {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .bgm-fly > .bgm-ck__body,
-  rect.bgm-fly {
-    animation: bgm-fly 600ms var(--ease-out) var(--fd, 0ms) both;
-  }
   .bgm-cube {
     animation: bgm-cube 520ms var(--ease-out) both;
-  }
-}
-@keyframes bgm-fly {
-  from {
-    transform: translate(var(--fx), var(--fy)) scale(1.12);
   }
 }
 @keyframes bgm-cube {

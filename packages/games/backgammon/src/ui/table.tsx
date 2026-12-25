@@ -1,12 +1,11 @@
 'use client';
 
-import { RollingSvgDie } from '@jackdaw/ui';
+import { prefersReducedMotion, RollingSvgDie } from '@jackdaw/ui';
 import {
   useId,
   useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
@@ -31,10 +30,17 @@ export type LocKey = `p${number}` | 'bar' | 'off';
 export interface Flight {
   side: Side;
   from: LocKey;
+  /** Points it touches down on along the way. */
+  via?: LocKey[];
   to: LocKey;
+  /** Knocked off its point: it's flipped into the air and lands on the bar. */
+  hit?: boolean;
   /** ms */
   delay: number;
 }
+/** How long one step of a slide takes, and a knocked checker's tumble. */
+const STEP_MS = 400;
+const TUMBLE_MS = 820;
 
 export const VB_W = 960;
 export const VB_H = 660;
@@ -110,30 +116,125 @@ function owner(pos: Position, point: number): Side | null {
   return v > 0 ? 0 : v < 0 ? 1 : null;
 }
 
-/** The checkers that moved in a turn, joined into one flight per checker, plus any it hit. */
+/** The checkers that moved in a turn, joined into one slide per checker, plus any it hit. */
 export function flightsOf(entry: TurnLog | null): Flight[] {
   if (!entry || entry.kind !== 'move' || !entry.steps) return [];
-  const side = entry.side;
-  const chains: { from: number; to: number; hits: number[] }[] = [];
-  for (const step of entry.steps) {
-    const chain = chains.find((c) => c.to === step.from && c.to > 0);
-    if (chain) chain.to = step.to;
-    else chains.push({ from: step.from, to: step.to, hits: [] });
-    if (step.hit) (chain ?? chains[chains.length - 1]!).hits.push(step.to);
+  return flightsFor(entry.side, entry.steps);
+}
+
+export function flightsFor(side: Side, steps: readonly PlayedStep[]): Flight[] {
+  const chains: { stops: number[]; hits: { pip: number; leg: number }[] }[] = [];
+  for (const step of steps) {
+    let chain = chains.find((c) => c.stops.at(-1) === step.from && step.from < 25);
+    if (chain) chain.stops.push(step.to);
+    else chains.push((chain = { stops: [step.from, step.to], hits: [] }));
+    if (step.hit) chain.hits.push({ pip: step.to, leg: chain.stops.length - 1 });
   }
   const out: Flight[] = [];
-  chains.forEach((c, i) => {
-    out.push({ side, from: locOf(side, c.from), to: locOf(side, c.to), delay: i * 220 });
-    for (const pip of c.hits) {
+  let start = 0;
+  for (const { stops, hits } of chains) {
+    const keys = stops.map((pip) => locOf(side, pip));
+    out.push({ side, from: keys[0]!, via: keys.slice(1, -1), to: keys.at(-1)!, delay: start });
+    for (const { pip, leg } of hits)
       out.push({
         side: side === 0 ? 1 : 0,
         from: locOf(side, pip),
         to: 'bar',
-        delay: i * 220 + 260,
+        hit: true,
+        // The slide is nearly there when it strikes.
+        delay: start + leg * STEP_MS - 90,
+      });
+    start += (stops.length - 1) * STEP_MS - 80;
+  }
+  return out;
+}
+
+interface At {
+  x: number;
+  y: number;
+}
+const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (1 - t) ** 2 * 2);
+
+/**
+ * A slide along the board, stop by stop, as offsets from where the checker ends up. Each leg draws
+ * the checker off its point, along the open middle and back in, as a hand would push it.
+ */
+function slideFrames(stops: At[], mid: number): Keyframe[] {
+  const end = stops.at(-1)!;
+  const frames: Keyframe[] = [];
+  const N = 14;
+  for (let leg = 1; leg < stops.length; leg++) {
+    const a = stops[leg - 1]!;
+    const b = stops[leg]!;
+    const lane = (p: At) => p.y + (mid - p.y) * 0.55;
+    for (let i = leg === 1 ? 0 : 1; i <= N; i++) {
+      const t = ease(i / N);
+      const u = 1 - t;
+      const mix = (p: number, q: number, v: number, w: number) =>
+        u ** 3 * p + 3 * u * u * t * q + 3 * u * t * t * v + t ** 3 * w;
+      const x = mix(a.x, a.x, b.x, b.x) - end.x;
+      const y = mix(a.y, lane(a), lane(b), b.y) - end.y;
+      const lift = 1 + 0.1 * Math.sin(Math.PI * (i / N));
+      frames.push({
+        transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${lift.toFixed(3)})`,
       });
     }
+  }
+  return frames;
+}
+
+/** A knocked checker: up toward you, over and over, then a knock and a settle on the bar. */
+function tumbleFrames(from: At, end: At): Keyframe[] {
+  const N = 24;
+  const dx = from.x - end.x;
+  const dy = from.y - end.y;
+  const frames: Keyframe[] = Array.from({ length: N + 1 }, (_, i) => {
+    const t = i / N;
+    const high = Math.sin(Math.PI * t);
+    const turn = Math.cos(4 * Math.PI * ease(t));
+    const flat = Math.sign(turn || 1) * Math.max(0.12, Math.abs(turn));
+    return {
+      offset: t * 0.8,
+      transform: `translate(${(dx * (1 - t)).toFixed(1)}px, ${(dy * (1 - t) - 46 * high).toFixed(1)}px) rotate(${(-200 * (1 - t)).toFixed(0)}deg) scale(${(1 + 0.75 * high).toFixed(3)}) scaleY(${flat.toFixed(3)})`,
+    };
   });
-  return out;
+  frames.push(
+    { offset: 0.86, transform: 'scale(1.1, 0.9)' },
+    { offset: 0.93, transform: 'translateY(-7px) scale(1.03)' },
+    { offset: 1, transform: 'none' },
+  );
+  return frames;
+}
+
+/** A checker that plays its flight once, when it's put on the board. */
+function Moving({
+  frames,
+  ms,
+  delay,
+  children,
+  ...rest
+}: {
+  frames: Keyframe[];
+  ms: number;
+  delay: number;
+  className: string;
+  transform?: string;
+  children: ReactNode;
+}) {
+  const el = useRef<SVGGElement>(null);
+  const flight = useRef({ frames, ms, delay });
+  useLayoutEffect(() => {
+    const body = el.current?.querySelector('.bgm-ck__body');
+    if (!body || prefersReducedMotion()) return;
+    const { frames: f, ms: duration, delay: wait } = flight.current;
+    const run = body.animate(f, { duration, delay: wait, fill: 'backwards' });
+    return () => run.cancel();
+  }, []);
+  return (
+    <g ref={el} {...rest}>
+      {children}
+    </g>
+  );
 }
 
 /** "24/18 13/11*": the turn in the usual notation, in the mover's own count. */
@@ -219,6 +320,9 @@ export function Tables({
   }
 
   const checkers: ReactNode[] = [];
+  // Drawn last, so a checker on the move passes over the rest and a knocked one over everything.
+  const sliding: ReactNode[] = [];
+  const knocked: ReactNode[] = [];
   const stack = (key: LocKey, side: Side) => {
     const n = count(pos, key, side);
     const flying = landing.get(`${side}:${key}`) ?? [];
@@ -226,48 +330,20 @@ export function Tables({
       const { x, y } = slot(g, viewer, key, side, k, n);
       const fromTop = n - 1 - k;
       const flight = flying[flying.length - 1 - fromTop];
-      let style: CSSProperties | undefined;
-      if (flight) {
-        const fromN = count(pos, flight.from, flight.side);
-        const src = slot(g, viewer, flight.from, flight.side, fromN, fromN + 1);
-        style = {
-          '--fx': `${src.x - x}px`,
-          '--fy': `${src.y - y}px`,
-          '--fd': `${flight.delay}ms`,
-        } as CSSProperties;
-      }
       const top = k === n - 1;
       const lift = top && movable?.has(key) && side === viewer;
       const cls = [
         'bgm-ck',
         side === 0 ? 'bgm-ck--ivory' : 'bgm-ck--ebony',
-        flight ? 'bgm-fly' : '',
         lift ? 'is-movable' : '',
         lift && selected === key ? 'is-picked' : '',
       ]
         .filter(Boolean)
         .join(' ');
-      if (key === 'off') {
-        checkers.push(
-          <rect
-            key={`${key}-${side}-${k}-${flight ? flightKey : ''}`}
-            className={cls}
-            x={x - 30}
-            y={y - 6.5}
-            width={60}
-            height={13}
-            style={style}
-          />,
-        );
-        continue;
-      }
-      checkers.push(
-        <g
-          key={`${key}-${side}-${k}-${flight ? flightKey : ''}`}
-          className={cls}
-          style={style}
-          transform={`translate(${x} ${y})`}
-        >
+      const face =
+        key === 'off' ? (
+          <rect className="bgm-ck__body" x={-30} y={-6.5} width={60} height={13} />
+        ) : (
           <g className="bgm-ck__body">
             <Carving />
             {top && n > 5 && (
@@ -279,7 +355,33 @@ export function Tables({
               </>
             )}
           </g>
-        </g>,
+        );
+      const at = `translate(${x} ${y})`;
+      if (!flight) {
+        checkers.push(
+          <g key={`${key}-${side}-${k}`} className={cls} transform={at}>
+            {face}
+          </g>,
+        );
+        continue;
+      }
+      const spotOn = (loc: LocKey) => {
+        const m = count(pos, loc, side);
+        return slot(g, viewer, loc, side, m, m + 1);
+      };
+      const from = spotOn(flight.from);
+      const stops = [from, ...(flight.via ?? []).map(spotOn), { x, y }];
+      (flight.hit ? knocked : sliding).push(
+        <Moving
+          key={`${key}-${side}-${k}-${flightKey}`}
+          className={cls}
+          transform={at}
+          frames={flight.hit ? tumbleFrames(from, { x, y }) : slideFrames(stops, MID)}
+          ms={flight.hit ? TUMBLE_MS : (stops.length - 1) * STEP_MS}
+          delay={flight.delay}
+        >
+          {face}
+        </Moving>,
       );
     }
   };
@@ -435,6 +537,8 @@ export function Tables({
         </g>
       )}
       {checkers}
+      {sliding}
+      {knocked}
       {shownDice.map((d, i) => (
         <Die
           key={`${rollKey ?? ''}-${i}`}

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Plaque, useTheme, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import { diceLeft, nextSteps, playStep, pool, type Position, type Side, type Step } from '../board';
 import type { BackgammonAction, BackgammonPlayerView } from '../rules';
-import { locOf, Tables, type LocKey } from './table';
+import { flightsFor, locOf, Tables, type Flight, type LocKey } from './table';
 import {
   Clock,
   diceWords,
@@ -43,6 +43,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   const [draft, setDraft] = useState<Step[]>([]);
   const [picked, setPicked] = useState<number | null>(null);
+  const [slide, setSlide] = useState<{ n: number; flights: Flight[] }>({ n: 0, flights: [] });
   const [busy, setBusy] = useState(false);
   // A new roll, a new turn or a new game drops whatever was half played.
   const turnKey = `${v.game}:${v.last?.seq ?? 0}:${v.phase}:${v.toAct ?? ''}`;
@@ -51,6 +52,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     setTracked(turnKey);
     setDraft([]);
     setPicked(null);
+    setSlide((x) => ({ ...x, flights: [] }));
   }
 
   const moving = v.side !== null && v.phase === 'move' && v.toAct === v.me && v.dice !== null;
@@ -76,7 +78,12 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     if (from !== null && targets.has(key)) {
       const step = { from, die: targets.get(key)! };
       const next = [...draft, step];
+      const { played } = playStep(pos, me, step);
       setDraft(next);
+      setSlide((x) => ({
+        n: x.n + 1,
+        flights: flightsFor(me, [played]),
+      }));
       // Keep hold of the checker if it can go on from where it landed.
       const landed = Math.max(0, from - step.die);
       const after = dice ? nextSteps(v.pos, me, dice, next) : [];
@@ -179,8 +186,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             selected={from === null ? null : locOf(me, from)}
             targets={moving ? new Set(targets.keys()) : undefined}
             onLoc={moving ? onLoc : undefined}
-            flights={flights.flights}
-            flightKey={flights.key}
+            flights={moving ? slide.flights : flights.flights}
+            flightKey={moving ? `mine${slide.n}` : flights.key}
             label={`The board. ${v.pips[me]} pips for you, ${v.pips[foe]} for ${name(v.players[foe])}.`}
           />
         </div>
@@ -198,6 +205,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               disabled={draft.length === 0 || busy}
               onClick={() => {
                 setDraft(draft.slice(0, -1));
+                setSlide((x) => ({ ...x, flights: [] }));
                 setPicked(null);
               }}
             >

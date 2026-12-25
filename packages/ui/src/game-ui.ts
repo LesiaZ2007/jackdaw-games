@@ -159,8 +159,9 @@ export interface GameUi {
    */
   edge?: boolean | 'watch';
   /**
-   * The bigger the better (a map to look around on): on a laptop, table talk starts folded away
-   * behind the bar's button, so the game has the whole window.
+   * On a laptop, table talk starts folded away behind the bar's button, so the game has the whole
+   * window. A game drawn to the edges (`edge: true`) does this unless it says `false`, as a game
+   * that is mostly talk should.
    */
   roomy?: boolean;
   /**

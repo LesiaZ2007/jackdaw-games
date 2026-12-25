@@ -4,7 +4,8 @@ import { useSyncExternalStore } from 'react';
 
 /**
  * Whether table talk stands beside the game on a laptop or is folded away to give the game its
- * room. The game decides (GameUi.roomy) until someone picks for themselves; the device remembers.
+ * room. The game decides (GameUi.roomy) until someone picks for themselves. The device remembers
+ * folding it; opening it lasts for the visit, so the next game still starts with its room.
  */
 export type Talk = 'docked' | 'folded';
 const KEY = 'jackdaw:talk';
@@ -16,7 +17,7 @@ function read(): Talk | null {
     cached = null;
     try {
       const saved = localStorage.getItem(KEY);
-      if (saved === 'docked' || saved === 'folded') cached = saved;
+      if (saved === 'folded') cached = saved;
     } catch {
       // Storage is blocked: the choice lasts as long as the page.
     }
@@ -26,7 +27,8 @@ function read(): Talk | null {
 export function setTalk(to: Talk) {
   cached = to;
   try {
-    localStorage.setItem(KEY, to);
+    if (to === 'folded') localStorage.setItem(KEY, to);
+    else localStorage.removeItem(KEY);
   } catch {
     // As above.
   }

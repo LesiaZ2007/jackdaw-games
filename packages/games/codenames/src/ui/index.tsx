@@ -44,6 +44,7 @@ export const codenamesUi: GameUi = {
   },
   fit: true,
   edge: true,
+  roomy: false,
   PlayerScreen,
   TvScreen,
   WatchScreen,

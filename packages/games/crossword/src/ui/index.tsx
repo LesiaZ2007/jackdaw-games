@@ -57,6 +57,7 @@ export const crosswordUi: GameUi = {
     help: 'Allow checks and letter reveals in Cooperative. Race always turns help off.',
   },
   fit: true,
+  roomy: true,
   PlayerScreen,
   TvScreen,
   Reveal,

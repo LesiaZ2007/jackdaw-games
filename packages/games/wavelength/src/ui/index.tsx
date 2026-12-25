@@ -59,6 +59,7 @@ export const wavelengthUi: GameUi = {
   },
   fit: true,
   edge: true,
+  roomy: false,
   TvReveal,
   LobbySeats,
   PlayerScreen,

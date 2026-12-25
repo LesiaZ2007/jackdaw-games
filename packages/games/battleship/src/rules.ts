@@ -502,11 +502,11 @@ function recapEntries(s: BattleshipState, volley: Volley, lost: boolean): RecapE
 function recapFor(volley: Volley): RecapEvent {
   const bits = volley.shots.map((shot) => {
     if (shot.result === 'sunk' && shot.ship) {
-      return `${cellName(shot.cell)} sunk the ${shipOf(shot.ship).name.toLowerCase()}`;
+      return `${cellName(shot.cell)}, sinking the ${shipOf(shot.ship).name.toLowerCase()}`;
     }
-    return `${cellName(shot.cell)} ${shot.result}`;
+    return `${cellName(shot.cell)}, a ${shot.result}`;
   });
-  return { actor: volley.by, text: `{${volley.by}} fired at ${bits.join(', ')}.` };
+  return { actor: volley.by, text: `{${volley.by}} fired at ${bits.join('; ')}.` };
 }
 
 /**
@@ -896,7 +896,7 @@ export const battleship: GameModule<
       lines.push(event.text);
     }
     if (prev.phase === 'fire' && next.phase === 'show' && next.winner) {
-      lines.push(`{${next.winner}} sunk the fleet.`);
+      lines.push(`{${next.winner}} sank the whole fleet.`);
     }
     return lines;
   },

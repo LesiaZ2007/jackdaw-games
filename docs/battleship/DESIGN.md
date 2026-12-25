@@ -28,9 +28,9 @@ battle, and does not offer another shot. Salvo stays one volley per turn: every 
 resolves, then the other player fires, even when the volley was all hits. The bot
 follows the same rule, because it is only asked while it is the player to act.
 
-A miss is an ink cross. A hit is a red peg. On your own chart the peg is drawn on top
-of that part of the ship. A ship is named and drawn only on the shot that sinks it, and
-then every square of it is marked sunk.
+A miss leaves two foam rings on the water. A hit burns: a shell hole with a fire in it, on
+the deck of your own ship, or on the open water of a sea whose ships you can't see. A ship is
+named and drawn only on the shot that sinks it, and then it lies under the water.
 
 ## Options (Jackdaw's options panel)
 
@@ -56,7 +56,7 @@ exactly two players.
 
 ## Phases
 
-`place` → `fire` → `show` (3.2s, `SHOW_MS`) → `over`.
+`place` → `fire` → `show` (6.5s, `SHOW_MS`) → `over`.
 
 The show beat keeps the winning volley on the charts long enough for the shot to land
 and the last ship to go down. `getResult` stays null until that timer fires, even when
@@ -100,24 +100,28 @@ is `1000` minus the winner's shots, so fewer shots rank higher.
 
 ## Screens
 
-The lobby carries a single maritime etching. Setup puts the ship detail beside the
-placement prompt. TV keeps the full scene above both charts, clear of the coordinates.
-Day uses silver-blue sheets and dark ink. Night reverses them to deep water and pale ink.
+Every screen shows the same sea table (`ui/sea.ts`, one canvas): two charts in white trays on
+a teal table, with model ships that ride the swell. Shells arc across, a miss throws up a
+splash, a hit burns and smokes, and a sunk ship goes down. The table runs to the edges of the
+screen. There is a day look and a night look.
 
-A solid line identifies the home sheet and a broken one marks the target. Timber hulls
-share their silhouettes with the dock and the local placement preview. A hollow circle
-records a miss. A cross marks a hit, with a backing on timber. The flight and staggered
-Salvo landings settle immediately with reduced motion.
+`ui/camera.ts` holds the view. An upright phone shows one sea nearly flat, so a square is easy
+to pick, with the edge of the other in sight; a swipe or a tap on a fleet moves to the other.
+The table leans back while a shell crosses, then settles. Wider screens, and a phone on its
+side, show both seas side by side. A late frame never makes the view jump: it moves at most
+34 ms' worth each time it draws.
 
-On phones each seat doubles as its chart tab. The dock and decks show full ship names.
-The sheets use mirrored shoals, swell lines, soundings and a compass rose. These marks
-are decorative and independent of the hidden ships. From 740px both show
-together. Each tally belongs to the chart above it. The switch and dock have 44px minimum targets. The ten grid columns
-share the available width, so individual squares are smaller on a narrow phone.
+To fire, tap a square, or hold and slide to aim and let go. Ships are placed by tapping or
+dragging, and a ship in hand shows where it would land. The canvas has a hidden grid of
+buttons over the same squares for the keyboard and for screen readers. Buttons are at least
+44px; the squares themselves are smaller on a narrow phone, because ten share its width.
 
-Spectators and TV see shots and wrecks during play. The final sinking gets a ring even
-if the salvo also contains misses. The results show both fleets, the winner and the
-number of surviving hulls. A battle ended early can lack a decisive shot.
+Marks, wrecks and fleet lists change only when the shell that caused them comes down
+(`ui/shown.ts`). With reduced motion everything settles at once.
+
+Spectators and the TV see shots and wrecks during play, never a ship still afloat. A shell from
+a fleet the screen can't see starts from one fixed point off that sea's edge. The results show
+both fleets on the same table. The lobby keeps an etching of ships at anchor.
 
 ## Testing
 

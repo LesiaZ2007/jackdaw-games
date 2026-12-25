@@ -348,6 +348,8 @@ export function LobbyRoom({ code }: { code: string }) {
 
   const me = snapshot.me;
   const isHost = snapshot.hostId === me;
+  const talkLag =
+    status === 'in_game' ? catalogEntry(snapshot.session?.gameId)?.ui?.talkLag : undefined;
   const unread = unreadCount(snapshot.chat, me, seenAt);
 
   return (
@@ -410,6 +412,7 @@ export function LobbyRoom({ code }: { code: string }) {
               players={players}
               send={send}
               onFold={foldable ? () => setTalk('folded') : undefined}
+              lag={talkLag}
             />
           </aside>
         )}
@@ -449,7 +452,7 @@ export function LobbyRoom({ code }: { code: string }) {
         className="chat-sheet"
       >
         <div className="chat-sheet__body">
-          <Chat snapshot={snapshot} players={players} send={send} />
+          <Chat snapshot={snapshot} players={players} send={send} lag={talkLag} />
         </div>
       </Sheet>
       {reconnecting && <ReconnectingStrip />}

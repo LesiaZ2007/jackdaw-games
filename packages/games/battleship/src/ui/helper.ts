@@ -7,7 +7,7 @@ export const helper: GameHelper = {
   goal: 'Sink all five enemy ships before you lose your own.',
   steps: [
     {
-      text: 'Arrange your ships across or down. Leave water between them, even at the corners.',
+      text: 'Tap or drag to set your ships on your sea, across or down. Leave water between them, even at the corners.',
       at: '.bs-ships',
     },
     {

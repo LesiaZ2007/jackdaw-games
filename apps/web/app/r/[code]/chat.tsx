@@ -1,8 +1,37 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { systemText, type ClientMessage, type LobbySnapshot } from '@jackdaw/engine';
+import {
+  systemText,
+  type ChatMessage,
+  type ClientMessage,
+  type LobbySnapshot,
+} from '@jackdaw/engine';
 import { Plaque, type ScreenPlayer } from '@jackdaw/ui';
+
+/** The chat without the game's lines that arrived less than `lag` ms ago (`GameUi.talkLag`). */
+function useCaughtUp(chat: ChatMessage[], lag: number) {
+  const [told, setTold] = useState(() => new Set(chat.map((m) => m.id)));
+  const timers = useRef(new Map<string, number>());
+
+  useEffect(() => {
+    for (const { id, system } of chat) {
+      if (told.has(id) || timers.current.has(id)) continue;
+      const tell = () => setTold((before) => new Set(before).add(id));
+      timers.current.set(id, window.setTimeout(tell, system ? lag : 0));
+    }
+  }, [chat, lag, told]);
+
+  useEffect(() => {
+    const waiting = timers.current;
+    return () => {
+      waiting.forEach((timer) => window.clearTimeout(timer));
+      waiting.clear();
+    };
+  }, []);
+
+  return lag ? chat.filter((m) => !m.system || told.has(m.id)) : chat;
+}
 
 /** Table talk: docked beside the game on wide screens, a sheet on phones. */
 export function Chat({
@@ -10,18 +39,22 @@ export function Chat({
   players,
   send,
   onFold,
+  lag = 0,
 }: {
   snapshot: LobbySnapshot;
   players: ScreenPlayer[];
   send: (m: ClientMessage) => Promise<LobbySnapshot | null>;
   /** Folds the docked chat away, to give the game its room. */
   onFold?: () => void;
+  /** How long the game's own lines wait for the table to show what they tell, in ms. */
+  lag?: number;
 }) {
   const [text, setText] = useState('');
   const list = useRef<HTMLOListElement>(null);
   const byId = new Map(players.map((p) => [p.id, p]));
   const names = Object.fromEntries(players.map((p) => [p.id, p.name]));
-  const last = s.chat[s.chat.length - 1]?.id;
+  const chat = useCaughtUp(s.chat, lag);
+  const last = chat[chat.length - 1]?.id;
 
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight });
@@ -46,8 +79,8 @@ export function Chat({
         )}
       </div>
       <ol ref={list} className="chat__list" aria-live="polite">
-        {s.chat.length === 0 && <li className="chat__empty">Nothing said yet. Say hello.</li>}
-        {s.chat.map((m, i) => {
+        {chat.length === 0 && <li className="chat__empty">Nothing said yet. Say hello.</li>}
+        {chat.map((m, i) => {
           if (m.system) {
             return (
               <li key={m.id} className="chat__system">
@@ -57,7 +90,7 @@ export function Chat({
           }
           const p = m.playerId ? byId.get(m.playerId) : undefined;
           // Back-to-back messages from one person show the name once.
-          const prev = s.chat[i - 1];
+          const prev = chat[i - 1];
           const more = Boolean(prev && !prev.system && prev.playerId === m.playerId);
           return (
             <li

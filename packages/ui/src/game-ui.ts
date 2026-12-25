@@ -169,6 +169,11 @@ export interface GameUi {
    */
   upright?: boolean;
   /**
+   * How long a move takes to play out on the screen, in ms. The game's own lines in table talk wait
+   * this long, so they never tell the outcome before the table shows it.
+   */
+  talkLag?: number;
+  /**
    * A real-time game polls this often while it runs, in ms, instead of the usual 1.5s, so everyone's
    * progress on a watching phone or the TV keeps up. Keep it at 600 or more: polls are rate limited.
    */

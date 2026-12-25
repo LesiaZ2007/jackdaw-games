@@ -653,6 +653,16 @@ export const GLYPHS: Record<string, ReactNode> = {
       <path d="M28 40v1M36 40v1M30 51h4" />
     </g>
   ),
+  pearls: (
+    <g {...stroke(2.6)}>
+      <path d="M11 49L53 15" />
+      <circle cx="15" cy="46" r="5.5" fill="currentColor" />
+      <circle cx="24.5" cy="38.2" r="5.5" fill="none" />
+      <circle cx="34" cy="30.5" r="5.5" fill="currentColor" />
+      <circle cx="43.5" cy="22.8" r="5.5" fill="none" />
+      <circle cx="51" cy="16.5" r="5.5" fill="currentColor" />
+    </g>
+  ),
 };
 
 export function Glyph({ id, size }: { id: string; size?: number | string }) {

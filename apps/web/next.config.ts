@@ -57,6 +57,7 @@ const config: NextConfig = {
     '@jackdaw/game-chess',
     '@jackdaw/game-go',
     '@jackdaw/game-mancala',
+    '@jackdaw/game-renju',
     '@jackdaw/game-reversi',
     '@jackdaw/game-snakes',
     '@jackdaw/game-stars',

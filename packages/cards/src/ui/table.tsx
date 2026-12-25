@@ -1,8 +1,8 @@
 'use client';
 import { useMoment, useTheme, VerdictMoment, Tally, type ScreenPlayer } from '@jackdaw/ui';
 import type { CSSProperties, ReactNode } from 'react';
-import { DeckSkin, type Skin } from './card';
-import { useTravel } from './travel';
+import { Card, DeckSkin, type Skin } from './card';
+import { useTravel, type Lively } from './travel';
 import type { Scores } from '..';
 
 export function playerName(players: ScreenPlayer[], id: string, me?: string) {
@@ -63,6 +63,7 @@ export function Table({
   scene,
   revision,
   collect,
+  lively,
   header,
   seats,
   event,
@@ -80,6 +81,8 @@ export function Table({
   scene: ReactNode;
   revision: string;
   collect?: string;
+  /** Deal, throw and gather cards with more show. */
+  lively?: Lively;
   header: ReactNode;
   seats: ReactNode;
   event: string;
@@ -90,7 +93,7 @@ export function Table({
   me?: string;
   moment: { count: number; winners: string[]; title: string; detail: string };
 }) {
-  const root = useTravel(revision, collect);
+  const root = useTravel(revision, collect, lively);
   const [fresh, dismiss] = useMoment(moment.count);
   const resolve = (text: string) =>
     text.replace(/\{([^}]+)\}/g, (_, id) => playerName(players, id));
@@ -114,6 +117,11 @@ export function Table({
             <div className="jdck-actions">{actions}</div>
             {hand}
           </>
+        )}
+        {lively && (
+          <span className="jdck-blank" aria-hidden="true">
+            <Card />
+          </span>
         )}
         {fresh !== null && (
           <VerdictMoment

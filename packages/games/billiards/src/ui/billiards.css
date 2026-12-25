@@ -1,0 +1,623 @@
+/*
+ * Billiards: a royal table of about 1690, brass and pewter inlaid in tortoiseshell, in a marble
+ * room. The frame and the marble are photographs of one cabinet (see docs/billiards/DESIGN.md);
+ * everything else is flat: ivory plates by day, ebony by night, with thin brass lines.
+ * The canvas reads its colors from here. Prefix: blr.
+ */
+
+.blr {
+  --blr-room: url('/games/billiards/marble.webp');
+  --blr-ground: #cfc9ba; /* the marble's own tone, before the picture arrives */
+  --blr-cloth: #1f6f60;
+  --blr-cushion: #2a8371;
+  --blr-nose: #4a9f8b;
+  --blr-shade: rgb(8 32 28 / 0.42);
+  --blr-chalk: rgb(222 236 226 / 0.34);
+  --blr-hole: #0f0b0a;
+  --blr-plate: #f1ebdc;
+  --blr-plate-2: #ded5c0;
+  --blr-line: #2a1e18;
+  --blr-brass: #a57f35;
+  --blr-text: #211815;
+  --blr-text-2: #54463b;
+  --blr-lit: #1d5a4e; /* the side at the table */
+  --blr-lit-text: #f6f1e4;
+  --blr-red: #8f2a24;
+  --blr-ivory: #f1e9d6;
+  --blr-ebony: #1b1412;
+
+  color: var(--blr-text);
+  font-family: var(--font-body);
+}
+
+.blr[data-look='dark'] {
+  --blr-room: url('/games/billiards/marble-dark.webp');
+  --blr-ground: #2b2926;
+  --blr-cloth: #124a44;
+  --blr-cushion: #1a5c54;
+  --blr-nose: #2f7a6e;
+  --blr-shade: rgb(2 14 13 / 0.5);
+  --blr-chalk: rgb(222 236 226 / 0.24);
+  --blr-plate: #1f1815;
+  --blr-plate-2: #342822;
+  --blr-line: #0b0807;
+  --blr-brass: #b48d45;
+  --blr-text: #f1e9d6;
+  --blr-text-2: #c9bba3;
+  --blr-lit: #e9dfc8;
+  --blr-lit-text: #211815;
+  --blr-red: #e58a7c;
+}
+
+.blr-phone,
+.blr-tv {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container: blr / size;
+  overflow: hidden;
+  background: var(--blr-ground) var(--blr-room) 50% 50% / cover;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.blr-tv {
+  width: 100%;
+  height: 100%;
+}
+
+.blr-lay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: 'head' auto 'room' minmax(0, 1fr) 'tools' auto / minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 8px 10px;
+}
+
+/* ------------------------------------------------------------- the table */
+
+.blr-room {
+  grid-area: room;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  touch-action: none;
+}
+
+.blr-table {
+  position: relative;
+  container-type: size;
+  font-family: var(--font-plaque);
+}
+
+.blr-table canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 1.4cqmin;
+  font-family: var(--font-plaque);
+}
+
+.blr-frame {
+  position: absolute;
+  pointer-events: none;
+  background: url('/games/billiards/frame.webp') 0 0 / 100% 100%;
+  inset: 0;
+}
+
+.blr-table[data-upright='true'] .blr-frame {
+  inset: auto;
+  left: 0;
+  top: 100%;
+  width: 100cqh;
+  height: 100cqw;
+  transform-origin: 0 0;
+  transform: rotate(-90deg);
+}
+
+.blr-cue {
+  position: absolute;
+  left: 0;
+  top: -15px;
+  width: 1300px;
+  height: 30px;
+  transform-origin: 0 15px;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.blr-cue__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.blr-cue__art path {
+  stroke: var(--blr-ebony);
+  stroke-width: 1.5;
+}
+.blr-cue__art .blr-cue__shaft {
+  fill: #d9b988;
+}
+.blr-cue__art .blr-cue__butt {
+  fill: var(--blr-ebony);
+}
+.blr-cue__art .blr-cue__brass {
+  fill: #c79f55;
+  stroke: none;
+}
+.blr-cue__art .blr-cue__pewter {
+  fill: #dcdad2;
+  stroke: none;
+}
+.blr-cue__art .blr-cue__ferrule {
+  fill: var(--blr-ivory);
+}
+.blr-cue__art .blr-cue__tip {
+  fill: #3f6f8c;
+}
+
+/* ------------------------------------------------------------- who and what */
+
+.blr-head {
+  grid-area: head;
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  max-width: 1100px;
+  margin-inline: auto;
+}
+
+.blr-sides {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blr-side {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px 8px;
+  min-width: 0;
+  padding: 5px 8px;
+  background: var(--blr-plate);
+  border: 1.5px solid var(--blr-line);
+  outline: 1.5px solid var(--blr-brass);
+  outline-offset: -5px;
+  border-radius: 3px;
+}
+
+.blr-side[data-up] {
+  background: var(--blr-lit);
+  color: var(--blr-lit-text);
+}
+.blr-side[data-out] {
+  opacity: 0.62;
+}
+
+.blr-side__who {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.blr-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.blr-who b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+/* Partners: only the one whose go it is keeps a name when it's tight. */
+.blr-side__who:has(.blr-who + .blr-who) .blr-who:not([data-up]) b {
+  font-weight: 400;
+}
+
+.blr-side__wins {
+  font: 800 1.25rem/1 var(--font-plaque);
+}
+
+.blr-side__balls,
+.blr-order {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.9375rem;
+}
+.blr-side__open {
+  font-size: 0.9375rem;
+  line-height: 18px;
+}
+
+.blr-mini {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.blr-mini__ivory,
+.blr-mini__disc {
+  fill: var(--blr-ivory);
+}
+.blr-mini__rim {
+  fill: none;
+  stroke: var(--blr-ebony);
+  stroke-width: 1.2;
+}
+.blr-mini__gone {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  opacity: 0.55;
+}
+.blr-mini text {
+  font: 800 9px/1 var(--font-plaque);
+  fill: var(--blr-ebony);
+}
+
+.blr-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 3px 12px;
+  background: var(--blr-plate);
+  border: 1.5px solid var(--blr-line);
+  border-radius: 3px;
+}
+.blr-status p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.blr-clock {
+  font: 800 1.25rem/1 var(--font-plaque);
+}
+.blr-clock[data-low] {
+  color: var(--blr-red);
+}
+
+.blr-call {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: 88%;
+  padding: 8px 16px;
+  transform: translate(-50%, -50%);
+  background: var(--blr-plate);
+  color: var(--blr-text);
+  border: 1.5px solid var(--blr-line);
+  outline: 1.5px solid var(--blr-brass);
+  outline-offset: -5px;
+  border-radius: 3px;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  pointer-events: none;
+  animation: blr-call 1.7s ease both;
+}
+.blr-call strong {
+  font: 800 1.375rem/1 var(--font-plaque);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.blr-call[data-foul] strong {
+  color: var(--blr-red);
+}
+.blr-call__balls {
+  display: inline-flex;
+  gap: 4px;
+}
+.blr-call .blr-mini {
+  width: 30px;
+  height: 30px;
+}
+@keyframes blr-call {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -30%);
+  }
+  12%,
+  85% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* ------------------------------------------------------------- the player's hands */
+
+.blr-tools {
+  grid-area: tools;
+  position: relative;
+  display: flex;
+  gap: 6px;
+  height: 56px;
+  width: 100%;
+  max-width: 620px;
+  margin-inline: auto;
+}
+.blr-tools[data-off] > * {
+  opacity: 0.6;
+}
+
+.blr-key {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  padding: 0;
+  color: var(--blr-text);
+  background: var(--blr-plate);
+  border: 1.5px solid var(--blr-line);
+  border-radius: 3px;
+  touch-action: none;
+}
+.blr-key svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.blr-key--spin {
+  width: 56px;
+}
+.blr-key .blr-spin {
+  width: 42px;
+  height: 42px;
+}
+
+.blr-spin circle,
+.blr-spin path {
+  stroke: var(--blr-ebony);
+  stroke-width: 2.5;
+}
+.blr-spin .blr-spin__ball {
+  fill: var(--blr-ivory);
+}
+.blr-spin .blr-spin__cross {
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.blr-spin .blr-spin__dot {
+  fill: #a42620;
+}
+
+.blr-pull {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--blr-plate-2);
+  border: 1.5px solid var(--blr-line);
+  border-radius: 3px;
+  touch-action: none;
+  cursor: grab;
+}
+.blr-pull[aria-disabled='true'] {
+  cursor: default;
+}
+
+/* A brass rule under the cue, its marks a tenth of full power apart. */
+.blr-pull__marks {
+  position: absolute;
+  inset: auto 8% 4px 12%;
+  height: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--blr-brass) 0 2px,
+    transparent 2px calc((100% - 2px) / 10)
+  );
+}
+.blr-pull__cue {
+  position: absolute;
+  left: 12%;
+  top: 8px;
+  width: 100%;
+  height: 14px;
+  transform: translateX(calc(var(--p) * 80%));
+  background: linear-gradient(90deg, #3f6f8c 0 5px, var(--blr-ivory) 5px 16px, #d9b988 16px);
+  border: 1.5px solid var(--blr-ebony);
+  border-radius: 3px 0 0 3px;
+}
+.blr-pull__word {
+  position: absolute;
+  inset: 23px 0 12px;
+  display: grid;
+  place-items: center;
+  font: 700 1rem/1 var(--font-plaque);
+  letter-spacing: 0.03em;
+}
+
+.blr-pad {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 2;
+  display: grid;
+  gap: 8px;
+  width: 216px;
+  padding: 12px;
+  background: var(--blr-plate);
+  border: 1.5px solid var(--blr-line);
+  outline: 1.5px solid var(--blr-brass);
+  outline-offset: -5px;
+  border-radius: 3px;
+}
+.blr-pad p {
+  margin: 0;
+  text-align: center;
+  font: 700 1.125rem/1.1 var(--font-plaque);
+}
+.blr-pad__ball {
+  touch-action: none;
+  cursor: crosshair;
+}
+.blr-pad__ball .blr-spin {
+  display: block;
+  width: 100%;
+}
+.blr-pad__keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.blr-pad__keys button {
+  min-height: 44px;
+  color: var(--blr-text);
+  background: var(--blr-plate-2);
+  border: 1.5px solid var(--blr-line);
+  border-radius: 3px;
+  font: inherit;
+  font-weight: 700;
+}
+
+.blr :is(button, .blr-pull):focus-visible {
+  outline: 3px solid var(--blr-brass);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------- other shapes */
+
+/* Many sides on a narrow phone: token over name. */
+@container blr (max-width: 560px) {
+  .blr-sides:not([data-n='2']) .blr-side {
+    justify-content: center;
+    padding: 5px 4px;
+  }
+  .blr-sides:not([data-n='2']) .blr-side__who {
+    justify-content: center;
+  }
+  .blr-sides:not([data-n='2']) .blr-who {
+    flex-direction: column;
+    gap: 1px;
+    max-width: 100%;
+  }
+  .blr-sides:not([data-n='2']) .blr-who b {
+    max-width: 100%;
+    font-size: 0.9375rem;
+  }
+  .blr-sides[data-n='3'] .blr-mini {
+    width: 17px;
+    height: 17px;
+  }
+  .blr-side__who:has(.blr-who + .blr-who) .blr-who:not([data-up]) b {
+    display: none;
+  }
+}
+
+/* A phone on its side: the table keeps the height, everything else stands beside it. */
+@container blr (max-height: 430px) and (min-aspect-ratio: 13 / 10) {
+  .blr-lay {
+    grid-template: 'room head' minmax(0, 1fr) 'room tools' auto / minmax(0, 1fr) 228px;
+  }
+  .blr-head {
+    align-content: start;
+  }
+  .blr-sides {
+    grid-auto-flow: row;
+  }
+  .blr-pad {
+    left: auto;
+    right: 0;
+  }
+  .blr-key {
+    width: 44px;
+  }
+  .blr-pull__word {
+    font-size: 0.9375rem;
+  }
+}
+
+/* ------------------------------------------------------------- the TV, in stage pixels */
+
+.blr-tv .blr-lay {
+  gap: 14px;
+  padding: 16px 24px 20px;
+}
+.blr-tv .blr-head {
+  max-width: 1560px;
+  gap: 10px;
+}
+.blr-tv .blr-side {
+  padding: 10px 18px;
+  gap: 6px 18px;
+}
+.blr-tv .blr-who {
+  gap: 12px;
+}
+.blr-tv .blr-who b {
+  font-size: 34px;
+}
+.blr-tv .blr-side__wins {
+  font-size: 48px;
+}
+.blr-tv .blr-side__balls,
+.blr-tv .blr-side__open {
+  font-size: 28px;
+  line-height: 36px;
+  gap: 4px;
+}
+.blr-tv .blr-mini {
+  width: 36px;
+  height: 36px;
+}
+.blr-tv .blr-status {
+  min-height: 52px;
+  gap: 24px;
+}
+.blr-tv .blr-status p {
+  font-size: 30px;
+}
+.blr-tv .blr-clock {
+  font-size: 40px;
+}
+.blr-tv .blr-call {
+  padding: 20px 40px;
+  gap: 24px;
+  font-size: 36px;
+}
+.blr-tv .blr-call strong {
+  font-size: 56px;
+}
+.blr-tv .blr-call .blr-mini {
+  width: 64px;
+  height: 64px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blr-call {
+    animation: none;
+  }
+}

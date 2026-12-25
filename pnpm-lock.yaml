@@ -56,6 +56,9 @@ importers:
       '@jackdaw/game-battleship':
         specifier: workspace:*
         version: link:../../packages/games/battleship
+      '@jackdaw/game-billiards':
+        specifier: workspace:*
+        version: link:../../packages/games/billiards
       '@jackdaw/game-blackjack':
         specifier: workspace:*
         version: link:../../packages/games/blackjack

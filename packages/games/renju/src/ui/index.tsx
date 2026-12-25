@@ -216,7 +216,7 @@ function Game(screen: Screen<Renju>) {
       extra={
         <>
           <p className="rnj-terms">
-            {p.opening} · {showFouls ? 'Fouls marked' : 'Fouls hidden'}
+            {p.opening} opening · {p.showFouls ? 'Fouls marked' : 'Fouls not marked'}
           </p>
           {foulGhost && ghost !== undefined && (
             <p className="rnj-foul-note">
@@ -328,6 +328,17 @@ export const renjuUi: GameUi = {
   about: {
     description:
       'Connect five pearls along a mother-of-pearl lacquer tray. Black moves first under the three forbidden rules, while White plays freely.',
+    pictures: [
+      {
+        src: '/games/renju/phone.webp',
+        alt: 'Renju on a phone: black and white pearls on a red lacquer tray, with a thread through four in a row.',
+      },
+      {
+        src: '/games/renju/desktop.webp',
+        alt: 'Renju on a laptop: black and white pearls on a red lacquer tray over a tapestry of dragons.',
+        desktop: true,
+      },
+    ],
     steps: [
       'Black moves first. Tap an empty crossing once to preview with the magnifier, then tap again or confirm to drop a pearl.',
       'Black wins only with an exact line of five. Overlines (six or more), double-fours, and double-threes are forbidden for Black unless the same move completes an exact five.',
@@ -335,7 +346,7 @@ export const renjuUi: GameUi = {
       'Choose Free, Pro, or Swap2 openings in the lobby. Pass twice in a row or fill the board to end in a draw.',
     ],
     credit:
-      'Traditional Renju rules. Mother-of-pearl lacquer tray and silk tapestry art direction.',
+      'Traditional Renju rules. The tray is cut from The Peach Blossom Spring, a 14th-century lacquer screen inlaid with mother-of-pearl. The cloth is Dragons Chasing Flaming Pearls, a silk tapestry from the 13th century or earlier. Both are in the Cleveland Museum of Art, CC0.',
   },
   optionHelp: {
     opening: {

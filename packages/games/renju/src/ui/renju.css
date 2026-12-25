@@ -17,13 +17,12 @@
   --button-ink: #f3ede2;
   --shadow: #172122;
   --tray-edge: #241d1a;
-  --tray-inlay: #6b7a78;
 }
 
 .rnj[data-look='dark'] {
   --ground: #141923;
   --cloth: #0d1824;
-  --board: #445158;
+  --board: #54646b;
   --grid: #1d2329;
   --rim: #d8d1c4;
   --type: #e7e1d5;
@@ -38,7 +37,6 @@
   --button-ink: #141923;
   --shadow: #090d14;
   --tray-edge: #0f131a;
-  --tray-inlay: #5c6c75;
 }
 
 .rnj .jdduel-stage {
@@ -70,12 +68,11 @@
 }
 
 .rnj-tray-wrap[data-outcome='win'] {
-  transform: rotateX(26deg) rotateZ(-4deg);
+  transform: scale(0.86) rotateX(24deg) rotateZ(-3deg);
 }
 
 .rnj-tray-wrap[data-outcome='loss'] {
   transform: rotateX(0deg) rotateZ(0deg);
-  opacity: 0.92;
 }
 
 .rnj-tray-wrap[data-outcome='draw'] {
@@ -186,7 +183,7 @@
   width: 58%;
   height: 58%;
   color: var(--mark);
-  font: 800 max(11px, 3.6cqw) / 1 var(--lettering);
+  font: 800 max(15px, 4.6cqw) / 1 var(--lettering);
   pointer-events: none;
   animation: rnj-foul-in 0.18s ease-out;
 }
@@ -232,7 +229,7 @@
   left: 4%;
   transform: translateY(-50%);
   color: var(--grid);
-  font-size: max(8px, calc(16cqw / var(--cols)));
+  font-size: max(9px, calc(24cqw / var(--cols)));
 }
 
 .rnj .jdduel-file {
@@ -240,7 +237,7 @@
   bottom: 3%;
   transform: translateX(50%);
   color: var(--grid);
-  font-size: max(8px, calc(16cqw / var(--cols)));
+  font-size: max(9px, calc(24cqw / var(--cols)));
 }
 
 /* Keep the 15x15 phone view tidy without tiny clipped coordinates. */
@@ -356,7 +353,7 @@
   }
 
   .rnj-tray-wrap[data-outcome='win'] {
-    transform: rotateX(26deg) rotateZ(-4deg);
+    transform: scale(0.86) rotateX(24deg) rotateZ(-3deg);
   }
 
   .rnj-tray-wrap[data-outcome='loss'] {

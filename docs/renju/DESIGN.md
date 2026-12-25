@@ -5,8 +5,8 @@
 Renju ("connected pearls") is styled as a shallow mother-of-pearl lacquer tray resting on a silk tapestry cloth.
 
 - **Day (Celadon Linen):** surround `#ced6d0`, cloth `#27484c`, board `#d7d0c4`, grid `#3f3a34`, ink `#1f2422`, accent `#8c3b32`, Black pearl `#191c22`, White pearl `#f3ede2`.
-- **Night (Indigo Lacquer):** surround `#141923`, cloth `#0d1824`, board `#445158`, grid `#1d2329`, ink `#e7e1d5`, accent `#d48f6e`, Black pearl `#14171d` with `#8c98a1` rim, White pearl `#e6dfd2`.
-- **Art slots:** `/games/renju/tray.webp`, `/games/renju/cloth.webp`, and `/games/renju/cloth-dark.webp`. Every layer declares a flat background color fallback so the board remains readable without textures.
+- **Night (Indigo Lacquer):** surround `#141923`, cloth `#0d1824`, board `#54646b`, grid `#1d2329`, ink `#e7e1d5`, accent `#d48f6e`, Black pearl `#14171d` with `#8c98a1` rim, White pearl `#e6dfd2`.
+- **Art:** the tray rail is cut from _The Peach Blossom Spring_, a 14th-century lacquer screen with mother-of-pearl (Cleveland Museum of Art 1978.2, CC0), and the cloth is _Dragons Chasing Flaming Pearls_, silk tapestry (1988.33, CC0). Files: `/games/renju/tray.webp`, `/games/renju/cloth.webp`, and `/games/renju/cloth-dark.webp`. Every layer declares a flat background color fallback so the board remains readable without textures.
 - **Motion:** CSS 3D tray tilt paired with one DPR-capped (max 2) 2D canvas overlay for pearl drops (340 ms with damped bounce), four-in-a-row threat threads (280 ms), winning five-pearl cord lift (1600 ms), loss settle (900 ms), draw parallel cords (700 ms), and new-game flip (650 ms). Reduced motion snaps immediately to the final state.
 
 ## Rules

@@ -299,6 +299,7 @@ function Screen({
 export const heartsUi: GameUi = {
   art: { field: 'semee', glyph: 'hearts', band: 'azure' },
   fit: true,
+  upright: true,
   edge: true,
   PlayerScreen: ({ view, tableView, me, players, sendAction }) => (
     <Screen t={tableView} me={me} players={players} v={view} send={sendAction} />

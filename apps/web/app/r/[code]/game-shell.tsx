@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ClientMessage, LobbySnapshot } from '@jackdaw/engine';
 import type { LobbyChat, ScreenPlayer } from '@jackdaw/ui';
 import { catalogEntry } from '@/lib/catalog';
@@ -56,12 +56,11 @@ export function GameShell({
     return <p className="game-missing">This game can&rsquo;t be shown on this device yet.</p>;
   }
 
-  const edge = ui.edge === 'phone' ? ' game-shell--edge-phone' : '';
   if ((!seated || s.view === undefined) && ui.WatchScreen && phone) {
     const Watch = ui.WatchScreen;
     return (
       <div
-        className={`game-shell ${ui.fullBleed ? 'game-shell--bleed' : `game-shell--fit game-watch game-watch--phone${edge}`}`}
+        className={`game-shell ${ui.fullBleed ? 'game-shell--bleed' : `game-shell--fit game-watch game-watch--phone${ui.edge === 'watch' ? ' game-shell--edge' : ''}`}`}
       >
         <p className="spectator" role="status">
           Watching {entry.meta.name}. You&rsquo;ll play next game.
@@ -116,7 +115,7 @@ export function GameShell({
           ui.fullBleed
             ? 'game-shell game-shell--bleed'
             : ui.fit
-              ? `game-shell game-shell--fit${ui.edge === true ? ' game-shell--edge' : edge}`
+              ? `game-shell game-shell--fit${ui.edge ? ' game-shell--edge' : ''}`
               : 'game-shell'
         }
       >
@@ -133,7 +132,29 @@ export function GameShell({
           displays={s.displays}
           livePass={livePassFor(s.code, false)}
         />
+        {ui.upright && <TurnUpright name={entry.meta.name} />}
       </div>
     </>
+  );
+}
+
+/** Over a game that needs height, on a phone on its side (lobby.css shows it only there). */
+function TurnUpright({ name }: { name: string }) {
+  const [stay, setStay] = useState(false);
+  if (stay) return null;
+  return (
+    <section className="turn-upright" aria-label="Turn your phone">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="14" y="4" width="20" height="40" />
+        <path d="M21 38h6" />
+      </svg>
+      <div>
+        <h2 className="jd-display">Turn your phone upright</h2>
+        <p>{name} needs the height.</p>
+        <button type="button" className="jd-plaque" onClick={() => setStay(true)}>
+          Play sideways anyway
+        </button>
+      </div>
+    </section>
   );
 }

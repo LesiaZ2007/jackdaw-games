@@ -573,6 +573,59 @@
     gap: 1.5cqh;
   }
 }
+/* A laptop is wide but not tall: the masthead is one line, and its height goes to the grid. */
+@container sheet (width >= 760px) and (height >= 550px) and (height < 860px) {
+  .cw-player .cw-masthead {
+    padding-block: 4px 5px;
+  }
+  .cw-player .cw-print {
+    width: 78px;
+  }
+  .cw-player .cw-edition {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.4em;
+    font-size: 40px;
+    white-space: nowrap;
+  }
+  .cw-player .cw-edition span {
+    font-size: 13px;
+  }
+  .cw-player .cw-byline {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.7em;
+  }
+  .cw-player .cw-byline span {
+    font-size: 30px;
+  }
+  .cw-player .cw-center h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cw-player .cw-workspace {
+    padding-block: 8px 4px;
+  }
+  .cw-player .cw-center {
+    gap: 5px;
+  }
+  .cw-player .cw-solvers {
+    padding-block: 4px;
+  }
+  /* A long word stays on one line. */
+  .cw-player .cw-entry {
+    flex-wrap: nowrap;
+  }
+  .cw-player .cw-entry-input {
+    flex: 0 1 44px;
+    min-width: 0;
+  }
+}
 @container sheet (height < 550px) {
   .cw-masthead {
     padding-block: 3px;
@@ -635,6 +688,66 @@
     min-height: 0;
     overflow: auto;
     align-items: safe center;
+  }
+}
+/* A phone on its side: the grid takes the whole height, the clue and your word sit beside it. */
+@container sheet (width >= 560px) and (height < 435px) {
+  .cw-player .cw-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 6px;
+  }
+  .cw-player .cw-center {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: min(100cqh - 12px, 50cqw) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) repeat(3, auto) minmax(0, 1fr);
+    gap: 8px 14px;
+  }
+  .cw-player .cw-grid-wrap {
+    grid-area: 1 / 1 / -1 / 2;
+    max-height: none;
+  }
+  .cw-player .cw-current {
+    grid-area: 2 / 2;
+  }
+  .cw-player .cw-current .cw-current-text {
+    padding-block: 7px;
+    font-size: 18px;
+  }
+  .cw-player .cw-entry {
+    grid-area: 3 / 2;
+  }
+  .cw-player .cw-tools {
+    grid-area: 4 / 2;
+  }
+  .cw-player .cw-notice {
+    grid-area: 5 / 2;
+    font-size: 15px;
+  }
+  .cw-player .cw-tools,
+  .cw-player .cw-all-clues,
+  .cw-player .cw-close {
+    display: grid;
+    place-content: center;
+  }
+  .cw-player .cw-all-clues,
+  .cw-player .cw-close {
+    color: var(--cw-red);
+  }
+  .cw-player .cw-clue-panel {
+    display: none;
+  }
+  .cw-player .cw-clue-panel--open {
+    display: flex;
+    position: absolute;
+    inset: 0;
+    padding: 0 8px 8px;
+    z-index: 5;
+    pointer-events: auto;
+    background: var(--cw-paper);
+  }
+  .cw-player .cw-clues {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

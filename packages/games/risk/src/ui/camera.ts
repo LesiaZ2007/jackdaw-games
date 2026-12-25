@@ -1,8 +1,9 @@
 /*
  * The war table's camera. The board is a flat drawing tipped back like a map on a table; pieces
  * that stand on it (soldiers, counts, ships) are drawn upright in the frame, at the spots these
- * functions give. The drawing itself is redrawn for every view that holds still, so it's sharp;
- * while the view moves, one drawing (a sheet) is slid and scaled, or slow phones can't keep up.
+ * functions give. Drawing it is slow, so it's never redrawn while the view moves: a drawing of the
+ * whole board and a sharp one of the part you're looking at (sheets) are slid and scaled instead,
+ * and the sharp one is drawn afresh once the view holds still.
  */
 
 /** What's in the frame: the map point at its center, pixels per map unit there, and the tilt. */
@@ -24,7 +25,7 @@ export interface Lens extends Camera {
   cos: number;
 }
 
-/** Wood left round the board, in map units (more behind it, where soldiers stand up). */
+/** Sea kept round the lands, in map units (more behind them, where soldiers stand up). */
 export const EDGE = { side: 16, top: 34, bottom: 20 };
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -91,59 +92,22 @@ export function sheetAt(l: Lens): Sheet {
   };
 }
 
-/** The board a sheet is cut from: its size, or null where the sea runs on without end (phones). */
-type Bounds = [number, number] | null;
-
-/** Nothing is drawn beyond the board's rim. */
-const onBoard = (s: Sheet, size: Bounds): Sheet =>
-  size
-    ? {
-        x0: Math.max(s.x0, -EDGE.side),
-        y0: Math.max(s.y0, -EDGE.top),
-        x1: Math.min(s.x1, size[0] + EDGE.side),
-        y1: Math.min(s.y1, size[1] + EDGE.top),
-        px: s.px,
-      }
-    : s;
-
-/** Whether a sheet has all that a view shows of the board. */
-export function covers(s: Sheet, l: Lens, size: Bounds): boolean {
-  const v = onBoard(sheetAt(l), size);
+/** Whether a sheet has all that a view shows. */
+export function covers(s: Sheet, l: Lens): boolean {
+  const v = sheetAt(l);
   const slip = 0.01;
   return v.x0 >= s.x0 - slip && v.y0 >= s.y0 - slip && v.x1 <= s.x1 + slip && v.y1 <= s.y1 + slip;
 }
 
-/**
- * A sheet is never drawn bigger than this many frames. On a phone the map fills the screen, so its
- * sheet has to be smaller for a flight to stay smooth; it's a little soft until it lands.
- */
-const MOST_FRAMES = 4;
-const MOST_FRAMES_PHONE = 1.5;
-
-/**
- * One sheet for a moving view: a flight's whole way (`to` is where it lands), or, by hand, the
- * view with some room around it.
- */
-export function sheetFor(l: Lens, to: Camera | null, size: Bounds): Sheet {
-  const all = Array.from({ length: to ? 9 : 1 }, (_, i) =>
-    sheetAt(to ? lens(between(l, to, i / 8), l.w, l.h) : l),
-  );
-  const room = (to ? 0.03 : 0.35) * (l.w / l.px);
-  const s = onBoard(
-    {
-      x0: Math.min(...all.map((a) => a.x0)) - room,
-      y0: Math.min(...all.map((a) => a.y0)) - room,
-      x1: Math.max(...all.map((a) => a.x1)) + room,
-      y1: Math.max(...all.map((a) => a.y1)) + room,
-      px: l.px,
-    },
-    size,
-  );
-  const frames = size ? MOST_FRAMES : MOST_FRAMES_PHONE;
-  const most = Math.sqrt((frames * l.w * l.h) / ((s.x1 - s.x0) * (s.y1 - s.y0)));
-  // Between the two ends' sizes, so neither end looks soft or has lines much too thick.
-  return { ...s, px: Math.min(most, to ? Math.sqrt(l.px * to.px) : l.px) };
+/** The sharp sheet for a view: all that's in the frame, and some room to drag it about in. */
+export function sharpSheet(l: Lens): Sheet {
+  const s = sheetAt(l);
+  const room = (0.1 * Math.min(l.w, l.h)) / l.px;
+  return { x0: s.x0 - room, y0: s.y0 - room, x1: s.x1 + room, y1: s.y1 + room, px: l.px };
 }
+
+/** The sheet that's always there under the sharp one has this many frames' worth of pixels. */
+const UNDER_FRAMES = 2.5;
 
 /** Moves the camera so the map point `at` sits at the spot (sx, sy) of the frame. */
 export function pin(l: Lens, at: [number, number], sx: number, sy: number): Camera {
@@ -151,28 +115,77 @@ export function pin(l: Lens, at: [number, number], sx: number, sy: number): Came
   return { cx: l.cx + at[0] - x, cy: l.cy + at[1] - y, px: l.px, tilt: l.tilt };
 }
 
+/** What floats over the frame, in pixels: buttons at its top and bottom, a panel down its left. */
+export interface Clear {
+  room: number;
+  side: number;
+}
+const NOTHING: Clear = { room: 0, side: 0 };
+
+/** Sea kept round the lands, in map units: the coast's shadow, and the names lettered below. */
+const LAND = { left: 10, right: 10, up: 8, down: 28 };
+
+/** The points a board must show: the corners of each land, and the head of the soldier on it. */
+export function extent(
+  lands: readonly { path: string; label: readonly [number, number] }[],
+): [number, number][] {
+  return lands.flatMap(({ path, label: [x, y] }) => {
+    const n = (path.match(/-?[\d.]+/g) ?? []).map(Number);
+    const xs = [x, ...n.filter((_, i) => i % 2 === 0)];
+    const ys = [y - 46, ...n.filter((_, i) => i % 2 === 1)];
+    const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
+    const [y0, y1] = [Math.min(...ys), Math.max(...ys)];
+    return [
+      [x0, y0],
+      [x1, y0],
+      [x0, y1],
+      [x1, y1],
+    ] as [number, number][];
+  });
+}
+
+/** The part of the frame these points and the sea round them take up, in pixels. */
+export function spread(l: Lens, lands: readonly (readonly [number, number])[]) {
+  const all = lands.map(([x, y]) => {
+    const p = project(l, x, y);
+    const unit = l.px * p.f;
+    return {
+      x0: p.x - LAND.left * unit,
+      x1: p.x + LAND.right * unit,
+      y0: p.y - LAND.up * unit,
+      y1: p.y + LAND.down * unit,
+    };
+  });
+  return {
+    x0: Math.min(...all.map((a) => a.x0)),
+    x1: Math.max(...all.map((a) => a.x1)),
+    y0: Math.min(...all.map((a) => a.y0)),
+    y1: Math.max(...all.map((a) => a.y1)),
+  };
+}
+
 /**
- * The camera that shows the whole board, and how much closer it can come before it fills the frame.
- * `room` is kept clear at the frame's top and bottom, for the buttons that float there on phones.
+ * The camera that shows every land as big as they'll all go in the clear part of the frame, and
+ * the closer one that fills it both ways.
  */
 export function wholeMap(
-  [mw, mh]: [number, number],
+  lands: readonly (readonly [number, number])[],
   w: number,
   h: number,
   tilt: number,
-  room = 0,
-): { cam: Camera; cover: number } {
-  const [y0, y1] = [-EDGE.top, mh + EDGE.bottom];
+  { room, side } = NOTHING,
+): { cam: Camera; close: Camera } {
   const at = (px: number) => {
-    let cy = mh / 2;
-    let l = lens({ cx: mw / 2, cy, px, tilt }, w, h);
-    // Slide up or down until the board's near and far edges are as far from the frame's.
-    for (let i = 0; i < 12; i++) {
-      const off = project(l, 0, y0).y + project(l, 0, y1).y - h;
-      cy += off / 2 / px;
-      l = lens({ cx: mw / 2, cy, px, tilt }, w, h);
+    let cam: Camera = { cx: 500, cy: 300, px, tilt };
+    let s = spread(lens(cam, w, h), lands);
+    // Slide the board until there's as much sea on either side of the lands.
+    for (let i = 0; i < 14; i++) {
+      const x = (s.x0 + s.x1 - side - w) / 2 / px;
+      const y = (s.y0 + s.y1 - h) / 2 / px;
+      cam = { ...cam, cx: cam.cx + x, cy: cam.cy + y };
+      s = spread(lens(cam, w, h), lands);
     }
-    return { l, wide: project(l, mw + EDGE.side, y1).x * 2 - w, tall: project(l, 0, y1).y * 2 - h };
+    return { cam, wide: s.x1 - s.x0, tall: s.y1 - s.y0 };
   };
   const biggest = (fits: (px: number) => boolean) => {
     let [lo, hi] = [0.01, 12];
@@ -183,19 +196,19 @@ export function wholeMap(
     }
     return lo;
   };
-  const byWidth = biggest((px) => at(px).wide <= w);
+  const byWidth = biggest((px) => at(px).wide <= w - side);
   const byHeight = biggest((px) => at(px).tall <= h - 2 * room);
   const px = Math.min(byWidth, byHeight);
-  const { cx, cy } = at(px).l;
   return {
-    cam: { cx, cy, px, tilt },
-    cover: Math.min(3, Math.max(byWidth, byHeight) / px),
+    cam: at(px).cam,
+    // Where the two are much the same, closer still means closer.
+    close: at(Math.min(px * 3, Math.max(byWidth, byHeight, px * 1.35))).cam,
   };
 }
 
 /**
  * Keeps the board in the frame: no panning far past its edges (only as far as brings them out from
- * under what floats in the `room`), no zooming out past all of it.
+ * under what floats there), no zooming out past all of it.
  */
 export function hold(
   cam: Camera,
@@ -204,19 +217,20 @@ export function hold(
   h: number,
   whole: Camera,
   maxZoom: number,
-  room = 0,
+  { room, side } = NOTHING,
 ): Camera {
   const px = Math.min(whole.px * maxZoom, Math.max(whole.px, cam.px));
   const l = lens({ ...cam, px }, w, h);
   const [top, bottom] = [downAt(l, room), downAt(l, h - room)];
-  const fit = (c: number, lo: number, hi: number) =>
-    lo >= hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, c));
+  // Wherever all of it is seen from is always allowed.
+  const fit = (c: number, lo: number, hi: number, home: number) =>
+    Math.min(Math.max(hi, home), Math.max(Math.min(lo, home), c));
   const half = w / 2 / px;
   return {
     tilt: cam.tilt,
     px,
-    cx: fit(cam.cx, half - EDGE.side, mw + EDGE.side - half),
-    cy: fit(cam.cy, -EDGE.top - top / px, mh + EDGE.bottom - bottom / px),
+    cx: fit(cam.cx, half - side / px - EDGE.side, mw + EDGE.side - half, whole.cx),
+    cy: fit(cam.cy, -EDGE.top - top / px, mh + EDGE.bottom - bottom / px, whole.cy),
   };
 }
 
@@ -227,17 +241,58 @@ export function battleCamera(
   w: number,
   h: number,
   whole: Camera,
-  room = 0,
+  { room, side } = NOTHING,
 ): Camera {
   const tall = h - 2 * room;
   const [dx, dy] = [Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])];
-  const px = Math.min(tall * 0.0048, (w * 0.62) / Math.max(dx, 1), (tall * 0.6) / Math.max(dy, 1));
+  const px = Math.max(
+    whole.px,
+    Math.min(tall * 0.0048, ((w - side) * 0.62) / Math.max(dx, 1), (tall * 0.6) / Math.max(dy, 1)),
+  );
+  // Lands as far apart as Alaska and Kamchatka: the whole board, leaning back like any battle.
+  if (px === whole.px) return { ...whole, tilt: whole.tilt + 8 };
   return {
-    cx: (a[0] + b[0]) / 2,
+    cx: (a[0] + b[0]) / 2 - side / 2 / px,
     cy: (a[1] + b[1]) / 2 - 8,
-    px: Math.max(px, whole.px),
+    px,
     tilt: whole.tilt + 8,
   };
+}
+
+/** One sheet with everything any view can show, softer than the sharp one when you're close. */
+export function underSheet(
+  size: [number, number],
+  w: number,
+  h: number,
+  whole: Camera,
+  clear = NOTHING,
+): Sheet {
+  // As far as a hand can drag the map, from all of it to close up, and battles in its corners.
+  const ends = [[0, 0], [0, size[1]], [size[0], 0], size] as const;
+  const views = ends.flatMap(([x, y]) => [
+    ...[1, 1.3, 1.8, 3].map((by) =>
+      hold(
+        { ...whole, cx: x ? 1e5 : -1e5, cy: y ? 1e5 : -1e5, px: whole.px * by },
+        size,
+        w,
+        h,
+        whole,
+        3,
+        clear,
+      ),
+    ),
+    battleCamera([x, y], [x, y], w, h, whole, clear),
+    { ...whole, tilt: whole.tilt + 8 },
+  ]);
+  const all = views.map((v) => sheetAt(lens(v, w, h)));
+  const room = (0.03 * w) / whole.px;
+  const s = {
+    x0: Math.min(...all.map((v) => v.x0)) - room,
+    y0: Math.min(...all.map((v) => v.y0)) - room,
+    x1: Math.max(...all.map((v) => v.x1)) + room,
+    y1: Math.max(...all.map((v) => v.y1)) + room,
+  };
+  return { ...s, px: Math.sqrt((UNDER_FRAMES * w * h) / ((s.x1 - s.x0) * (s.y1 - s.y0))) };
 }
 
 /** Part of the way from one camera to another, zooming evenly. */

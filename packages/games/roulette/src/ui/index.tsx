@@ -38,6 +38,7 @@ export const rouletteUi: GameUi = {
   },
   helper,
   fit: true,
+  upright: true,
   edge: true,
   PlayerScreen,
   TvScreen,

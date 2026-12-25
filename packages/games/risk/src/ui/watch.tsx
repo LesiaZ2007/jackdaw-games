@@ -88,6 +88,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
           battle={t.battle}
           fog={t.fog}
           zoomable
+          panel
         />
         <button
           type="button"

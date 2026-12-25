@@ -47,6 +47,7 @@ export const inklingUi: GameUi = {
     },
   },
   fit: true,
+  upright: true,
   edge: true,
   PlayerScreen,
   TvScreen,

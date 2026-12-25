@@ -746,9 +746,13 @@ export function createRoomRuntime(opts: RuntimeOptions) {
     return tidyTables(applyHere(lobby, me, msg, c));
   }
 
+  // Dealt from a shuffled palette, so bots don't turn up in the order the crests are listed.
   const newBot = () => ({
     newPlayerId: randomString(10, ID_ALPHABET),
-    palette,
+    palette: palette
+      .map((avatar) => ({ avatar, at: Math.random() }))
+      .sort((a, b) => a.at - b.at)
+      .map((x) => x.avatar),
     pick: Math.random(),
   });
 

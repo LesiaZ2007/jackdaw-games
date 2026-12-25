@@ -53,6 +53,16 @@ const TINT_MAP: Record<string, string> = {
   lagoon: '#2d6874',
 };
 
+/** How far a finger must pull, in screen pixels, before letting go putts. */
+const PULL_MIN = 18;
+/** The pull that gives full power: a good stretch of whatever screen it's on. */
+const fullPull = () => Math.max(170, Math.min(300, Math.min(innerWidth, innerHeight) * 0.52));
+const pullPower = (px: number) =>
+  Math.max(
+    POWER_MIN,
+    Math.min(POWER_MAX, Math.round(((px - PULL_MIN) / (fullPull() - PULL_MIN)) * POWER_MAX)),
+  );
+
 const tintHex = (tint?: string): string => (tint && TINT_MAP[tint]) || '#4a5678';
 
 function useIsLandscape(): boolean {
@@ -331,7 +341,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   const [angle, setAngle] = useState(defaultAngle);
   const [power, setPower] = useState(55);
-  const [dragging, setDragging] = useState(false);
+  /** A drag on the carpet: too short to putt yet (letting go calls it off), or aimed. */
+  const [pull, setPull] = useState<'none' | 'aimed' | null>(null);
   const [sending, setSending] = useState(false);
   const [animFrame, setAnimFrame] = useState<BallPose | null>(null);
   const [waterFlash, setWaterFlash] = useState(false);
@@ -339,7 +350,13 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   // Where our putt came to rest, until the server has it: on a slow connection the ball stays put.
   const [landed, setLanded] = useState<BallPose | null>(null);
 
-  const dragStartRef = useRef<Point | null>(null);
+  const dragStartRef = useRef<{
+    course: Point;
+    clientX: number;
+    clientY: number;
+    id: number;
+  } | null>(null);
+  const pullRef = useRef<{ x: number; y: number; px: number; at: number } | null>(null);
   const holdDelayRef = useRef<number | null>(null);
   const holdTimerRef = useRef<number | null>(null);
   const holdDidRepeatRef = useRef(false);
@@ -364,7 +381,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       holdTimerRef.current = window.setInterval(() => {
         holdDidRepeatRef.current = true;
         setAngle((a) => normalizeAngle(a + delta));
-      }, 70);
+      }, 40);
     }, 280);
   };
 
@@ -372,7 +389,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   if (seenHole !== v.hole) {
     setSeenHole(v.hole);
     // A drag begun on the last hole must not fire on this one.
-    setDragging(false);
+    setPull(null);
     setLanded(null);
     setLocalAnim(null);
     setAnimFrame(null);
@@ -467,67 +484,80 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       });
   };
 
-  // Pointer slingshot drag on the carpet SVG only.
+  // Pointer slingshot drag on the carpet SVG only. Pulls are measured on the glass, not the course,
+  // so a small phone gives as much room for a careful putt as a laptop does.
+  const pullOf = (e: ReactPointerEvent<SVGSVGElement>) => {
+    const from = dragStartRef.current;
+    if (!from) return null;
+    const cur = clientToCourse(e.currentTarget, e.clientX, e.clientY, landscape);
+    if (!cur) return null;
+    return {
+      x: from.course.x - cur.x,
+      y: from.course.y - cur.y,
+      px: Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY),
+      at: e.timeStamp,
+    };
+  };
+
   const onPointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
-    if (!canPutt) return;
+    if (!canPutt || dragStartRef.current) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    const pt = clientToCourse(e.currentTarget, e.clientX, e.clientY, landscape);
-    if (!pt) return;
+    const course = clientToCourse(e.currentTarget, e.clientX, e.clientY, landscape);
+    if (!course) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    dragStartRef.current = pt;
-    setDragging(true);
+    dragStartRef.current = { course, clientX: e.clientX, clientY: e.clientY, id: e.pointerId };
+    pullRef.current = null;
+    setPull('none');
   };
 
   const onPointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
-    if (!dragging || !dragStartRef.current) return;
-    const cur = clientToCourse(e.currentTarget, e.clientX, e.clientY, landscape);
-    if (!cur) return;
-    // Drag back from start point (slingshot vector points opposite the pull).
-    const dx = dragStartRef.current.x - cur.x;
-    const dy = dragStartRef.current.y - cur.y;
-    const pullDist = Math.hypot(dx, dy);
-    if (pullDist < 8) return;
-    const newAngle = normalizeAngle(Math.round((Math.atan2(dy, dx) * 1800) / Math.PI));
-    const newPower = Math.max(POWER_MIN, Math.min(POWER_MAX, Math.round((pullDist / 220) * 100)));
-    setAngle(newAngle);
-    setPower(newPower);
+    if (dragStartRef.current?.id !== e.pointerId) return;
+    const raw = pullOf(e);
+    if (!raw) return;
+    // A slow hand is steadied and a quick one is followed closely.
+    const last = pullRef.current;
+    const speed = last ? Math.abs(raw.px - last.px) / Math.max(1, raw.at - last.at) : 1;
+    const keep = last ? Math.max(0, 0.7 - speed) : 0;
+    const now = last
+      ? {
+          x: raw.x + (last.x - raw.x) * keep,
+          y: raw.y + (last.y - raw.y) * keep,
+          px: raw.px + (last.px - raw.px) * keep,
+          at: raw.at,
+        }
+      : raw;
+    pullRef.current = now;
+    if (now.px < PULL_MIN) {
+      setPull('none');
+      return;
+    }
+    setPull('aimed');
+    setAngle(normalizeAngle(Math.round((Math.atan2(now.y, now.x) * 1800) / Math.PI)));
+    setPower(pullPower(now.px));
   };
 
+  // What was on screen is what gets hit: a finger rolls as it lifts, and that must not count.
   const onPointerUp = (e: ReactPointerEvent<SVGSVGElement>) => {
-    if (!dragging || !dragStartRef.current) return;
-    const cur = clientToCourse(e.currentTarget, e.clientX, e.clientY, landscape);
-    const start = dragStartRef.current;
+    if (dragStartRef.current?.id !== e.pointerId) return;
+    const aimed = pull === 'aimed';
     dragStartRef.current = null;
-    setDragging(false);
-    if (!cur) return;
-    const dx = start.x - cur.x;
-    const dy = start.y - cur.y;
-    const pullDist = Math.hypot(dx, dy);
-    if (pullDist >= 16) {
-      const releaseAngle = normalizeAngle(Math.round((Math.atan2(dy, dx) * 1800) / Math.PI));
-      const releasePower = Math.max(
-        POWER_MIN,
-        Math.min(POWER_MAX, Math.round((pullDist / 220) * 100)),
-      );
-      setAngle(releaseAngle);
-      setPower(releasePower);
-      firePutt(releaseAngle, releasePower);
-    }
+    setPull(null);
+    if (aimed) firePutt(angle, power);
   };
 
   const onPointerCancel = () => {
     dragStartRef.current = null;
-    setDragging(false);
+    setPull(null);
   };
 
   const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (!canPutt) return;
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      setAngle((a) => normalizeAngle(a - (e.shiftKey ? 50 : 15)));
+      setAngle((a) => normalizeAngle(a - (e.shiftKey ? 50 : 10)));
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
-      setAngle((a) => normalizeAngle(a + (e.shiftKey ? 50 : 15)));
+      setAngle((a) => normalizeAngle(a + (e.shiftKey ? 50 : 10)));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setPower((p) => Math.min(POWER_MAX, p + 5));
@@ -547,21 +577,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     landed && lie && (sending || Math.hypot(landed.x - lie.x, landed.y - lie.y) < 2) ? landed : lie;
   const shownBall = animFrame ?? settled;
 
-  // Show the first stretch of the roll with its bounces. Moving obstacles are left to the player.
-  const line = useMemo(() => {
-    if (!canPutt || !myState) return [];
-    const { path } = simulatePutt(
-      { ...hole, movers: undefined },
-      { fromX: myState.x, fromY: myState.y, angle, power },
-    );
-    const reach = 60 + power * 3.2;
-    let end = 1;
-    for (let far = 0; end < path.length && far < reach; end++) {
-      far += Math.hypot(path[end]!.x - path[end - 1]!.x, path[end]!.y - path[end - 1]!.y);
-    }
-    return path.slice(0, end);
-  }, [canPutt, myState, hole, angle, power]);
-  const aim: AimState | null = canPutt ? { angle, power, active: dragging, line } : null;
+  const aim: AimState | null =
+    canPutt && pull !== 'none' ? { angle, power, active: pull === 'aimed' } : null;
 
   const statusText = v.over
     ? 'Round complete.'
@@ -573,9 +590,11 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           ? 'Max 7 strokes reached. Waiting for the others.'
           : localAnim
             ? 'Rolling…'
-            : dragging
-              ? `Power ${power}%. Let go to putt.`
-              : 'Drag back anywhere to aim, or nudge below.';
+            : pull === 'aimed'
+              ? `Power ${power}%. Let go to putt, or slide back to call it off.`
+              : pull === 'none'
+                ? 'Pull further to putt.'
+                : 'Drag back anywhere to aim, or nudge below.';
 
   return (
     <div className="mgolf mgolf--play" tabIndex={-1} onKeyDown={onKeyDown}>
@@ -651,7 +670,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               className="mgolf-pbtn"
               disabled={!canPutt}
               aria-label="Less power"
-              onClick={() => setPower((p) => Math.max(POWER_MIN, p - 5))}
+              onClick={() => setPower((p) => Math.max(POWER_MIN, p - 2))}
             >
               −
             </button>
@@ -666,7 +685,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               className="mgolf-pbtn"
               disabled={!canPutt}
               aria-label="More power"
-              onClick={() => setPower((p) => Math.min(POWER_MAX, p + 5))}
+              onClick={() => setPower((p) => Math.min(POWER_MAX, p + 2))}
             >
               +
             </button>
@@ -678,7 +697,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               className="mgolf-btn"
               disabled={!canPutt}
               aria-label="Turn aim left"
-              onPointerDown={() => canPutt && startHold(-22)}
+              onPointerDown={() => canPutt && startHold(-10)}
               onPointerUp={stopHold}
               onPointerLeave={stopHold}
               onPointerCancel={stopHold}
@@ -687,7 +706,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                   holdDidRepeatRef.current = false;
                   return;
                 }
-                setAngle((a) => normalizeAngle(a - 25));
+                setAngle((a) => normalizeAngle(a - 10));
               }}
             >
               ↺ Left
@@ -697,7 +716,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               className="mgolf-btn"
               disabled={!canPutt}
               aria-label="Turn aim right"
-              onPointerDown={() => canPutt && startHold(22)}
+              onPointerDown={() => canPutt && startHold(10)}
               onPointerUp={stopHold}
               onPointerLeave={stopHold}
               onPointerCancel={stopHold}
@@ -706,7 +725,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                   holdDidRepeatRef.current = false;
                   return;
                 }
-                setAngle((a) => normalizeAngle(a + 25));
+                setAngle((a) => normalizeAngle(a + 10));
               }}
             >
               Right ↻

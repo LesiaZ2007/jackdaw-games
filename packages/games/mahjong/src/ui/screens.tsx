@@ -19,6 +19,7 @@ import type {
 import { pointsText, wonPoints } from '../scoring';
 import { tileKind, tileName, WIND_NAMES, WIND_SHORT } from '../tiles';
 import { HandSummaryPanel, MeldRow, MjTile, nameOf, signed } from './parts';
+import { useHandMotion } from './hand-motion';
 import { Table } from './table';
 import './mahjong.css';
 
@@ -137,6 +138,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
     }
   };
 
+  const hand = useHandMotion(v);
   const [row1, row2] = handRows(v.hand);
 
   // Opponent seats in counter-clockwise order after me.
@@ -174,6 +176,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
               return (
                 <MjTile
                   key={tile}
+                  tile={tile}
                   kind={k}
                   showCorner={showCorner}
                   size="hand"
@@ -397,7 +400,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
         </section>
       </aside>
 
-      <section className="mjong-hand" aria-label="Your tiles">
+      <section className="mjong-hand" aria-label="Your tiles" ref={hand}>
         {renderHandRow(row1, row2.length === 0)}
         {row2.length > 0 && renderHandRow(row2, true)}
       </section>

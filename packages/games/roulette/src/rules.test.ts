@@ -29,7 +29,7 @@ describe('Roulette rules', () => {
     expect(betPayout('high', 10, 19)).toBe(20);
   });
 
-  it('validates bet totals and never leaks spin outcome or others bets before closing', () => {
+  it('validates bet totals, shows placed bets to the table and never leaks the outcome before closing', () => {
     const rng = createRng(42);
     let s = roulette.setup({
       playerIds: ['wren', 'rook'],
@@ -67,7 +67,9 @@ describe('Roulette rules', () => {
 
     expect(tv.lastOutcome).toBeNull();
     expect('currentBets' in tv).toBe(false);
-    expect(JSON.stringify(rookView)).not.toContain('"n7"');
+    // Chips on the table are there for everyone to see, but only once they're placed.
+    expect(tv.placed).toEqual({ wren: [{ spot: 'n7', chips: 25 }] });
+    expect(rookView.placed).toEqual(tv.placed);
     expect(rookView.myBets).toBeNull();
     expect(wrenView.myBets).toEqual([{ spot: 'n7', chips: 25 }]);
   });

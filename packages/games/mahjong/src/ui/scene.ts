@@ -79,7 +79,7 @@ export function handSlot(rel: number, i: number, count: number, shown: number, o
   if (own && rel === 0)
     // Your own tiles are under the table on your screen, so they come and go over its near edge.
     return {
-      x: (i - (count - 1) / 2) * 1.02,
+      x: 0,
       y: -HALF - 2.6,
       z: 1.6,
       turn: 0,

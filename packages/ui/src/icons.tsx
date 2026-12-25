@@ -660,6 +660,14 @@ export const GLYPHS: Record<string, ReactNode> = {
       <path d="M26 31h12v12H26z" fill="currentColor" />
     </g>
   ),
+  cue: (
+    <g {...stroke(2.6)}>
+      <path d="M9 55L38 26" />
+      <path d="M9 55L22 42" strokeWidth={5} />
+      <circle cx="44.5" cy="19.5" r="8.5" fill="currentColor" />
+      <circle cx="47" cy="43" r="7" fill="none" />
+    </g>
+  ),
   pearls: (
     <g {...stroke(2.6)}>
       <path d="M11 49L53 15" />

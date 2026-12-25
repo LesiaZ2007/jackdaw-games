@@ -54,6 +54,7 @@ const config: NextConfig = {
     '@jackdaw/game-risk',
     '@jackdaw/game-avalon',
     '@jackdaw/game-backgammon',
+    '@jackdaw/game-billiards',
     '@jackdaw/game-chess',
     '@jackdaw/game-go',
     '@jackdaw/game-tetra',

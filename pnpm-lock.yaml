@@ -56,6 +56,9 @@ importers:
       '@jackdaw/game-battleship':
         specifier: workspace:*
         version: link:../../packages/games/battleship
+      '@jackdaw/game-billiards':
+        specifier: workspace:*
+        version: link:../../packages/games/billiards
       '@jackdaw/game-blackjack':
         specifier: workspace:*
         version: link:../../packages/games/blackjack
@@ -420,6 +423,25 @@ importers:
         version: 19.3.0
 
   packages/games/battleship:
+    dependencies:
+      '@jackdaw/engine':
+        specifier: workspace:*
+        version: link:../../engine
+      '@jackdaw/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+
+  packages/games/billiards:
     dependencies:
       '@jackdaw/engine':
         specifier: workspace:*

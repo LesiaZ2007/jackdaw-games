@@ -22,6 +22,7 @@
     "@jackdaw/game-backgammon": "workspace:*",
     "@jackdaw/game-balance": "workspace:*",
     "@jackdaw/game-battleship": "workspace:*",
+    "@jackdaw/game-billiards": "workspace:*",
     "@jackdaw/game-blackjack": "workspace:*",
     "@jackdaw/game-blocks4": "workspace:*",
     "@jackdaw/game-cambio": "workspace:*",

@@ -16,7 +16,7 @@ import {
 import '@jackdaw/ui/tokens.css';
 import '@jackdaw/ui/kit.css';
 import './globals.css';
-import { ServiceWorker } from './pwa';
+import { ServiceWorker, Visit } from './pwa';
 
 const display = localFont({
   src: './fonts/GrenzeGotisch.ttf',
@@ -144,6 +144,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="jd-table">
         {children}
         <ServiceWorker />
+        <Visit />
       </body>
     </html>
   );

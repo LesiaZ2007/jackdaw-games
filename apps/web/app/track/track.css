@@ -1,0 +1,173 @@
+/* /track: who came and what was played, on sheets off the score pad */
+.track-lock {
+  display: grid;
+  gap: var(--space-3);
+  width: min(100%, 320px);
+  text-align: left;
+}
+.notice .track-lock__why {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.track {
+  display: grid;
+  gap: var(--space-6);
+  width: min(100% - 2 * var(--gutter), 1120px);
+  margin: 0 auto;
+  padding-block: clamp(20px, 4svh, 48px) var(--space-7);
+}
+.track__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.track__top h1 {
+  margin: 0;
+  font-size: clamp(46px, 6vw, 80px);
+  line-height: 0.92;
+}
+.track__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.track__ranges {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(100%, 460px);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+.track__ranges a {
+  display: grid;
+  place-items: center;
+  min-height: var(--tap);
+  font: 800 17px var(--font-plaque);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.track__ranges a + a {
+  border-left: 2px solid var(--ink);
+}
+.track__ranges a[aria-current] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.track__ranges a:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
+.track__none {
+  margin: 0;
+  font-size: var(--step-0);
+}
+
+.track__sums {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: start;
+  gap: var(--space-5);
+}
+.track-pad {
+  padding: var(--space-4);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+.track-pad h2,
+.track__log h2 {
+  margin: 0;
+  font: 800 clamp(28px, 2.6vw, 36px) / 1 var(--font-display);
+}
+.track-pad p {
+  margin: var(--space-3) 0 0;
+}
+.track-pad ul,
+.track__log ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.track-pad ul {
+  margin-top: var(--space-2);
+}
+.track-pad li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: 7px;
+  font-size: 18px;
+  line-height: 1.25;
+}
+.track-pad li + li {
+  border-top: 1px solid var(--rule);
+}
+.track-pad li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.track-pad small {
+  display: block;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.track-pad li b {
+  flex: none;
+  font: 800 19px var(--font-plaque);
+}
+.track-pad .jd-link {
+  min-height: var(--tap);
+}
+
+.track__log {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
+}
+.track__log > * {
+  width: 100%;
+}
+.track__log > button {
+  width: auto;
+}
+.track__log h3 {
+  margin: 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 2px solid var(--ink);
+}
+.track__log li {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+  padding-block: 9px;
+  border-bottom: 1px solid var(--rule);
+}
+.track__log time {
+  font: 700 16px var(--font-plaque);
+  color: var(--ink-2);
+}
+.track__log li div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-5);
+}
+.track__log li b {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.track__log li[data-kind='started'] b,
+.track__log li[data-kind='finished'] b {
+  font-weight: 800;
+}
+.track__log li span {
+  font-size: 16px;
+  color: var(--ink-2);
+}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Sheet } from '@jackdaw/ui';
+import { deviceStore, getDeviceToken, rememberedName } from '@/lib/identity';
 
 /** Registers the service worker (production only, so dev never serves stale assets). */
 export function ServiceWorker() {
@@ -10,6 +11,27 @@ export function ServiceWorker() {
     navigator.serviceWorker
       .register('/sw.js', { scope: '/', updateViaCache: 'none' })
       .catch(() => {});
+  }, []);
+  return null;
+}
+
+/**
+ * Tells the server this device came by, once a day, for the site's visit log (off unless whoever
+ * runs the site turns it on; see packages/server/src/track.ts).
+ */
+export function Visit() {
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production') return;
+    const store = deviceStore();
+    const today = new Date().toISOString().slice(0, 10);
+    if (store.getItem('jackdaw:visit') === today) return;
+    store.setItem('jackdaw:visit', today);
+    fetch('/api/visit', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-player-token': getDeviceToken(store) },
+      body: JSON.stringify({ name: rememberedName(store) ?? undefined }),
+      keepalive: true,
+    }).catch(() => {});
   }, []);
   return null;
 }

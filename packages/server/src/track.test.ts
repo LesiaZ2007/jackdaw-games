@@ -1,0 +1,275 @@
+import type { Lobby } from '@jackdaw/engine';
+import { rps } from '@jackdaw/game-rps';
+import { describe, expect, it } from 'vitest';
+import { createHttpHandlers } from './http';
+import { createRoomRuntime } from './runtime';
+import { MemoryStorage } from './storage';
+import { createTracker, trackChanges, trackFrom, type TrackEntry } from './track';
+
+const WREN = 'token-wren-0123456789';
+const ROOK = 'token-rook-0123456789';
+const DAY = 24 * 60 * 60 * 1000;
+const NOON = Date.UTC(2026, 11, 25, 12);
+const IP = '203.0.113.77';
+
+const PHONE =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148';
+const LAPTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0';
+
+/** Memory storage that keeps every key and value ever written, to look through afterwards. */
+class Watched extends MemoryStorage {
+  wrote: string[] = [];
+  override async set(key: string, value: string, ttl: number) {
+    this.wrote.push(key, value);
+    return super.set(key, value, ttl);
+  }
+  override async hset(key: string, field: string, value: string, ttl: number) {
+    this.wrote.push(key, field, value);
+    return super.hset(key, field, value, ttl);
+  }
+}
+
+function setup(track = true) {
+  let t = NOON;
+  const now = () => t;
+  const storage = new Watched(now);
+  const runtime = createRoomRuntime({
+    storage,
+    games: { rps },
+    now,
+    readCacheMs: 0,
+    sleep: () => new Promise((r) => setTimeout(r, 1)),
+    track,
+  });
+  const http = createHttpHandlers(runtime);
+  const request = (token: string, body: unknown, agent = PHONE, city = 'S%C3%A3o%20Paulo') =>
+    new Request('https://example.test/api', {
+      method: 'POST',
+      headers: {
+        'x-player-token': token,
+        'x-forwarded-for': IP,
+        'x-vercel-ip-city': city,
+        'x-vercel-ip-country-region': 'SP',
+        'x-vercel-ip-country': 'BR',
+        'user-agent': agent,
+      },
+      body: JSON.stringify(body),
+    });
+  const log = () => createTracker({ storage, now }).list(90);
+  return { storage, runtime, http, request, log, advance: (ms: number) => (t += ms) };
+}
+
+type Env = ReturnType<typeof setup>;
+
+async function table(env: Env) {
+  const made = await env.http.createLobby(env.request(WREN, { name: 'Wren', gameId: 'rps' }));
+  const { code } = (await made.json()) as { code: string };
+  await env.http.postLobby(env.request(ROOK, { type: 'join', name: 'Rook' }, LAPTOP, 'Oslo'), code);
+  return code;
+}
+
+const kinds = (entries: TrackEntry[]) => entries.map((e) => e.kind).sort();
+
+describe('the visit log', () => {
+  it('records who opened and joined a lobby, from where and on what', async () => {
+    const env = setup();
+    const code = await table(env);
+    const entries = await env.log();
+    expect(entries.find((e) => e.kind === 'created')).toEqual({
+      kind: 'created',
+      at: NOON,
+      name: 'Wren',
+      code,
+      gameId: 'rps',
+      place: { city: 'São Paulo', region: 'SP', country: 'BR' },
+      device: 'phone',
+    });
+    expect(entries.find((e) => e.kind === 'joined')).toMatchObject({
+      name: 'Rook',
+      code,
+      place: { city: 'Oslo' },
+      device: 'computer',
+    });
+  });
+
+  it('never stores an address or a device token', async () => {
+    const env = setup();
+    const code = await table(env);
+    await env.http.visit(env.request(WREN, { name: 'Wren' }));
+    await env.runtime.post(code, WREN, { type: 'start' }, { ip: IP });
+    const all = env.storage.wrote.join('\n');
+    expect(all).toContain('jackdaw:track:2026-12-25');
+    expect(all).not.toContain(IP);
+    expect(all).not.toContain(WREN);
+    expect(all).not.toContain(ROOK);
+  });
+
+  it('records a game starting and finishing, with its winner', async () => {
+    const env = setup();
+    const code = await table(env);
+    await env.runtime.post(code, WREN, { type: 'setOptions', options: { rounds: 1 } });
+    let s = await env.runtime.post(code, WREN, { type: 'start' });
+    env.advance(180_000);
+    for (const [token, pick] of [
+      [WREN, 'rock'],
+      [ROOK, 'scissors'],
+    ] as const)
+      s = await env.runtime.post(code, token, {
+        type: 'action',
+        sessionId: s.session!.id,
+        seq: s.session!.seq,
+        action: { type: 'pick', pick },
+      });
+    for (let i = 0; i < 20 && s.status === 'in_game'; i++) {
+      env.advance(5000);
+      const next = await env.runtime.poll(code, { token: WREN });
+      if (!('unchanged' in next)) s = next;
+    }
+    expect(s.status).toBe('results');
+    const entries = await env.log();
+    expect(kinds(entries)).toEqual(['created', 'finished', 'joined', 'started']);
+    expect(entries.find((e) => e.kind === 'started')).toMatchObject({
+      gameId: 'rps',
+      players: ['Wren', 'Rook'],
+    });
+    const over = entries.find((e) => e.kind === 'finished')!;
+    expect(over.winners).toEqual(['Wren']);
+    expect(over.ms).toBeGreaterThanOrEqual(180_000);
+    // Going back to the lobby afterwards isn't another finish.
+    await env.runtime.post(code, WREN, { type: 'backToLobby' });
+    expect(await env.log()).toHaveLength(4);
+  });
+
+  it('says a game that was dropped partway had no winners', async () => {
+    const env = setup();
+    const code = await table(env);
+    await env.runtime.post(code, WREN, { type: 'start' });
+    await env.runtime.post(code, WREN, { type: 'endGame' });
+    const over = (await env.log()).find((e) => e.kind === 'finished')!;
+    expect(over).toMatchObject({ gameId: 'rps', players: ['Wren', 'Rook'] });
+    expect(over).not.toHaveProperty('winners');
+  });
+
+  it('counts bots without naming them', async () => {
+    const env = setup();
+    const code = await table(env);
+    await env.runtime.post(code, WREN, { type: 'addBot' });
+    await env.runtime.post(code, WREN, { type: 'start' });
+    const entries = await env.log();
+    expect(kinds(entries)).toEqual(['created', 'joined', 'started']);
+    expect(entries.find((e) => e.kind === 'started')).toMatchObject({
+      players: ['Wren', 'Rook'],
+      bots: 1,
+    });
+  });
+
+  it('writes nothing for polls, chat or a repeated join', async () => {
+    const env = setup();
+    const code = await table(env);
+    const before = await env.log();
+    await env.runtime.poll(code, { token: WREN });
+    await env.runtime.post(code, WREN, { type: 'chat', text: 'hello' });
+    await env.http.postLobby(env.request(ROOK, { type: 'join', name: 'Rook' }), code);
+    expect(await env.log()).toEqual(before);
+  });
+
+  it('logs one visit per device per day', async () => {
+    const env = setup();
+    for (let i = 0; i < 3; i++)
+      expect((await env.http.visit(env.request(WREN, { name: 'Wren' }))).status).toBe(204);
+    await env.http.visit(env.request(ROOK, {}));
+    expect((await env.log()).map((e) => e.name)).toEqual(expect.arrayContaining(['Wren']));
+    expect(await env.log()).toHaveLength(2);
+    env.advance(DAY);
+    await env.http.visit(env.request(WREN, { name: 'Wren' }));
+    expect(await env.log()).toHaveLength(3);
+  });
+
+  it('forgets entries after 90 days', async () => {
+    const env = setup();
+    await table(env);
+    env.advance(89 * DAY);
+    expect(await env.log()).toHaveLength(2);
+    env.advance(2 * DAY);
+    expect(await env.log()).toHaveLength(0);
+  });
+
+  it('stores nothing at all when it is off', async () => {
+    const env = setup(false);
+    const code = await table(env);
+    await env.runtime.post(code, WREN, { type: 'start' });
+    expect((await env.http.visit(env.request(WREN, { name: 'Wren' }))).status).toBe(204);
+    expect(env.storage.wrote.join('\n')).not.toContain('jackdaw:track');
+  });
+
+  it('never fails a move because the log failed', async () => {
+    const env = setup();
+    const hset = env.storage.hset.bind(env.storage);
+    env.storage.hset = async (key, field, value, ttl) => {
+      if (key.startsWith('jackdaw:track')) throw new Error('storage is down');
+      return hset(key, field, value, ttl);
+    };
+    const error = console.error;
+    console.error = () => {};
+    try {
+      const code = await table(env);
+      expect((await env.runtime.post(code, WREN, { type: 'start' })).status).toBe('in_game');
+    } finally {
+      console.error = error;
+    }
+  });
+
+  it('follows each casino table on its own', () => {
+    const player = (id: string, name: string) => ({ id, name }) as Lobby['players'][number];
+    const session = (id: string, gameId: string, playerIds: string[]) =>
+      ({ id, gameId, playerIds, startedAt: 1000 }) as Lobby['session'];
+    const lobby = (tables: unknown[], history: unknown[] = []) =>
+      ({
+        code: 'WREN',
+        status: 'lobby',
+        session: null,
+        players: [player('w', 'Wren'), player('r', 'Rook')],
+        history,
+        tables,
+      }) as unknown as Lobby;
+    const slots = { status: 'in_game', session: session('s1', 'slots', ['w']) };
+    const poker = { status: 'in_game', session: session('s2', 'poker', ['r']) };
+    expect(trackChanges(lobby([slots]), lobby([slots, poker]), 5000)).toEqual([
+      { kind: 'started', at: 5000, code: 'WREN', gameId: 'poker', players: ['Rook'] },
+    ]);
+    const record = {
+      gameId: 'slots',
+      startedAt: 1000,
+      endedAt: 61_000,
+      players: ['w'],
+      winners: ['w'],
+      names: { w: 'Wren' },
+    };
+    const over = { ...slots, status: 'results' };
+    expect(trackChanges(lobby([slots, poker]), lobby([over, poker], [record]), 61_000)).toEqual([
+      {
+        kind: 'finished',
+        at: 61_000,
+        code: 'WREN',
+        gameId: 'slots',
+        players: ['Wren'],
+        winners: ['Wren'],
+        ms: 60_000,
+      },
+    ]);
+  });
+
+  it('reads the device, and copes with odd headers', () => {
+    const device = (agent: string) => trackFrom(new Headers({ 'user-agent': agent })).device;
+    expect(device(PHONE)).toBe('phone');
+    expect(device(LAPTOP)).toBe('computer');
+    expect(device('Mozilla/5.0 (Linux; Android 16; Pixel 10) Chrome/140 Mobile')).toBe('phone');
+    expect(device('Mozilla/5.0 (Linux; Android 16; SM-X910) Chrome/140')).toBe('tablet');
+    expect(device('Mozilla/5.0 (iPad; CPU OS 19_0 like Mac OS X) Mobile/15E148')).toBe('tablet');
+    expect(trackFrom(new Headers())).toEqual({});
+    expect(trackFrom(new Headers({ 'x-vercel-ip-city': '100%' })).place).toEqual({ city: '100%' });
+    expect(
+      trackFrom(new Headers({ 'x-vercel-ip-city': `a%0Ab${'x'.repeat(500)}` })).place!.city,
+    ).toMatch(/^a bx{57}$/);
+  });
+});

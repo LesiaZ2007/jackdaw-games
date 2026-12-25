@@ -71,6 +71,10 @@ export function About() {
           someone else&rsquo;s word list or art, it&rsquo;s used under the license given there;
           everything else was made for Jackdaw.
         </p>
+        <p className="cat-credit">
+          Visits are logged for 90 days: the name you play under, your city, whether you&rsquo;re on
+          a phone or a computer, and which games were played. Never your IP address.
+        </p>
       </section>
 
       <section className="cat-about__section" aria-labelledby="credits">

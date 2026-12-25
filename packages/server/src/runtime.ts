@@ -82,6 +82,7 @@ import {
   type VapidKeys,
 } from './push';
 import type { RoomStorage } from './storage';
+import { createTracker, trackChanges, type TrackEntry, type TrackFrom } from './track';
 
 /**
  * The room runtime: loads a lobby from storage, runs one message through the pure lobby state
@@ -152,6 +153,8 @@ export interface RuntimeOptions {
    * Without it, the work is awaited before replying.
    */
   defer?: (work: Promise<unknown>) => void;
+  /** Keep the visit log behind /track (track.ts). Off unless the site's owner sets it up. */
+  track?: boolean;
 }
 
 /** Where a message came from: this site's own address, and the client's address. */
@@ -159,12 +162,15 @@ export interface RequestInfo {
   origin?: string;
   /** The client's address, when known (the HTTP layer always supplies one). */
   ip?: string | null;
+  /** Roughly where, and on what, for the visit log. */
+  from?: TrackFrom;
 }
 
 export interface CreateInput {
   token: string;
   /** The client's address, when known. */
   ip?: string | null;
+  from?: TrackFrom;
   name: string;
   avatar?: Avatar;
   gameId?: string;
@@ -234,12 +240,24 @@ export function createRoomRuntime(opts: RuntimeOptions) {
     ...opts.addressLimit,
   };
   const JOIN_WINDOW_MS = 60_000;
+  const VISIT_WINDOW_MS = 10 * 60_000;
   const linkCooldownMs = opts.linkCooldownMs ?? 10_000;
   const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const links = opts.links ?? {};
   const linkCheckMs = opts.linkCheckMs ?? 5_000;
 
   const ctx = (): Ctx => ({ now: now(), games });
+  const tracker = opts.track ? createTracker({ storage, now }) : null;
+
+  /** Writes to the visit log after the reply. It's only a log, so it never fails a request. */
+  async function track(entries: TrackEntry[]) {
+    if (!tracker || entries.length === 0) return;
+    const work = tracker
+      .add(entries)
+      .catch((e) => console.error('[jackdaw] the visit log failed', e));
+    if (opts.defer) opts.defer(work);
+    else await work;
+  }
 
   // ── Per-instance caches (best effort; each serverless instance has its own) ──────────────
   const readCache = new Map<string, { at: number; value: Promise<Lobby | null> }>();
@@ -489,19 +507,30 @@ export function createRoomRuntime(opts: RuntimeOptions) {
 
   /**
    * Load, change and save a lobby while holding its lock, so two phones acting at once can't
-   * overwrite each other. If `mutate` throws, nothing is saved.
+   * overwrite each other. If `mutate` throws, nothing is saved. `joiner` is where a message to
+   * join came from, for the visit log.
    */
-  async function withLobby<T>(code: string, mutate: (lobby: Lobby) => { lobby: Lobby; result: T }) {
+  async function withLobby<T>(
+    code: string,
+    mutate: (lobby: Lobby) => { lobby: Lobby; result: T },
+    joiner?: TrackFrom,
+  ) {
     const { owner, release } = await lock(code);
+    let changes: TrackEntry[] = [];
+    let out: { lobby: Lobby; result: T };
     try {
       const lobby = await load(code);
       if (!lobby) throw notFound();
-      const out = mutate(lobby);
-      if (out.lobby !== lobby) await save(out.lobby, owner);
-      return out;
+      out = mutate(lobby);
+      if (out.lobby !== lobby) {
+        await save(out.lobby, owner);
+        if (tracker) changes = trackChanges(lobby, out.lobby, now(), joiner);
+      }
     } finally {
       await release();
     }
+    await track(changes);
+    return out;
   }
 
   /**
@@ -573,6 +602,16 @@ export function createRoomRuntime(opts: RuntimeOptions) {
         ctx(),
       );
       if (await storage.setIfAbsent(lobbyKey(code), JSON.stringify(lobby), LOBBY_TTL_SECONDS)) {
+        await track([
+          {
+            kind: 'created',
+            at: now(),
+            name: input.name,
+            code,
+            ...(input.gameId ? { gameId: input.gameId } : {}),
+            ...input.from,
+          },
+        ]);
         const presence = await checkIn(code, hostId, {});
         return { code, playerId: hostId, snapshot: callerSnapshot(lobby, hostId, presence, ctx()) };
       }
@@ -674,48 +713,53 @@ export function createRoomRuntime(opts: RuntimeOptions) {
     let ending: { gameId: string; state: unknown } | undefined;
     let previous: Lobby | null = null;
     let refusal: { code: string; message: string } | undefined;
-    const started = withLobby(code, (loaded) => {
-      refusal = undefined;
-      const seat = playerIdForToken(loaded, key);
-      const now = ctx();
-      // Whoever sent this is here, whatever the stored check-in says.
-      const c = { ...now, presence: seat ? { ...presence, [seat]: now.now } : presence };
-      ending = undefined;
-      previous = loaded;
-      // A game timer that came due before this message fires first.
-      const current = msg.type === 'endGame' ? loaded : safeTimers(loaded, c);
-      if (msg.type === 'join') {
-        const joined = joinOrKnock(
-          current,
-          {
-            tokenKey: key,
-            newPlayerId: randomString(10, ID_ALPHABET),
-            knockId: randomString(8, ID_ALPHABET),
-            name: msg.name,
-            avatar: cleanAvatar(msg.avatar),
-            palette,
-          },
-          c,
-        );
-        // A removed player's knock is saved for the host, then refused below.
-        refusal = joined.refusal;
-        return { lobby: joined.lobby, result: joined.playerId ?? '' };
-      }
-      const me = playerIdForToken(current, key);
-      if (!me) throw new GameError('NOT_A_PLAYER', 'You are not in this lobby. Join it first.');
-      const before = settleHosts(current, { ...presence, [me]: c.now }, c);
-      // The other app's room was opened for exactly these players; if the table changed while
-      // it was being made, start again rather than seat the wrong people.
-      if (linked && linked.playerIds.join() !== before.players.map((p) => p.id).join())
-        throw new GameError(
-          'TABLE_CHANGED',
-          'Someone joined or left just then. Press Start again.',
-        );
-      const next = apply(before, me, msg, c, linked?.data);
-      if (msg.type === 'endGame' && before.session && links[before.session.gameId])
-        ending = { gameId: before.session.gameId, state: before.session.state };
-      return { lobby: next, result: me };
-    });
+    const joiner = msg.type === 'join' ? info.from : undefined;
+    const started = withLobby(
+      code,
+      (loaded) => {
+        refusal = undefined;
+        const seat = playerIdForToken(loaded, key);
+        const now = ctx();
+        // Whoever sent this is here, whatever the stored check-in says.
+        const c = { ...now, presence: seat ? { ...presence, [seat]: now.now } : presence };
+        ending = undefined;
+        previous = loaded;
+        // A game timer that came due before this message fires first.
+        const current = msg.type === 'endGame' ? loaded : safeTimers(loaded, c);
+        if (msg.type === 'join') {
+          const joined = joinOrKnock(
+            current,
+            {
+              tokenKey: key,
+              newPlayerId: randomString(10, ID_ALPHABET),
+              knockId: randomString(8, ID_ALPHABET),
+              name: msg.name,
+              avatar: cleanAvatar(msg.avatar),
+              palette,
+            },
+            c,
+          );
+          // A removed player's knock is saved for the host, then refused below.
+          refusal = joined.refusal;
+          return { lobby: joined.lobby, result: joined.playerId ?? '' };
+        }
+        const me = playerIdForToken(current, key);
+        if (!me) throw new GameError('NOT_A_PLAYER', 'You are not in this lobby. Join it first.');
+        const before = settleHosts(current, { ...presence, [me]: c.now }, c);
+        // The other app's room was opened for exactly these players; if the table changed while
+        // it was being made, start again rather than seat the wrong people.
+        if (linked && linked.playerIds.join() !== before.players.map((p) => p.id).join())
+          throw new GameError(
+            'TABLE_CHANGED',
+            'Someone joined or left just then. Press Start again.',
+          );
+        const next = apply(before, me, msg, c, linked?.data);
+        if (msg.type === 'endGame' && before.session && links[before.session.gameId])
+          ending = { gameId: before.session.gameId, state: before.session.state };
+        return { lobby: next, result: me };
+      },
+      joiner,
+    );
     // The other app already opened a game for this Start; if it didn't take here (the table
     // changed, a second tap got there first), close it again rather than leave it dealt.
     const { lobby, result: playerId } = linked
@@ -1077,9 +1121,25 @@ export function createRoomRuntime(opts: RuntimeOptions) {
     return { stats: lobbyStats(lobby.history), history: lobby.history };
   }
 
+  /**
+   * Logs that a device opened the site, once a day. Does nothing (and stores nothing) when the
+   * visit log is off.
+   */
+  async function visit(token: string, name: string | undefined, info: RequestInfo = {}) {
+    if (!tracker) return;
+    rateLimit(`visit:${token}`, 5);
+    if (info.ip) rateLimit(`visit-ip:${info.ip}`, 30, VISIT_WINDOW_MS);
+    const work = tracker
+      .visit(await tokenKey(token), name, info.from ?? {})
+      .catch((e) => console.error('[jackdaw] the visit log failed', e));
+    if (opts.defer) opts.defer(work);
+    else await work;
+  }
+
   return {
     create,
     post,
+    visit,
     poll,
     redeemRejoin,
     stats,

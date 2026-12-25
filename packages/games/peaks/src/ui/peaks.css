@@ -717,6 +717,11 @@
   grid-auto-rows: minmax(150px, 1fr);
   overflow: hidden auto;
 }
+.tpk-watch .tpk-view footer {
+  gap: 6px;
+  padding: 5px 8px;
+  font-size: 13px;
+}
 .tpk-watch .jr-call {
   color: var(--tpk-text);
   text-align: center;

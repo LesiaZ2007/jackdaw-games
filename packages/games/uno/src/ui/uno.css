@@ -583,7 +583,7 @@ button.uno-card:focus-visible {
   --ring-bg: var(--paper);
   position: absolute;
   z-index: 2;
-  width: calc(var(--uno-tok) * 2.1);
+  width: max(calc(var(--uno-tok) * 2.1), min(25cqw, 170px));
   translate: -50% calc(var(--uno-tok) * -0.5);
   display: grid;
   justify-items: center;
@@ -599,9 +599,8 @@ button.uno-card:focus-visible {
 }
 .uno-seat__name {
   max-width: 100%;
-  padding: 1px 6px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: flex;
+  padding: 1px 5px;
   white-space: nowrap;
   background: var(--paper);
   border: 1.5px solid var(--ink);
@@ -609,6 +608,11 @@ button.uno-card:focus-visible {
   font: 800 clamp(12px, 3.6cqw, 22px) / 1.25 var(--font-plaque);
   letter-spacing: 0.03em;
   text-transform: uppercase;
+}
+.uno-seat__who {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .uno-seat--me .uno-seat__name {
   background: var(--ink);
@@ -1442,6 +1446,7 @@ button.uno-card:focus-visible {
   gap: var(--space-1);
   min-height: 168px;
   padding-top: var(--space-1);
+  background: var(--paper);
   border-top: 2px solid var(--rule);
 }
 .uno-watch ol {

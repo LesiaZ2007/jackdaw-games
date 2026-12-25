@@ -129,6 +129,8 @@
   position: absolute;
   left: var(--x);
   top: var(--y);
+  /* Its own width even by the table's edge, so the name there keeps its letters */
+  width: max-content;
   translate: -50% -50%;
   display: grid;
   justify-items: center;

@@ -22,10 +22,12 @@ function Views({
   t,
   players,
   reactions,
+  small = false,
 }: {
   t: PeaksTableView;
   players: ScreenPlayer[];
   reactions: Reaction[];
+  small?: boolean;
 }) {
   const order = ranking(t.run);
   const cols = columnsFor(order.length);
@@ -50,7 +52,7 @@ function Views({
             </Sky>
             <footer>
               <span className="tpk-view__who">
-                {p && <Token avatar={p.avatar} size={44} away={!p.online} />}
+                {p && <Token avatar={p.avatar} size={small ? 28 : 44} away={!p.online} />}
                 <PlayerReaction reactions={reactions} playerId={id} />
               </span>
               <span className="tpk-view__name">
@@ -63,7 +65,9 @@ function Views({
                       : `${plural(t.hours - 1 - hour, 'hour')} left`}
                 </small>
               </span>
-              {!done && <span className="tpk-view__hours">{t.hours - 1 - hour}h left</span>}
+              {!done && !small && t.run.count > 1 && (
+                <span className="tpk-view__hours">{t.hours - 1 - hour}h left</span>
+              )}
               <strong>{pointsOf(t.run, id) + (done ? 0 : points)}</strong>
             </footer>
           </article>
@@ -116,7 +120,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
   return (
     <div className="tpk tpk-watch">
       <LastCall run={t.run} now={now} />
-      <Views t={t} players={players as ScreenPlayer[]} reactions={reactions} />
+      <Views t={t} players={players as ScreenPlayer[]} reactions={reactions} small />
     </div>
   );
 };

@@ -1207,12 +1207,15 @@
 }
 
 .rlt-watch__list {
+  /* Above the floor the wheel stands on */
+  position: relative;
+  z-index: 1;
   grid-row: 3;
   list-style: none;
   margin: 0;
   padding: 6px 8px;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   background: var(--rlt-surface);
   border-top: 2px solid var(--rlt-ink);

@@ -81,6 +81,15 @@ export function Cloth({ colour }: { colour: Colour }) {
 export function seatAt(k: number, n: number): { x: number; y: number } {
   if (k === 0) return { x: 50, y: 100 };
   const others = n - 1;
+  // Eight or more: two columns down the sides and a row across the top, so no two seats collide.
+  if (others >= 7) {
+    const side = others === 7 ? 2 : 3;
+    const top = others - side * 2;
+    const down = (row: number) => (side === 2 ? 38 + row * 34 : 35 + row * 23);
+    if (k <= side) return { x: 14, y: down(side - k) };
+    if (k > others - side) return { x: 86, y: down(k - (others - side) - 1) };
+    return { x: 50 + (k - side - (top + 1) / 2) * (top === 2 ? 38 : 31), y: 12 };
+  }
   // Few people sit round the top; a full table reaches down both sides.
   const reach = others === 1 ? 0 : Math.min(114, 40 + others * 9);
   const a = ((others === 1 ? 0 : -reach + ((k - 1) / (others - 1)) * reach * 2) * Math.PI) / 180;
@@ -300,7 +309,7 @@ export function UnoTable({
               </span>
             </span>
             <span className="uno-seat__name" title={name(id)}>
-              {id === me ? 'You' : name(id)}
+              <span className="uno-seat__who">{id === me ? 'You' : name(id)}</span>
               {t.target > 0 && (
                 <span className="uno-seat__score" aria-label={`${t.scores[id] ?? 0} points`}>
                   <Tally value={t.scores[id] ?? 0} />

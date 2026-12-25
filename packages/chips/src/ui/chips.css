@@ -346,6 +346,10 @@
   min-height: 56px;
   font-size: 28px;
 }
+/* A full table: the last row still fits. */
+.cps-purses.is-tv:has(li:nth-child(9)) li {
+  min-height: 50px;
+}
 .cps-purses.is-tv .cps-purses__note {
   font-size: 24px;
 }

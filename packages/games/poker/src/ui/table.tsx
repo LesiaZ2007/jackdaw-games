@@ -83,6 +83,18 @@ function moves(a: PokerTableView, b: PokerTableView): ChipFlight[] {
   return out;
 }
 
+/** Seven or more on a short phone: columns down the sides, the rest across the top. In percent. */
+function tightSeat(k: number, n: number): { x: number; y: number } {
+  if (k === 0) return { x: 50, y: 91 };
+  const others = n - 1;
+  const side = others > 6 ? 3 : 2;
+  const top = others - side * 2;
+  const row = (i: number) => 91 - (i + (side === 2 ? 1 : 0)) * 27;
+  if (k <= side) return { x: 13, y: row(k - 1) };
+  if (k > others - side) return { x: 87, y: row(others - k) };
+  return { x: 50 + (k - side - (top + 1) / 2) * (top === 2 ? 40 : 36), y: 9 };
+}
+
 /**
  * The card table seen from above: a green baize oval on a dark rail, the five shared cards and
  * the pot in the middle, and everyone's seat around the rail with their stack, their bet pushed
@@ -160,8 +172,19 @@ export function PokerTable({
         const angle = Math.PI + (k / n) * Math.PI * 2;
         const x = 50 + 46 * Math.sin(angle);
         const y = 50 - 45 * Math.cos(angle);
-        const bx = 50 + 27 * Math.sin(angle);
-        const by = 50 - 25 * Math.cos(angle);
+        // On the TV the cards and pot lie in one row, so bets stay out by the border.
+        const bx = 50 + (tv ? 36 : 27) * Math.sin(angle);
+        const by = 50 - (tv ? (Math.cos(angle) > 0 ? 19 : 24) : 25) * Math.cos(angle);
+        const tight = tightSeat(k, n);
+        const spot = {
+          '--x': `${x}%`,
+          '--y': `${y}%`,
+          '--bx': `${bx}%`,
+          '--by': `${by}%`,
+          '--tx': `${tight.x}%`,
+          '--ty': `${tight.y}%`,
+          '--tby': `${tight.y + (tight.y > 80 ? -12 : 12)}%`,
+        } as CSSProperties;
         const p = byId.get(id);
         const out = !t.inHand.includes(id);
         const folded = t.folded.includes(id);
@@ -179,10 +202,9 @@ export function PokerTable({
           .filter(Boolean)
           .join(' ');
         return (
-          <div key={id} style={{ display: 'contents' }}>
+          <div key={id} style={{ display: 'contents', ...spot }}>
             <div
               className={classes}
-              style={{ left: `${x}%`, top: `${y}%` } as CSSProperties}
               aria-label={`${name(id)}${id === me ? ' (you)' : ''}, ${chips(t.stacks[id] ?? 0)} chips${folded ? ', folded' : ''}${t.toAct === id ? ', to act' : ''}`}
             >
               <span className="pk-seat__tok">
@@ -224,14 +246,7 @@ export function PokerTable({
                 </span>
               )}
             </div>
-            {bet > 0 && !done && (
-              <ChipStack
-                at={`bet:${id}`}
-                amount={bet}
-                className="pk-bet"
-                style={{ left: `${bx}%`, top: `${by}%` }}
-              />
-            )}
+            {bet > 0 && !done && <ChipStack at={`bet:${id}`} amount={bet} className="pk-bet" />}
           </div>
         );
       })}

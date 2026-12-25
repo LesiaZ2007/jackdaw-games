@@ -21,6 +21,25 @@ import './uno.css';
 const FAN_MAX = 10;
 
 /**
+ * Where a seat goes on the TV, in percent, from the bottom and the way play goes: round an ellipse,
+ * or with eight or more in a row along the top and bottom and one at each end.
+ */
+function tvSeatAt(k: number, n: number): { x: number; y: number } {
+  if (n < 8) {
+    const angle = (k / n) * Math.PI * 2;
+    return { x: 50 - 43 * Math.sin(angle), y: 46 + 35 * Math.cos(angle) };
+  }
+  const near = Math.floor((n - 2) / 2);
+  const far = n - 2 - near;
+  const along = (i: number, of: number) => 50 + (i - (of - 1) / 2) * (of === 3 ? 28 : 23.5);
+  if (k === 0) return { x: along(0, near), y: 82 };
+  if (k === 1) return { x: 9, y: 47 };
+  if (k < 2 + far) return { x: along(k - 2, far), y: 12 };
+  if (k === 2 + far) return { x: 91, y: 47 };
+  return { x: along(n - k, near), y: 82 };
+}
+
+/**
  * UNO on the TV, made to be read from the sofa. The table is printed in the color in play, the
  * discard pile large in the middle with the last few cards scattered under it, and the way play
  * goes in the heading. Everyone sits round it with their real number of card backs
@@ -104,10 +123,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
           </div>
 
           {t.players.map((id, k) => {
-            // Round an ellipse from the bottom, the way play goes.
-            const angle = (k / n) * Math.PI * 2;
-            const x = 50 - 43 * Math.sin(angle);
-            const y = 46 + 35 * Math.cos(angle);
+            const { x, y } = tvSeatAt(k, n);
             const p = byId.get(id);
             const count = t.counts[id] ?? 0;
             const fan = Math.min(count, FAN_MAX);

@@ -342,7 +342,17 @@ export const boxes: BoxEntry[] = BOXES.map(([meta, field, glyph]) => ({
  * checks that every game is on one.
  */
 export interface Shelf {
-  id: 'two' | 'party' | 'cards' | 'casino' | 'boards' | 'quick';
+  id:
+    | 'two'
+    | 'party'
+    | 'bluff'
+    | 'words'
+    | 'cards'
+    | 'casino'
+    | 'boards'
+    | 'action'
+    | 'solo'
+    | 'quick';
   title: string;
   games: string[];
 }
@@ -394,6 +404,36 @@ export const SHELVES: Shelf[] = [
     ],
   },
   {
+    id: 'bluff',
+    title: 'Bluffs and secrets',
+    games: [
+      'avalon',
+      'poker',
+      'secret-hitler',
+      'mafia',
+      'fictionary',
+      'cambio',
+      'scarecrow',
+      'whereabouts',
+      'fish',
+    ],
+  },
+  {
+    id: 'words',
+    title: 'Words and clues',
+    games: [
+      'codenames',
+      'wordhoard',
+      'crossword',
+      'inkling',
+      'keystone',
+      'fictionary',
+      'wavelength',
+      'whereabouts',
+      'balance',
+    ],
+  },
+  {
     id: 'cards',
     title: 'Card games',
     games: [
@@ -440,6 +480,38 @@ export const SHELVES: Shelf[] = [
       'battleship',
       'blocks4',
       'mahjong',
+    ],
+  },
+  {
+    id: 'action',
+    title: 'Aim, steer and race',
+    games: [
+      'billiards',
+      'tetra',
+      'maze',
+      'minigolf',
+      'zap',
+      'battleship',
+      'spoons',
+      'snakes',
+      'trapcat',
+    ],
+  },
+  {
+    id: 'solo',
+    title: 'On your own',
+    games: [
+      'soundings',
+      'solitaire',
+      'sudoku',
+      'kings',
+      'fandango',
+      'peaks',
+      'crossword',
+      'pyramid',
+      'tetra',
+      'fours',
+      'keystone',
     ],
   },
   {

@@ -64,7 +64,9 @@ test('Browse the games scrolls down to the shelves, which turn, search and fit a
 
   // A group size leaves out what won't fit.
   await page.getByLabel('Find games by group size').selectOption('12');
-  await expect(page.getByRole('link', { name: /^Mafia/ })).toBeVisible();
+  // A game can stand on more than one shelf.
+  const party = page.getByRole('region', { name: 'Party games' });
+  await expect(party.getByRole('link', { name: /^Mafia/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /^Poker/ })).toHaveCount(0);
   await page.getByLabel('Find games by group size').selectOption('');
 

@@ -2,17 +2,23 @@
   --lettering: var(--ff-shippori, 'Shippori Mincho'), Georgia, serif;
   --ground: #ced6d0;
   --cloth: #27484c;
-  --board: #d7d0c4;
-  --grid: #3f3a34;
+  --board: #a8412d;
+  --grid: #edcf98;
   --rim: #3f3a34;
   --type: #1f2422;
   --mark: #8c3b32;
-  --pearl-dark: #191c22;
-  --pearl-dark-rim: #343944;
-  --pearl-dark-shine: #5a6370;
-  --pearl-light: #f3ede2;
-  --pearl-light-rim: #8f8472;
-  --pearl-light-shine: #ffffff;
+  --black: #1c2029;
+  --black-nacre: #2f4a4d;
+  --black-shade: #4b3a58;
+  --black-light: #b9c9cf;
+  --black-rim: #0c0e13;
+  --white: #fbf5ea;
+  --white-nacre: #ecdcd3;
+  --white-shade: #c5cfc4;
+  --white-light: #ffffff;
+  --white-rim: #6d4a3a;
+  --flame: #f0a33c;
+  --flame-heart: #fbeabf;
   --button: #8c3b32;
   --button-ink: #f3ede2;
   --shadow: #172122;
@@ -22,17 +28,23 @@
 .rnj[data-look='dark'] {
   --ground: #141923;
   --cloth: #0d1824;
-  --board: #54646b;
-  --grid: #1d2329;
+  --board: #5a1f1f;
+  --grid: #c39a5e;
   --rim: #d8d1c4;
   --type: #e7e1d5;
   --mark: #d48f6e;
-  --pearl-dark: #14171d;
-  --pearl-dark-rim: #8c98a1;
-  --pearl-dark-shine: #5c6872;
-  --pearl-light: #e6dfd2;
-  --pearl-light-rim: #262c32;
-  --pearl-light-shine: #faf7f0;
+  --black: #15181f;
+  --black-nacre: #2c484d;
+  --black-shade: #4d3d5e;
+  --black-light: #aebfc7;
+  --black-rim: #8e8078;
+  --white: #ece4d7;
+  --white-nacre: #d9c8c0;
+  --white-shade: #aebaae;
+  --white-light: #fffaf0;
+  --white-rim: #2a1212;
+  --flame: #e08c35;
+  --flame-heart: #f6dfae;
   --button: #d48f6e;
   --button-ink: #141923;
   --shadow: #090d14;
@@ -45,7 +57,6 @@
   background-position: center;
   background-size: cover;
   padding: min(2.4cqw, 2.4cqh);
-  perspective: 1100px;
 }
 
 .rnj[data-look='dark'] .jdduel-stage {
@@ -53,8 +64,8 @@
   background-image: url('/games/renju/cloth-dark.webp');
 }
 
-/* Relative wrapper holding the CSS 3D tray and the DPR-capped 2D canvas overlay. */
-.rnj-tray-wrap {
+/* The tray, and room over it for the dragon. */
+.rnj-tray {
   position: relative;
   display: grid;
   place-items: center;
@@ -62,36 +73,6 @@
   height: 100%;
   min-width: 0;
   min-height: 0;
-  transform-style: preserve-3d;
-  transform: rotateX(0deg) rotateZ(0deg);
-  transition: transform 0.9s cubic-bezier(0.22, 0.72, 0.24, 1);
-}
-
-.rnj-tray-wrap[data-outcome='win'] {
-  transform: scale(0.86) rotateX(24deg) rotateZ(-3deg);
-}
-
-.rnj-tray-wrap[data-outcome='loss'] {
-  transform: rotateX(0deg) rotateZ(0deg);
-}
-
-.rnj-tray-wrap[data-outcome='draw'] {
-  transform: rotateX(4deg) rotateZ(0deg);
-}
-
-.rnj-tray-wrap[data-fresh='true'] {
-  animation: rnj-new-game 0.65s cubic-bezier(0.22, 0.72, 0.24, 1);
-}
-
-@keyframes rnj-new-game {
-  0% {
-    transform: rotateX(12deg) translateY(8px);
-    opacity: 0.7;
-  }
-  100% {
-    transform: rotateX(0deg) translateY(0);
-    opacity: 1;
-  }
 }
 
 .rnj .jdduel-frame {
@@ -104,7 +85,6 @@
   border-image: url('/games/renju/tray.webp') 152 / var(--rail) round;
   background: var(--tray-edge);
   box-shadow: 0 6px 0 var(--shadow);
-  transform-style: preserve-3d;
 }
 
 .rnj .jdduel-grid {
@@ -112,15 +92,75 @@
   border: 1px solid var(--grid);
 }
 
-.rnj-board-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+.rnj-lines path {
+  fill: none;
+  stroke: var(--grid);
+  stroke-width: 0.034;
+}
+.rnj-lines path:last-child {
+  stroke-width: 0.06;
+}
+.rnj-star {
+  fill: var(--grid);
+  stroke: var(--grid);
+  stroke-width: 0.05;
 }
 
-.rnj-canvas {
+/* A four, or a five, strung on a gold cord that runs behind its pearls. */
+.rnj-cord path {
+  fill: none;
+  stroke: var(--flame-heart);
+  stroke-width: 0.14;
+  stroke-dasharray: 1;
+  animation: rnj-string 0.42s ease-in-out;
+}
+.rnj-cord circle {
+  fill: var(--flame-heart);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rnj-knot 0.2s ease-out backwards;
+}
+@keyframes rnj-string {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rnj-knot {
+  from {
+    transform: scale(0);
+  }
+}
+
+.rnj-flame {
+  animation: rnj-kindle 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) var(--lit, 0ms) backwards;
+}
+.rnj-flicker {
+  animation: rnj-flicker 0.9s ease-in-out infinite alternate;
+}
+.rnj-flame path {
+  fill: var(--flame);
+}
+.rnj-flame path + path {
+  fill: var(--flame-heart);
+}
+@keyframes rnj-kindle {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes rnj-flicker {
+  from {
+    transform: skewX(-5deg) scaleY(0.96);
+  }
+  to {
+    transform: skewX(6deg) scaleY(1.07);
+  }
+}
+
+.rnj-dragon {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -130,20 +170,179 @@
 }
 
 .rnj-pearl {
-  width: 92%;
-  height: 92%;
-  display: block;
-}
-
-.rnj-pearl-slot {
   width: 100%;
   height: 100%;
-  display: grid;
-  place-items: center;
+  display: block;
+  overflow: visible;
+}
+.rnj-pearl[data-pearl='black'] {
+  --body: var(--black);
+  --nacre: var(--black-nacre);
+  --shade: var(--black-shade);
+  --light: var(--black-light);
+  --edge-ink: var(--black-rim);
+}
+.rnj-pearl[data-pearl='white'] {
+  --body: var(--white);
+  --nacre: var(--white-nacre);
+  --shade: var(--white-shade);
+  --light: var(--white-light);
+  --edge-ink: var(--white-rim);
+}
+.rnj-body {
+  fill: var(--body);
+}
+.rnj-nacre {
+  fill: var(--nacre);
+}
+.rnj-shade {
+  fill: var(--shade);
+}
+/* No two pearls take the light quite alike. */
+.rnj-pearl[data-tint='1'] .rnj-nacre {
+  fill: color-mix(in srgb, var(--nacre) 55%, var(--shade));
+}
+.rnj-pearl[data-tint='2'] .rnj-shade {
+  fill: color-mix(in srgb, var(--shade) 50%, var(--nacre));
+}
+.rnj-light {
+  fill: var(--light);
+}
+.rnj-rim {
+  fill: none;
+  stroke: var(--edge-ink);
+  stroke-width: 2;
 }
 
-.rnj-pearl-hidden {
+.rnj-slot {
+  position: relative;
+  width: 86%;
+  height: 86%;
+  display: grid;
+  transition: opacity 0.4s;
+}
+.rnj-slot > * {
+  grid-area: 1 / 1;
+}
+.rnj-ball {
+  position: relative;
+  display: block;
+}
+.rnj-shadow {
+  border-radius: 50%;
+  background: var(--shadow);
+  opacity: 0.42;
+  transform: translate(7%, 11%);
+}
+.rnj-ring {
+  border: 2px solid var(--grid);
+  border-radius: 50%;
   opacity: 0;
+}
+
+/* A pearl let go over its crossing: it falls, knocks twice on the lacquer and rings it. */
+.rnj .jdduel-travel {
+  animation: none;
+}
+.rnj-slot[data-drop] .rnj-ball {
+  animation: rnj-drop 0.62s linear;
+}
+.rnj-slot[data-drop] .rnj-shadow {
+  animation: rnj-under 0.62s linear;
+}
+.rnj-slot[data-drop] .rnj-ring {
+  animation: rnj-ring 0.5s ease-out 0.2s;
+}
+@keyframes rnj-drop {
+  0% {
+    transform: translateY(-230%) scale(1.5);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  8% {
+    opacity: 1;
+  }
+  34% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  50% {
+    transform: translateY(-46%) scale(1.09);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  68% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  80% {
+    transform: translateY(-13%) scale(1.02);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  92% {
+    transform: none;
+  }
+}
+@keyframes rnj-under {
+  0% {
+    transform: translate(70%, 95%) scale(1.3);
+    opacity: 0.08;
+  }
+  34% {
+    transform: translate(7%, 11%);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate(20%, 30%) scale(1.06);
+    opacity: 0.28;
+  }
+  68% {
+    transform: translate(7%, 11%);
+    opacity: 0.42;
+  }
+}
+@keyframes rnj-ring {
+  from {
+    transform: scale(0.9);
+    opacity: 0.95;
+  }
+  to {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+/* The pearls around it are knocked aside and roll back. */
+.rnj-slot[data-nudge] {
+  animation: rnj-nudge 0.42s ease-out var(--wait);
+}
+@keyframes rnj-nudge {
+  26% {
+    transform: translate(var(--nx), var(--ny));
+  }
+  62% {
+    transform: translate(calc(var(--nx) * -0.3), calc(var(--ny) * -0.3));
+  }
+}
+/* Strung pearls hop in turn as the cord goes through. */
+.rnj-slot[data-strung] .rnj-ball {
+  animation: rnj-hop 0.36s ease-in-out calc(0.1s * var(--k));
+}
+.rnj-slot[data-strung][data-drop] .rnj-ball {
+  animation: rnj-drop 0.62s linear;
+}
+@keyframes rnj-hop {
+  45% {
+    transform: translateY(-24%) scale(1.05);
+  }
+}
+/* At a win the other pearls stand back. */
+.rnj-tray[data-won='true'] .rnj-slot:not([data-strung]) {
+  opacity: 0.42;
+}
+
+/* On the results the five are already lit. */
+.rnj-tray[data-still='true'] :is(.rnj-slot, .rnj-slot *, .rnj-flame, .rnj-cord *) {
+  animation: none;
 }
 
 .rnj-ghost {
@@ -151,7 +350,8 @@
   inset: 0;
   display: grid;
   place-items: center;
-  opacity: 0.58;
+  padding: 7%;
+  opacity: 0.62;
 }
 
 .rnj-ghost[data-shake='true'] {
@@ -182,7 +382,7 @@
   place-items: center;
   width: 58%;
   height: 58%;
-  color: var(--mark);
+  color: var(--flame-heart);
   font: 800 max(15px, 4.6cqw) / 1 var(--lettering);
   pointer-events: none;
   animation: rnj-foul-in 0.18s ease-out;
@@ -206,21 +406,18 @@
   border: 0;
 }
 
-/* Last move: inlaid vermilion pin dot inside the center of the last pearl. */
+/* Last move: a gold ring round the pearl. */
 .rnj .jdduel-cell[data-trace='to']::after {
   content: '';
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 24%;
-  height: 24%;
-  margin-left: -12%;
-  margin-top: -12%;
+  inset: 0;
+  border: max(1.5px, 0.34cqw) solid var(--flame);
   border-radius: 50%;
-  background-color: var(--mark);
-  border: 1px solid var(--pearl-light);
   pointer-events: none;
   z-index: 4;
+}
+.rnj-tray[data-won='true'] .jdduel-cell[data-trace='to']::after {
+  content: none;
 }
 
 /* Coordinates along the outer edge of the lacquer board face. */
@@ -274,7 +471,7 @@
 }
 
 .rnj .jdduel-lens span:nth-child(5) {
-  outline: 2px solid var(--mark);
+  outline: 2px solid var(--flame);
   outline-offset: -2px;
 }
 
@@ -293,14 +490,6 @@
 
 .rnj-moves {
   display: none;
-}
-
-.rnj-bowl {
-  display: flex;
-  align-items: center;
-  gap: 0.35em;
-  font-size: 0.9em;
-  font-variant-numeric: tabular-nums;
 }
 
 .rnj .jdduel-seat {
@@ -323,7 +512,15 @@
   border: 2px solid var(--type);
 }
 
-/* Gentle 3D tilt on wide displays (laptop & TV). */
+/* Room for the buttons even when there are none, so the board stays put at the end. */
+@container duel (max-aspect-ratio: 1.1) {
+  .rnj .jdduel-mid {
+    min-height: 138px;
+    align-content: start;
+  }
+}
+
+/* Beside the board: a laptop, the TV. */
 @container duel (min-aspect-ratio: 1.1) {
   .rnj .jdduel-table {
     grid-template:
@@ -346,22 +543,6 @@
     padding: 16px var(--edge);
     align-content: center;
     gap: 12px;
-  }
-
-  .rnj-tray-wrap {
-    transform: rotateX(6deg) rotateZ(0deg);
-  }
-
-  .rnj-tray-wrap[data-outcome='win'] {
-    transform: scale(0.86) rotateX(24deg) rotateZ(-3deg);
-  }
-
-  .rnj-tray-wrap[data-outcome='loss'] {
-    transform: rotateX(2deg) rotateZ(0deg);
-  }
-
-  .rnj-tray-wrap[data-outcome='draw'] {
-    transform: rotateX(4deg) rotateZ(0deg);
   }
 
   .rnj-moves {
@@ -392,13 +573,4 @@
 
 .rnj.jdduel-tv .jdduel-tools {
   font-size: max(24px, 0.9em);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rnj-tray-wrap,
-  .rnj-ghost,
-  .rnj-foul {
-    animation: none !important;
-    transition: none !important;
-  }
 }

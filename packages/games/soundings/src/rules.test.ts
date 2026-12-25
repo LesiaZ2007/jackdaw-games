@@ -37,6 +37,25 @@ const finish = (s0: SoundingsState, id: string) => {
   return s;
 };
 
+describe('the last board', () => {
+  it('stays up for its ending before the results, won or lost', () => {
+    const won = finish(start(['wren']), 'wren');
+    let lost = start(['wren']);
+    const mines = lost.fields[0]!;
+    const under = depths(SIZES.cove, mines).flatMap((d, i) => (d < 0 ? [i] : []));
+    for (const c of under.slice(0, HULLS)) lost = open(lost, 'wren', [c]);
+    for (const s of [won, lost]) {
+      expect(s.run.over).toBe(true);
+      expect(soundings.getResult(s)).toBeNull();
+      const timer = soundings.nextTimer!(s)!;
+      expect(soundings.onTimer!(s, timer.id, rng, timer.at - 1)).toBe(s);
+      const after = soundings.onTimer!(s, timer.id, rng, timer.at);
+      expect(soundings.getResult(after)).not.toBeNull();
+      expect(soundings.nextTimer!(after)).toBeNull();
+    }
+  });
+});
+
 describe('the field', () => {
   it('never needs a guess, at any size', () => {
     for (const name of names) {

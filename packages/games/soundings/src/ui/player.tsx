@@ -12,8 +12,15 @@ import { clockMs, useMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui'
 import { finished, plural, pointsOf, ranking, tookOf } from '@jackdaw/race';
 import { LastCall, Lanes, LaterVerdict, place, useTick } from '@jackdaw/race/ui';
 import { around } from '../field';
-import { HULLS, MAX_OPEN, type SoundingsAction, type SoundingsPlayerView } from '../rules';
+import {
+  HULLS,
+  MAX_OPEN,
+  type ChartView,
+  type SoundingsAction,
+  type SoundingsPlayerView,
+} from '../rules';
 import { Chart, Flag, Mine, Ship } from './chart';
+import { Sea, type Wash } from './sea';
 import './soundings.css';
 
 function savedMarks(key: string): ReadonlySet<number> {
@@ -49,6 +56,41 @@ function useMarks(key: string): [ReadonlySet<number>, (cells: number[], on: bool
 }
 
 const ticks = () => performance.now();
+
+/** When each newly opened square goes under: outward from the tap, then any mines, one by one. */
+function washed(
+  was: ChartView,
+  chart: ChartView,
+  tapped: number,
+  seat: (i: number) => number,
+): Wash {
+  const far = (a: number, b: number) =>
+    Math.hypot(
+      (a % chart.cols) - (b % chart.cols),
+      Math.floor(a / chart.cols) - Math.floor(b / chart.cols),
+    );
+  const fresh = chart.cells.flatMap((n, i) => (n !== null && was.cells[i] === null ? [i] : []));
+  const from = fresh.includes(tapped) ? tapped : (fresh[0] ?? tapped);
+  const sink: Record<number, number> = {};
+  const blasts: Wash['blasts'] = [];
+  const hit = chart.hits.find((i) => !was.hits.includes(i));
+  for (const i of fresh) if (chart.cells[i]! >= 0) sink[seat(i)] = Math.min(760, far(i, from) * 52);
+  if (hit !== undefined) {
+    sink[seat(hit)] = 0;
+    blasts.push({ cell: seat(hit), at: 0, big: true });
+  }
+  // A lost board gives up the rest of its mines in a chain, nearest first.
+  if (chart.won === false) {
+    const rest = fresh.filter((i) => chart.cells[i] === -1 && i !== hit);
+    rest.sort((a, b) => far(a, hit ?? from) - far(b, hit ?? from));
+    rest.forEach((i, k) => {
+      const at = 520 + k * Math.min(90, 1100 / rest.length);
+      sink[seat(i)] = at;
+      blasts.push({ cell: seat(i), at, big: false });
+    });
+  }
+  return { sink, blasts };
+}
 
 /** True when turning the board sideways fits larger squares. */
 function useWide(cols: number, rows: number) {
@@ -103,6 +145,29 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   useEffect(() => {
     latest.current = v;
   });
+  // What to wash away: worked out as the squares change, so their numbers surface in step with it.
+  const seat = (i: number) =>
+    wide ? (i % chart.cols) * chart.rows + Math.floor(i / chart.cols) : i;
+  const [tapped, setTapped] = useState(chart.start);
+  const [planted, setPlanted] = useState<ReadonlySet<number>>(new Set());
+  const shape = `${board}:${chart.cells.join()}:${chart.hits.length}`;
+  const [shown, setShown] = useState<{
+    shape: string;
+    board: number;
+    chart: ChartView;
+    wash: Wash;
+  }>({ shape, board, chart, wash: { sink: {}, blasts: [] } });
+  if (shown.shape !== shape) {
+    const wash =
+      shown.board === board ? washed(shown.chart, chart, tapped, seat) : { sink: {}, blasts: [] };
+    setShown({ shape, board, chart, wash });
+    if (shown.board !== board) setPlanted(new Set());
+  }
+  const { wash } = shown;
+  useEffect(() => {
+    if (wash.blasts.length) navigator.vibrate?.([70, 40, 130]);
+  }, [wash]);
+
   const [waiting, setWaiting] = useState<number[]>([]);
   const flush = async () => {
     if (busy.current) return;
@@ -137,6 +202,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       (c) => chart.cells[c] === null && !marks.has(c) && !waiting.includes(c),
     );
     if (!live || !fresh.length) return;
+    setTapped(cells[0]!);
     const q = queue.current;
     queue.current = { board, cells: [...(q.board === board ? q.cells : []), ...fresh] };
     setWaiting((w) => [...w, ...fresh]);
@@ -144,8 +210,15 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   };
   const flip = (cell: number) => {
     if (!live || chart.cells[cell] !== null) return;
-    mark([cell], !marks.has(cell));
-    navigator.vibrate?.(12);
+    const up = marks.has(cell);
+    mark([cell], !up);
+    setPlanted((p) => new Set(up ? [...p].filter((i) => i !== cell) : [...p, cell]));
+    // Anything still washing away carries on being gone.
+    setShown((s) => ({
+      ...s,
+      wash: { sink: {}, blasts: [], puffs: [{ cell: seat(cell), out: up }] },
+    }));
+    navigator.vibrate?.(up ? 8 : [0, 90, 22]);
   };
   const tap = (cell: number) => {
     const n = chart.cells[cell]!;
@@ -154,7 +227,10 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       else open([cell]);
     } else if (n > 0) {
       const known = ns[cell]!.filter((i) => chart.cells[i] === -1 || marks.has(i)).length;
-      if (known === n) open(ns[cell]!);
+      if (known === n) {
+        open(ns[cell]!);
+        setTapped(cell);
+      }
     }
   };
 
@@ -199,6 +275,10 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const lives = Math.max(0, HULLS - chart.hits.length);
   const showHint = live && chart.moves < 3;
 
+  const land: boolean[] = [];
+  chart.cells.forEach((n, i) => {
+    land[seat(i)] = n === null || (won && n === -1 && !chart.hits.includes(i));
+  });
   const cells = chart.cells.map((n, i) => {
     const flagged = marks.has(i);
     const covered = n === null;
@@ -235,8 +315,13 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         type="button"
         data-cell={i}
         tabIndex={i === cursor ? 0 : -1}
-        className={`snd-cell${stateClass}${waiting.includes(i) && covered ? ' is-waiting' : ''}`}
-        style={{ gridArea: wide ? `${x + 1} / ${y + 1}` : `${y + 1} / ${x + 1}` }}
+        className={`snd-cell${stateClass}${waiting.includes(i) && covered ? ' is-waiting' : ''}${wash.sink[seat(i)] !== undefined ? ' is-fresh' : ''}`}
+        style={
+          {
+            gridArea: wide ? `${x + 1} / ${y + 1}` : `${y + 1} / ${x + 1}`,
+            '--at': `${winFlag ? 200 + (i % 7) * 70 : (wash.sink[seat(i)] ?? 0)}ms`,
+          } as CSSProperties
+        }
         aria-label={`Row ${(wide ? x : y) + 1}, column ${(wide ? y : x) + 1}: ${desc}`}
         onClick={(e) => {
           setCursor(i);
@@ -267,7 +352,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         ) : wrongFlag ? (
           <Flag wrong />
         ) : winFlag || (covered && flagged) ? (
-          <Flag />
+          <Flag planted={winFlag ? !flagged : planted.has(i)} />
         ) : n === -1 ? (
           <Mine />
         ) : n && n > 0 ? (
@@ -335,7 +420,21 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               } as CSSProperties
             }
           >
-            <Chart cols={chart.cols} rows={chart.rows} turned={wide} label="Minesweeper board">
+            <Chart
+              cols={chart.cols}
+              rows={chart.rows}
+              turned={wide}
+              label="Minesweeper board"
+              sea={
+                <Sea
+                  cols={wide ? chart.rows : chart.cols}
+                  rows={wide ? chart.cols : chart.rows}
+                  land={land}
+                  scars={chart.hits.map(seat)}
+                  wash={wash}
+                />
+              }
+            >
               <div className="snd-grid">{cells}</div>
             </Chart>
           </div>
@@ -395,7 +494,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         )}
       </div>
 
-      {closing && v.last && (
+      {/* The last board of the game goes straight on to the results, which have their own banner. */}
+      {closing && v.last && !v.run.over && (
         <LaterVerdict
           key={freshBoard}
           outcome={v.last.won ? 'win' : 'loss'}

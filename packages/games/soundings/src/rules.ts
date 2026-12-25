@@ -38,6 +38,8 @@ export const HULLS = 3;
 export const MAX_CHARTS = 5;
 /** The most squares one action may open: enough for everything around a number, and quick taps. */
 export const MAX_OPEN = 12;
+/** How long the last board stays up: long enough for its flags to go in, or its mines to go off. */
+export const SETTLE = { won: 2200, lost: 3000 };
 
 export const optionsSchema = z.object({
   charts: z.number().int().min(1).max(MAX_CHARTS).describe('Boards'),
@@ -67,6 +69,8 @@ export interface SoundingsState {
   fields: Field[];
   /** Which squares each player has opened. Secret from the others, who have the same chart. */
   logs: Record<string, Log[]>;
+  /** The last board stays up until this time, for its flags or its blasts, before the results. */
+  settle?: number | null;
 }
 
 export interface ChartView {
@@ -291,11 +295,17 @@ export const soundings: GameModule<
       },
     );
     if (!finished(run, id)) logs[id] = [...logs[id]!, firstLog(s, n + 1)];
-    return { ...s, logs, run };
+    return {
+      ...s,
+      logs,
+      run,
+      ...(run.over ? { settle: now + (won ? SETTLE.won : SETTLE.lost) } : {}),
+    };
   },
 
-  nextTimer: (s) => runTimer(s.run),
+  nextTimer: (s) => (s.settle ? { id: 'settle', at: s.settle } : runTimer(s.run)),
   onTimer: (s, timer, _rng, now) => {
+    if (timer === 'settle') return s.settle && now >= s.settle ? { ...s, settle: null } : s;
     const run = closeRun(s.run, timer, now);
     return run === s.run ? s : { ...s, run };
   },
@@ -306,7 +316,7 @@ export const soundings: GameModule<
       next.run,
       `${plural(next.run.count, 'board')} to fill in. The third mine ends it.`,
     ),
-  getResult: (s) => (s.run.over ? result(s, false) : null),
+  getResult: (s) => (s.run.over && !s.settle ? result(s, false) : null),
   partialResult: (s) => result(s, !s.run.over),
 
   // Everyone races on their own board, so each computer player keeps its own clock.

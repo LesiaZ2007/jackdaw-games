@@ -34,6 +34,7 @@ import { meta as risk } from '@jackdaw/game-risk/meta';
 import { meta as durak } from '@jackdaw/game-durak/meta';
 import { meta as eights } from '@jackdaw/game-eights/meta';
 import { meta as bridge } from '@jackdaw/game-bridge/meta';
+import { meta as buzzard } from '@jackdaw/game-buzzard/meta';
 import { meta as hearts } from '@jackdaw/game-hearts/meta';
 import { meta as rps } from '@jackdaw/game-rps/meta';
 import { meta as secretHitler } from '@jackdaw/game-secret-hitler/meta';
@@ -173,6 +174,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   fish: ['Also known as', 'Literature'],
   gofish: ['', 'Ask or go fish'],
   bridge: ['', 'Bid and make it'],
+  buzzard: ['Plays like', 'Jeopardy!'],
   hearts: ['', 'Shoot the moon'],
   chess: ['', 'Checkmate'],
   go: ['', 'Surround and capture'],
@@ -298,6 +300,7 @@ const BOXES: [GameMeta, Field, string][] = [
   [durak, 'fretty', 'durak'],
   [eights, 'bendy', 'eights'],
   [bridge, 'wavy', 'bridge'],
+  [buzzard, 'semee', 'egg'],
   [hearts, 'semee', 'hearts'],
   [rps, 'paly', 'rps'],
   [secretHitler, 'lozengy', 'ballot'],
@@ -425,6 +428,7 @@ export const SHELVES: Shelf[] = [
     id: 'words',
     title: 'Words and clues',
     games: [
+      'buzzard',
       'codenames',
       'wordhoard',
       'crossword',

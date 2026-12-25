@@ -107,6 +107,11 @@ export function About() {
             Werewolf). All are in the public domain.
           </li>
           <li>
+            <b>Buzzard&rsquo;s eggs:</b> Henry Seebohm&rsquo;s{' '}
+            <i>Coloured Figures of the Eggs of British Birds</i>, 1896, from the Internet Archive.
+            Public domain.
+          </li>
+          <li>
             <b>Bridge&rsquo;s bridge:</b> Claude Monet&rsquo;s{' '}
             <i>Bridge over a Pond of Water Lilies</i>, 1899, from the Metropolitan Museum of Art,
             New York. Public domain.

@@ -21,6 +21,7 @@ import {
   TurnClock,
   namer,
   strength,
+  useActing,
   useTumble,
 } from './common';
 import { RiskMap } from './map';
@@ -44,8 +45,11 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
   const turnP = players.find((x) => x.id === t.turn);
   const [continents, setContinents] = useState(false);
   const [fresh, dismiss] = useMoment(t.battle?.ended ? t.battle.seq : 0);
-  // The banner waits until the dice have landed.
+  // The banner waits until the dice have landed and the winners marched in.
+  const acting = useActing(t.battle);
+  // Until the dice land, nothing here says how the throw went.
   const rolling = useTumble(t.battle?.seq ?? null);
+  const phase = rolling && t.phase === 'occupy' ? 'attack' : t.phase;
   const moment = fresh ? battleMoment(t.battle, null, map, name) : null;
 
   return (
@@ -68,7 +72,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
                 style={{ background: armyColour(t.turn, t.seats) }}
               />
               <span className="rk-turn__who">{name(t.turn)}’s turn</span>
-              <span className="rk-turn__phase">{PHASE_LABEL[t.phase]}</span>
+              <span className="rk-turn__phase">{PHASE_LABEL[phase]}</span>
             </>
           )}
           <TurnClock at={t.actBy} now={now} />
@@ -81,7 +85,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
           owner={t.owner}
           armies={t.armies}
           seats={t.seats}
-          flash={t.battle?.ended ? t.battle.to : null}
+          battle={t.battle}
           fog={t.fog}
           zoomable
         />
@@ -150,7 +154,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
         </p>
         <Continents map={map} t={t} players={players} />
       </Sheet>
-      {moment && !rolling && (
+      {moment && !acting && (
         <VerdictMoment
           key={t.battle?.seq}
           outcome="reveal"

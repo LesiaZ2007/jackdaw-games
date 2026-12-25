@@ -4,3 +4,4 @@ export * from './http';
 export * from './push';
 export * from './runtime';
 export * from './storage';
+export * from './track';

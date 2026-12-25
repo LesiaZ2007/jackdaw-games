@@ -115,8 +115,11 @@ test('risk: a whole turn on the phone, seen by the other phone and the TV', asyn
 
   // Finish: move in if we took it, stop attacking, and end the turn.
   const move = mover.getByRole('button', { name: /^Move \d+$/ });
+  const stop = mover.getByRole('button', { name: /^Stop( attacking)?$/ });
+  // Until the dice land, the buttons of the attack stay up but can't be pressed.
+  await expect(move.or(stop).and(mover.locator(':enabled'))).toBeVisible();
   if (await move.isVisible()) await move.click();
-  await mover.getByRole('button', { name: /^Stop( attacking)?$/ }).click();
+  await stop.click();
   await mover.getByRole('button', { name: 'End turn' }).click();
 
   await expect(other.getByText('Your turn')).toBeVisible();

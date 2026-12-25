@@ -63,6 +63,8 @@ export function getRuntime(): RoomRuntime {
     push: vapid ? { vapid } : undefined,
     // Notifications go out after the reply, so a move isn't slowed down by them.
     defer: (work) => after(work),
+    // The visit log is only kept where /track can be opened to read it.
+    track: Boolean(process.env.JACKDAW_TRACK_PASSWORD),
   });
   return g.__jackdawRuntime;
 }

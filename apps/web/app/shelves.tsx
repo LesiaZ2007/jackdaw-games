@@ -245,6 +245,8 @@ const LEAVE = 12000;
  */
 function useDrift(lane: RefObject<HTMLUListElement | null>, ids: string, late: boolean) {
   useEffect(() => {
+    // A test's click waits for its target to stop moving, and has no pointer to hold a shelf with.
+    if (navigator.webdriver) return;
     const el = lane.current!;
     const rack = el.closest('.cab-rack')!;
     const still = matchMedia('(prefers-reduced-motion: reduce)');

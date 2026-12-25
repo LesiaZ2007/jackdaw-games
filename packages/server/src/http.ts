@@ -1,11 +1,13 @@
 import {
   CreateLobbyRequest,
   LobbyCode,
+  PlayerName,
   RedeemRejoinRequest,
   REJOIN_CODE_LENGTH,
 } from '@jackdaw/engine';
 import { RoomError, toErrorBody } from './errors';
 import { isValidDisplayId, isValidToken, type RoomRuntime } from './runtime';
+import { trackFrom } from './track';
 
 /**
  * Web-standard HTTP handlers (Request → Response) around the room runtime. Next.js route
@@ -16,6 +18,7 @@ import { isValidDisplayId, isValidToken, type RoomRuntime } from './runtime';
  *   POST /api/lobby/:code           message     header x-player-token, body ClientMessage
  *   POST /api/lobby/:code/rejoin    rejoin      header x-player-token, body { rejoinCode }
  *   GET  /api/lobby/:code/stats     stats       full history and lobbyStats, for the Game stats menu
+ *   POST /api/visit                 visit       header x-player-token, body { name? }, for the visit log
  *   POST /api/lobby/:code/push      push        header x-player-token, body { subscription | null }
  */
 
@@ -114,7 +117,12 @@ export function createHttpHandlers(runtime: RoomRuntime, opts: { ipHeader?: stri
         if (!body.success)
           throw new RoomError(400, 'BAD_REQUEST', body.error.issues[0]?.message ?? 'Bad request.');
         return json(
-          await runtime.create({ token, ...body.data, ip: clientIp(req, opts.ipHeader) }),
+          await runtime.create({
+            token,
+            ...body.data,
+            ip: clientIp(req, opts.ipHeader),
+            from: trackFrom(req.headers),
+          }),
           201,
         );
       } catch (e) {
@@ -151,9 +159,26 @@ export function createHttpHandlers(runtime: RoomRuntime, opts: { ipHeader?: stri
           await runtime.post(code, token, await readJson(req), {
             origin: new URL(req.url).origin,
             ip,
+            from: trackFrom(req.headers),
           }),
         );
       });
+    },
+
+    /** A device's first page of the day. Always 204, so it says nothing about the log. */
+    async visit(req: Request): Promise<Response> {
+      try {
+        const token = requireToken(req);
+        const body = (await readJson(req)) as { name?: unknown } | null;
+        const name = PlayerName.safeParse(body?.name);
+        await runtime.visit(token, name.success ? name.data : undefined, {
+          ip: clientIp(req, opts.ipHeader),
+          from: trackFrom(req.headers),
+        });
+        return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
+      } catch (e) {
+        return errorResponse(e);
+      }
     },
 
     async getStats(req: Request, rawCode: string): Promise<Response> {

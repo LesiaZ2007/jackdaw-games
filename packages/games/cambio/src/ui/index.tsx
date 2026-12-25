@@ -69,6 +69,7 @@ export const cambioUi: GameUi = {
     jokers: 'Two jokers in each deck, worth 0, with no power.',
   },
   fit: true,
+  upright: true,
   edge: true,
   LobbySeats,
   PlayerScreen,

@@ -45,6 +45,7 @@ export const wordhoardUi: GameUi = {
     turnTimer: 'Out of time, your turn passes.',
   },
   fit: true,
+  upright: true,
   edge: true,
   LobbySeats,
   PlayerScreen,

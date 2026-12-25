@@ -67,6 +67,7 @@ export const mahjongUi: GameUi = {
     },
   },
   fit: true,
+  upright: true,
   edge: true,
   PlayerScreen,
   TvScreen,

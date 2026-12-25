@@ -37,6 +37,7 @@ export const fishUi: GameUi = {
   },
   helper,
   fit: true,
+  upright: true,
   edge: true,
   LobbySeats,
   PlayerScreen,

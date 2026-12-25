@@ -32,6 +32,7 @@ export const minigolfUi: GameUi = {
   },
   helper,
   fit: true,
+  upright: true,
   edge: true,
   livePollMs: 1000,
   PlayerScreen,

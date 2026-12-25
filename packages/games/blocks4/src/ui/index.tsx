@@ -26,6 +26,7 @@ export const blocks4Ui: GameUi = {
   },
   helper,
   fit: true,
+  upright: true,
   edge: true,
   PlayerScreen,
   TvScreen,

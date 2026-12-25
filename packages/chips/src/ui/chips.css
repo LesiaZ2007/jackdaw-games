@@ -4,6 +4,7 @@
  * --cps-main and --cps-on (the main button), --cps-up and --cps-down.
  */
 .cps {
+  position: relative;
   box-sizing: border-box;
   flex: 1;
   display: grid;
@@ -190,6 +191,35 @@
   font-size: 13px;
   font-weight: 700;
   line-height: 1.2;
+  /* The chips under the top one */
+  box-shadow:
+    0 2px 0 var(--cps-cell),
+    0 4px 0 var(--cps-ink);
+}
+/* A chip in the air */
+.cps-fly {
+  --face: #dcd8cb;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid #1c1c22;
+  background: var(--face);
+  outline: 1.5px dashed #1c1c2299;
+  outline-offset: -6px;
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.35);
+}
+.cps-fly.is-1 {
+  --face: #b0615a;
+}
+.cps-fly.is-2 {
+  --face: #6a9483;
+}
+.cps-fly.is-3 {
+  --face: #6d86ab;
+}
+.cps-tv .cps-fly {
+  width: 42px;
+  height: 42px;
+  outline-offset: -10px;
 }
 .cps-spot[data-bet] {
   outline: 2px solid var(--cps-ink);

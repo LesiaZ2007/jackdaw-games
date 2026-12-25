@@ -11,6 +11,7 @@ export * from './theme';
 export * from './cover';
 export * from './celebrate';
 export * from './toss';
+export * from './chip-flights';
 export * from './reactions';
 export * from './lobby-chat';
 export * from './clock';

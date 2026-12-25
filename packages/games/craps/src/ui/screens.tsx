@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState, type RefObject } from 'react';
 import { signed, staked } from '@jackdaw/chips';
 import {
   ChipTray,
+  flying,
   nameOf,
   NoChips,
   num,
@@ -14,7 +15,15 @@ import {
   useCountdown,
   useHeld,
 } from '@jackdaw/chips/ui';
-import { useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
+import {
+  toss,
+  useChipFlights,
+  useMoment,
+  VerdictMoment,
+  type ChipFlight,
+  type GameUi,
+  type ScreenPlayer,
+} from '@jackdaw/ui';
 import { isLine, POINTS, type Bets, type CrapsView, type Roll, type Spot } from '../rules';
 import { Die, Hall, ROLL_MS } from './hall';
 import './craps.css';
@@ -85,6 +94,48 @@ function RollMoment({
   );
 }
 
+/**
+ * Chips crossing the table: bets going down as players set them, then the house taking what lost
+ * and paying what won. `me` has only their own bets laid out; a shared screen has everyone's.
+ */
+function useTableChips(v: CrapsView, me?: string): RefObject<HTMLDivElement | null> {
+  const root = useRef<HTMLDivElement>(null);
+  useChipFlights(root, v, (a, b) => {
+    const out: ChipFlight[] = [];
+    const look = (n: number, id: string) => flying(n, b.bank.chips[id]!, 4);
+    if (b.roll > a.roll && b.last) {
+      for (const [id, hits] of Object.entries(b.last.hits))
+        for (const [spot, won] of Object.entries(hits)) {
+          const at = `spot:${spot}`;
+          const shown = !me || id === me;
+          if (won < 0 && shown) out.push({ from: at, to: 'house', chips: look(-won, id) });
+          if (won <= 0) continue;
+          if (!shown) out.push({ from: 'house', to: `purse:${id}`, chips: look(won, id) });
+          else
+            out.push(
+              { from: 'house', to: at, chips: look(won, id), after: 250 },
+              { from: at, to: `purse:${id}`, chips: look(won, id), after: 1100 },
+            );
+        }
+      return out;
+    }
+    for (const id of b.bank.ids) {
+      if (id === me) continue;
+      for (const [spot, n] of Object.entries(b.table[id] ?? {})) {
+        const more = n - (a.table[id]?.[spot as Spot] ?? 0);
+        if (more > 0)
+          out.push({
+            from: `purse:${id}`,
+            to: me ? 'house' : `spot:${spot}`,
+            chips: look(more, id),
+          });
+      }
+    }
+    return out;
+  });
+  return root;
+}
+
 /** The bets, laid out in three rows. With `total` it only shows what's down (the TV). */
 function Layout({
   bets,
@@ -104,7 +155,11 @@ function Layout({
       <>
         <b>{name}</b>
         <small>{pays}</small>
-        {n ? <span className="cps-spot__bet">{num(n)}</span> : null}
+        {n ? (
+          <span key={n} className="cps-spot__bet">
+            {num(n)}
+          </span>
+        ) : null}
       </>
     );
     return onAdd ? (
@@ -113,14 +168,20 @@ function Layout({
         type="button"
         className={`cps-spot ${cls}`}
         data-bet={n || undefined}
+        data-chips={`spot:${s}`}
         disabled={locked?.(s)}
         aria-label={`${name}, pays ${pays}${n ? `, ${n} chips on it` : ''}`}
-        onClick={() => onAdd(s)}
+        onClick={(e) => {
+          const table = e.currentTarget.closest<HTMLElement>('.cps');
+          const chip = table?.querySelector<HTMLElement>('.cps-chip[aria-pressed="true"]');
+          if (table && chip) toss(table, chip, e.currentTarget);
+          onAdd(s);
+        }}
       >
         {inside}
       </button>
     ) : (
-      <div key={s} className={`cps-spot ${cls}`} data-bet={n || undefined}>
+      <div key={s} className={`cps-spot ${cls}`} data-bet={n || undefined} data-chips={`spot:${s}`}>
         {inside}
       </div>
     );
@@ -150,6 +211,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, players, sendAc
   const v = view as CrapsView;
   const ps = players as ScreenPlayer[];
   const { held, settled } = useHeld(v, v.roll, ROLL_MS);
+  const root = useTableChips(held, me);
   const seconds = useCountdown(v.phase === 'bet' ? v.until : null, now);
   const chips = held.bank.chips[me] ?? 0;
   const down = v.table[me] ?? {};
@@ -210,6 +272,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, players, sendAc
   return (
     <Table
       className="crp"
+      root={root}
       round={heading(held)}
       bank={held.bank}
       me={me}
@@ -302,10 +365,12 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, players, now }) => {
   const v = tableView as CrapsView;
   const { held, settled } = useHeld(v, v.roll, ROLL_MS);
   const ps = players as ScreenPlayer[];
+  const root = useTableChips(held);
   const seconds = useCountdown(v.phase === 'bet' ? v.until : null, now);
   return (
     <TvTable
       className="crp"
+      root={root}
       title="Craps"
       round={
         !settled || !v.last || v.phase === 'bet'
@@ -329,10 +394,12 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, players, now }) => {
 export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, players }) => {
   const v = tableView as CrapsView;
   const { held, settled } = useHeld(v, v.roll, ROLL_MS);
+  const root = useTableChips(held);
   const ps = players as ScreenPlayer[];
   return (
     <Table
       className="crp"
+      root={root}
       round={`${heading(held)} · Watching`}
       bank={held.bank}
       me={null}

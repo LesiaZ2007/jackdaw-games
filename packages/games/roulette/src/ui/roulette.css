@@ -503,6 +503,70 @@
   cursor: not-allowed;
 }
 
+.rlt .rlt-fly {
+  width: 26px;
+  height: 26px;
+  box-shadow: 0 2px 0 #182020;
+}
+.rlt-fly::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  border: 3px dashed #e8eceb;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.rlt-tv .rlt-fly {
+  width: 48px;
+  height: 48px;
+}
+.rlt-tv .rlt-fly::before {
+  width: 36px;
+  height: 36px;
+  border-width: 5px;
+}
+/* What lies on the table, where there's no board to lie on */
+.rlt-table-bets {
+  position: absolute;
+  z-index: 2;
+  bottom: 8px;
+  left: 8px;
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rlt-table-bets li {
+  position: relative;
+}
+.rlt-table-bets .rlt-chip {
+  cursor: default;
+}
+.rlt-table-bets .jd-token {
+  position: absolute;
+  top: -12px;
+  right: -8px;
+}
+.rlt-tv .rlt-table-bets {
+  bottom: 34px;
+  left: 40px;
+  flex-wrap: wrap-reverse;
+  gap: 26px;
+  /* Two abreast, clear of the riders */
+  width: 230px;
+}
+.rlt-tv .rlt-table-bets .rlt-chip {
+  width: 96px;
+  height: 96px;
+  font-size: 28px;
+}
+.rlt-tv .rlt-table-bets .rlt-chip span {
+  width: 80px;
+  height: 80px;
+  border-width: 7px;
+}
+
 .rlt-tabs {
   display: flex;
 }
@@ -1168,6 +1232,7 @@
 }
 
 .rlt-tv__stage {
+  position: relative;
   min-width: 0;
   min-height: 0;
   display: flex;
@@ -1176,6 +1241,9 @@
 }
 
 .rlt-tv__side {
+  /* Above the floor the wheel stands on */
+  position: relative;
+  z-index: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;

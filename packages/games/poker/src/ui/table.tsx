@@ -1,10 +1,17 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import type { Reaction } from '@jackdaw/engine';
-import { OutcomeChip, PlayerReaction, Token, type ScreenPlayer } from '@jackdaw/ui';
+import {
+  OutcomeChip,
+  PlayerReaction,
+  Token,
+  useChipFlights,
+  type ChipFlight,
+  type ScreenPlayer,
+} from '@jackdaw/ui';
 import type { ActionLine, PokerTableView } from '../rules';
-import { ChipStack, PlayingCard, chips } from './pieces';
+import { ChipStack, chipLooks, chips, PlayingCard, PotPile } from './pieces';
 
 const ACTION_LABEL: Record<string, string> = {
   fold: 'Fold',
@@ -25,6 +32,55 @@ function lastMove(t: PokerTableView, id: string): ActionLine | undefined {
     if (l.player === id) return l;
   }
   return undefined;
+}
+
+const ended = (t: PokerTableView) => t.phase === 'done' || t.phase === 'over';
+
+/**
+ * What the chips did between two looks at the table: seats push bets out, each round's bets are
+ * swept into the pot, and the pot goes to whoever won it.
+ */
+function moves(a: PokerTableView, b: PokerTableView): ChipFlight[] {
+  if (a.hand !== b.hand)
+    return ended(b)
+      ? []
+      : b.players
+          .filter((id) => b.bets[id])
+          .map((id) => ({
+            from: `seat:${id}`,
+            to: `bet:${id}`,
+            chips: chipLooks(b.bets[id]!),
+            hold: true,
+          }));
+  if (ended(a)) return [];
+  if (a.phase === b.phase)
+    return b.players
+      .map((id) => ({ id, put: (b.bets[id] ?? 0) - (a.bets[id] ?? 0) }))
+      .filter((x) => x.put > 0)
+      .map(({ id, put }) => ({
+        from: `seat:${id}`,
+        to: `bet:${id}`,
+        chips: chipLooks(put),
+        hold: !a.bets[id],
+      }));
+  const over = ended(b) ? b.last : null;
+  const won = (id: string) =>
+    over?.pots.reduce(
+      (n, p) => n + (p.winners.includes(id) ? Math.floor(p.amount / p.winners.length) : 0),
+      0,
+    ) ?? 0;
+  const out: ChipFlight[] = [];
+  for (const id of b.players) {
+    // The last call of a round arrives with the next card, so it goes straight in.
+    const put = (a.stacks[id] ?? 0) + won(id) - (b.stacks[id] ?? 0);
+    if (put > (over?.pots.length ?? 0))
+      out.push({ from: `seat:${id}`, to: 'pot', chips: chipLooks(put) });
+    if (a.bets[id])
+      out.push({ from: `bet:${id}`, to: 'pot', chips: chipLooks(a.bets[id]!), after: 140 });
+    if (won(id))
+      out.push({ from: 'pot', to: `seat:${id}`, chips: chipLooks(won(id), 9), after: 1000 });
+  }
+  return out;
 }
 
 /**
@@ -51,13 +107,16 @@ export function PokerTable({
   const n = t.players.length;
   const start = me && t.players.includes(me) ? t.players.indexOf(me) : 0;
   const order = t.players.map((_, k) => t.players[(start + k) % n]!);
-  const done = t.phase === 'done' || t.phase === 'over';
+  const done = ended(t);
   const last = done ? t.last : null;
   const winners = new Set(last?.pots.flatMap((p) => p.winners) ?? []);
   const best = new Set(Object.values(last?.best ?? {}).flat());
 
+  const root = useRef<HTMLDivElement>(null);
+  useChipFlights(root, t, moves);
+
   return (
-    <div className={tv ? 'pk-table pk-table--tv' : 'pk-table'} data-count={n}>
+    <div ref={root} className={tv ? 'pk-table pk-table--tv' : 'pk-table'} data-count={n}>
       <div className="pk-rail" aria-hidden="true" />
       <div className="pk-felt">
         <div className="pk-board" aria-label="Shared cards">
@@ -77,7 +136,7 @@ export function PokerTable({
             );
           })}
         </div>
-        <p className="pk-pot">
+        <p className="pk-pot" data-chips="pot">
           {last ? (
             <>
               {last.pots.map((p, i) => (
@@ -90,6 +149,7 @@ export function PokerTable({
             </>
           ) : (
             <>
+              <PotPile amount={t.pot} />
               <span className="jd-label">Pot</span> <b>{chips(t.pot)}</b>
             </>
           )}
@@ -150,7 +210,7 @@ export function PokerTable({
               <span className="pk-seat__name" title={name(id)}>
                 {id === me ? 'You' : name(id)}
               </span>
-              <span className="pk-seat__stack">
+              <span className="pk-seat__stack" data-chips={`seat:${id}`}>
                 {out && (t.stacks[id] ?? 0) === 0 ? 'Out' : chips(t.stacks[id] ?? 0)}
               </span>
               {done && net !== undefined && net !== 0 && (
@@ -166,7 +226,7 @@ export function PokerTable({
             </div>
             {bet > 0 && !done && (
               <ChipStack
-                key={`${id}-${bet}`}
+                at={`bet:${id}`}
                 amount={bet}
                 className="pk-bet"
                 style={{ left: `${bx}%`, top: `${by}%` }}

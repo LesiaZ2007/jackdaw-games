@@ -20,6 +20,7 @@ import {
   TurnClock,
   namer,
   strength,
+  useActing,
   useTumble,
 } from './common';
 import { RiskMap } from './map';
@@ -37,8 +38,11 @@ export const TvScreen: GameUi['TvScreen'] = ({
   const map = getMap(t.map);
   const name = namer(players);
   const [fresh, dismiss] = useMoment(t.battle?.ended ? t.battle.seq : 0);
-  // The banner waits until the dice have landed.
+  // The banner waits until the dice have landed and the winners marched in.
+  const acting = useActing(t.battle);
+  // Until the dice land, nothing here says how the throw went.
   const rolling = useTumble(t.battle?.seq ?? null);
+  const phase = rolling && t.phase === 'occupy' ? 'attack' : t.phase;
   const moment = fresh ? battleMoment(t.battle, null, map, name) : null;
   return (
     <div className="rk rk--tv">
@@ -48,10 +52,11 @@ export const TvScreen: GameUi['TvScreen'] = ({
           owner={t.owner}
           armies={t.armies}
           seats={t.seats}
-          flash={t.battle?.ended ? t.battle.to : null}
+          battle={t.battle}
           fog={t.fog}
           names
           scale={1.6}
+          tilt={24}
         />
       </div>
       <aside className="rk-tv__side">
@@ -62,7 +67,7 @@ export const TvScreen: GameUi['TvScreen'] = ({
           <span className="rk-turn__phase">
             {t.phase === 'draft'
               ? `${t.draftDone.length} of ${t.seats.length} done`
-              : PHASE_LABEL[t.phase]}
+              : PHASE_LABEL[phase]}
           </span>
           <TurnClock at={t.actBy} now={now} />
         </p>
@@ -102,7 +107,7 @@ export const TvScreen: GameUi['TvScreen'] = ({
         <DiceStrip battle={t.battle} map={map} players={players} seats={t.seats} />
         <Continents map={map} t={t} players={players} />
       </aside>
-      {moment && !rolling && (
+      {moment && !acting && (
         <VerdictMoment
           key={t.battle?.seq}
           size="tv"

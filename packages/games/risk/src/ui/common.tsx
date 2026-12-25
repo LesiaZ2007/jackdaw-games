@@ -14,6 +14,7 @@ import type { MapDef } from '../maps';
 import { beaten } from '../moments';
 import type { Battle, Phase, RiskTableView } from '../rules';
 import { armyColour } from './armies';
+import { MARCH_MS, stillMotion, TUMBLE_MS } from './battle';
 
 export const PHASE_LABEL: Record<Phase, string> = {
   draft: 'Placing armies',
@@ -88,7 +89,7 @@ const PIPS: Record<number, [number, number][]> = {
   ],
 };
 
-function Die({
+export function Die({
   face,
   colour,
   lost,
@@ -140,13 +141,11 @@ function DieFace({ face, colour, lost }: { face: number; colour: string; lost?: 
   );
 }
 
-const TUMBLE_MS = 1200;
-
 /**
  * True for a moment after a new battle arrives (not on first sight, so a refresh doesn't roll
- * again), while the dice tumble. Reduced motion skips it.
+ * again), while the dice tumble, and `more` milliseconds after. Reduced motion skips it.
  */
-export function useTumble(seq: number | null): boolean {
+export function useTumble(seq: number | null, more = 0): boolean {
   const [seen, setSeen] = useState(seq);
   const [rolling, setRolling] = useState(false);
   if (seq !== seen) {
@@ -155,16 +154,19 @@ export function useTumble(seq: number | null): boolean {
   }
   useEffect(() => {
     if (!rolling) return;
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const stop = setTimeout(() => setRolling(false), still ? 0 : TUMBLE_MS);
+    const stop = setTimeout(() => setRolling(false), stillMotion() ? 0 : TUMBLE_MS + more);
     return () => clearTimeout(stop);
-  }, [rolling, seen]);
+  }, [rolling, seen, more]);
   return rolling;
 }
 
+/** True while a battle is still being acted out, so its banner waits for the winners to march in. */
+export const useActing = (battle: Battle | null) =>
+  useTumble(battle?.seq ?? null, battle?.conquered ? MARCH_MS + 100 : 500);
+
 /**
- * The last exchange of dice and what the attack cost each side: the dice tumble as a battle
- * lands, then settle with the beaten ones struck through.
+ * The last exchange of dice and what the attack cost each side: the dice roll on the table
+ * first, then show here with the beaten ones struck through.
  */
 export function DiceStrip({
   battle,
@@ -183,17 +185,13 @@ export function DiceStrip({
   const lost = beaten(battle.attackDice, battle.defendDice);
   return (
     <div className={`rk-dice${rolling ? ' is-rolling' : ''}`} aria-live="polite">
-      <span className="rk-dice__side">
+      <span className="rk-dice__side" aria-hidden={rolling}>
         {battle.attackDice.map((f, i) => (
-          <Die
+          <DieFace
             key={`${battle.seq}-a${i}`}
-            i={i}
             face={f}
             colour={armyColour(battle.attacker, seats)}
             lost={lost.attack[i]!}
-            roll={battle.seq}
-            rolling={rolling}
-            from={-1.8}
           />
         ))}
       </span>
@@ -217,17 +215,13 @@ export function DiceStrip({
           </span>
         )}
       </span>
-      <span className="rk-dice__side">
+      <span className="rk-dice__side" aria-hidden={rolling}>
         {battle.defendDice.map((f, i) => (
-          <Die
+          <DieFace
             key={`${battle.seq}-d${i}`}
-            i={i + battle.attackDice.length}
             face={f}
             colour={armyColour(battle.defender, seats)}
             lost={lost.defend[i]!}
-            roll={battle.seq}
-            rolling={rolling}
-            from={1.8}
           />
         ))}
       </span>

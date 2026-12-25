@@ -1,5 +1,5 @@
-/* Risk: a printed war map. Card stock, an inked coast over the stippled
-   sea of Ortelius's chart of the Pacific (1589), every territory
+/* Risk: a printed war map. A board tipped back on a wooden table, an inked coast over the
+   stippled sea of Ortelius's chart of the Pacific (1589), every territory
    filled with its owner's army color, continents ruled round in a double line and lettered in
    the sea, with the engraver's ornaments. Tokens only; day and dark follow the shell. */
 
@@ -12,16 +12,22 @@
   --rk-sea-art: url('/games/risk/sea.webp');
   --rk-land: #dde2d8;
   --rk-coast: #1d2a33;
+  --rk-cliff: #54483a;
+  --rk-wood: #5b4330;
+  --rk-wood-2: #3e2d20;
+  --rk-men: none;
   --rk-shoal: #3c5f7c;
-  --rk-ship: none;
 }
 :root[data-theme='dark'] :is(.rk-map, .rk-muster, .rk-tvmuster) {
   --rk-sea: #425666;
   --rk-sea-art: url('/games/risk/sea-dark.webp');
   --rk-land: #3a4544;
   --rk-coast: #0b1114;
+  --rk-cliff: #171411;
+  --rk-wood: #33261c;
+  --rk-wood-2: #1f1711;
+  --rk-men: brightness(1.4);
   --rk-shoal: #93b0c4;
-  --rk-ship: brightness(0.82) saturate(0.75);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) :is(.rk-map, .rk-muster, .rk-tvmuster) {
@@ -29,31 +35,340 @@
     --rk-sea-art: url('/games/risk/sea-dark.webp');
     --rk-land: #3a4544;
     --rk-coast: #0b1114;
+    --rk-cliff: #171411;
+    --rk-wood: #33261c;
+    --rk-wood-2: #1f1711;
+    --rk-men: brightness(1.4);
     --rk-shoal: #93b0c4;
-    --rk-ship: brightness(0.82) saturate(0.75);
   }
 }
+/* The table's planks, and on them the board, tipped back. */
 .rk-map {
-  background: var(--rk-sea) var(--rk-sea-art) 0 0 / 300px;
   position: relative;
   width: 100%;
   height: 100%;
   min-height: 0;
-  display: grid;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 96px, var(--rk-wood-2) 96px 98px), var(--rk-wood);
 }
-.rk-map > svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+.rk-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
 }
-.rk-map--zoom > svg {
+.rk-map--zoom > .rk-view {
   touch-action: none;
   cursor: grab;
 }
-.rk-map--zoom > svg:active {
+.rk-map--zoom > .rk-view:active {
   cursor: grabbing;
+}
+.rk-plane {
+  position: absolute;
+  overflow: hidden;
+}
+.rk-plane > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.rk-sea {
+  position: absolute;
+  background: var(--rk-sea) var(--rk-sea-art);
+}
+/* The board's edge: dark wood with a gilt line inside it, and its front side below. */
+.rk-rim rect {
+  fill: none;
+}
+.rk-rim__wood {
+  stroke: var(--rk-wood-2);
+  stroke-width: 14;
+}
+.rk-rim__gilt {
+  stroke: var(--or);
+  stroke-width: 2.5;
+}
+.rk-rim .rk-rim__side {
+  fill: color-mix(in srgb, var(--rk-wood-2) 55%, black);
+}
+.rk-cliff {
+  fill: var(--rk-cliff);
+  stroke: var(--rk-cliff);
+  pointer-events: none;
+}
+
+/* Lands picked or fought over, lifted off the board. */
+.rk-raised {
+  pointer-events: none;
+}
+.rk-raised__wall {
+  fill: color-mix(in srgb, var(--rk-own) 45%, #14110e);
+}
+.rk-raised__land {
+  fill: color-mix(in srgb, var(--rk-own) 60%, var(--rk-land));
+}
+.rk-raised__line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linejoin: round;
+  stroke-width: calc(2.4px / var(--px));
+}
+.rk-flood {
+  fill: color-mix(in srgb, var(--rk-own) 60%, var(--rk-land));
+  stroke: var(--rk-own);
+  stroke-width: 7;
+  animation: rk-flood 1250ms cubic-bezier(0.4, 0, 0.7, 0.6) both;
+}
+@keyframes rk-flood {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* What stands on the board. Every piece is placed by its feet. */
+.rk-pieces,
+.rk-counts {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* The soldiers are dark engravings: by night they're lit up. */
+.rk-pieces {
+  filter: var(--rk-men);
+}
+.rk-army {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+.rk-army img {
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.rk-man,
+.rk-aim {
+  display: block;
+  width: auto;
+  transform-origin: 45% 96%;
+}
+.rk-man {
+  position: absolute;
+  height: 62px;
+}
+.rk-aim {
+  height: 66px;
+}
+.rk-man.is-flip,
+.rk-aim.is-flip {
+  scale: -1 1;
+}
+.rk-army__tap {
+  position: absolute;
+  left: -14px;
+  bottom: 6px;
+  width: 28px;
+  height: 48px;
+}
+.rk-map .is-pickable,
+.rk-army__tap {
+  cursor: pointer;
+}
+.rk-army__tap,
+.rk-counts .rk-roundel {
+  pointer-events: auto;
+}
+.is-marching {
+  animation: rk-march 360ms ease-in-out infinite alternate;
+}
+@keyframes rk-march {
+  from {
+    rotate: -4deg;
+    translate: 0 0;
+  }
+  to {
+    rotate: 4deg;
+    translate: 0 -6px;
+  }
+}
+
+/* A line drawn up at the border: it marches there from its own land. */
+.rk-line {
+  position: absolute;
+  animation: rk-line-up 800ms ease-in-out both;
+}
+@keyframes rk-line-up {
+  from {
+    transform: translate(var(--hx), var(--hy));
+  }
+}
+.rk-line__on.is-on {
+  transition: transform 1250ms ease-in-out;
+}
+.rk-fall {
+  position: relative;
+  transform-origin: 20px 96%;
+  transition:
+    transform 550ms cubic-bezier(0.5, 0, 0.9, 0.6),
+    opacity 400ms 700ms;
+}
+.rk-fall.is-dead {
+  transform: rotate(calc(var(--f) * 88deg));
+  opacity: 0;
+}
+.rk-aim.is-firing {
+  animation: rk-kick 300ms var(--wait) ease-out var(--times);
+}
+@keyframes rk-kick {
+  30% {
+    translate: calc(var(--k) * -11px) 0;
+    rotate: calc(var(--k) * -5deg);
+  }
+}
+.rk-puff {
+  position: absolute;
+  bottom: 36px;
+  width: 42px;
+  height: 42px;
+  margin-left: -21px;
+  opacity: 0;
+  animation: rk-puff 950ms ease-out;
+}
+.rk-puff circle {
+  fill: #f3efe4;
+  stroke: #2a2622;
+  stroke-width: 1.6;
+}
+.rk-puff path {
+  fill: none;
+  stroke: #2a2622;
+  stroke-width: 1.2;
+}
+@keyframes rk-puff {
+  from {
+    transform: scale(0.15);
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.95;
+  }
+  to {
+    transform: translate(var(--drift), -44px) scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* Ships ride at anchor; monsters come up through the water, which hides the rest of them. */
+.rk-boat,
+.rk-beast {
+  position: absolute;
+  left: -50px;
+  bottom: 0;
+  width: 100px;
+}
+.rk-beast {
+  overflow: hidden;
+}
+.rk-boat img,
+.rk-beast img {
+  display: block;
+  width: 100%;
+}
+.rk-boat img {
+  transform-origin: 50% 90%;
+  animation: rk-bob 3.4s var(--wait) ease-in-out infinite alternate;
+}
+@keyframes rk-bob {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg) translateY(-3px);
+  }
+}
+.rk-beast img {
+  animation: rk-rise var(--every) var(--wait) ease-in-out infinite;
+}
+@keyframes rk-rise {
+  0%,
+  100% {
+    transform: translateY(104%);
+  }
+  22%,
+  70% {
+    transform: translateY(6%) rotate(-3deg);
+  }
+  46% {
+    transform: translateY(10%) rotate(4deg);
+  }
+}
+
+/* What the throw cost, rising from the land. */
+.rk-counts .rk-lost {
+  font-family: var(--font-plaque);
+  font-weight: 800;
+  fill: var(--on-fill);
+  stroke: var(--sable);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  animation: rk-lost 1500ms ease-out both;
+}
+@keyframes rk-lost {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  15%,
+  65% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-26px);
+    opacity: 0;
+  }
+}
+
+/* The dice, thrown on the table in front of the fight. */
+.rk-throw {
+  position: absolute;
+  inset: auto 0 64px;
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+  pointer-events: none;
+}
+.rk-throw__side {
+  display: flex;
+  gap: 7px;
+}
+.rk-throw .rk-die {
+  width: 42px;
+  height: 42px;
+}
+@container game (min-width: 760px) {
+  .rk-throw .rk-die {
+    width: 54px;
+    height: 54px;
+  }
+}
+.rk--tv .rk-throw {
+  bottom: 40px;
+  gap: 44px;
+}
+.rk--tv .rk-throw .rk-die {
+  width: 84px;
+  height: 84px;
 }
 
 /* The engraver's ripple along every coast. */
@@ -62,20 +377,26 @@
   stroke: var(--rk-shoal);
   stroke-opacity: 0.35;
   stroke-linejoin: round;
+  stroke-width: calc(8.9px / var(--soft));
 }
 .rk-coast {
   fill: none;
+  stroke-width: calc(1.8px / var(--soft));
   stroke: var(--rk-coast);
   stroke-linejoin: round;
   pointer-events: none;
 }
 .rk-lane {
   stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
   pointer-events: none;
 }
 /* The clear water a lane crosses, or the stippling would swallow its dashes. */
 .rk-lane--water {
   stroke: var(--rk-sea);
+  stroke-width: 4.5;
+  stroke-dasharray: none;
 }
 
 .rk-terr__land {
@@ -84,11 +405,13 @@
 }
 .rk-terr__edge {
   fill: none;
+  stroke-width: max(3px, calc(6px / var(--px)));
   stroke: var(--rk-own);
   pointer-events: none;
 }
 .rk-terr__line {
   fill: none;
+  stroke-width: calc(0.8px / var(--px));
   stroke: var(--ink);
   stroke-opacity: 0.55;
   pointer-events: none;
@@ -105,13 +428,18 @@
   stroke-width: 3px;
   vector-effect: non-scaling-stroke;
 }
-.rk-terr.is-dim {
-  opacity: 0.35;
+/* Dimmed lands lose their color, not their solidity, or the cliffs would show through. */
+.rk-terr.is-dim .rk-terr__land {
+  fill: color-mix(in srgb, var(--rk-own) 10%, var(--rk-land));
+}
+.rk-terr.is-dim .rk-terr__edge {
+  stroke: color-mix(in srgb, var(--rk-own) 35%, var(--rk-land));
 }
 .rk-terr {
   transition: opacity 280ms var(--ease-out);
 }
 .rk-terr.is-target .rk-terr__line {
+  stroke-width: calc(2.4px / var(--px));
   stroke-opacity: 1;
   stroke: var(--ink);
   stroke-dasharray: 2 1.4;
@@ -125,9 +453,6 @@
 }
 .rk-terr.is-selected .rk-terr__line {
   stroke-opacity: 1;
-}
-.rk-terr.is-flash .rk-terr__land {
-  animation: rk-flash 900ms var(--ease-out) 2;
 }
 /* Fog of war: out of sight, the land goes to a pale mist with the engraver's hatching over it,
    no army color and no roundel, like the unsurveyed corners of an old chart. */
@@ -153,11 +478,6 @@
 .rk-roundel.is-fog .rk-name {
   fill: var(--ink-2);
 }
-@keyframes rk-flash {
-  50% {
-    fill: color-mix(in srgb, var(--rk-own) 78%, var(--paper));
-  }
-}
 
 /* Each continent ruled round in a double line: heavy ink with a hairline of paper inside it. */
 .rk-region path {
@@ -166,20 +486,18 @@
   pointer-events: none;
 }
 .rk-region__outer {
+  stroke-width: calc(3.4px / var(--soft));
   stroke: var(--ink);
   stroke-opacity: 0.85;
 }
 .rk-region__inner {
+  stroke-width: calc(1.1px / var(--soft));
   stroke: var(--paper);
 }
 
 /* The engraver's ornaments: ink lines, paper fills, a touch of color. Never tappable. */
 .rk-decor {
   pointer-events: none;
-}
-/* By night the ship is toned down, not turned to a negative. */
-.rk-ship {
-  filter: var(--rk-ship);
 }
 .rk-orn path,
 .rk-orn rect,
@@ -194,47 +512,9 @@
 .rk-orn .rk-orn__plate {
   fill: var(--paper);
 }
-.rk-orn .rk-orn__paper-open {
-  fill: color-mix(in srgb, var(--paper) 70%, transparent);
-}
-.rk-orn .rk-orn__ink {
-  fill: var(--ink-2);
-}
-.rk-orn .rk-orn__ring {
-  stroke-width: 0.6;
-}
-.rk-orn .rk-orn__flag {
-  fill: var(--gules);
-}
-.rk-orn .rk-orn__beast {
-  fill: color-mix(in srgb, var(--vert) 35%, var(--paper));
-}
-.rk-orn .rk-orn__wing {
-  fill: color-mix(in srgb, var(--gules) 30%, var(--paper));
-}
-.rk-orn .rk-orn__tree {
-  fill: color-mix(in srgb, var(--vert) 55%, var(--paper));
-}
-.rk-orn .rk-orn__lamp {
-  fill: var(--or);
-}
-.rk-orn .rk-orn__beam {
-  stroke: var(--or);
-  stroke-width: 1.2;
-}
-.rk-orn--land path,
-.rk-orn--land rect {
-  stroke: var(--ink);
-  stroke-opacity: 0.75;
-  stroke-width: 1;
-}
 .rk-orn text {
   text-anchor: middle;
   fill: var(--ink);
-}
-.rk-orn__letter {
-  font-family: var(--font-plaque);
-  font-weight: 700;
 }
 .rk-orn__title {
   font-family: var(--font-display);
@@ -341,12 +621,7 @@
   min-height: 0;
   display: grid;
   border: 2px solid var(--ink);
-  outline: 1px solid var(--rule);
-  outline-offset: -6px;
   background: var(--paper);
-}
-.rk-stage > .rk-map {
-  padding: 4px;
 }
 
 .rk__head {
@@ -441,6 +716,10 @@
   stroke: var(--ink);
   stroke-width: 9;
   stroke-linecap: round;
+}
+/* While the dice are on the table, their places here stay empty. */
+.rk-dice.is-rolling .rk-dice__side {
+  visibility: hidden;
 }
 .rk-dice__what {
   display: grid;
@@ -669,10 +948,6 @@
 .rk-tv__map {
   min-height: 0;
   border: 2px solid var(--ink);
-  outline: 1px solid var(--rule);
-  outline-offset: -6px;
-  background: var(--paper);
-  padding: 6px;
   display: grid;
 }
 .rk-tv__side {
@@ -1344,8 +1619,6 @@ td.rk-ledger__out {
 .rk-reveal__map {
   aspect-ratio: 1000 / 620;
   border: 2px solid var(--ink);
-  background: var(--paper);
-  padding: 4px;
   display: grid;
 }
 .rk-reveal--tv {
@@ -1434,14 +1707,14 @@ td.rk-ledger__out {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rk-map :is(img, .rk-line, .rk-flood, .rk-puff) {
+    animation: none;
+  }
   .rk-card {
     transition: none;
   }
   .rk-terr__land {
     transition: none;
-  }
-  .rk-terr.is-flash .rk-terr__land {
-    animation: none;
   }
   .rk-terr,
   .rk-die,

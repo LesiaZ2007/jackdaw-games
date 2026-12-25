@@ -17,7 +17,15 @@ import { battleMoment, type Moment } from '../moments';
 import { seen } from '../fog';
 import type { RiskAction, RiskTableView, RiskView } from '../rules';
 import { CardsSheet, MissionSheet } from './cards';
-import { Continents, DiceStrip, PHASE_LABEL, TurnClock, namer, useTumble } from './common';
+import {
+  Continents,
+  DiceStrip,
+  PHASE_LABEL,
+  TurnClock,
+  namer,
+  useActing,
+  useTumble,
+} from './common';
 import { armyColour } from './armies';
 import { AttackDock, FortifyDock, OccupyDock, PlaceDock, WaitDock } from './dock';
 import { RiskMap } from './map';
@@ -129,8 +137,11 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   // Results you can feel: a settled battle you were in, or being knocked out.
   const [freshBattle, dismissBattle] = useMoment(t.battle?.ended ? t.battle.seq : 0);
-  // The banner waits until the dice have landed.
+  // The banner waits until the dice have landed and the winners marched in.
+  const acting = useActing(t.battle);
+  // Until the dice land, nothing here says how the throw went.
   const rolling = useTumble(t.battle?.seq ?? null);
+  const phase = rolling && t.phase === 'occupy' ? 'attack' : t.phase;
   const [freshOut, dismissOut] = useMoment(t.eliminated.length);
   let moment: (Moment & { done: () => void }) | null = null;
   if (freshOut && me && t.eliminated[t.eliminated.length - 1] === me && t.phase !== 'over')
@@ -173,7 +184,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     dock = (
       <WaitDock
         title={`${name(t.turn)} is playing`}
-        hint={`${PHASE_LABEL[t.phase]}. Your turn comes round in seat order.`}
+        hint={`${PHASE_LABEL[phase]}. Your turn comes round in seat order.`}
       />
     );
   else if (t.phase === 'reinforce')
@@ -199,6 +210,28 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         busy={busy}
         send={send}
         onCancel={() => set(to ? { to: null } : { from: null })}
+      />
+    );
+  else if (t.phase === 'occupy' && rolling && t.battle)
+    // The attack as it stood, until the dice land.
+    dock = (
+      <AttackDock
+        t={{
+          ...t,
+          armies: {
+            ...t.armies,
+            // The winners' first men are in the taken land already.
+            [t.battle.from]:
+              t.armies[t.battle.from]! + t.armies[t.battle.to]! + t.battle.attackerLost,
+            [t.battle.to]: t.battle.defenderLost,
+          },
+        }}
+        map={map}
+        from={t.battle.from}
+        to={t.battle.to}
+        busy
+        send={send}
+        onCancel={() => {}}
       />
     );
   else if (t.phase === 'occupy')
@@ -235,7 +268,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               <span className="rk-turn__who">
                 {t.turn === me ? 'Your turn' : `${name(t.turn)}’s turn`}
               </span>
-              <span className="rk-turn__phase">{PHASE_LABEL[t.phase]}</span>
+              <span className="rk-turn__phase">{PHASE_LABEL[phase]}</span>
             </>
           )}
           <TurnClock at={t.actBy} now={now} />
@@ -264,7 +297,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           selected={from}
           targets={to ? [to] : targets}
           staged={placing ? staged : (v?.draft ?? undefined)}
-          flash={t.battle?.ended ? t.battle.to : null}
+          battle={t.battle}
+          aim={t.phase === 'attack' && from && to ? { from, to } : null}
           onPick={onPick}
           fog={t.fog}
           zoomable
@@ -311,7 +345,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           onClose={closeOrders}
         />
       )}
-      {moment && !rolling && (
+      {moment && !acting && (
         <VerdictMoment
           key={`${t.battle?.seq}-${t.eliminated.length}`}
           outcome={moment.outcome}

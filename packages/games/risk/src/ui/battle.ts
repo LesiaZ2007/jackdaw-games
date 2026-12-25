@@ -112,7 +112,10 @@ export function useAction(map: MapDef, battle: Battle | null, owner: Owner, armi
           before: {
             owner: [battle.attacker, battle.defender],
             armies: [
-              seen.armies[from] ?? (armies[from] ?? 1) + battle.attackerLost,
+              seen.armies[from] ??
+                (armies[from] ?? 1) +
+                  battle.attackerLost +
+                  (battle.conquered ? (armies[to] ?? 0) : 0),
               seen.armies[to] ?? battle.defenderLost + (battle.conquered ? 0 : (armies[to] ?? 0)),
             ],
           },

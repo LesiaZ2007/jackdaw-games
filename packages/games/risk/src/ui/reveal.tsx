@@ -73,6 +73,7 @@ export const TvReveal: NonNullable<GameUi['TvReveal']> = ({ result, players }) =
           seats={seatsOf(r, players)}
           names
           scale={1.6}
+          tilt={24}
         />
       </div>
       <Missions r={r} players={players} />

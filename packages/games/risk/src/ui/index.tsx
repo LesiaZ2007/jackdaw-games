@@ -29,7 +29,7 @@ export const riskUi: GameUi = {
       'End with one move between connected territories. Complete your mission, or take everything, to win.',
     ],
     credit:
-      'Based on Risk by Albert Lamorisse, with our own maps and pieces. The sea and the ship come from Abraham Ortelius’s chart of the Pacific, 1589 (public domain).',
+      'Based on Risk by Albert Lamorisse, with our own maps and pieces. The sea and the ship come from Abraham Ortelius’s chart of the Pacific, 1589 (public domain). The soldiers are from Jacob de Gheyn’s The Exercise of Arms, 1607 (The Met, CC0), and the sea monsters from Olaus Magnus’s Carta Marina, 1539 (public domain).',
     pictures: [
       {
         src: '/games/risk/phone.webp',

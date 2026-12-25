@@ -108,7 +108,7 @@ export function wholeMap(
   const { cx, cy } = at(px).l;
   return {
     cam: { cx, cy, px, tilt },
-    cover: Math.min(2.4, Math.max(byWidth, byHeight) / px),
+    cover: Math.min(3, Math.max(byWidth, byHeight) / px),
   };
 }
 

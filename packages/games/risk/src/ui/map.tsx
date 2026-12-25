@@ -1,30 +1,17 @@
 'use client';
 
-import {
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type PointerEvent,
-} from 'react';
+import { useCallback, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { NEUTRAL, type Armies, type Owner } from '../board';
 import type { MapDef } from '../maps';
+import type { Battle } from '../rules';
 import { armyColour } from './armies';
-import { LandDecor, SeaDecor } from './decor';
-import './risk.css';
+import { useAction } from './battle';
+import { Board, type Flood } from './board';
+import { project, reach } from './camera';
 import { shortName } from './names';
-
-/** What's in the frame: the map point at its center, and the zoom (1 = the whole map fits). */
-interface View {
-  cx: number;
-  cy: number;
-  z: number;
-}
-
-const MAX_ZOOM = 8;
+import { borderLines, Garrisons, Marchers, SeaLife, Skirmish, TableDice } from './pieces';
+import './risk.css';
+import { useView } from './view';
 
 export interface RiskMapProps {
   map: MapDef;
@@ -35,11 +22,13 @@ export interface RiskMapProps {
   /** The territory picked (drawn raised). */
   selected?: string | null;
   /** Territories you can pick next (outlined); everything else dims while there are some. */
-  targets?: string[];
+  targets?: readonly string[];
   /** Armies staged on the phone but not sent yet, shown as "+n". */
   staged?: Record<string, number>;
-  /** A territory to flash (the last battle's). */
-  flash?: string | null;
+  /** The last battle: a new one is acted out on the table. */
+  battle?: Battle | null;
+  /** An attack picked but not thrown yet: the armies line up at the border. */
+  aim?: { from: string; to: string } | null;
   onPick?: (territory: string) => void;
   /**
    * Pinch, drag and wheel zoom (phones and laptops). It opens filling the frame (on a portrait
@@ -48,13 +37,15 @@ export interface RiskMapProps {
   zoomable?: boolean;
   /**
    * Fog of war: territories missing from `owner` are out of sight, drawn as a hatched mist with no
-   * army roundel (their names still show).
+   * soldiers and no army roundel (their names still show).
    */
   fog?: boolean;
   /** Always show names (the TV, the results). */
   names?: boolean;
   /** Roundels this many times their phone size (the TV, seen from the sofa); names grow less. */
   scale?: number;
+  /** How far the board leans back, in degrees. */
+  tilt?: number;
   className?: string;
 }
 
@@ -72,354 +63,274 @@ function nameLines(name: string): string[] {
   return [words.slice(0, best).join(' '), words.slice(best).join(' ')];
 }
 
-/**
- * The board: every territory filled with its owner's army color, an army roundel on each, each
- * continent ruled round in a heavier double line with its name lettered in the sea, the coast
- * inked over an engraved sea with the cartographer's ornaments. Roundels and names keep the same
- * size on screen whatever the zoom.
- */
 /** Lettered above their roundels on the TV, where a neighbor's would cover the name below. */
 const NAME_ABOVE = new Set(['great-britain', 'yakutsk', 'eastern-australia']);
 
+const NONE: readonly string[] = [];
+
+/** How wide one tile of the engraved sea is, in map units. */
+const SEA_TILE = 170;
+
+/**
+ * The war table: the board tipped back on its planks, every territory in its owner's army color,
+ * with soldiers standing on it and an army roundel at their feet. Battles are acted out at the
+ * border, and the view flies down to watch. Roundels and names keep the same size on screen
+ * whatever the zoom.
+ */
 export function RiskMap({
   map,
-  owner,
-  armies,
+  owner: ownerNow,
+  armies: armiesNow,
   seats,
   selected,
-  targets = [],
+  targets = NONE,
   staged = {},
-  flash,
+  battle = null,
+  aim = null,
   onPick,
   zoomable = false,
   fog = false,
   names = false,
   scale = 1,
+  tilt = 38,
   className,
 }: RiskMapProps) {
-  const [w, h] = map.viewBox;
+  const [mw, mh] = map.viewBox;
   const uid = useId().replace(/:/g, '');
-  const svg = useRef<SVGSVGElement>(null);
-  // The frame's size in pixels (measured), and pixels per map unit when the whole map fits.
-  const [frame, setFrame] = useState<[number, number]>([w, h]);
-  const base = Math.min(frame[0] / w, frame[1] / h);
-  const cover = Math.min(2.4, Math.max(frame[0] / w, frame[1] / h) / base);
-  const [view, setView] = useState<View | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const { fight, walk, endWalk, shown } = useAction(map, battle, ownerNow, armiesNow);
+  const { owner, armies } = shown;
+  const labelOf = (id: string) => map.territories.find((t) => t.id === id)!.label;
 
-  useLayoutEffect(() => {
-    const el = svg.current;
-    if (!el) return;
-    const measure = () => {
-      // The size on the page, not on the glass: the TV draws its page at one size and scales it
-      // to the screen, and names must scale with it.
-      const [fw, fh] = [el.clientWidth, el.clientHeight];
-      if (fw && fh) setFrame([fw, fh]);
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  /** Keeps the map in the frame: no panning past its edges, zoom between "fits" and 8×. */
-  const clamp = (v: View): View => {
-    const z = Math.min(MAX_ZOOM, Math.max(1, v.z));
-    const [vw, vh] = [frame[0] / (base * z), frame[1] / (base * z)];
-    const fit = (c: number, span: number, size: number) =>
-      span >= size ? size / 2 : Math.min(size - span / 2, Math.max(span / 2, c));
-    return { z, cx: fit(v.cx, vw, w), cy: fit(v.cy, vh, h) };
-  };
-  const shown = clamp(view ?? { cx: w / 2, cy: h / 2, z: zoomable ? cover : 1 });
-  const px = base * shown.z;
-  const [vw, vh] = [frame[0] / px, frame[1] / px];
-  const [x0, y0] = [shown.cx - vw / 2, shown.cy - vh / 2];
-
-  /** The map point under a spot on screen. */
-  const toUnits = (clientX: number, clientY: number): [number, number] => {
-    const r = svg.current!.getBoundingClientRect();
-    return [x0 + (clientX - r.left) / px, y0 + (clientY - r.top) / px];
-  };
-  /** Zoom to `z` keeping the map point under the screen spot where it is. */
-  const zoomTo = (z: number, clientX: number, clientY: number) => {
-    const r = svg.current!.getBoundingClientRect();
-    const [ux, uy] = toUnits(clientX, clientY);
-    const p2 = base * z;
-    const [sx, sy] = [clientX - r.left, clientY - r.top];
-    return clamp({ z, cx: ux - (sx - frame[0] / 2) / p2, cy: uy - (sy - frame[1] / 2) / p2 });
-  };
-
-  // Gestures: one finger drags, two pinch; a tap that barely moved still picks.
-  const pointers = useRef(new Map<number, [number, number]>());
-  const gesture = useRef<{ moved: boolean; pinch?: number; z?: number }>({ moved: false });
-
-  const onPointerDown = (e: PointerEvent<SVGSVGElement>) => {
-    if (!zoomable) return;
-    pointers.current.set(e.pointerId, [e.clientX, e.clientY]);
-    const pts = [...pointers.current.values()];
-    gesture.current = { moved: pts.length > 1 };
-    if (pts.length === 2) {
-      const [a, b] = pts as [[number, number], [number, number]];
-      gesture.current.pinch = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      gesture.current.z = shown.z;
-    }
-  };
-  const onPointerMove = (e: PointerEvent<SVGSVGElement>) => {
-    const prev = pointers.current.get(e.pointerId);
-    if (!zoomable || !prev) return;
-    pointers.current.set(e.pointerId, [e.clientX, e.clientY]);
-    const pts = [...pointers.current.values()];
-    const g = gesture.current;
-    if (pts.length === 2 && g.pinch && g.z) {
-      const [a, b] = pts as [[number, number], [number, number]];
-      const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      setView(zoomTo(g.z * (d / g.pinch), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2));
-      return;
-    }
-    const [dx, dy] = [e.clientX - prev[0], e.clientY - prev[1]];
-    if (!g.moved && Math.hypot(dx, dy) < 6) {
-      pointers.current.set(e.pointerId, prev);
-      return;
-    }
-    g.moved = true;
-    setView(clamp({ ...shown, cx: shown.cx - dx / px, cy: shown.cy - dy / px }));
-  };
-  const onPointerUp = (e: PointerEvent<SVGSVGElement>) => {
-    pointers.current.delete(e.pointerId);
-  };
-
-  // Wheel zoom needs a non-passive listener; keep the latest zoom function in a ref.
-  const wheelZoom = useRef(zoomTo);
-  useLayoutEffect(() => {
-    wheelZoom.current = zoomTo;
+  // The border everyone's looking at: the fight on the table, or the attack being aimed.
+  const front = fight ? { from: fight.battle.from, to: fight.battle.to } : aim;
+  const view = useView(box, map.viewBox, {
+    tilt,
+    zoomable,
+    goal: front && [labelOf(front.from), labelOf(front.to)],
   });
-  useEffect(() => {
-    const el = svg.current;
-    if (!el || !zoomable) return;
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      setView((v) => {
-        const z = (v?.z ?? cover) * Math.exp(-e.deltaY / 400);
-        return wheelZoom.current(z, e.clientX, e.clientY);
-      });
-    };
-    el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
-  }, [zoomable, cover]);
+  const l = view.lens;
 
   // Keep the picked territory in the frame (it can be picked off-screen from the dock's names).
-  const label = map.territories.find((t) => t.id === selected)?.label;
-  const offscreen =
-    !!label &&
-    (label[0] < x0 + vw * 0.1 ||
-      label[0] > x0 + vw * 0.9 ||
-      label[1] < y0 + vh * 0.1 ||
-      label[1] > y0 + vh * 0.9);
   // Adjusted while rendering (React's pattern for "a prop changed"), once per pick.
   const [followed, setFollowed] = useState<string | null>(null);
   if ((selected ?? null) !== followed) {
     setFollowed(selected ?? null);
-    if (offscreen && label) setView({ cx: label[0], cy: label[1], z: shown.z });
+    if (selected) view.show(labelOf(selected));
   }
 
-  const pick = (t: string) => {
-    if (gesture.current.moved) return;
-    onPick?.(t);
+  // The board only hears about a pick through a function that never changes, so it can sit still.
+  const picked = useRef(onPick);
+  useLayoutEffect(() => {
+    picked.current = onPick;
+  });
+  const { dragged } = view;
+  const pick = useCallback((t: string) => !dragged() && picked.current?.(t), [dragged]);
+  const tap = onPick ? pick : undefined;
+
+  const marching = !!fight?.battle.conquered && fight.step === 'march';
+  const raised = front ? [front.from, front.to] : selected ? [selected] : NONE;
+  const [ups, setUps] = useState(raised);
+  if (raised.join() !== ups.join()) setUps(raised);
+  const [flood, setFlood] = useState<Flood | null>(null);
+  if (marching !== !!flood) {
+    if (!marching || !front) setFlood(null);
+    else {
+      const [a, b] = [labelOf(front.from), labelOf(front.to)];
+      const at = borderLines(a, b);
+      setFlood({ land: front.to, was: fight!.before.owner[1], at: at.to === b ? b : at.from });
+    }
+  }
+
+  // The drawing covers the frame exactly, however it leans.
+  const r = reach(l);
+  const [x0, y0] = [l.cx - r.half / l.px, l.cy + r.top / l.px];
+  const [pw, ph] = [2 * r.half, r.bottom - r.top];
+  // Water only where the board is, or it would be a huge layer when zoomed in.
+  const sea = {
+    left: Math.max(0, -x0 * l.px),
+    top: Math.max(0, -y0 * l.px),
+    right: Math.min(pw, (mw - x0) * l.px),
+    bottom: Math.min(ph, (mh - y0) * l.px),
   };
 
   // Roundels about 22px across on screen, names about 11px tall, whatever the zoom. On the TV
   // the roundels grow with `scale` and the names reach about 17px (readable across a room),
   // shortened and kept apart by the paper halo around each name.
-  const r = (11 * scale) / px;
-  const lettered = names || px > 1.15;
-  /** Only places in the frame are named, or the ones beyond it would pile up along its edge. */
-  const showName = (x: number) => lettered && x >= x0 && x <= x0 + vw;
-  const font = (scale > 1 ? 10.5 * scale : 11) / px;
-  // On the TV the long names are shortened so neighbors don't run into each other.
-  const lines = (name: string) => nameLines(scale > 1 ? shortName(name) : name);
+  const R = 11 * scale * Math.min(1, Math.max(0.72, l.px / 0.62));
+  const font = scale > 1 ? 10.5 * scale : 11;
+  const lettered = names || l.px > 1.15;
+  const linesOf = (name: string) => nameLines(scale > 1 ? shortName(name) : name);
   // A name near the edge of the frame slides in so its letters aren't cut off by it.
   const nameX = (x: number, lines: string[]) => {
-    const half = Math.max(...lines.map((l) => l.length)) * font * 0.36;
-    return Math.max(x0 + half, Math.min(x, x0 + vw - half));
+    const half = Math.max(...lines.map((s) => s.length)) * font * 0.36;
+    return Math.max(half, Math.min(x, l.w - half));
   };
-  const colour = (pid: string) => armyColour(pid, seats);
-  const aiming = targets.length > 0;
+
+  const spots = map.territories.map((t) => ({ t, p: project(l, ...t.label) }));
+  const settled = fight && fight.step !== 'fight' ? fight.battle : null;
+  const losses: [string, number][] = settled
+    ? [
+        [settled.from, settled.attackerLost],
+        [settled.to, settled.defenderLost],
+      ]
+    : [];
 
   return (
-    <div
-      className={`rk-map ${zoomable ? 'rk-map--zoom' : ''} ${className ?? ''}`}
-      // The engraved sea keeps its grain at any zoom and moves with the map.
-      style={{ backgroundPosition: `${-x0 * px}px ${-y0 * px}px` }}
-    >
-      <svg
-        ref={svg}
-        viewBox={`${x0} ${y0} ${vw} ${vh}`}
-        preserveAspectRatio="xMidYMid meet"
-        role={onPick ? 'group' : 'img'}
-        aria-label={`Map of ${map.name}`}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-      >
-        <defs>
-          {fog && (
-            <pattern
-              id={`${uid}-fog`}
-              width="5"
-              height="5"
-              patternUnits="userSpaceOnUse"
-              patternTransform="rotate(-38)"
-            >
-              <path d="M0 1.2h5" className="rk-fog-line" />
-            </pattern>
-          )}
-          {map.territories.map((t) => (
-            <clipPath id={`${uid}-${t.id}`} key={t.id}>
-              <path d={t.path} />
-            </clipPath>
-          ))}
-        </defs>
-        <path d={map.sea} className="rk-coast-halo" strokeWidth={14 / Math.sqrt(px * 2.5)} />
-        <SeaDecor map={map} />
-        {map.lanes.map(([a, b]) => {
-          const ta = map.territories.find((t) => t.id === a)!;
-          const tb = map.territories.find((t) => t.id === b)!;
-          return (
-            <g key={`${a}-${b}`}>
-              {['rk-lane rk-lane--water', 'rk-lane'].map((cls, i) => (
-                <line
-                  key={cls}
-                  x1={ta.label[0]}
-                  y1={ta.label[1]}
-                  x2={tb.label[0]}
-                  y2={tb.label[1]}
-                  className={cls}
-                  strokeWidth={(i ? 2 : 5) / px}
-                  strokeDasharray={i ? `${5 / px} ${4 / px}` : undefined}
-                />
-              ))}
-            </g>
-          );
-        })}
-        {map.territories.map((t) => {
-          const hidden = fog && !(t.id in owner);
-          const who = owner[t.id] ?? NEUTRAL;
-          const isTarget = targets.includes(t.id);
-          const cls = [
-            'rk-terr',
-            hidden && 'is-fog',
-            t.id === selected && 'is-selected',
-            isTarget && 'is-target',
-            aiming && !isTarget && t.id !== selected && 'is-dim',
-            t.id === flash && 'is-flash',
-            onPick && 'is-pickable',
-          ]
-            .filter(Boolean)
-            .join(' ');
-          return (
-            <g
-              key={t.id}
-              className={cls}
-              data-t={t.id}
-              data-owner={hidden ? 'fog' : who}
-              style={{ '--rk-own': colour(who) } as CSSProperties}
-              onClick={() => pick(t.id)}
-              {...(onPick
-                ? {
-                    role: 'button',
-                    tabIndex: 0,
-                    'aria-label': t.name,
-                    'aria-pressed': t.id === selected,
-                    onKeyDown: (e: KeyboardEvent<SVGGElement>) => {
-                      if (e.key !== 'Enter' && e.key !== ' ') return;
-                      e.preventDefault();
-                      onPick(t.id);
-                    },
-                  }
-                : {})}
-            >
-              <title>{t.name}</title>
-              <path d={t.path} className="rk-terr__land" />
-              {hidden && <path d={t.path} className="rk-terr__fog" fill={`url(#${uid}-fog)`} />}
-              <path
-                d={t.path}
-                className="rk-terr__edge"
-                clipPath={`url(#${uid}-${t.id})`}
-                strokeWidth={Math.max(3, 6 / px)}
-              />
-              <path
-                d={t.path}
-                className="rk-terr__line"
-                strokeWidth={(isTarget || t.id === selected ? 2.4 : 0.8) / px}
-              />
-            </g>
-          );
-        })}
-        {Object.entries(map.regions ?? {}).map(([id, d]) => (
-          <g key={id} className="rk-region">
-            <path d={d} className="rk-region__outer" strokeWidth={3.4 / Math.sqrt(px)} />
-            <path d={d} className="rk-region__inner" strokeWidth={1.1 / Math.sqrt(px)} />
-          </g>
-        ))}
-        <LandDecor map={map} />
-        <path d={map.sea} className="rk-coast" strokeWidth={1.8 / Math.sqrt(px)} />
-        {map.territories.map((t) => {
-          const who = owner[t.id] ?? NEUTRAL;
-          const [x, y] = t.label;
-          const extra = staged[t.id] ?? 0;
-          // Out of sight: no roundel, only the name lettered faintly over the mist.
-          if (fog && !(t.id in owner))
-            return showName(x) ? (
-              <g key={t.id} className="rk-roundel is-fog" onClick={() => pick(t.id)}>
-                <text x={nameX(x, lines(t.name))} y={y} className="rk-name" fontSize={font}>
-                  {lines(t.name).map((line, i) => (
-                    <tspan key={i} x={nameX(x, lines(t.name))} dy={i ? '1.05em' : '0.36em'}>
-                      {line}
-                    </tspan>
-                  ))}
-                </text>
-              </g>
-            ) : null;
-          return (
-            <g key={t.id} className="rk-roundel" data-roundel={t.id} onClick={() => pick(t.id)}>
-              <circle cx={x} cy={y} r={r} style={{ fill: colour(who) }} />
-              <text x={x} y={y} dy="0.36em" fontSize={r * 1.15}>
-                {(armies[t.id] ?? 0) + extra}
-              </text>
-              {extra > 0 && (
-                <text x={x + r * 1.1} y={y - r * 0.9} className="rk-roundel__extra" fontSize={r}>
-                  +{extra}
-                </text>
-              )}
-              {showName(x) && (
-                <text
-                  x={nameX(x, lines(t.name))}
-                  y={
-                    scale > 1 && NAME_ABOVE.has(t.id)
-                      ? y - r - font * (1.05 * lines(t.name).length - 0.65)
-                      : y + r + font * 1.05
-                  }
-                  className="rk-name"
-                  fontSize={font}
-                >
-                  {lines(t.name).map((line, i) => (
-                    <tspan key={i} x={nameX(x, lines(t.name))} dy={i ? '1.05em' : 0}>
-                      {line}
-                    </tspan>
-                  ))}
-                </text>
-              )}
-            </g>
-          );
-        })}
-      </svg>
-      {zoomable && (
-        <button
-          type="button"
-          className="rk-map__whole"
-          onClick={() => setView({ cx: w / 2, cy: h / 2, z: shown.z > 1.01 ? 1 : cover })}
+    <div className={`rk-map ${zoomable ? 'rk-map--zoom' : ''} ${className ?? ''}`}>
+      <div className="rk-view" ref={box} {...view.gestures}>
+        <div
+          className="rk-plane"
+          style={{
+            left: l.w / 2 - r.half,
+            top: l.h / 2 + r.top,
+            width: pw,
+            height: ph,
+            transformOrigin: `${r.half}px ${-r.top}px`,
+            transform: `perspective(${l.eye}px) rotateX(${l.tilt}deg)`,
+          }}
         >
-          {shown.z > 1.01 ? 'Whole map' : 'Closer'}
+          {sea.right > sea.left && sea.bottom > sea.top && (
+            <div
+              className="rk-sea"
+              style={{
+                left: sea.left,
+                top: sea.top,
+                width: sea.right - sea.left,
+                height: sea.bottom - sea.top,
+                backgroundSize: SEA_TILE * l.px,
+                backgroundPosition: `${-x0 * l.px - sea.left}px ${-y0 * l.px - sea.top}px`,
+              }}
+            />
+          )}
+          <svg
+            viewBox={`${x0} ${y0} ${pw / l.px} ${ph / l.px}`}
+            preserveAspectRatio="none"
+            role={onPick ? 'group' : 'img'}
+            aria-label={`Map of ${map.name}`}
+            style={
+              {
+                '--px': l.px,
+                '--soft': Math.sqrt(l.px),
+                '--cliff': `${Math.min(11, 9 / Math.sqrt(l.px))}px`,
+              } as CSSProperties
+            }
+          >
+            <Board
+              map={map}
+              owner={owner}
+              seats={seats}
+              selected={selected}
+              targets={targets}
+              raised={ups}
+              flood={flood}
+              fog={fog}
+              onPick={tap}
+              uid={uid}
+            />
+          </svg>
+        </div>
+        <div className="rk-pieces" aria-hidden="true">
+          <SeaLife map={map} lens={l} />
+          <Garrisons
+            map={map}
+            lens={l}
+            owner={owner}
+            armies={armies}
+            seats={seats}
+            // The winners stand in the land they took once the line is gone.
+            away={front ? [front.from, front.to] : NONE}
+            onPick={tap}
+          />
+          {walk && (
+            <Marchers key={walk.id} map={map} lens={l} walk={walk} seats={seats} onDone={endWalk} />
+          )}
+          {front && (
+            <Skirmish
+              key={`${front.from}-${front.to}`}
+              map={map}
+              lens={l}
+              from={front.from}
+              to={front.to}
+              fight={fight}
+              owner={owner}
+              armies={armies}
+              seats={seats}
+            />
+          )}
+        </div>
+        <svg className="rk-counts" aria-hidden="true">
+          {spots.map(({ t, p }) => {
+            const lines = linesOf(t.name);
+            const hidden = fog && !(t.id in owner);
+            const extra = staged[t.id] ?? 0;
+            const x = nameX(p.x, lines);
+            const y = hidden
+              ? p.y + font * 0.36
+              : scale > 1 && NAME_ABOVE.has(t.id)
+                ? p.y - R - font * (1.05 * lines.length - 0.65)
+                : p.y + R + font * 1.05;
+            const name = lettered && p.x >= 0 && p.x <= l.w && (
+              <text x={x} y={y} className="rk-name" fontSize={font}>
+                {lines.map((line, i) => (
+                  <tspan key={i} x={x} dy={i ? '1.05em' : 0}>
+                    {line}
+                  </tspan>
+                ))}
+              </text>
+            );
+            // Out of sight: no roundel, only the name lettered faintly over the mist.
+            if (hidden)
+              return name ? (
+                <g key={t.id} className="rk-roundel is-fog" onClick={() => tap?.(t.id)}>
+                  {name}
+                </g>
+              ) : null;
+            return (
+              <g key={t.id} className="rk-roundel" data-roundel={t.id} onClick={() => tap?.(t.id)}>
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={R}
+                  style={{ fill: armyColour(owner[t.id] ?? NEUTRAL, seats) }}
+                />
+                <text x={p.x} y={p.y} dy="0.36em" fontSize={R * 1.15}>
+                  {(armies[t.id] ?? 0) + extra}
+                </text>
+                {extra > 0 && (
+                  <text
+                    x={p.x + R * 1.1}
+                    y={p.y - R * 0.9}
+                    className="rk-roundel__extra"
+                    fontSize={R}
+                  >
+                    +{extra}
+                  </text>
+                )}
+                {name}
+              </g>
+            );
+          })}
+          {losses.map(([id, n]) => {
+            const p = project(l, ...labelOf(id));
+            return n > 0 ? (
+              <text
+                key={`${settled!.seq}-${id}`}
+                x={p.x + R * 1.2}
+                y={p.y - R}
+                className="rk-lost"
+                fontSize={R * 1.9}
+              >
+                −{n}
+              </text>
+            ) : null;
+          })}
+        </svg>
+        {fight && <TableDice key={fight.run} fight={fight} seats={seats} />}
+      </div>
+      {zoomable && (
+        <button type="button" className="rk-map__whole" onClick={view.toggle}>
+          {view.isWhole ? 'Closer' : 'Whole map'}
         </button>
       )}
     </div>

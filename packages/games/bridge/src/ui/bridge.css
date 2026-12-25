@@ -658,8 +658,8 @@
 .brg-at[data-at='s'] .brg-spot {
   rotate: -2deg;
 }
-/* On a short phone the names above and below stand clear of the cards beside them. */
-@container (max-height: 175px) {
+/* On a short table the names above and below stand clear of the cards beside them. */
+@container (max-height: 175px) or ((min-width: 600px) and (max-height: 290px)) {
   .brg-at[data-at='n'] .brg-plate {
     margin-left: calc(var(--w) * 0.96);
   }
@@ -854,6 +854,13 @@
   .brg-dummy:has(.brg-spread) + .brg-compass > div {
     --w: min(34cqh, 10.5cqw);
   }
+  /* The trick moves over, so the name beside the laid hand doesn't cover it. */
+  .brg-dummy[data-at='w']:has(.brg-spread) + .brg-compass > div {
+    translate: 6cqw 0;
+  }
+  .brg-dummy[data-at='e']:has(.brg-spread) + .brg-compass > div {
+    translate: -6cqw 0;
+  }
 }
 
 .brg.jdck-tv {
@@ -879,6 +886,12 @@
 }
 .brg.jdck-tv .brg-dummy:has(.brg-spread) + .brg-compass > div {
   --w: min(34cqh, 10.5cqw);
+}
+.brg.jdck-tv .brg-dummy[data-at='w']:has(.brg-spread) + .brg-compass > div {
+  translate: 6cqw 0;
+}
+.brg.jdck-tv .brg-dummy[data-at='e']:has(.brg-spread) + .brg-compass > div {
+  translate: -6cqw 0;
 }
 .brg.jdck-tv .brg-top {
   padding-top: 0.6em;

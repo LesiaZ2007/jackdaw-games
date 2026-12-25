@@ -57,7 +57,7 @@ export function useTravel(revision: string, collect?: string, lively?: Lively) {
       const y = (p.y - q.y) / scale;
       const lift = Math.min(70, 18 + Math.hypot(x, y) * 0.16);
       const spin = x > 0 ? 16 : -16;
-      node.animate(
+      const flight = node.animate(
         Array.from({ length: 13 }, (_, i) => {
           const s = i / 12;
           const left = (1 - s) ** 2.2;
@@ -68,6 +68,11 @@ export function useTravel(revision: string, collect?: string, lively?: Lively) {
         }),
         { duration: 460 },
       );
+      // Chrome keeps the small drawing it made mid-flight, so the face is drawn afresh on landing.
+      flight.onfinish = () => {
+        const face = node.querySelector('svg');
+        if (face) node.append(face);
+      };
       const field = node.closest<HTMLElement>('.jdck-field');
       if (field) {
         field.style.zIndex = '5';

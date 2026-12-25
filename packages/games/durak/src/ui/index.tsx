@@ -222,6 +222,7 @@ export const durakUi: GameUi = {
   helper,
   art: { field: 'fretty', glyph: 'durak', band: 'azure' },
   fit: true,
+  upright: true,
   edge: true,
   PlayerScreen: ({ view, tableView, me, players, sendAction }) => (
     <Screen t={tableView} me={me} players={players} v={view} send={sendAction} />

@@ -7,6 +7,8 @@ export interface CfPlace {
   city?: unknown;
   regionCode?: unknown;
   country?: unknown;
+  latitude?: unknown;
+  longitude?: unknown;
 }
 
 /** Headers that say where a visitor is. OpenNext copies its own set onto Vercel's names. */
@@ -14,9 +16,13 @@ const PLACE_HEADERS = [
   'x-vercel-ip-city',
   'x-vercel-ip-country-region',
   'x-vercel-ip-country',
+  'x-vercel-ip-latitude',
+  'x-vercel-ip-longitude',
   'x-open-next-city',
   'x-open-next-region',
   'x-open-next-country',
+  'x-open-next-latitude',
+  'x-open-next-longitude',
 ];
 
 /** Rewrites `headers` in place, so the only place in them is the one Cloudflare gave. */
@@ -29,4 +35,6 @@ export function setVisitorPlace(headers: Headers, cf: CfPlace | null | undefined
   put('x-vercel-ip-city', cf?.city);
   put('x-vercel-ip-country-region', cf?.regionCode);
   put('x-vercel-ip-country', cf?.country);
+  put('x-vercel-ip-latitude', cf?.latitude);
+  put('x-vercel-ip-longitude', cf?.longitude);
 }

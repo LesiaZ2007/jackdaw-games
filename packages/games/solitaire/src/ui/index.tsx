@@ -94,6 +94,7 @@ export const solitaireUi: GameUi = {
     },
   },
   fit: true,
+  upright: true,
   edge: true,
   LobbySeats: ({ seats, max, onSeat, onAddBot, reactions }) => (
     <div className="sol sol-lobby">

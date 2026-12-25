@@ -7,7 +7,8 @@ import {
 } from '@jackdaw/engine';
 import { RoomError, toErrorBody } from './errors';
 import { isValidDisplayId, isValidToken, type RoomRuntime } from './runtime';
-import { trackFrom } from './track';
+import { sourceOf } from './source';
+import { cleanLooks, trackFrom } from './track';
 
 /**
  * Web-standard HTTP handlers (Request → Response) around the room runtime. Next.js route
@@ -18,7 +19,7 @@ import { trackFrom } from './track';
  *   POST /api/lobby/:code           message     header x-player-token, body ClientMessage
  *   POST /api/lobby/:code/rejoin    rejoin      header x-player-token, body { rejoinCode }
  *   GET  /api/lobby/:code/stats     stats       full history and lobbyStats, for the Game stats menu
- *   POST /api/visit                 visit       header x-player-token, body { name? }, for the visit log
+ *   POST /api/visit                 visit       header x-player-token, body VisitBody, for the visit log
  *   POST /api/lobby/:code/push      push        header x-player-token, body { subscription | null }
  */
 
@@ -88,6 +89,15 @@ export function clientIp(req: Request, ipHeader?: string): string {
     forwarded ||
     'unknown'
   );
+}
+
+/** What POST /api/visit takes. All of it comes from the browser, so none of it is trusted. */
+interface VisitBody {
+  name?: unknown;
+  /** With the day's first page: what the browser knows about how it got here (source.ts). */
+  arrived?: { from?: unknown; tag?: unknown; at?: unknown; app?: unknown };
+  /** Sent later, instead of the rest: the pages looked at so far. */
+  pages?: unknown;
 }
 
 export function createHttpHandlers(runtime: RoomRuntime, opts: { ipHeader?: string } = {}) {
@@ -165,16 +175,25 @@ export function createHttpHandlers(runtime: RoomRuntime, opts: { ipHeader?: stri
       });
     },
 
-    /** A device's first page of the day. Always 204, so it says nothing about the log. */
+    /**
+     * A device's first page of the day, and later the pages it looked at. Always 204, so it says
+     * nothing about the log.
+     */
     async visit(req: Request): Promise<Response> {
       try {
         const token = requireToken(req);
-        const body = (await readJson(req)) as { name?: unknown } | null;
+        const body = (await readJson(req)) as VisitBody | null;
         const name = PlayerName.safeParse(body?.name);
-        await runtime.visit(token, name.success ? name.data : undefined, {
-          ip: clientIp(req, opts.ipHeader),
-          from: trackFrom(req.headers),
-        });
+        const via = body?.arrived && sourceOf(body.arrived, req);
+        await runtime.visit(
+          token,
+          name.success ? name.data : undefined,
+          {
+            ip: clientIp(req, opts.ipHeader),
+            from: { ...trackFrom(req.headers), ...(via ? { via } : {}) },
+          },
+          body?.pages === undefined ? undefined : cleanLooks(body.pages),
+        );
         return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
       } catch (e) {
         return errorResponse(e);

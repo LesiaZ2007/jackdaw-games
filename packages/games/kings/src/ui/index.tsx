@@ -51,6 +51,7 @@ export const kingsUi: GameUi = {
     },
   },
   fit: true,
+  upright: true,
   edge: true,
   PlayerScreen,
   TvScreen,

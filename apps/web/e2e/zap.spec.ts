@@ -125,6 +125,8 @@ test('alone with hints: a hint starts the line, no mistakes yet, the results cou
 test('a race: a bot races, everyone gets the same boards, the finisher watches', async ({
   browser,
 }) => {
+  // Four boards drawn a tap at a time: on a busy test machine that alone can pass 90 seconds.
+  test.slow();
   const host = await (
     await browser.newContext({ viewport: { width: 1280, height: 800 } })
   ).newPage();

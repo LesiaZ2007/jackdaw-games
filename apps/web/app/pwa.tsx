@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { usePathname } from 'next/navigation';
 import { Sheet } from '@jackdaw/ui';
 import { deviceStore, getDeviceToken, rememberedName } from '@/lib/identity';
+import { arrival, isLogged, Looks, measure } from '@/lib/looks';
 
 /** Registers the service worker (production only, so dev never serves stale assets). */
 export function ServiceWorker() {
@@ -15,24 +17,60 @@ export function ServiceWorker() {
   return null;
 }
 
+function tell(body: object) {
+  fetch('/api/visit', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-player-token': getDeviceToken() },
+    body: JSON.stringify(body),
+    keepalive: true,
+  }).catch(() => {});
+}
+
 /**
- * Tells the server this device came by, once a day, for the site's visit log (off unless whoever
- * runs the site turns it on; see packages/server/src/track.ts).
+ * Tells the server this device came by, once a day, and what it looked at, for the site's visit
+ * log (off unless whoever runs the site turns it on; see packages/server/src/track.ts).
  */
 export function Visit() {
+  const path = usePathname();
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production') return;
     const store = deviceStore();
     const today = new Date().toISOString().slice(0, 10);
     if (store.getItem('jackdaw:visit') === today) return;
     store.setItem('jackdaw:visit', today);
-    fetch('/api/visit', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-player-token': getDeviceToken(store) },
-      body: JSON.stringify({ name: rememberedName(store) ?? undefined }),
-      keepalive: true,
-    }).catch(() => {});
+    new Looks(store).clear();
+    tell({ name: rememberedName(store) ?? undefined, arrived: arrival(installed()) });
   }, []);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production' || !isLogged(path)) return;
+    const looks = new Looks(deviceStore());
+    looks.see({ path });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const look = () => {
+      timer = undefined;
+      looks.see({ path, ...measure() });
+    };
+    // Once the page has settled, then as it scrolls, a few times a second at most.
+    timer = setTimeout(look, 1000);
+    const onScroll = () => {
+      timer ??= setTimeout(look, 300);
+    };
+    const onHide = () => {
+      if (document.visibilityState !== 'hidden') return;
+      looks.see({ path, ...measure() });
+      const pages = looks.toSend();
+      if (pages) tell({ pages });
+    };
+    // Capturing, since a list that scrolls inside the page doesn't tell the window.
+    window.addEventListener('scroll', onScroll, { passive: true, capture: true });
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll, { capture: true });
+      document.removeEventListener('visibilitychange', onHide);
+    };
+  }, [path]);
   return null;
 }
 

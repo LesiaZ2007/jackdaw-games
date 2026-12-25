@@ -6,6 +6,7 @@
   "description": "Whereabouts: point to the place on a map of the world",
   "exports": {
     ".": "./src/index.ts",
+    "./geo": "./src/geo.ts",
     "./meta": "./src/meta.ts",
     "./ui": "./src/ui/index.tsx"
   },

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ClientMessage, LobbySnapshot } from '@jackdaw/engine';
 import type { LobbyChat, ScreenPlayer } from '@jackdaw/ui';
 import { catalogEntry } from '@/lib/catalog';
@@ -132,7 +132,29 @@ export function GameShell({
           displays={s.displays}
           livePass={livePassFor(s.code, false)}
         />
+        {ui.upright && <TurnUpright name={entry.meta.name} />}
       </div>
     </>
+  );
+}
+
+/** Over a game that needs height, on a phone on its side (lobby.css shows it only there). */
+function TurnUpright({ name }: { name: string }) {
+  const [stay, setStay] = useState(false);
+  if (stay) return null;
+  return (
+    <section className="turn-upright" aria-label="Turn your phone">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="14" y="4" width="20" height="40" />
+        <path d="M21 38h6" />
+      </svg>
+      <div>
+        <h2 className="jd-display">Turn your phone upright</h2>
+        <p>{name} needs the height.</p>
+        <button type="button" className="jd-plaque" onClick={() => setStay(true)}>
+          Play sideways anyway
+        </button>
+      </div>
+    </section>
   );
 }

@@ -40,6 +40,7 @@ export const keystoneUi: GameUi = {
     double: 'Counted at the end. It makes no difference if you play alone.',
   },
   fit: true,
+  upright: true,
   edge: true,
   PlayerScreen,
   TvScreen,

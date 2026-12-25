@@ -38,6 +38,7 @@ export const yachtUi: GameUi = {
     extra: 'After a 50 in the Yacht box, each further yacht adds 100.',
   },
   fit: true,
+  upright: true,
   edge: true,
   PlayerScreen,
   TvScreen,

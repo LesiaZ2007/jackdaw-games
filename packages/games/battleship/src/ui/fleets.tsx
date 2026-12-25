@@ -6,11 +6,11 @@ import { SHIPS, shipOf, type ShipId } from '../fleet';
 import type { BoardView, LaidShip } from '../rules';
 import { OUTLINE } from './plans';
 
-/** The ship from above, to scale with the others: the carrier fills the width. */
-export function ShipArt({ id }: { id: ShipId }) {
+/** The ship from above, to scale with the others in a row of boxes `room` squares wide. */
+export function ShipArt({ id, room = 5 }: { id: ShipId; room?: number }) {
   return (
-    <svg className="bs-shipart" viewBox="0 -.5 5 1" aria-hidden="true">
-      <path transform={`translate(${(5 - shipOf(id).len) / 2} 0)`} d={OUTLINE[id]} />
+    <svg className="bs-shipart" viewBox={`0 -.5 ${room} 1`} aria-hidden="true">
+      <path transform={`translate(${(room - shipOf(id).len) / 2} 0)`} d={OUTLINE[id]} />
     </svg>
   );
 }
@@ -79,7 +79,7 @@ export function FleetPanel({
               title={name}
               aria-label={`${name}, ${ship.sunk ? 'sunk' : ship.hits ? `${ship.hits} hit` : 'afloat'}`}
             >
-              <ShipArt id={ship.id} />
+              <ShipArt id={ship.id} room={len} />
               <i>
                 {Array.from({ length: len }, (_, i) => (
                   <u key={i} className={i < ship.hits ? 'is-hit' : ''} />

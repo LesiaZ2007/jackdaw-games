@@ -244,10 +244,11 @@ button.bs-fleet[aria-pressed='true'] {
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
+/* A square of ship is the same width in every column. */
 .bs-fleet__ships {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 3px;
+  grid-template-columns: 5fr 4fr 3fr 3fr 2fr;
+  gap: 5px;
 }
 .bs-fleet__ships > span {
   display: grid;
@@ -319,6 +320,7 @@ button.bs-fleet[aria-pressed='true'] {
   .bs-bar__status {
     font-size: 21px;
     line-height: 25px;
+    white-space: normal;
   }
   .bs-bar__line {
     height: 40px;
@@ -398,8 +400,11 @@ button.bs-fleet[aria-pressed='true'] {
 .bs-tv .bs-shipart {
   height: 24px;
 }
+.bs-tv .bs-fleet__who {
+  gap: 18px;
+}
 .bs-tv .bs-fleet__ships {
-  gap: 10px;
+  gap: 18px;
 }
 .bs-tv .bs-fleet__ships i {
   gap: 4px;

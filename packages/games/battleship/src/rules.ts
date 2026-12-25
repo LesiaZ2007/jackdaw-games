@@ -49,7 +49,7 @@ const FIRING = ['One shot', 'Salvo'] as const;
 const CLOCKS = ['Off', '30 seconds', '60 seconds'] as const;
 
 /** How long the winning shot stays on the table before the results screen, so it can land. */
-export const SHOW_MS = 5_000;
+export const SHOW_MS = 6_500;
 
 export const optionsSchema = z.object({
   firing: z.enum(FIRING).describe('Firing'),

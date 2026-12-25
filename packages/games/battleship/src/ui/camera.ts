@@ -22,12 +22,22 @@ export const isWide = (w: number, h: number) => w > h * 1.25;
 
 /** World x runs right, y toward you, z up. Returns screen x, screen y, and pixels to a square. */
 export function project(cam: Cam, f: Frame, x: number, y: number, z = 0): [number, number, number] {
-  const far = cam.span * 2.1;
-  const dy = y - cam.y;
-  const s = Math.sin(cam.tilt);
-  const c = Math.cos(cam.tilt);
-  const k = ((far / (far - dy * s - z * c)) * f.w) / cam.span;
-  return [f.w / 2 + (x - cam.x) * k, f.h / 2 + (dy * c - z * s) * k, k];
+  return lens(cam, f)(x, y, z);
+}
+
+export type Lens = (x: number, y: number, z?: number) => [number, number, number];
+
+/** `project` for one view, for drawing thousands of points through it. */
+export function lens({ x: cx, y: cy, span, tilt }: Cam, { w, h }: Frame): Lens {
+  const far = span * 2.1;
+  const s = Math.sin(tilt);
+  const c = Math.cos(tilt);
+  const scale = (far * w) / span;
+  return (x, y, z = 0) => {
+    const dy = y - cy;
+    const k = scale / (far - dy * s - z * c);
+    return [w / 2 + (x - cx) * k, h / 2 + (dy * c - z * s) * k, k];
+  };
 }
 
 /** The point on the water under a point on the screen. */
@@ -59,8 +69,9 @@ export function flat(f: Frame, side: Side): Cam {
   if (f.wide) return over(f, side);
   const span = Math.max(11.75, (12.1 * f.w) / f.h);
   const tall = (span * f.h) / f.w;
-  const top = corner(f, side)[1];
-  return { x: 0, y: Math.max(top + 5, top - 1.05 + tall / 2), span, tilt: 0.14 };
+  // Spare height goes to the other sea: under theirs lies yours, and over yours lies theirs.
+  const y = side ? Math.max(4.95, tall / 2 - 1.05) : 4.95;
+  return { x: 0, y: corner(f, side)[1] + y, span, tilt: 0.14 };
 }
 
 /** A sea seen at a lean, drawn toward one square when something happens there. */
@@ -70,7 +81,7 @@ export function over(f: Frame, side: Side, near?: number, zoom = 1): Cam {
   if (f.wide) {
     return {
       x: spot ? spot[0] * 0.42 : 0,
-      y: spot ? spot[1] * 0.3 : -0.35,
+      y: spot ? spot[1] * 0.3 : 0.4,
       span: Math.max(25.4, (12.2 * w) / h) * zoom,
       tilt: 0.5,
     };
@@ -82,7 +93,7 @@ export function over(f: Frame, side: Side, near?: number, zoom = 1): Cam {
   return {
     x: spot ? spot[0] * 0.5 : 0,
     y: spot ? (middle + spot[1]) / 2 : middle,
-    span: Math.max(12.1, (11.6 * w) / h) * zoom,
+    span: Math.max(12.8, (11.6 * w) / h) * zoom,
     tilt: side ? 0.36 : 0.46,
   };
 }

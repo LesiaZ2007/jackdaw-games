@@ -6,15 +6,18 @@ import {
   corner,
   flat,
   isWide,
+  lens,
   over,
-  project,
   unproject,
   type Cam,
   type Frame,
+  type Lens,
   type Side,
 } from './camera';
 import { circle, PLANS, type Pt } from './plans';
 import { rewind } from './shown';
+
+type Spot = [number, number, number];
 
 /**
  * The sea table: two charts in white trays on a teal table, drawn on a canvas each frame. Model
@@ -144,18 +147,24 @@ const NIGHT: typeof DAY = {
 const rnd = Math.random;
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const mixed = new Map<string, string>();
 const mix = (a: string, b: string, t: number) => {
-  const part = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
-  return (
-    '#' +
-    [1, 3, 5]
-      .map((i) =>
-        Math.round(lerp(part(a, i), part(b, i), t))
-          .toString(16)
-          .padStart(2, '0'),
-      )
-      .join('')
-  );
+  const key = `${a}${b}${t}`;
+  let hex = mixed.get(key);
+  if (!hex) {
+    const part = (from: string, i: number) => parseInt(from.slice(i, i + 2), 16);
+    hex =
+      '#' +
+      [1, 3, 5]
+        .map((i) =>
+          Math.round(lerp(part(a, i), part(b, i), t))
+            .toString(16)
+            .padStart(2, '0'),
+        )
+        .join('');
+    mixed.set(key, hex);
+  }
+  return hex;
 };
 
 /** The outline around some points, for the sides of a solid shape. */
@@ -198,6 +207,12 @@ const FLAMES = [
   { at: 0, k: 0.6, fill: '#f0a03a' },
   { at: 0.02, k: 0.3, fill: '#fbe3a2' },
 ];
+
+/** One line of swell: how far along, how high. */
+const RIPPLE = Array.from({ length: 9 }, (_, i): Pt => [
+  (i / 8) * 0.95,
+  Math.abs(Math.sin((i / 8) * TAU + 0.3)) * 0.075,
+]);
 
 /** How firmly the view follows: moves start and stop gently, and a new goal bends the path. */
 const SPRING = 6.5;
@@ -778,8 +793,19 @@ export class SeaTable {
 
   // ── Drawing ────────────────────────────────────────────────────────────
 
-  private at(x: number, y: number, z = 0) {
-    return project(this.cam, this.frame, x, y, z);
+  /** The view being drawn: set at the start of every frame. */
+  private at: Lens = lens(this.cam, this.frame);
+
+  /** Whether any of a patch of table shows. Room is left above for masts and smoke. */
+  private inView(x: number, y: number, w: number, h: number) {
+    const points = this.rect(x, y, w, h);
+    const { frame } = this;
+    return (
+      points.some((p) => p[0] > 0) &&
+      points.some((p) => p[0] < frame.w) &&
+      points.some((p) => p[1] > 0) &&
+      points.some((p) => p[1] < frame.h + this.thick(2))
+    );
   }
 
   /** A line's width for this zoom, given in squares. */
@@ -809,6 +835,7 @@ export class SeaTable {
     const { g, input } = this;
     if (!input || !this.frame.w) return;
     const { w, h } = this.frame;
+    this.at = lens(this.cam, this.frame);
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     g.fillStyle = this.pal.table;
     g.fillRect(0, 0, w, h);
@@ -833,6 +860,7 @@ export class SeaTable {
     const { g, pal } = this;
     const [x, y] = corner(this.frame, side);
     const m = 0.62;
+    if (!this.inView(x - m, y - m, 11.4, 11.6)) return;
     const calm = this.input!.calm;
     const time = calm ? 0 : this.time;
 
@@ -913,16 +941,17 @@ export class SeaTable {
     g.beginPath();
     for (let row = 0; row < 20; row++) {
       const yy = y + 0.25 + row * 0.5;
+      const height = this.at(x, yy)[1];
+      if (height < -9 || height > this.frame.h + 9) continue;
       for (let n = 0; n < 7; n++) {
         const jitter = Math.sin(row * 12.9 + n * 78.2) * 0.5 + 0.5;
         const xx = x + ((n * 1.6 + jitter * 1.4 + time * (0.1 + 0.05 * (row % 3))) % 11.2) - 0.6;
         const bob = Math.sin(time * 0.9 + row + n) * 0.05;
-        for (let i = 0; i <= 8; i++) {
-          const t = i / 8;
-          const p = this.at(xx + t * 0.95, yy + bob - Math.abs(Math.sin(t * TAU + 0.3)) * 0.075);
+        RIPPLE.forEach(([along, up], i) => {
+          const p = this.at(xx + along, yy + bob - up);
           if (i) g.lineTo(p[0], p[1]);
           else g.moveTo(p[0], p[1]);
-        }
+        });
       }
     }
     g.stroke();
@@ -961,6 +990,8 @@ export class SeaTable {
     this.path(water);
     g.stroke();
 
+    // On the small table of a phone's results the letters would only crowd the ships.
+    if (this.thick(1) < 18) return;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.font = `800 ${Math.max(10, Math.min(32, this.thick(0.36)))}px ${this.font}`;
@@ -1037,40 +1068,35 @@ export class SeaTable {
     g.globalAlpha = 1;
   }
 
-  /** A point on a ship, given along it from the bow, across it, and up from the water. */
-  private aboard(side: Side, m: Model, u: number, v: number, z = 0): [number, number, number] {
+  /** Places points on a ship, given along it from the bow, across it, and up from the water. */
+  private aboard(side: Side, m: Model): (u: number, v: number, z?: number) => Spot {
     const o = centre(this.frame, side, m.cells[0]!);
     const time = this.input!.calm ? 0 : this.time;
     const roll = (time ? Math.sin(time * 1.1 + m.phase) * 0.035 : 0) + m.down * 0.75;
     const pitch = m.down * 0.33;
     const bob = time ? Math.sin(time * 0.9 + m.phase) * 0.025 : 0;
-    const across = v * Math.cos(roll) - z * Math.sin(roll);
-    const up = Math.max(
-      0,
-      z * Math.cos(roll) +
-        v * Math.sin(roll) * 0.6 +
-        (u - m.cells.length / 2) * Math.sin(pitch) * (m.phase > 3 ? 1 : -1) +
-        bob -
-        m.down +
-        m.lift,
-    );
-    return m.dir === 'v'
-      ? [o[0] + across, o[1] - 0.5 + u, up]
-      : [o[0] - 0.5 + u, o[1] + across, up];
+    const c = Math.cos(roll);
+    const s = Math.sin(roll);
+    const slope = Math.sin(pitch) * (m.phase > 3 ? 1 : -1);
+    const height = bob - m.down + m.lift;
+    const middle = m.cells.length / 2;
+    return (u, v, z = 0) => {
+      const across = v * c - z * s;
+      const up = Math.max(0, z * c + v * s * 0.6 + (u - middle) * slope + height);
+      return m.dir === 'v'
+        ? [o[0] + across, o[1] - 0.5 + u, up]
+        : [o[0] - 0.5 + u, o[1] + across, up];
+    };
   }
 
   /** What's left under the water. */
   private wreck(side: Side, m: Model) {
     const { g } = this;
     const plan = PLANS[m.id];
+    const aboard = this.aboard(side, m);
     const line = (k: number) =>
       plan.hull.map(([u, v]) => {
-        const p = this.aboard(
-          side,
-          m,
-          (u - plan.len / 2) * (1 + (k - 1) * 0.22) + plan.len / 2,
-          v * k,
-        );
+        const p = aboard((u - plan.len / 2) * (1 + (k - 1) * 0.22) + plan.len / 2, v * k);
         return this.at(p[0], p[1]);
       });
     g.globalAlpha = clamp01(m.down) * 0.5;
@@ -1095,6 +1121,9 @@ export class SeaTable {
     for (const m of this.models[side]) {
       if (m.down >= 1 || m.id === moving) continue;
       for (const cell of m.cells) aboard.add(cell);
+      const [mx, my] = this.middle(side, m);
+      const reach = m.cells.length / 2 + 0.5;
+      if (!this.inView(mx - reach, my - reach, reach * 2, reach * 2)) continue;
       todo.push([
         this.middle(side, m)[1] + (m.dir === 'v' ? -0.4 : 0),
         () => {
@@ -1127,8 +1156,12 @@ export class SeaTable {
     const top = mix(plan.wood, '#101418', this.input!.dark ? 0.18 : 0);
     const flank = mix(plan.wood, '#1c100a', 0.5);
     const lw = this.thick(0.028);
+    const aboard = this.aboard(side, m);
     const pts = (p: readonly Pt[], z: number) =>
-      p.map(([u, v]) => this.at(...this.aboard(side, m, u, v, z)).slice(0, 2) as Pt);
+      p.map(([u, v]): Pt => {
+        const [x, y] = this.at(...aboard(u, v, z));
+        return [x, y];
+      });
     const alpha = (m.down ? clamp01(3 - 3 * m.down) : clamp01(m.seen)) * fade;
 
     g.globalAlpha = alpha * 0.28;
@@ -1136,7 +1169,7 @@ export class SeaTable {
     const off = m.lift * 0.5;
     this.path(
       plan.hull.map(([u, v]) => {
-        const p = this.aboard(side, m, u, v);
+        const p = aboard(u, v);
         return this.at(p[0] + 0.13 + off, p[1] + 0.17 + off);
       }),
     );
@@ -1147,7 +1180,7 @@ export class SeaTable {
       g.lineWidth = lw * 2.2;
       this.path(
         plan.hull.map(([u, v]) => {
-          const p = this.aboard(side, m, (u - plan.len / 2) * 1.03 + plan.len / 2, v * 1.13);
+          const p = aboard((u - plan.len / 2) * 1.03 + plan.len / 2, v * 1.13);
           return this.at(p[0], p[1]);
         }),
       );

@@ -247,11 +247,12 @@ button.bs-fleet[aria-pressed='true'] {
 /* A square of ship is the same width in every column. */
 .bs-fleet__ships {
   display: grid;
-  grid-template-columns: 5fr 4fr 3fr 3fr 2fr;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr);
   gap: 5px;
 }
 .bs-fleet__ships > span {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 3px;
 }
 .bs-fleet__ships .is-sunk .bs-shipart {
@@ -259,12 +260,15 @@ button.bs-fleet[aria-pressed='true'] {
 }
 .bs-fleet__ships i {
   display: flex;
+  align-items: center;
   justify-content: center;
   gap: 1px;
 }
+/* They shrink rather than spill on the narrowest phones. */
 .bs-fleet__ships u {
   width: 6px;
-  height: 6px;
+  min-width: 0;
+  aspect-ratio: 1;
   border: 1px solid currentColor;
   border-radius: 50%;
 }
@@ -299,7 +303,6 @@ button.bs-fleet[aria-pressed='true'] {
   }
   .bs-fleet__ships u {
     width: 8px;
-    height: 8px;
   }
   .bs-fleet__ships i {
     gap: 2px;
@@ -411,7 +414,6 @@ button.bs-fleet[aria-pressed='true'] {
 }
 .bs-tv .bs-fleet__ships u {
   width: 13px;
-  height: 13px;
   border-width: 2px;
 }
 

@@ -22,6 +22,11 @@ interface ThreadProps {
   onLiftChange?: (lifted: boolean) => void;
 }
 
+interface Box {
+  width: number;
+  height: number;
+}
+
 const DROP_MS = 340;
 const THREAT_MS = 280;
 const WIN_MS = 1600;
@@ -93,20 +98,27 @@ export function Thread({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const doneRef = useRef(onDropDone);
   const liftRef = useRef(onLiftChange);
+  // Every poll and tap brings new objects for the same board. The motion starts over only when the
+  // board itself moves on.
+  const now = useRef({ lastMove, threats, winLine });
+  const shown = useRef(seq);
   useEffect(() => {
     doneRef.current = onDropDone;
     liftRef.current = onLiftChange;
+    now.current = { lastMove, threats, winLine };
   });
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const grid = gridRef.current;
-    if (!canvas || !grid) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !grid || !ctx) return;
+    const { lastMove, threats, winLine } = now.current;
+    const dropped = seq > shown.current;
+    shown.current = seq;
 
     const reduce = reducedMotion();
-    const hasDrop = !!lastMove && !outcome;
+    const hasDrop = dropped && !!lastMove && !outcome;
     const hasThreat = threats.length > 0 && !outcome;
     const duration = reduce
       ? 0
@@ -122,7 +134,7 @@ export function Thread({
     let notifiedLift = false;
     const started = performance.now();
 
-    const cellCenter = (i: number, rect: DOMRect, ox: number, oy: number) => {
+    const cellCenter = (i: number, rect: Box, ox: number, oy: number) => {
       const cw = rect.width / SIZE;
       const ch = rect.height / SIZE;
       return {
@@ -135,8 +147,17 @@ export function Thread({
     };
 
     const drawFrame = (elapsed: number) => {
-      const host = canvas.getBoundingClientRect();
-      const rect = grid.getBoundingClientRect();
+      // Laid-out sizes, not the ones on screen: the tray leans back and the canvas leans with it.
+      const host = { width: canvas.offsetWidth, height: canvas.offsetHeight };
+      const rect = { left: 0, top: 0, width: grid.clientWidth, height: grid.clientHeight };
+      for (
+        let el: HTMLElement | null = grid;
+        el && el !== canvas.offsetParent;
+        el = el.offsetParent as HTMLElement | null
+      ) {
+        rect.left += el.offsetLeft + el.clientLeft;
+        rect.top += el.offsetTop + el.clientTop;
+      }
       if (!host.width || !rect.width) return;
 
       const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -151,8 +172,8 @@ export function Thread({
       ctx.clearRect(0, 0, host.width, host.height);
 
       const pal = readVars(grid);
-      const ox = rect.left - host.left;
-      const oy = rect.top - host.top;
+      const ox = rect.left;
+      const oy = rect.top;
 
       // 1. Threat-of-four cinnabar silk thread (draws once in 280 ms, settles flat).
       if (threats.length > 0 && !outcome) {
@@ -342,7 +363,7 @@ export function Thread({
       window.removeEventListener('resize', onResize);
       if (notifiedLift) liftRef.current?.(false);
     };
-  }, [gridRef, lastMove, threats, winLine, outcome, seq]);
+  }, [gridRef, outcome, seq]);
 
   return <canvas ref={canvasRef} className="rnj-canvas" aria-hidden="true" />;
 }

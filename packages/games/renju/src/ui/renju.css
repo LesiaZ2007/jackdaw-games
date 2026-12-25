@@ -45,8 +45,7 @@
   background-color: var(--cloth);
   background-image: url('/games/renju/cloth.webp');
   background-position: center;
-  background-size: 320px auto;
-  background-repeat: repeat;
+  background-size: cover;
   padding: min(2.4cqw, 2.4cqh);
   perspective: 1100px;
 }
@@ -99,15 +98,14 @@
 }
 
 .rnj .jdduel-frame {
+  --rail: clamp(12px, 5cqmin, 46px);
   position: relative;
   width: min(100cqw, 100cqh);
   aspect-ratio: 1 / 1;
-  padding: min(2.8cqw, 14px);
-  background-color: var(--tray-edge);
-  background-image: url('/games/renju/tray.webp');
-  background-size: cover;
-  background-position: center;
-  border: 2px solid var(--grid);
+  /* The rail of a 14th-century screen: red lacquer round a lattice of mother-of-pearl. */
+  border: var(--rail) solid var(--tray-edge);
+  border-image: url('/games/renju/tray.webp') 152 / var(--rail) round;
+  background: var(--tray-edge);
   box-shadow: 0 6px 0 var(--shadow);
   transform-style: preserve-3d;
 }

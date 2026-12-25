@@ -81,6 +81,8 @@ function Game(screen: Screen<Renju>) {
     setSeenPly(t.ply);
     setGhost(undefined);
     if (p.moves === 0 && t.ply === 0) setFresh(true);
+    // A move taken back: the next pearl drops again.
+    if (p.moves < droppedSeq) setDroppedSeq(p.moves);
   }
 
   useEffect(() => {

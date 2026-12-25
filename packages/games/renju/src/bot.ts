@@ -332,13 +332,14 @@ function chooseMoveForColor(p: Renju, color: Color, level: BotLevel, rng: Rng): 
   }
 
   if (level === 'normal') {
+    // A search that runs out of time stops with its moves still on its board, so each gets a copy.
     // Shallow VCF (depth 4) capped within Normal budget.
     const vcfFallback: number | undefined = undefined;
     const vcfMove = deepen<number | undefined>(
       vcfFallback,
       1,
       1_200,
-      (_d, tick) => searchVcf(cells, color, 4, tick),
+      (_d, tick) => searchVcf(p.cells.slice(), color, 4, tick),
       8,
     );
     if (vcfMove !== undefined) return { type: 'move', to: vcfMove };
@@ -373,7 +374,7 @@ function chooseMoveForColor(p: Renju, color: Color, level: BotLevel, rng: Rng): 
     undefined,
     1,
     4_000,
-    (_d, tick) => searchVcf(cells, color, 6, tick),
+    (_d, tick) => searchVcf(p.cells.slice(), color, 6, tick),
     10,
   );
   if (vcfMove !== undefined) return { type: 'move', to: vcfMove };

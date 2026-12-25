@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type KeyboardEvent,
   type PointerEvent,
   type RefObject,
@@ -14,6 +15,7 @@ import { cellName, GRID, shipOf, type Dir, type ShipId } from '../fleet';
 import type { LaidShip, Mark, Volley } from '../rules';
 import { bowAt } from './camera';
 import { SeaTable, type SeaEvents, type SeaInput } from './sea';
+import { isQuiet, onQuiet, setQuiet, wakeSound } from './sound';
 
 type Scene = Omit<SeaInput, 'dark' | 'calm' | 'aim' | 'low'>;
 
@@ -87,6 +89,13 @@ export function SeaBoard({
       if (tableRef) tableRef.current = null;
     };
   }, [tableRef]);
+
+  // Phones put sound to sleep behind other apps, so any tap wakes it, not only the first.
+  useEffect(() => {
+    const on = ['pointerup', 'keydown'] as const;
+    on.forEach((e) => window.addEventListener(e, wakeSound));
+    return () => on.forEach((e) => window.removeEventListener(e, wakeSound));
+  }, []);
 
   const firing = hand?.kind === 'fire';
   if (!firing && aim !== null) setAim(null);
@@ -357,6 +366,33 @@ function Squares({
   );
 }
 
+/** Turns this device's guns and explosions off and on. */
+export function SoundButton() {
+  const quiet = useSyncExternalStore(onQuiet, isQuiet, () => false);
+  return (
+    <button
+      type="button"
+      className="bs-sound"
+      aria-pressed={!quiet}
+      aria-label="Sound"
+      title={quiet ? 'Sound off' : 'Sound on'}
+      onClick={() => {
+        setQuiet(!quiet);
+        wakeSound();
+      }}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" className="bs-sound__horn" />
+        {quiet ? (
+          <path d="M15.5 9.5l5 5m0-5l-5 5" />
+        ) : (
+          <path d="M15.5 9a4.5 4.5 0 010 6M18 6.5a8 8 0 010 11" />
+        )}
+      </svg>
+    </button>
+  );
+}
+
 /** The last volley shown to have landed, and the last one fully played out. */
 export function useSeaClock(seq: number) {
   const [landed, setLanded] = useState(seq);
@@ -370,9 +406,14 @@ export function useSeaClock(seq: number) {
 /** A volley in a line: "Miss at C4", "Hit at C5", "Sank the cruiser", a salvo in brief. */
 export function volleyLine(volley: Volley): string {
   const down = volley.sunk.map((w) => shipOf(w.id).name.toLowerCase());
-  if (down.length) return `sank the ${down.join(' and the ')}`;
-  const hits = volley.shots.filter((s) => s.result !== 'miss');
-  if (hits.length) return `hit at ${hits.map((s) => cellName(s.cell)).join(', ')}`;
+  // The shots that sank a ship are told by its name.
+  const wrecked = new Set(volley.sunk.flatMap((w) => w.cells));
+  const hits = volley.shots.filter((s) => s.result !== 'miss' && !wrecked.has(s.cell));
+  const told = [
+    ...(down.length ? [`sank the ${down.join(' and the ')}`] : []),
+    ...(hits.length ? [`hit at ${hits.map((s) => cellName(s.cell)).join(', ')}`] : []),
+  ];
+  if (told.length) return told.join(', ');
   return volley.shots.length > 1
     ? `missed with all ${volley.shots.length}`
     : `missed at ${cellName(volley.shots[0]?.cell ?? 0)}`;

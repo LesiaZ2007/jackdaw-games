@@ -27,7 +27,7 @@ import { Clock, FleetPanel, ShipArt } from './fleets';
 import { sinkingMoment } from './moments';
 import type { SeaTable } from './sea';
 import { rewind } from './shown';
-import { SeaBoard, useSeaClock, volleyLine, type Held, type SeaHand } from './table';
+import { SeaBoard, SoundButton, useSeaClock, volleyLine, type Held, type SeaHand } from './table';
 import './battleship.css';
 
 type Draft = Partial<Record<ShipId, { dir: Dir; at: number }>>;
@@ -200,6 +200,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             </span>
           ))}
         <Clock at={v.phase === 'place' ? v.placeBy : v.actBy} now={now} />
+        <SoundButton />
       </header>
 
       <SeaBoard

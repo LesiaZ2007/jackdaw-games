@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest';
+import {
+  battleCamera,
+  between,
+  EDGE,
+  hold,
+  lens,
+  pin,
+  project,
+  unproject,
+  wholeMap,
+} from './camera';
+
+const MAP: [number, number] = [1000, 620];
+const FRAMES: [number, number][] = [
+  [350, 430],
+  [900, 640],
+  [1260, 980],
+];
+
+describe('the war table camera', () => {
+  it('finds the map point under any spot in the frame', () => {
+    for (const [w, h] of FRAMES) {
+      const l = lens({ cx: 480, cy: 300, px: 1.7, tilt: 42 }, w, h);
+      for (const [sx, sy] of [
+        [0, 0],
+        [w, 0],
+        [w / 3, h / 2],
+        [w, h],
+      ] as const) {
+        const p = project(l, ...unproject(l, sx, sy));
+        expect(p.x).toBeCloseTo(sx, 4);
+        expect(p.y).toBeCloseTo(sy, 4);
+      }
+    }
+  });
+
+  it('is a plain flat map with no tilt', () => {
+    const l = lens({ cx: 500, cy: 310, px: 2, tilt: 0 }, 800, 600);
+    expect(project(l, 510, 300)).toEqual({ x: 420, y: 280, f: 1 });
+  });
+
+  it('shows the whole board, edge to edge', () => {
+    for (const [w, h] of FRAMES) {
+      const { cam, cover } = wholeMap(MAP, w, h, 42);
+      const l = lens(cam, w, h);
+      for (const x of [-EDGE.side, MAP[0] + EDGE.side])
+        for (const y of [-EDGE.top, MAP[1] + EDGE.bottom]) {
+          const p = project(l, x, y);
+          expect(p.x).toBeGreaterThan(-1);
+          expect(p.x).toBeLessThan(w + 1);
+          expect(p.y).toBeGreaterThan(-1);
+          expect(p.y).toBeLessThan(h + 1);
+        }
+      expect(cover).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('pins a map point under a finger', () => {
+    const l = lens({ cx: 400, cy: 200, px: 1.4, tilt: 42 }, 390, 500);
+    const at = unproject(l, 100, 80);
+    const moved = lens(pin(l, at, 220, 300), 390, 500);
+    const p = project(moved, ...at);
+    expect(p.x).toBeCloseTo(220, 3);
+    expect(p.y).toBeCloseTo(300, 3);
+  });
+
+  it('never loses the board, and brings a battle inside the frame', () => {
+    for (const [w, h] of FRAMES) {
+      const whole = wholeMap(MAP, w, h, 42).cam;
+      const far = hold({ cx: 9000, cy: -9000, px: 3, tilt: 42 }, MAP, w, h, whole, 8);
+      expect(far.cx).toBeLessThan(MAP[0]);
+      expect(far.cy).toBeGreaterThan(-MAP[1]);
+      const [a, b]: [number, number][] = [
+        [300, 200],
+        [360, 260],
+      ];
+      const l = lens(battleCamera(a!, b!, w, h, whole), w, h);
+      for (const t of [a!, b!]) {
+        const p = project(l, ...t);
+        expect(p.x > 0 && p.x < w && p.y > 0 && p.y < h).toBe(true);
+      }
+    }
+  });
+
+  it('glides from one view to the other', () => {
+    const [a, b] = [
+      { cx: 0, cy: 0, px: 1, tilt: 40 },
+      { cx: 10, cy: 20, px: 4, tilt: 50 },
+    ];
+    expect(between(a, b, 0)).toEqual(a);
+    expect(between(a, b, 1)).toEqual(b);
+    expect(between(a, b, 0.5).px).toBeCloseTo(2);
+  });
+});

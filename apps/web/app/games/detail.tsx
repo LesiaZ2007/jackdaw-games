@@ -82,7 +82,7 @@ export function GameDetail({
         ) : (
           <div className="cat-pics cat-pics--empty">
             <Glyph id={art.glyph} size={40} />
-            <p>Pictures arrive once {meta.name} is built.</p>
+            <p>Pictures of {meta.name} are on their way.</p>
           </div>
         )}
         <Ruled>

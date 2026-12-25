@@ -1,0 +1,735 @@
+/*
+ * Buzzard: a collector's drawer. Oxblood paper lines it, each egg lies in its own hollow, and the
+ * labels are cream card. The eggs are Henry Seebohm's plates of 1896. Printed flat: no gradients.
+ */
+.bzd {
+  --bzd-lining: #713a45;
+  --bzd-lining-2: #5f2f39;
+  --bzd-hollow: #4b232c;
+  --bzd-wood: #2d1a1c;
+  --bzd-on: #f8eddc;
+  --bzd-on-2: #e3c9bf;
+  --bzd-card: #f6ecd6;
+  --bzd-ink: #2a2020;
+  --bzd-ink-2: #6a5450;
+  --bzd-blue: #a9d8c6;
+  --bzd-right: #2f6a4c;
+  --bzd-wrong: #a3352c;
+  --bzd-type: var(--ff-rozha), Georgia, serif;
+  --fs: 16px;
+
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  container: bzd / size;
+  color: var(--bzd-on);
+  background: var(--bzd-lining);
+  font-family: var(--font-body);
+  user-select: none;
+  caret-color: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .bzd {
+    --bzd-lining: #3d2129;
+    --bzd-lining-2: #321a21;
+    --bzd-hollow: #251217;
+    --bzd-wood: #160d0f;
+    --bzd-on: #f1e2cf;
+    --bzd-on-2: #c9aba4;
+    --bzd-card: #e6d9c0;
+  }
+}
+:root[data-theme='dark'] .bzd {
+  --bzd-lining: #3d2129;
+  --bzd-lining-2: #321a21;
+  --bzd-hollow: #251217;
+  --bzd-wood: #160d0f;
+  --bzd-on: #f1e2cf;
+  --bzd-on-2: #c9aba4;
+  --bzd-card: #e6d9c0;
+}
+.bzd *,
+.bzd *::before {
+  box-sizing: border-box;
+}
+.bzd :is(h2, h3, p, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bzd-in {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  font-size: var(--fs);
+}
+
+/* Title, what's going on, and the clock */
+.bzd-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+.bzd-title {
+  font: 400 1.9em/1 var(--bzd-type);
+}
+.bzd-status {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  font-size: 1.12em;
+  font-weight: 700;
+  color: var(--bzd-on-2);
+  animation: bzd-say 0.3s var(--ease-out);
+}
+.bzd-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  font-weight: 700;
+}
+.bzd-clock {
+  min-width: 2.1em;
+  padding: 0.1em 0.35em;
+  text-align: center;
+  font: 400 1.25em/1.2 var(--bzd-type);
+  color: var(--bzd-ink);
+  background: var(--bzd-card);
+}
+.bzd-clock--low {
+  color: var(--bzd-card);
+  background: var(--bzd-wrong);
+}
+.bzd-stage {
+  position: relative;
+  min-height: 0;
+  display: grid;
+}
+
+/* The drawer. Phones: a row to a category. Wide: a column to a category. */
+.bzd-drawer {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--rows), minmax(0, 1fr));
+  grid-template-rows: auto repeat(5, auto minmax(0, 1fr));
+  gap: 0 6px;
+}
+.bzd-value {
+  grid-row: 1;
+  grid-column: calc(var(--r) + 1);
+  text-align: center;
+  font: 400 1.2em/1.3 var(--bzd-type);
+}
+.bzd-cat {
+  grid-row: calc(var(--c) * 2 + 2);
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  border-top: 2px solid var(--bzd-wood);
+}
+.bzd-cat span {
+  padding: 0.12em 0.6em 0.16em;
+  font-size: 0.98em;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--bzd-ink);
+  background: var(--bzd-card);
+}
+.bzd-cell {
+  grid-row: calc(var(--c) * 2 + 3);
+  grid-column: calc(var(--r) + 1);
+  position: relative;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.bzd-hollow {
+  grid-area: 1 / 1;
+  height: min(calc(94cqh * var(--size)), calc(116cqw * var(--size)));
+  aspect-ratio: 0.8;
+  border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%;
+  rotate: 180deg;
+  background: var(--bzd-hollow);
+}
+.bzd-egg {
+  grid-area: 1 / 1;
+  /* Over its hollow, which paints late because it's turned. */
+  position: relative;
+  z-index: 1;
+  display: block;
+  aspect-ratio: 184 / 240;
+  background: url('/games/buzzard/eggs.webp') calc(var(--ex) * 25%) calc(var(--ey) * 25%) / 500%
+    500% no-repeat;
+}
+.bzd-cell .bzd-egg {
+  height: min(calc(90cqh * var(--size)), calc(112cqw * var(--size)));
+  transition: transform 0.18s var(--ease-out);
+}
+.bzd-drawer--mine .bzd-cell:not(:disabled) {
+  cursor: pointer;
+}
+.bzd-drawer--mine .bzd-cell:not(:disabled):is(:hover, :focus-visible) .bzd-egg {
+  transform: translateY(-6%) rotate(-4deg) scale(1.06);
+}
+.bzd-drawer--mine .bzd-cell:active .bzd-egg {
+  transform: scale(0.94);
+}
+.bzd-drawer--fresh .bzd-egg {
+  animation: bzd-lay 0.45s calc(var(--ex) * 60ms + var(--ey) * 90ms) var(--ease-out) backwards;
+}
+
+/* The clue */
+.bzd-stage:not(.bzd-stage--pick) {
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 14px;
+}
+.bzd-card {
+  color: var(--bzd-ink);
+  background: var(--bzd-card);
+  padding: 12px 16px 16px;
+  outline: 1px solid var(--bzd-ink-2);
+  outline-offset: -5px;
+  animation: bzd-card 0.42s var(--ease-out);
+}
+.bzd-card__cat {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+  font-weight: 800;
+  color: var(--bzd-ink-2);
+}
+.bzd-card__cat b {
+  font: 400 1.2em/1.1 var(--bzd-type);
+  color: var(--bzd-ink);
+}
+.bzd-q {
+  font-size: 1.5em;
+  font-weight: 700;
+  line-height: 1.24;
+  text-wrap: pretty;
+}
+.bzd-a {
+  margin-top: 10px !important;
+  padding-top: 8px !important;
+  border-top: 2px solid var(--bzd-ink);
+  font: 400 2em/1.1 var(--bzd-type);
+  animation: bzd-turn 0.45s var(--ease-out);
+}
+.bzd-a--late {
+  animation: bzd-turn 0.45s var(--d) var(--ease-out) backwards;
+}
+.bzd-side {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* The egg is the buzzer */
+.bzd-buzzer {
+  position: relative;
+  flex: 0 1 min(46cqh, 330px);
+  min-height: 90px;
+  aspect-ratio: 1;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: var(--bzd-lining-2);
+  box-shadow: inset 0 0 0 5px var(--bzd-hollow);
+  container-type: size;
+  display: grid;
+  place-items: center;
+  touch-action: manipulation;
+}
+.bzd-buzzer .bzd-egg {
+  height: 78cqh;
+}
+.bzd-buzzer--wait::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--bzd-hollow);
+  animation: bzd-read var(--read) linear both;
+}
+.bzd-buzzer--open {
+  cursor: pointer;
+  background: var(--bzd-on);
+  box-shadow: inset 0 0 0 5px var(--bzd-blue);
+  animation: bzd-open 0.4s var(--ease-out);
+}
+.bzd-buzzer--open:disabled {
+  cursor: default;
+}
+.bzd-buzzer--open:not(:disabled):active .bzd-egg {
+  transform: scale(0.93);
+}
+.bzd-buzzer--hit .bzd-egg {
+  animation: bzd-knock 0.4s;
+}
+.bzd-buzzer--shown {
+  flex-basis: min(24cqh, 200px);
+}
+.bzd-buzzer--lost .bzd-egg {
+  opacity: 0.45;
+}
+.bzd-crack {
+  position: absolute;
+  z-index: 2;
+  height: 78cqh;
+  fill: none;
+  stroke: var(--bzd-wood);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 130;
+  animation: bzd-crack 0.35s ease-out;
+}
+.bzd-buzzer__label {
+  position: absolute;
+  z-index: 2;
+  bottom: 2%;
+  padding: 0.05em 0.6em 0.1em;
+  font: 400 1.7em/1.25 var(--bzd-type);
+  color: var(--bzd-card);
+  background: var(--bzd-wood);
+  white-space: nowrap;
+}
+.bzd-buzzer--open:not(:disabled) .bzd-buzzer__label {
+  background: var(--bzd-right);
+}
+.bzd-who,
+.bzd-note {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 1.3em;
+  font-weight: 800;
+  text-align: center;
+}
+.bzd-auk {
+  flex: 0 1 min(44cqh, 420px);
+  min-height: 60px;
+  aspect-ratio: 375 / 560;
+  background: url('/games/buzzard/auk.webp') center / contain no-repeat;
+}
+.bzd-auk--small {
+  flex-basis: min(24cqh, 260px);
+}
+
+/* Things to press */
+.bzd-btn {
+  min-height: 44px;
+  padding: 0.3em 1em;
+  border: 2px solid var(--bzd-on-2);
+  border-radius: 0;
+  color: var(--bzd-on);
+  background: var(--bzd-lining-2);
+  font: 800 1.05em/1.1 var(--font-body);
+  cursor: pointer;
+}
+.bzd-btn--on {
+  color: var(--bzd-ink);
+  background: var(--bzd-card);
+  border-color: var(--bzd-card);
+}
+.bzd-btn--go {
+  min-height: 50px;
+  min-width: 9em;
+  border-color: var(--bzd-blue);
+  color: var(--bzd-ink);
+  background: var(--bzd-blue);
+  font-size: 1.15em;
+}
+.bzd-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.bzd-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.bzd-row .bzd-btn {
+  flex: 1;
+  padding-inline: 0.3em;
+}
+.bzd-stake,
+.bzd-answer {
+  width: min(100%, 460px);
+  display: grid;
+  gap: 12px;
+}
+.bzd-stake__n {
+  text-align: center;
+  font: 400 3.2em/1 var(--bzd-type);
+}
+.bzd-stake input {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--bzd-blue);
+}
+.bzd-input {
+  width: 100%;
+  height: 58px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0;
+  color: var(--bzd-ink);
+  background: var(--bzd-card);
+  font: 700 1.5em var(--font-body);
+  caret-color: var(--bzd-wrong);
+  user-select: text;
+}
+.bzd-input::placeholder {
+  color: var(--bzd-ink-2);
+}
+.bzd :is(button, input):focus-visible {
+  outline: 3px solid var(--bzd-blue);
+  outline-offset: 2px;
+}
+
+/* What was said */
+.bzd-tries,
+.bzd-finals {
+  width: min(100%, 560px);
+  display: grid;
+  gap: 6px;
+  min-height: 0;
+}
+.bzd-try {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px 5px 8px;
+  color: var(--bzd-ink);
+  background: var(--bzd-card);
+  border-left: 6px solid var(--bzd-wrong);
+  animation: bzd-turn 0.4s var(--d, 0ms) var(--ease-out) backwards;
+}
+.bzd-try--right {
+  border-color: var(--bzd-right);
+}
+.bzd-try__what {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  line-height: 1.15;
+}
+.bzd-try__what > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bzd-try--wrong .bzd-try__what > span {
+  text-decoration: line-through;
+}
+.bzd-try__pts {
+  display: grid;
+  justify-items: end;
+  font: 400 1.2em/1.1 var(--bzd-type);
+  color: var(--bzd-wrong);
+}
+.bzd-try--right .bzd-try__pts {
+  color: var(--bzd-right);
+}
+.bzd-try__pts b {
+  font: 700 0.75em/1.2 var(--font-body);
+  color: var(--bzd-ink);
+}
+.bzd-try .bzd-btn {
+  color: var(--bzd-ink);
+  background: none;
+  border-color: var(--bzd-ink-2);
+  font-size: 0.95em;
+}
+
+/* The scores */
+.bzd-shelf {
+  display: grid;
+  grid-template-columns: repeat(var(--half), minmax(0, 1fr));
+  gap: 5px;
+}
+.bzd-seat {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 7px;
+  padding: 5px 6px;
+  background: var(--bzd-lining-2);
+  border-top: 3px solid var(--bzd-wood);
+  line-height: 1.1;
+}
+.bzd-seat > :first-child {
+  grid-row: 1 / 3;
+}
+.bzd-seat__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.86em;
+  font-weight: 700;
+}
+.bzd-seat__pts {
+  font: 400 1.1em/1.1 var(--bzd-type);
+}
+.bzd-seat__pts--low {
+  color: var(--bzd-on-2);
+}
+.bzd-seat--on {
+  color: var(--bzd-ink);
+  background: var(--bzd-card);
+  border-color: var(--bzd-blue);
+}
+.bzd-seat--on .bzd-seat__pts {
+  color: inherit;
+}
+.bzd-seat--done {
+  border-color: var(--bzd-blue);
+}
+.bzd-seat--out {
+  opacity: 0.55;
+}
+.bzd-ghost {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Short phones */
+@container bzd (max-height: 620px) and (max-width: 699px) {
+  .bzd-in {
+    gap: 8px;
+    padding-block: 8px;
+  }
+  .bzd-q {
+    font-size: 1.3em;
+  }
+  .bzd-a {
+    font-size: 1.6em;
+  }
+}
+/* Many at the table on a phone: token over score, no names. */
+@container bzd (max-width: 699px) {
+  .bzd-shelf--many .bzd-seat__name {
+    font-size: 0.75em;
+  }
+  .bzd-shelf--many .bzd-seat {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: 3px 2px;
+  }
+  .bzd-shelf--many .bzd-seat > :first-child {
+    grid-row: auto;
+  }
+}
+@container bzd (min-width: 700px) {
+  .bzd-in {
+    --fs: 19px;
+    padding: 20px 28px;
+    gap: 18px;
+  }
+}
+
+/* Laptops and TVs: categories across the top, the clue beside its egg */
+@container bzd (min-width: 700px) and (min-aspect-ratio: 1/1) {
+  .bzd-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 20px;
+  }
+  .bzd-status {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .bzd--tv .bzd-status {
+    grid-column: 1 / 3;
+  }
+  .bzd-drawer {
+    width: 100%;
+    max-width: 1500px;
+    margin-inline: auto;
+    grid-template-columns: auto repeat(5, minmax(0, 1fr));
+    grid-template-rows: auto repeat(var(--rows), minmax(0, 1fr));
+    gap: 0 10px;
+  }
+  .bzd-value {
+    grid-row: calc(var(--r) + 2);
+    grid-column: 1;
+    align-self: center;
+    text-align: right;
+    padding-right: 6px;
+    font-size: 1.7em;
+  }
+  .bzd-cat {
+    grid-row: 1;
+    grid-column: calc(var(--c) + 2);
+    border: 0;
+  }
+  .bzd-cat span {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 0.4em 0.5em;
+    font-size: 1.05em;
+    line-height: 1.1;
+  }
+  .bzd-cell {
+    grid-row: calc(var(--r) + 2);
+    grid-column: calc(var(--c) + 2);
+    border-bottom: 2px solid var(--bzd-wood);
+  }
+  .bzd-stage:not(.bzd-stage--pick) {
+    grid-template: minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 32px;
+    width: 100%;
+    max-width: 1500px;
+    margin-inline: auto;
+  }
+  .bzd-card {
+    padding: 24px 32px 32px;
+  }
+  .bzd-q {
+    font-size: 2em;
+  }
+  .bzd-a {
+    font-size: 2.6em;
+  }
+  .bzd-side {
+    height: 100%;
+    gap: 16px;
+  }
+  .bzd-buzzer--shown {
+    flex-basis: min(34cqh, 300px);
+  }
+  .bzd-seat {
+    padding: 7px 12px;
+  }
+}
+
+/* TV: everything keeps its share of the screen */
+.bzd--tv .bzd-in {
+  --fs: calc(var(--vh, 1vh) * 2.75);
+  padding: calc(var(--vh, 1vh) * 3) calc(var(--vh, 1vh) * 5);
+  gap: calc(var(--vh, 1vh) * 2.4);
+}
+.bzd--tv .bzd-status {
+  font: 400 1.6em/1.1 var(--bzd-type);
+  color: var(--bzd-on);
+}
+.bzd--tv :is(.bzd-drawer, .bzd-stage) {
+  max-width: none !important;
+}
+.bzd--tv .bzd-card {
+  padding: calc(var(--vh, 1vh) * 3.4) calc(var(--vh, 1vh) * 4.4);
+}
+.bzd--tv .bzd-buzzer {
+  flex-basis: 56cqh;
+}
+.bzd--tv .bzd-buzzer--shown {
+  flex-basis: 34cqh;
+}
+.bzd--tv .bzd-auk {
+  flex-basis: 52cqh;
+}
+.bzd--tv .bzd-stage--lastReveal .bzd-auk {
+  display: none;
+}
+.bzd--tv .bzd-seat__name {
+  font-size: 0.9em;
+}
+.bzd--tv .bzd-finals {
+  width: 100%;
+}
+.bzd-finals--many {
+  gap: 3px;
+}
+.bzd-finals--many .bzd-try {
+  padding-block: 1px;
+}
+.bzd--tv .bzd-finals--many {
+  grid-template-columns: 1fr 1fr;
+}
+
+@keyframes bzd-say {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes bzd-lay {
+  from {
+    opacity: 0;
+    transform: translateY(-60%) rotate(16deg);
+  }
+}
+@keyframes bzd-card {
+  from {
+    opacity: 0;
+    transform: translateY(26px) rotate(-1.2deg);
+  }
+}
+@keyframes bzd-turn {
+  from {
+    opacity: 0;
+    transform: perspective(500px) rotateX(-80deg);
+  }
+}
+@keyframes bzd-read {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes bzd-open {
+  40% {
+    transform: scale(1.07);
+  }
+}
+@keyframes bzd-knock {
+  25% {
+    transform: rotate(-9deg);
+  }
+  60% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes bzd-crack {
+  from {
+    stroke-dashoffset: 130;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bzd *,
+  .bzd *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

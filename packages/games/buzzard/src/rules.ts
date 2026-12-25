@@ -86,7 +86,15 @@ export const actionSchema = z.discriminatedUnion('type', [
 export type BuzzardAction = z.infer<typeof actionSchema>;
 
 export type Phase =
-  'pick' | 'stake' | 'clue' | 'answer' | 'reveal' | 'lastStake' | 'lastClue' | 'lastReveal' | 'over';
+  | 'pick'
+  | 'stake'
+  | 'clue'
+  | 'answer'
+  | 'reveal'
+  | 'lastStake'
+  | 'lastClue'
+  | 'lastReveal'
+  | 'over';
 
 export interface Try {
   id: string;
@@ -493,9 +501,7 @@ function countIt(s: BuzzardState, by: string, id: string): BuzzardState {
     ...s,
     scores: { ...s.scores, [id]: s.scores[id]! - one.delta + worth },
     history: [...s.history.slice(0, -1), { ...done, tries }],
-    ...(first
-      ? { picker: id, taken: { ...s.taken, [cellKey(s.turn!.c, s.turn!.r)]: id } }
-      : null),
+    ...(first ? { picker: id, taken: { ...s.taken, [cellKey(s.turn!.c, s.turn!.r)]: id } } : null),
   };
 }
 
@@ -586,22 +592,24 @@ function recapOf(s: BuzzardState): RecapEvent[] {
       round: h.n,
       actor: (h.last ? undefined : (right[0]?.id ?? h.picker)) ?? undefined,
       text: `${where}: ${h.q} ${h.a}.`,
-      tag: right.length ? (h.last ? `${right.length} right` : `+${pts(right[0]!.delta)}`) : 'Nobody',
+      tag: right.length
+        ? h.last
+          ? `${right.length} right`
+          : `+${pts(right[0]!.delta)}`
+        : 'Nobody',
       tone: right.length ? 'good' : 'bad',
       key: h.cuckoo || h.last,
     };
     const rest = h.tries
       .filter((x) => h.last || h.cuckoo || !x.right || x.counted)
-      .map(
-        (x): RecapEvent => ({
-          round: h.n,
-          actor: x.id,
-          text: `{${x.id}} ${h.cuckoo ? 'found the cuckoo’s egg and ' : ''}said ${quote(x)}${x.counted ? ', and the table counted it' : ''}.`,
-          tag: signed(x.delta),
-          tone: x.right ? 'good' : 'bad',
-          key: h.cuckoo,
-        }),
-      );
+      .map((x): RecapEvent => ({
+        round: h.n,
+        actor: x.id,
+        text: `{${x.id}} ${h.cuckoo ? 'found the cuckoo’s egg and ' : ''}said ${quote(x)}${x.counted ? ', and the table counted it' : ''}.`,
+        tag: signed(x.delta),
+        tone: x.right ? 'good' : 'bad',
+        key: h.cuckoo,
+      }));
     return [head, ...rest];
   });
 }
@@ -762,7 +770,12 @@ function resultOf(s: BuzzardState, early: boolean): GameResult {
         const t = by[playerId]!;
         return {
           playerId,
-          values: [s.scores[playerId]!, t.right, t.wrong, t.fastest === null ? '–' : secs(t.fastest)],
+          values: [
+            s.scores[playerId]!,
+            t.right,
+            t.wrong,
+            t.fastest === null ? '–' : secs(t.fastest),
+          ],
         };
       }),
     },
@@ -948,12 +961,7 @@ export const buzzard: GameModule<
         return pickEgg(s, c, r, now);
       }
       case 'stake':
-        return toAnswer(
-          { ...s, stakes: { [s.picker]: s.turn!.value } },
-          s.picker,
-          undefined,
-          now,
-        );
+        return toAnswer({ ...s, stakes: { [s.picker]: s.turn!.value } }, s.picker, undefined, now);
       case 'clue':
         return settleClue(s, now);
       case 'answer':

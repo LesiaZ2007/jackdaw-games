@@ -6,7 +6,11 @@ export const TIMES = ['Quick', 'Normal', 'Relaxed'] as const;
 /** Columns on every board. */
 export const COLS = 5;
 /** Which of a category's five clues (easy to hard) are laid out, by length. */
-export const ROWS = { Quick: [0, 2, 4], 'One board': [0, 1, 2, 3, 4], 'Two boards': [0, 1, 2, 3, 4] };
+export const ROWS = {
+  Quick: [0, 2, 4],
+  'One board': [0, 1, 2, 3, 4],
+  'Two boards': [0, 1, 2, 3, 4],
+};
 /** What the egg on row 0 is worth on the first board; each row down adds as much again. */
 export const STEP = 100;
 /** Cuckoo's eggs hidden on each board, by length. */

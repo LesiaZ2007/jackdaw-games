@@ -26,6 +26,7 @@
     "@jackdaw/game-blackjack": "workspace:*",
     "@jackdaw/game-blocks4": "workspace:*",
     "@jackdaw/game-bridge": "workspace:*",
+    "@jackdaw/game-buzzard": "workspace:*",
     "@jackdaw/game-cambio": "workspace:*",
     "@jackdaw/game-catan": "workspace:*",
     "@jackdaw/game-chess": "workspace:*",

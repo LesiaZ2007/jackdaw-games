@@ -14,7 +14,7 @@ import { COLOUR_NAME, cardName, cardOf } from '../cards';
 import type { Move, UnoTableView } from '../rules';
 import { roundLine, roundMoment, statusLine, TurnClock } from './player';
 import { GameCard } from './pieces';
-import { flashOf, seatTags } from './table';
+import { Cloth, flashOf, seatTags } from './table';
 import './uno.css';
 
 /** Most card backs fanned behind a seat; the chit says the real count. */
@@ -49,6 +49,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
       className={`uno uno-tv uno-tv--${t.colour}`}
       style={{ '--uno-now': `var(--uno-${t.colour})` } as CSSProperties}
     >
+      <Cloth colour={t.colour} />
       <header className="uno-tv__head">
         <h2 className="jd-display">
           {done

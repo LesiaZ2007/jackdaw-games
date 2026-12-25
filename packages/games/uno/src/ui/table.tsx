@@ -1,9 +1,9 @@
 'use client';
 
-import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Reaction } from '@jackdaw/engine';
 import { PlayerReaction, Tally, Token, type ScreenPlayer } from '@jackdaw/ui';
-import { COLOUR_NAME, cardName, cardOf } from '../cards';
+import { COLOUR_NAME, cardName, cardOf, type Colour } from '../cards';
 import type { UnoTableView, Move } from '../rules';
 import { cardRectAt, flyFrom, tiltOf } from './fly';
 import { GameCard } from './pieces';
@@ -60,10 +60,63 @@ export function flashOf(m: Move | undefined): string | null {
 }
 
 /**
- * The table seen from above: a printed paper mat with the draw pile and the discard pile in the
- * middle, ringed in the color in play, with arrows turning the way play goes. Everyone sits round
- * the rim with their token, name, how many cards they hold, and their score in a longer game;
- * whoever is looking sits at the bottom. The phone's table (the TV draws its own, in tv.tsx).
+ * The cloth the whole table is laid with: printed cotton in the color in play. When the color
+ * changes, the new cloth spreads out over the old one from the pile.
+ */
+export function Cloth({ colour }: { colour: Colour }) {
+  const [laid, setLaid] = useState<{ now: Colour; was: Colour | null }>({ now: colour, was: null });
+  if (laid.now !== colour) setLaid({ now: colour, was: laid.now });
+  return (
+    <div className="uno-cloth" aria-hidden="true">
+      {laid.was && <i className={`uno-cloth__piece uno-cloth__piece--${laid.was}`} />}
+      <i
+        key={`${laid.was}${laid.now}`}
+        className={`uno-cloth__piece uno-cloth__piece--${laid.now}${laid.was ? ' is-spreading' : ''}`}
+      />
+    </div>
+  );
+}
+
+/** Where the others sit: over the top of the table from your left to your right, in percent. */
+export function seatAt(k: number, n: number): { x: number; y: number } {
+  if (k === 0) return { x: 50, y: 100 };
+  const others = n - 1;
+  // Few people sit round the top; a full table reaches down both sides.
+  const reach = others === 1 ? 0 : Math.min(114, 40 + others * 9);
+  const a = ((others === 1 ? 0 : -reach + ((k - 1) / (others - 1)) * reach * 2) * Math.PI) / 180;
+  return { x: 50 + 36 * Math.sin(a), y: 44 - 34 * Math.cos(a) };
+}
+
+/** The way play turns: a stitched line that runs that way, with arrowheads on it. */
+function Ring({ dir, box }: { dir: 1 | -1; box: { w: number; h: number } }) {
+  const [rx, ry] = [box.w * 0.41, box.h * 0.38];
+  return (
+    <svg
+      key={dir}
+      className={dir === 1 ? 'uno-arrows' : 'uno-arrows uno-arrows--back'}
+      viewBox={`0 0 ${box.w} ${box.h}`}
+    >
+      <ellipse cx={box.w / 2} cy={box.h * 0.49} rx={rx} ry={ry} strokeDasharray="14 9" />
+      {[-125, -55, 55, 125].map((deg) => {
+        const a = (deg * Math.PI) / 180;
+        const turn = (Math.atan2(ry * Math.sin(a), rx * Math.cos(a)) * 180) / Math.PI;
+        const [x, y] = [box.w / 2 + rx * Math.sin(a), box.h * 0.49 - ry * Math.cos(a)];
+        return (
+          <path
+            key={deg}
+            d="M-9 -11L7 0L-9 11"
+            transform={`translate(${x} ${y}) rotate(${turn + (dir === 1 ? 0 : 180)})`}
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
+/**
+ * The table from your seat: the draw pile and a large discard pile in the middle, the others
+ * round the top with their token, name, how many cards they hold and their score in a longer
+ * game, and you along the bottom edge. A stitched line runs round it the way play goes. The phone's table (the TV draws its own, in tv.tsx).
  */
 export function UnoTable({
   t,
@@ -101,6 +154,16 @@ export function UnoTable({
   const tableRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLSpanElement>(null);
   const ghostRef = useRef<HTMLSpanElement>(null);
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = tableRef.current;
+    if (!el) return;
+    const measure = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const seatEls = useRef(new Map<string, HTMLElement>());
   // What has already been animated: nothing flies for moves made before this screen opened.
   const shown = useRef(lastMove?.seq ?? 0);
@@ -137,20 +200,7 @@ export function UnoTable({
       style={{ '--uno-now': `var(--uno-${t.colour})` } as CSSProperties}
     >
       <div className="uno-mat" aria-hidden="true">
-        <svg
-          className={t.dir === 1 ? 'uno-arrows' : 'uno-arrows uno-arrows--back'}
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-        >
-          <ellipse cx="50" cy="50" rx="45.5" ry="45.5" strokeDasharray="4.2 2.6" />
-          {Array.from({ length: 6 }, (_, i) => (
-            <path
-              key={i}
-              d="M48 1.4l5 3.100-5 3.100"
-              transform={`rotate(${i * 60} 50 50)${t.dir === 1 ? '' : ' scale(-1 1) translate(-100 0)'}`}
-            />
-          ))}
-        </svg>
+        {box && box.w > 0 && <Ring dir={t.dir} box={box} />}
       </div>
       <div className="uno-middle">
         <div className="uno-piles">
@@ -202,9 +252,7 @@ export function UnoTable({
       </div>
 
       {order.map((id, k) => {
-        const angle = Math.PI + (k / n) * Math.PI * 2;
-        const x = 50 + 46 * Math.sin(angle);
-        const y = 50 - 45 * Math.cos(angle);
+        const { x, y } = seatAt(k, n);
         const p = byId.get(id);
         const count = t.counts[id] ?? 0;
         const tag = tags.get(id);
@@ -212,9 +260,11 @@ export function UnoTable({
         const classes = [
           'uno-seat',
           id === me && 'uno-seat--me',
+          k === 0 && 'uno-seat--near',
           t.toAct === id && 'uno-seat--turn',
           won && 'uno-seat--won',
           !done && count === 1 && 'uno-seat--last',
+          !done && tag?.bad && 'uno-seat--hit',
         ]
           .filter(Boolean)
           .join(' ');

@@ -241,6 +241,10 @@
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
+/* Snapping would fight the slow drift. */
+.cab-lane[data-drift] {
+  scroll-snap-type: none;
+}
 .cab-lane::-webkit-scrollbar {
   display: none;
 }

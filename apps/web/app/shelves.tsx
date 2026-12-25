@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { CoverArt, Plaque, range, Sheet } from '@jackdaw/ui';
 import {
   boxes,
@@ -108,7 +108,14 @@ export function GameShelves({
       {view === 'shelves' ? (
         <div className="cab-shelves">
           {shelves.map((s, i) => (
-            <Rack key={s.id} shelf={s} boxes={s.boxes} visitor={i === 1} pick={pick} />
+            <Rack
+              key={s.id}
+              shelf={s}
+              boxes={s.boxes}
+              visitor={i === 1}
+              late={i % 2 === 1}
+              pick={pick}
+            />
           ))}
         </div>
       ) : (
@@ -226,16 +233,99 @@ export function Caption({ id }: { id: string }) {
   );
 }
 
+/** Pixels a second, how long it rests at either end, and how long it leaves you alone. */
+const DRIFT = 22;
+const REST = 2200;
+const LEAVE = 12000;
+
+/**
+ * A shelf drifts slowly along and back, so every game comes past. It holds still under a pointer
+ * or the keyboard, and for a while after it's touched, turned or swiped. It also stops out of
+ * sight, and never starts for anyone who asks for less motion.
+ */
+function useDrift(lane: RefObject<HTMLUListElement | null>, ids: string, late: boolean) {
+  useEffect(() => {
+    const el = lane.current!;
+    const rack = el.closest('.cab-rack')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let way: 1 | -1 = 1;
+    let at = el.scrollLeft;
+    let last = 0;
+    let wait = performance.now() + (late ? 2 * REST : REST);
+    let frame = 0;
+    let hover = false;
+
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      delete el.dataset.drift;
+    };
+    const step = (now: number) => {
+      frame = requestAnimationFrame(step);
+      const dt = Math.min(now - last, 50);
+      last = now;
+      const rest = el.scrollWidth - el.clientWidth;
+      const held = hover || !!rack.querySelector(':focus-visible');
+      if (held || now < wait || rest < 8 || still.matches) {
+        // Snapping comes back once it stops for someone, so a swipe still lands on whole covers.
+        if (held || still.matches) delete el.dataset.drift;
+        at = el.scrollLeft;
+        return;
+      }
+      el.dataset.drift = '';
+      at += (way * DRIFT * dt) / 1000;
+      if (at <= 0 || at >= rest) {
+        at = Math.max(0, Math.min(rest, at));
+        way = at <= 0 ? 1 : -1;
+        wait = now + REST;
+      }
+      el.scrollLeft = at;
+    };
+    const leave = () => {
+      wait = performance.now() + LEAVE;
+      delete el.dataset.drift;
+    };
+    const enter = (e: Event) => {
+      if ((e as PointerEvent).pointerType === 'mouse') hover = true;
+    };
+    const exit = () => {
+      hover = false;
+      wait = Math.max(wait, performance.now() + 900);
+    };
+    const seen = new IntersectionObserver(([entry]) => {
+      stop();
+      if (!entry!.isIntersecting) return;
+      last = performance.now();
+      frame = requestAnimationFrame(step);
+    });
+    seen.observe(el);
+    const touched = ['pointerdown', 'touchmove', 'wheel', 'keydown'];
+    for (const type of touched) rack.addEventListener(type, leave, { passive: true });
+    rack.addEventListener('pointerenter', enter);
+    rack.addEventListener('pointerleave', exit);
+    return () => {
+      stop();
+      seen.disconnect();
+      for (const type of touched) rack.removeEventListener(type, leave);
+      rack.removeEventListener('pointerenter', enter);
+      rack.removeEventListener('pointerleave', exit);
+    };
+  }, [lane, ids, late]);
+}
+
 /** One shelf: its heading, then covers that swipe or turn with the arrows. */
 function Rack({
   shelf,
   boxes,
   visitor,
+  late,
   pick,
 }: {
   shelf: Shelf;
   boxes: BoxEntry[];
   visitor: boolean;
+  /** Every other shelf sets off a little later, so they don't move as one block. */
+  late: boolean;
   pick: Pick;
 }) {
   const lane = useRef<HTMLUListElement>(null);
@@ -258,6 +348,8 @@ function Rack({
       el.removeEventListener('scroll', check);
     };
   }, [ids]);
+
+  useDrift(lane, ids, late);
 
   function turn(by: 1 | -1) {
     const el = lane.current!;
@@ -476,6 +568,37 @@ const CRESTS: Record<Shelf['id'], ReactNode> = {
           strokeLinecap="round"
         />
       </g>
+    </>
+  ),
+  bluff: (
+    <>
+      <path
+        className="cab-solid"
+        d="M3 14Q12 10 22 15Q32 10 41 14Q42 29 31 31Q25 31 22 25Q19 31 13 31Q2 29 3 14Z"
+      />
+      <path d="M9 20q5-4 9 1q-5 3-9-1ZM35 20q-5-4-9 1q5 3 9-1ZM3 15l-1 14M41 15l1 14M16 12q2-6 6-8q4 2 6 8M22 4v7" />
+    </>
+  ),
+  words: (
+    <>
+      <path className="cab-solid" d="M5 14h23v25H5Z" />
+      <path d="M8 17h17v19H8ZM12 33l4.500-12L21 33M13.500 29h6" />
+      <path className="cab-solid" d="M41 3Q29 5 25 19l-3 9 2 1 3-7Q39 19 41 3Z" />
+      <path d="M38 7Q30 13 26 22M33 9v5M37 13l-6 2" />
+    </>
+  ),
+  action: (
+    <>
+      <circle className="cab-solid" cx="19" cy="25" r="16" />
+      <circle cx="19" cy="25" r="10.500" />
+      <circle cx="19" cy="25" r="4.500" />
+      <path d="M19 25 38 6M33 5v6h6M36 3v5h5" />
+    </>
+  ),
+  solo: (
+    <>
+      <path className="cab-solid" d="M14 34q0-9 5-14a7 7 0 1 1 6 0q5 5 5 14Z" />
+      <path d="M10 34h24v5H10ZM15 20h14M16 30h12M5 8v6M2 11h6M38 20v6M35 23h6" />
     </>
   ),
   boards: (

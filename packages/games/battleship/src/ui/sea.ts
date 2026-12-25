@@ -725,9 +725,10 @@ export class SeaTable {
 
   private step(dt: number) {
     this.time += dt;
+    // After a late frame the view carries on from where it was, rather than jumping to catch up.
+    const h = Math.min(dt, 0.034) / 4;
     for (const k of ['x', 'y', 'span', 'tilt'] as const) {
       for (let i = 0; i < 4; i++) {
-        const h = dt / 4;
         this.speed[k] +=
           ((this.goal[k] - this.cam[k]) * SPRING * SPRING - 2 * SPRING * this.speed[k]) * h;
         this.cam[k] += this.speed[k] * h;

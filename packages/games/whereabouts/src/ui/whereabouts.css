@@ -90,6 +90,23 @@
   inset: 0;
   display: block;
 }
+.wha-world {
+  overflow: hidden;
+}
+.wha-world > div {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  /* a picture of its own, so moving it never means drawing it again */
+  will-change: transform, opacity;
+}
+.wha-world svg {
+  display: block;
+}
+.wha-world__sharp {
+  background: var(--wha-sea);
+}
 .wha-land {
   fill: var(--wha-land);
   stroke: var(--wha-coast);

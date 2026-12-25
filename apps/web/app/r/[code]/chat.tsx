@@ -9,10 +9,13 @@ export function Chat({
   snapshot: s,
   players,
   send,
+  onFold,
 }: {
   snapshot: LobbySnapshot;
   players: ScreenPlayer[];
   send: (m: ClientMessage) => Promise<LobbySnapshot | null>;
+  /** Folds the docked chat away, to give the game its room. */
+  onFold?: () => void;
 }) {
   const [text, setText] = useState('');
   const list = useRef<HTMLOListElement>(null);
@@ -34,7 +37,14 @@ export function Chat({
 
   return (
     <div className="chat">
-      <h2 className="jd-display chat__title">Table talk</h2>
+      <div className="chat__head">
+        <h2 className="jd-display chat__title">Table talk</h2>
+        {onFold && (
+          <button type="button" className="chat__fold" onClick={onFold}>
+            Hide
+          </button>
+        )}
+      </div>
       <ol ref={list} className="chat__list" aria-live="polite">
         {s.chat.length === 0 && <li className="chat__empty">Nothing said yet. Say hello.</li>}
         {s.chat.map((m, i) => {

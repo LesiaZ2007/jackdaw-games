@@ -4,11 +4,10 @@ import { memo, type CSSProperties, type KeyboardEvent } from 'react';
 import { NEUTRAL, type Owner } from '../board';
 import type { MapDef } from '../maps';
 import { armyColour } from './armies';
-import { EDGE } from './camera';
 import { SeaDecor } from './decor';
 
 /*
- * The drawing on the war table: the board's rim, the land standing on its cliffs, and the lands
+ * The drawing on the war table: the land standing on its cliffs, and the lands
  * picked or fought over, raised. It never re-renders while the view moves: line widths that keep
  * their size on screen come from CSS variables on the svg (--px, pixels per map unit).
  */
@@ -48,7 +47,6 @@ export const Board = memo(function Board({
   onPick,
   uid,
 }: BoardProps) {
-  const [w, h] = map.viewBox;
   const byId = new Map(map.territories.map((t) => [t.id, t]));
   const own = (pid: string) => ({ '--rk-own': armyColour(pid, seats) }) as CSSProperties;
   const aiming = targets.length > 0;
@@ -72,17 +70,6 @@ export const Board = memo(function Board({
           </clipPath>
         ))}
       </defs>
-      <g className="rk-rim" aria-hidden="true">
-        <rect
-          x={-EDGE.side + 2}
-          y={h + 7}
-          width={w + 2 * EDGE.side - 4}
-          height={EDGE.bottom - 9}
-          className="rk-rim__side"
-        />
-        <rect x={-6} y={-6} width={w + 12} height={h + 12} className="rk-rim__wood" />
-        <rect x={0} y={0} width={w} height={h} className="rk-rim__gilt" />
-      </g>
       <path d={map.sea} className="rk-coast-halo" />
       <SeaDecor map={map} />
       {map.lanes.map(([a, b]) => {

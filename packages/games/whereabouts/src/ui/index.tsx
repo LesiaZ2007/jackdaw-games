@@ -46,6 +46,7 @@ export const whereaboutsUi: GameUi = {
   },
   fit: true,
   edge: true,
+  roomy: true,
   PlayerScreen,
   TvScreen,
   WatchScreen,

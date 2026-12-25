@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  memo,
   useId,
   useRef,
   useState,
@@ -57,6 +58,27 @@ function within(c: Camera, size: Size): Camera {
   const hh = size.h / 2 / k;
   return { k, x: beside(c.x, WIDTH / 2), y: clamp(c.y, hh, HEIGHT - hh) };
 }
+/*
+ * The coastline is slow to draw, so nothing is drawn while the map moves. The whole world, a little
+ * soft up close, always lies underneath; on top is a sharp drawing of what's in view and some room
+ * around it. Moving the map only slides and scales the two pictures, and the sharp one is drawn
+ * afresh when the map comes to rest (or, on a long way, now and then).
+ */
+const ROOM = 0.2;
+const SETTLE_MS = 180;
+const AGAIN_MS = 400;
+/** How many windows' worth of pixels the world underneath has. */
+const UNDER_WINDOWS = 3;
+interface Drawn extends Camera, Size {}
+/** Whether the sharp drawing still has all of the window, and at how much bigger than drawn. */
+function reaches(d: Drawn, c: Camera, size: Size): boolean {
+  const past = (at: number, from: number, now: number, was: number) =>
+    Math.abs(at - from) + now / 2 / c.k > (was * (0.5 + ROOM)) / d.k + 0.01;
+  return !past(beside(c.x, d.x), d.x, size.w, d.w) && !past(c.y, d.y, size.h, d.h);
+}
+/** How quickly a wheel's zoom catches up with the wheel, in ms. */
+const WHEEL_MS = 70;
+
 /** How much of each side of the window is under a panel, or should stay clear, in pixels. */
 export interface Inset {
   l: number;
@@ -139,6 +161,60 @@ const WINDS = Array.from({ length: 16 }, (_, i) => {
   return `M${x} ${y}l${(3400 * Math.cos(a)).toFixed(0)} ${(3400 * Math.sin(a)).toFixed(0)}`;
 }).join('');
 
+/** The chart itself, as it's drawn at `k` pixels to a map unit. */
+function Chart({ art, k }: { art: World; k: number }) {
+  return (
+    <>
+      <path className="wha-winds" d={WINDS} strokeWidth={1 / k} />
+      <path className="wha-grid" d={GRID} strokeWidth={1 / k} />
+      {k < 1.5 && (
+        <g className="wha-seas" opacity={clamp((1.5 - k) * 2, 0, 1)}>
+          {SEAS.map(({ art, at, w, h }, i) => (
+            <image
+              key={i}
+              href={`/games/whereabouts/${art}.webp`}
+              x={at.x - w / 2}
+              y={at.y - h / 2}
+              width={w}
+              height={h}
+            />
+          ))}
+        </g>
+      )}
+      <path className="wha-shoal" d={art.land} strokeWidth={5 / k} />
+      <path className="wha-land" d={art.land} strokeWidth={1 / k} />
+      <path className="wha-lake" d={art.lakes} />
+      <path className="wha-border" d={art.borders} strokeWidth={1 / k} />
+    </>
+  );
+}
+
+/** The whole world, `k` pixels to a map unit. */
+const Under = memo(function Under({ art, k }: { art: World; k: number }) {
+  return (
+    <svg width={WIDTH * k} height={HEIGHT * k} viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>
+      <Chart art={art} k={k} />
+    </svg>
+  );
+});
+
+/** The part in view and the room around it. The world goes on past its own ends. */
+const Sharp = memo(function Sharp({ art, drawn: d }: { art: World; drawn: Drawn }) {
+  const id = useId();
+  const [w, h] = [d.w * (1 + 2 * ROOM), d.h * (1 + 2 * ROOM)];
+  return (
+    <svg width={w} height={h}>
+      <g transform={`translate(${w / 2 - d.x * d.k} ${h / 2 - d.y * d.k}) scale(${d.k})`}>
+        <g id={id}>
+          <Chart art={art} k={d.k} />
+        </g>
+        {d.x * d.k < w / 2 && <use href={`#${id}`} x={-WIDTH} />}
+        {(WIDTH - d.x) * d.k < w / 2 && <use href={`#${id}`} x={WIDTH} />}
+      </g>
+    </svg>
+  );
+});
+
 export interface Projection {
   /** How far along the voyage is, 0 to 1. It's 1 whenever there isn't one. */
   sail: number;
@@ -177,11 +253,17 @@ export function WorldMap({
   const [size, setSize] = useState<Size | null>(null);
   const [cam, setCam] = useState<Camera | null>(null);
   const [art, setArt] = useState<World | null>(null);
-  const live = useRef<{ cam: Camera | null; size: Size | null; fly: number }>({
-    cam: null,
-    size: null,
-    fly: 0,
-  });
+  const [drawn, setDrawn] = useState<Drawn | null>(null);
+  const live = useRef<{
+    cam: Camera | null;
+    size: Size | null;
+    drawn: Drawn | null;
+    drawnAt: number;
+    settle?: ReturnType<typeof setTimeout>;
+    fly: number;
+    /** Where the wheel is zooming to, and the point of the window that stays put. */
+    wheel: { k: number; x: number; y: number; t: number } | null;
+  }>({ cam: null, size: null, drawn: null, drawnAt: 0, fly: 0, wheel: null });
   const [voyage, setVoyage] = useState<{ key?: string; s: number }>({ s: 1 });
   const move = useCallback((c: Camera) => {
     const { size } = live.current;
@@ -189,6 +271,28 @@ export function WorldMap({
     const next = within(c, size);
     live.current.cam = next;
     setCam(next);
+    const draw = () => {
+      const { cam, size } = live.current;
+      if (!cam || !size) return;
+      live.current.drawn = { ...cam, ...size };
+      live.current.drawnAt = performance.now();
+      setDrawn(live.current.drawn);
+    };
+    const { drawn, drawnAt } = live.current;
+    if (!drawn) return draw();
+    const bigger = Math.abs(Math.log(next.k / drawn.k));
+    const good = reaches(drawn, next, size);
+    if ((!good || bigger > 0.8) && performance.now() - drawnAt > AGAIN_MS) draw();
+    clearTimeout(live.current.settle);
+    live.current.settle = setTimeout(() => {
+      const { cam, size, drawn } = live.current;
+      if (!cam || !size || !drawn) return;
+      if (!reaches(drawn, cam, size) || Math.abs(Math.log(cam.k / drawn.k)) > 0.02) draw();
+    }, SETTLE_MS);
+  }, []);
+  useEffect(() => {
+    const state = live.current;
+    return () => clearTimeout(state.settle);
   }, []);
 
   useEffect(() => {
@@ -231,6 +335,7 @@ export function WorldMap({
   useEffect(() => {
     const from = live.current.cam;
     const { size } = live.current;
+    live.current.wheel = null;
     const points = target.current.focus?.points;
     if (!ready || !from || !size || key === undefined) return;
     const to = points
@@ -284,6 +389,7 @@ export function WorldMap({
   /** A hand on the map stops the camera, and the ship is there at once. */
   const halt = useCallback(() => {
     cancelAnimationFrame(live.current.fly);
+    live.current.wheel = null;
     setVoyage((v) => (v.s === 1 ? v : { ...v, s: 1 }));
   }, []);
 
@@ -303,10 +409,29 @@ export function WorldMap({
     const el = box.current!;
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
-      halt();
+      const { cam, size, wheel: was } = live.current;
+      if (!cam || !size) return;
+      if (!was) halt();
       const r = el.getBoundingClientRect();
       const lines = e.deltaMode === 1 ? 24 : 1;
-      zoom(Math.exp(-e.deltaY * lines * 0.0022), e.clientX - r.left, e.clientY - r.top);
+      const by = Math.exp(-e.deltaY * lines * 0.0022);
+      const k = clamp((was?.k ?? cam.k) * by, covers(size), CLOSEST);
+      const at = { x: e.clientX - r.left, y: e.clientY - r.top };
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+        return zoom(k / cam.k, at.x, at.y);
+      live.current.wheel = { k, ...at, t: was?.t ?? performance.now() };
+      if (!was) live.current.fly = requestAnimationFrame(follow);
+    };
+    // The zoom runs after the wheel, so its notches don't show.
+    const follow = (t: number) => {
+      const { cam, wheel: to } = live.current;
+      if (!cam || !to) return;
+      const left = Math.log(to.k / cam.k) * Math.exp(-Math.min(50, t - to.t) / WHEEL_MS);
+      to.t = t;
+      const there = Math.abs(left) < 0.004;
+      zoom((there ? to.k : to.k * Math.exp(-left)) / cam.k, to.x, to.y);
+      if (there) live.current.wheel = null;
+      else live.current.fly = requestAnimationFrame(follow);
     };
     el.addEventListener('wheel', wheel, { passive: false });
     return () => el.removeEventListener('wheel', wheel);
@@ -394,7 +519,12 @@ export function WorldMap({
   };
 
   const sail = voyage.key === key ? voyage.s : focus?.trail ? 0 : 1;
-  const id = useId();
+  // Enough of the world for the window at its widest, and as sharp as its share of pixels allows.
+  const underK =
+    size && Math.max(covers(size), Math.sqrt((UNDER_WINDOWS * size.w * size.h) / (WIDTH * HEIGHT)));
+  /** Where a picture whose top left corner is a map point goes, drawn at `k` pixels to a unit. */
+  const lay = (x: number, y: number, k: number) =>
+    `translate(${(x - cam!.x) * cam!.k + size!.w / 2}px, ${(y - cam!.y) * cam!.k + size!.h / 2}px) scale(${cam!.k / k})`;
   const px = (p: Point, by = p.x) => ({
     x: (p.x + beside(by, cam!.x) - by - cam!.x) * cam!.k + size!.w / 2,
     y: (p.y - cam!.y) * cam!.k + size!.h / 2,
@@ -414,38 +544,30 @@ export function WorldMap({
     >
       {size && cam && (
         <>
-          <svg className="wha-world" width={size.w} height={size.h} aria-hidden="true">
-            {art && (
-              <g
-                transform={`translate(${size.w / 2 - cam.x * cam.k} ${size.h / 2 - cam.y * cam.k}) scale(${cam.k})`}
+          {art && drawn && underK && (
+            <div className="wha-world" aria-hidden="true">
+              <div style={{ transform: lay(0, 0, underK) }}>
+                <Under art={art} k={underK} />
+              </div>
+              <div style={{ transform: lay(cam.x < WIDTH / 2 ? -WIDTH : WIDTH, 0, underK) }}>
+                <Under art={art} k={underK} />
+              </div>
+              <div
+                className="wha-world__sharp"
+                style={{
+                  transform: lay(
+                    beside(drawn.x, cam.x) - (drawn.w * (0.5 + ROOM)) / drawn.k,
+                    drawn.y - (drawn.h * (0.5 + ROOM)) / drawn.k,
+                    drawn.k,
+                  ),
+                  // Shrunk far below the size it was drawn at, it gives way to the one under it.
+                  opacity: clamp((cam.k / drawn.k - 0.35) / 0.3, 0, 1),
+                }}
               >
-                <g id={id}>
-                  <path className="wha-winds" d={WINDS} strokeWidth={1 / cam.k} />
-                  <path className="wha-grid" d={GRID} strokeWidth={1 / cam.k} />
-                  {cam.k < 1.5 && (
-                    <g className="wha-seas" opacity={clamp((1.5 - cam.k) * 2, 0, 1)}>
-                      {SEAS.map(({ art, at, w, h }, i) => (
-                        <image
-                          key={i}
-                          href={`/games/whereabouts/${art}.webp`}
-                          x={at.x - w / 2}
-                          y={at.y - h / 2}
-                          width={w}
-                          height={h}
-                        />
-                      ))}
-                    </g>
-                  )}
-                  <path className="wha-shoal" d={art.land} strokeWidth={5 / cam.k} />
-                  <path className="wha-land" d={art.land} strokeWidth={1 / cam.k} />
-                  <path className="wha-lake" d={art.lakes} />
-                  <path className="wha-border" d={art.borders} strokeWidth={1 / cam.k} />
-                </g>
-                {cam.x * cam.k < size.w / 2 && <use href={`#${id}`} x={-WIDTH} />}
-                {(WIDTH - cam.x) * cam.k < size.w / 2 && <use href={`#${id}`} x={WIDTH} />}
-              </g>
-            )}
-          </svg>
+                <Sharp art={art} drawn={drawn} />
+              </div>
+            </div>
+          )}
           {children?.({ sail, size, px, at: (spot) => px(toMap(spot)) })}
         </>
       )}

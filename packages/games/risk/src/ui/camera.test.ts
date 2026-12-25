@@ -8,7 +8,8 @@ import {
   lens,
   pin,
   project,
-  sheetFor,
+  sharpSheet,
+  underSheet,
   unproject,
   wholeMap,
 } from './camera';
@@ -96,60 +97,75 @@ describe('the war table camera', () => {
   });
 });
 
-describe('the sheet a moving view is drawn on', () => {
-  const size: [number, number] = [1000, 640];
-  const frames: [number, number][] = [
-    [390, 600],
-    [1440, 800],
-    [1920, 1080],
-  ];
-  it.each(frames)('has all of a flight in a %i by %i frame, and stays small', (w, h) => {
-    const { cam } = wholeMap(size, w, h, 38);
-    for (const to of [
-      battleCamera([60, 110], [120, 130], w, h, cam),
-      battleCamera([900, 540], [960, 560], w, h, cam),
-      battleCamera([60, 110], [960, 130], w, h, cam),
-    ]) {
-      const s = sheetFor(lens(cam, w, h), to, size);
-      for (let u = 0; u <= 1; u += 0.05)
-        expect(covers(s, lens(between(cam, to, u), w, h), size)).toBe(true);
-      expect((s.x1 - s.x0) * (s.y1 - s.y0) * s.px ** 2).toBeLessThan(4.01 * w * h);
+describe('the sheets a view is drawn on', () => {
+  const size: [number, number] = [1000, 620];
+  const frames = [
+    [390, 600, 14, { room: 60, side: 0 }],
+    [1491, 746, 38, { room: 0, side: 332 }],
+    [1920, 1080, 15, { room: 0, side: 0 }],
+  ] as const;
+  it.each(frames)('have all of any view in a %i by %i frame', (w, h, tilt, clear) => {
+    const { cam, cover } = wholeMap(size, w, h, tilt, clear);
+    const under = underSheet(size, w, h, cam, clear);
+    const views = [
+      ...[1, cover, 2, 8].flatMap((by) =>
+        [-9000, 500, 9000].flatMap((cx) =>
+          [-9000, 300, 9000].map((cy) =>
+            hold({ cx, cy, px: cam.px * by, tilt }, size, w, h, cam, 8, clear),
+          ),
+        ),
+      ),
+      ...(
+        [
+          [60, 40, 120, 30],
+          [900, 540, 960, 560],
+          [60, 110, 960, 130],
+        ] as const
+      ).flatMap(([ax, ay, bx, by]) => {
+        const to = battleCamera([ax, ay], [bx, by], w, h, cam, clear);
+        return [0, 0.25, 0.5, 0.75, 1].map((u) => between(cam, to, u));
+      }),
+    ];
+    for (const v of views) {
+      expect(covers(under, lens(v, w, h))).toBe(true);
+      expect(covers(sharpSheet(lens(v, w, h)), lens(v, w, h))).toBe(true);
     }
+    expect((under.x1 - under.x0) * (under.y1 - under.y0) * under.px ** 2).toBeCloseTo(2.5 * w * h);
   });
-  it('leaves room to drag by hand, but not without end', () => {
+  it('leave room to drag by hand, but not without end', () => {
     const cam = { cx: 500, cy: 320, px: 4, tilt: 38 };
-    const s = sheetFor(lens(cam, 390, 600), null, size);
-    expect(covers(s, lens({ ...cam, cx: 520 }, 390, 600), size)).toBe(true);
-    expect(covers(s, lens({ ...cam, cx: 700 }, 390, 600), size)).toBe(false);
+    const s = sharpSheet(lens(cam, 390, 600));
+    expect(covers(s, lens({ ...cam, cx: 505 }, 390, 600))).toBe(true);
+    expect(covers(s, lens({ ...cam, cx: 700 }, 390, 600))).toBe(false);
   });
 });
 
-describe('the open sea on phones', () => {
+describe('what floats over the map', () => {
   const size: [number, number] = [1000, 620];
-  const [w, h, tilt, room] = [390, 600, 14, 60];
-  const { cam, cover } = wholeMap(size, w, h, tilt, room);
+  const [w, h, tilt, clear] = [390, 600, 14, { room: 60, side: 0 }];
+  const { cam, cover } = wholeMap(size, w, h, tilt, clear);
 
-  it('keeps the board clear of the buttons at the top and bottom when it opens', () => {
-    const l = lens(hold({ ...cam, px: cam.px * cover }, size, w, h, cam, 8, room), w, h);
-    expect(project(l, 0, -EDGE.top).y).toBeGreaterThan(room - 1);
-    expect(project(l, 0, size[1] + EDGE.bottom).y).toBeLessThan(h - room + 1);
+  it('leaves the board clear of the buttons at the top and bottom when it opens', () => {
+    const l = lens(hold({ ...cam, px: cam.px * cover }, size, w, h, cam, 8, clear), w, h);
+    expect(project(l, 0, -EDGE.top).y).toBeGreaterThan(clear.room - 1);
+    expect(project(l, 0, size[1] + EDGE.bottom).y).toBeLessThan(h - clear.room + 1);
   });
   it('lets the far edges be dragged out from under them, and no further', () => {
     for (const [cy, y, at] of [
-      [-9000, -EDGE.top, room],
-      [9000, size[1] + EDGE.bottom, h - room],
+      [-9000, -EDGE.top, clear.room],
+      [9000, size[1] + EDGE.bottom, h - clear.room],
     ] as const) {
-      const l = lens(hold({ cx: 500, cy, px: 3, tilt }, size, w, h, cam, 8, room), w, h);
+      const l = lens(hold({ cx: 500, cy, px: 3, tilt }, size, w, h, cam, 8, clear), w, h);
       expect(project(l, 500, y).y).toBeCloseTo(at, 3);
     }
   });
-  it('draws water past the edge of the board, for a flight to a border at its corner', () => {
-    const to = battleCamera([60, 40], [120, 30], w, h, cam, room);
-    const s = sheetFor(lens(cam, w, h), to, null);
-    expect(s.y0).toBeLessThan(-EDGE.top);
-    // A big frame to redraw, so it's kept smaller than a flight's sheet elsewhere.
-    expect((s.x1 - s.x0) * (s.y1 - s.y0) * s.px ** 2).toBeLessThan(1.51 * w * h);
-    for (let u = 0; u <= 1; u += 0.05)
-      expect(covers(s, lens(between(cam, to, u), w, h), null)).toBe(true);
+  it('leaves the whole board and a battle beside the panel on a laptop', () => {
+    const side = { room: 0, side: 332 };
+    const { cam: whole } = wholeMap(size, 1491, 746, 38, side);
+    const l = lens(hold(whole, size, 1491, 746, whole, 8, side), 1491, 746);
+    expect(project(l, 0, size[1]).x).toBeGreaterThan(332);
+    expect(project(l, size[0], size[1]).x).toBeLessThan(1491);
+    const b = lens(battleCamera([60, 40], [120, 30], 1491, 746, whole, side), 1491, 746);
+    expect(project(b, 60, 40).x).toBeGreaterThan(332);
   });
 });

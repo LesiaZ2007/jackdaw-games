@@ -56,12 +56,11 @@ export function GameShell({
     return <p className="game-missing">This game can&rsquo;t be shown on this device yet.</p>;
   }
 
-  const edge = ui.edge === 'phone' ? ' game-shell--edge-phone' : '';
   if ((!seated || s.view === undefined) && ui.WatchScreen && phone) {
     const Watch = ui.WatchScreen;
     return (
       <div
-        className={`game-shell ${ui.fullBleed ? 'game-shell--bleed' : `game-shell--fit game-watch game-watch--phone${edge}`}`}
+        className={`game-shell ${ui.fullBleed ? 'game-shell--bleed' : `game-shell--fit game-watch game-watch--phone${ui.edge === 'watch' ? ' game-shell--edge' : ''}`}`}
       >
         <p className="spectator" role="status">
           Watching {entry.meta.name}. You&rsquo;ll play next game.
@@ -116,7 +115,7 @@ export function GameShell({
           ui.fullBleed
             ? 'game-shell game-shell--bleed'
             : ui.fit
-              ? `game-shell game-shell--fit${ui.edge === true ? ' game-shell--edge' : edge}`
+              ? `game-shell game-shell--fit${ui.edge ? ' game-shell--edge' : ''}`
               : 'game-shell'
         }
       >

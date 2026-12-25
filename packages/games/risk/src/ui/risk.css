@@ -1,4 +1,4 @@
-/* Risk: a printed war map. A board tipped back on a wooden table, an inked coast over the
+/* Risk: a printed war map. A board tipped back in an open sea, an inked coast over the
    stippled sea of Ortelius's chart of the Pacific (1589), every territory
    filled with its owner's army color, continents ruled round in a double line and lettered in
    the sea, with the engraver's ornaments. Tokens only; day and dark follow the shell. */
@@ -13,8 +13,6 @@
   --rk-land: #dde2d8;
   --rk-coast: #1d2a33;
   --rk-cliff: #54483a;
-  --rk-wood: #5b4330;
-  --rk-wood-2: #3e2d20;
   --rk-men: none;
   --rk-shoal: #3c5f7c;
 }
@@ -24,8 +22,6 @@
   --rk-land: #3a4544;
   --rk-coast: #0b1114;
   --rk-cliff: #171411;
-  --rk-wood: #33261c;
-  --rk-wood-2: #1f1711;
   --rk-men: brightness(1.4);
   --rk-shoal: #93b0c4;
 }
@@ -36,21 +32,18 @@
     --rk-land: #3a4544;
     --rk-coast: #0b1114;
     --rk-cliff: #171411;
-    --rk-wood: #33261c;
-    --rk-wood-2: #1f1711;
     --rk-men: brightness(1.4);
     --rk-shoal: #93b0c4;
   }
 }
-/* The table's planks, and on them the board, tipped back. */
+/* The board, tipped back; the sea runs to every edge. */
 .rk-map {
   position: relative;
   width: 100%;
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 96px, var(--rk-wood-2) 96px 98px), var(--rk-wood);
+  background: var(--rk-sea);
 }
 .rk-view {
   position: absolute;
@@ -70,42 +63,24 @@
   position: absolute;
   overflow: hidden;
 }
-.rk-sheet {
+.rk-drawing {
   position: absolute;
+  left: 0;
+  top: 0;
   transform-origin: 0 0;
+  /* a picture of its own, so moving it never means drawing it again */
+  will-change: transform, opacity;
+  background: var(--rk-sea) var(--rk-sea-art);
 }
-.rk-sheet > svg {
+.rk-drawing--under {
+  pointer-events: none;
+}
+.rk-drawing > svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
-}
-.rk-sea {
-  position: absolute;
-  background: var(--rk-sea) var(--rk-sea-art);
-}
-/* On a phone there's no table: the sea runs to every edge of the screen. */
-.rk-map--sea {
-  background: var(--rk-sea);
-}
-.rk-map--sea .rk-rim {
-  display: none;
-}
-/* The board's edge: dark wood with a gilt line inside it, and its front side below. */
-.rk-rim rect {
-  fill: none;
-}
-.rk-rim__wood {
-  stroke: var(--rk-wood-2);
-  stroke-width: 14;
-}
-.rk-rim__gilt {
-  stroke: var(--or);
-  stroke-width: 2.5;
-}
-.rk-rim .rk-rim__side {
-  fill: color-mix(in srgb, var(--rk-wood-2) 55%, black);
 }
 .rk-cliff {
   fill: var(--rk-cliff);
@@ -353,7 +328,7 @@
 /* The dice, thrown on the table in front of the fight. */
 .rk-throw {
   position: absolute;
-  inset: auto 0 64px;
+  inset: auto 0 64px var(--side, 0px);
   display: flex;
   justify-content: center;
   gap: 26px;
@@ -923,132 +898,191 @@
   overflow-wrap: anywhere;
 }
 
-@container game (min-width: 760px) and (orientation: landscape) {
-  .rk--phone {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
-    grid-template-rows: auto auto minmax(0, 1fr);
-    align-content: start;
-    column-gap: var(--space-4);
-  }
-  .rk--phone > .rk-stage {
-    grid-column: 1;
-    grid-row: 1 / -1;
-  }
-  .rk--phone > .rk__head,
-  .rk--phone > .rk-dice,
-  .rk--phone > .rk-dock {
-    grid-column: 2;
-  }
-  .rk--phone > .rk-dock {
-    align-self: start;
-  }
+/* The map runs edge to edge under the bar, the turn and the tools float on it, and what you can do
+ sits in a panel along the bottom. The panel keeps one height from step to
+ step, so the map under your finger doesn't change size. */
+.rk--phone {
+  --panel: 143px;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  gap: 0;
 }
-
-/* An upright phone: the map runs edge to edge under the bar, the turn and the tools float on it,
-   and what you can do sits in a panel along the bottom. The panel keeps one height from step to
-   step, so the map under your finger doesn't change size. */
-@container game (max-width: 519.98px) {
-  .rk--phone {
-    --panel: 143px;
-    display: grid;
-    grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
-    gap: 0;
-  }
-  .rk--phone > .rk-stage {
-    grid-area: 1 / 1;
-    border: 0;
-  }
-  .rk--phone > .rk__head {
-    display: contents;
-  }
-  .rk--phone .rk-tools,
-  .rk--phone .rk-turn {
-    position: relative;
-    z-index: 1;
-    grid-area: 1 / 1;
-    justify-self: start;
-    margin: var(--space-2);
-  }
-  .rk--phone .rk-tools {
-    align-self: start;
-  }
-  .rk--phone .rk-turn {
-    align-self: end;
-    min-height: var(--tap);
-    /* clear of "Whole map" in the other corner */
-    max-width: calc(100% - 156px);
-    padding: 4px var(--space-3) 4px var(--space-2);
-    background: var(--paper);
-    border: 2px solid var(--ink);
-    box-shadow: 0 0.05em 0 var(--shadow);
-  }
-  .rk--phone .rk-turn__who {
-    font-size: 17px;
-  }
-  /* the panel says which step it is */
-  .rk--phone:not(.rk--watch) .rk-turn__phase {
+.rk--phone > .rk-stage {
+  grid-area: 1 / 1;
+  border: 0;
+}
+.rk--phone > .rk__head {
+  display: contents;
+}
+.rk--phone .rk-tools,
+.rk--phone .rk-turn {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  justify-self: start;
+  margin: var(--space-2);
+}
+.rk--phone .rk-tools {
+  align-self: start;
+}
+.rk--phone .rk-turn {
+  align-self: end;
+  min-height: var(--tap);
+  /* clear of "Whole map" in the other corner */
+  max-width: calc(100% - 156px);
+  padding: 4px var(--space-3) 4px var(--space-2);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 0 0.05em 0 var(--shadow);
+}
+.rk--phone .rk-turn__who {
+  font-size: 17px;
+}
+/* the panel says which step it is */
+.rk--phone:not(.rk--watch) .rk-turn__phase {
+  display: none;
+}
+/* no room for both on the narrowest phones */
+@container game (max-width: 379.98px) {
+  .rk--watch .rk-turn__phase {
     display: none;
   }
-  /* no room for both on the narrowest phones */
-  @container game (max-width: 379.98px) {
-    .rk--watch .rk-turn__phase {
-      display: none;
-    }
+}
+.rk--phone > .rk-dice {
+  grid-area: 2 / 1;
+  box-sizing: border-box;
+  height: 60px;
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+}
+/* On your own turn the dice are on the map; this is only read out. */
+.rk--phone:has(> .rk-dock:not(.rk-dock--wait)) > .rk-dice {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.rk--phone > .rk-dock {
+  grid-area: 3 / 1;
+  grid-template-rows: auto 1fr auto;
+  gap: 2px;
+  box-sizing: content-box;
+  min-height: calc(var(--panel) - 22px);
+  padding: 10px var(--space-3) calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+}
+.rk--phone > .rk-dice ~ .rk-dock--wait {
+  min-height: calc(var(--panel) - 22px - 58px);
+  border-top: 0;
+}
+.rk--phone .rk-dock__title {
+  font-size: 18px;
+  /* two long names break between them, not before a last "(1)" */
+  text-wrap: balance;
+}
+.rk--phone .rk-dock__hint {
+  font-size: 16px;
+  line-height: 1.25;
+}
+.rk--phone .rk-dock__actions {
+  grid-row: 3;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.rk--watch .rk-watch__continents {
+  top: var(--space-2);
+  bottom: auto;
+}
+.rk--watch > .rk-ledger {
+  grid-area: 3 / 1;
+  border-width: 2px 0 0;
+}
+
+/* A laptop: the map fills everything under the bar, and one panel floats down its left side with
+   the turn, the tools, the dice and what you can do. view.ts keeps the board clear of it (PANEL). */
+@container game (min-width: 600px) and (orientation: landscape) {
+  .rk--phone {
+    --gap: 12px;
+    grid-template: auto auto auto minmax(0, 1fr) / 308px minmax(0, 1fr);
+    padding: 0;
+  }
+  .rk--phone > .rk-stage {
+    grid-area: 1 / 1 / -1 / -1;
+  }
+  .rk--phone > .rk__head {
+    z-index: 1;
+    grid-area: 1 / 1;
+    display: grid;
+    gap: 0;
+    margin: var(--gap) 0 0 var(--gap);
+    background: var(--paper);
+    border: 2px solid var(--ink);
+  }
+  .rk--phone .rk-turn,
+  .rk--phone .rk-tools {
+    grid-area: auto;
+    justify-self: stretch;
+    margin: 0;
+  }
+  .rk--phone .rk-turn {
+    order: -1;
+    flex-wrap: wrap;
+    max-width: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .rk--phone:not(.rk--watch) .rk-turn__phase {
+    display: inline;
+  }
+  .rk--phone .rk-turn__who {
+    font-size: var(--step-1);
+  }
+  .rk--phone .rk-tools {
+    gap: 0;
+    border-top: 1.5px solid var(--ink);
+  }
+  .rk--phone .rk-tool {
+    flex: 1 1 auto;
+    justify-content: center;
+    border: 0;
+    box-shadow: none;
+  }
+  .rk--phone .rk-tool + .rk-tool {
+    border-left: 1.5px solid var(--ink);
+  }
+  .rk--phone > .rk-dice,
+  .rk--phone > .rk-dock,
+  .rk--watch > .rk-ledger {
+    position: relative;
+    z-index: 1;
+    margin: 0 0 0 var(--gap);
+    width: auto;
+    border: 2px solid var(--ink);
+    border-top: 0;
   }
   .rk--phone > .rk-dice {
     grid-area: 2 / 1;
-    box-sizing: border-box;
-    height: 60px;
-    background: var(--paper);
-    border-top: 2px solid var(--ink);
   }
-  /* On your own turn the dice are on the map; this is only read out. */
-  .rk--phone:has(> .rk-dock:not(.rk-dock--wait)) > .rk-dice {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    min-width: 0;
-    padding: 0;
-    border: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .rk--phone > .rk-dock {
-    grid-area: 3 / 1;
-    grid-template-rows: auto 1fr auto;
-    gap: 2px;
-    box-sizing: content-box;
-    min-height: calc(var(--panel) - 22px);
-    padding: 10px var(--space-3) calc(12px + env(safe-area-inset-bottom, 0px));
-    background: var(--paper);
-    border-top: 2px solid var(--ink);
-  }
-  .rk--phone > .rk-dice ~ .rk-dock--wait {
-    min-height: calc(var(--panel) - 22px - 58px);
-    border-top: 0;
-  }
-  .rk--phone .rk-dock__title {
-    font-size: 18px;
-    /* two long names break between them, not before a last "(1)" */
-    text-wrap: balance;
-  }
-  .rk--phone .rk-dock__hint {
-    font-size: 16px;
-    line-height: 1.25;
-  }
-  .rk--phone .rk-dock__actions {
-    grid-row: 3;
-    flex-wrap: nowrap;
-    gap: 6px;
-  }
-  .rk--watch .rk-watch__continents {
-    top: var(--space-2);
-    bottom: auto;
-  }
+  .rk--phone > .rk-dock,
   .rk--watch > .rk-ledger {
     grid-area: 3 / 1;
-    border-width: 2px 0 0;
+  }
+  .rk--phone > .rk-dock,
+  .rk--phone > .rk-dice ~ .rk-dock--wait {
+    min-height: 0;
+    padding-bottom: 12px;
+    border-top: 0;
+  }
+  .rk--watch .rk-watch__continents {
+    top: auto;
+    bottom: var(--space-2);
+    right: 170px;
+    left: auto;
   }
 }
 

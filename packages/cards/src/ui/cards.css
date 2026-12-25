@@ -245,6 +245,12 @@
   background: var(--jdck-ground);
   border-radius: 7%;
 }
+.jdck-blank {
+  display: none;
+}
+[data-arriving] .jdck-card {
+  opacity: 0;
+}
 .jdck-lift {
   display: block;
   pointer-events: none;

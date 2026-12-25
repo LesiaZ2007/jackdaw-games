@@ -5,6 +5,9 @@
   --brg-red: #a32c3c;
   --brg-seal: #8e3650;
   --brg-on-seal: #fff6e6;
+  --brg-pass: #2f6b4c;
+  --brg-double: #a32c3c;
+  --brg-redouble: #28598c;
   --brg-us: #cf6f86;
   --brg-them: #3a7078;
   --brg-gap: #d9cbaa;
@@ -27,7 +30,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .brg {
-    --brg-paper: #14232b;
+    --brg-paper: #1b323f;
     --brg-ink: #efe5cf;
     --brg-red: #f08a72;
     --brg-us: #e29aa9;
@@ -40,7 +43,7 @@
   }
 }
 :root[data-theme='dark'] .brg {
-  --brg-paper: #14232b;
+  --brg-paper: #1b323f;
   --brg-ink: #efe5cf;
   --brg-red: #f08a72;
   --brg-us: #e29aa9;
@@ -82,17 +85,25 @@
   }
 }
 
+/* One gutter for every edge, one step between groups. */
+.brg {
+  --brg-edge: 14px;
+  --brg-step: 10px;
+}
 .brg > header {
-  padding-bottom: 0.1em;
+  width: 100%;
+  max-width: 48em;
+  margin: 0 auto;
+  padding: 0.55em var(--brg-edge) 0.35em;
 }
 .brg-top {
   grid-area: seats;
   display: grid;
-  gap: 5px;
-  padding: 3px 8px 5px;
+  gap: 8px;
+  padding: 0 var(--brg-edge);
   width: 100%;
-  max-width: 62em;
-  margin: 0 auto;
+  max-width: 48em;
+  margin: 0 auto var(--brg-step);
 }
 .brg-sides {
   display: grid;
@@ -104,7 +115,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  padding: 0.22em 0.55em 0.28em;
+  column-gap: 0.5em;
+  padding: 0.4em 0.7em 0.42em;
   color: var(--brg-ink);
   background: var(--brg-paper);
   border-bottom: 4px solid var(--brg-us);
@@ -149,9 +161,16 @@
   place-content: center;
   justify-items: center;
   min-width: 3em;
-  padding: 0 0.5em;
+  gap: 0.15em;
+  padding: 0.35em 0.7em;
   color: var(--brg-on-seal);
   background: var(--brg-seal);
+}
+.brg-contract[data-open] {
+  color: var(--brg-on-sky);
+  background: color-mix(in srgb, var(--brg-sky) 55%, transparent);
+  outline: 2px dashed color-mix(in srgb, var(--brg-on-sky) 70%, transparent);
+  outline-offset: -4px;
 }
 .brg-contract .brg-slip {
   padding: 0;
@@ -183,14 +202,14 @@
   opacity: 1;
   background: var(--brg-us);
   box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--jdck-ink) 35%, transparent);
-  animation: brg-lay 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation: brg-lay 0.5s 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 .brg-planks i[data-by='them'] {
   background: var(--brg-them);
 }
 @keyframes brg-lay {
   from {
-    transform: translateY(-1.8em) rotate(-14deg);
+    transform: translateY(-3.4em) rotate(-24deg);
     opacity: 0;
   }
 }
@@ -244,74 +263,181 @@
   background: var(--brg-seal);
 }
 
-/* The auction: a paper table with a column for each seat. */
-.brg-auction {
-  width: calc(100% - 16px);
-  max-width: 36em;
-  color: var(--brg-ink);
-  background: var(--brg-paper);
-}
-.brg-names,
-.brg-auction ol {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.brg-names span {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  min-height: 2em;
-  padding: 0.2em;
-  text-align: center;
-  border-bottom: 3px solid var(--brg-ink);
+/* The auction: bidding cards laid in front of each seat, the newest on top. */
+.brg-plate {
+  display: block;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.32em 0.65em 0.38em;
+  color: var(--brg-ink);
+  background: var(--brg-paper);
+  line-height: 1.05;
+  text-align: center;
+  transition:
+    background 0.25s,
+    color 0.25s;
 }
-.brg-names em {
-  font-size: 0.8em;
+.brg-plate small {
+  display: block;
+  font-size: 0.78em;
   font-weight: 500;
 }
-.brg-names [data-active='true'] {
+.brg-plate[data-active='true'] {
   color: var(--brg-on-seal);
   background: var(--brg-seal);
 }
-.brg-auction ol {
-  margin: 0;
-  padding: 0.2em 0;
-  list-style: none;
-  grid-template-rows: repeat(var(--rows), min(2.1em, calc((100cqh - 3em) / var(--rows))));
+.brg-auction {
+  --b: clamp(34px, min(25cqh, 13cqw), 8.4em);
+  position: relative;
+  width: 100%;
+  max-width: 48em;
+  height: 100%;
 }
-.brg-auction li {
+.brg-auction section {
+  position: absolute;
   display: grid;
-  place-items: center;
+  gap: 6px;
+  justify-items: center;
+  max-width: 46%;
 }
-.brg-auction li > * {
-  animation: brg-call 0.36s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+.brg-auction ol {
+  display: flex;
+  height: var(--b);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-@keyframes brg-call {
+.brg-auction [data-at='n'] {
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+}
+.brg-auction [data-at='s'] {
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+}
+/* Your cards lie on the far side of your name, toward the middle. */
+.brg-auction [data-at='s'] ol {
+  order: -1;
+}
+.brg-auction [data-at='w'],
+.brg-auction [data-at='e'] {
+  top: 50%;
+  translate: 0 -50%;
+}
+.brg-auction [data-at='w'] {
+  left: var(--brg-edge);
+  justify-items: start;
+}
+.brg-auction [data-at='e'] {
+  right: var(--brg-edge);
+  justify-items: end;
+}
+.brg-auction li,
+.brg-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12em;
+  flex: none;
+  width: calc(var(--b) * 0.7);
+  height: var(--b);
+  padding-right: calc(var(--b) * 0.12);
+  color: var(--jdck-ink);
+  background: var(--jdck-paper);
+  border-radius: calc(var(--b) * 0.07);
+  box-shadow:
+    0 0 0 1px var(--jdck-ink),
+    0 2px 0 color-mix(in srgb, var(--jdck-ink) 40%, transparent);
+  font: 800 calc(var(--b) * 0.42) / 0.95 var(--font-code);
+}
+.brg-left {
+  position: absolute;
+  z-index: 12;
+  margin: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.brg-auction li + li {
+  margin-left: calc(var(--b) * -0.26);
+}
+.brg-auction li .brg-pip,
+.brg-left .brg-pip {
+  color: var(--jdck-ink);
+}
+.brg-auction li .brg-pip[data-red='true'],
+.brg-left .brg-pip[data-red='true'] {
+  color: var(--jdck-red);
+}
+.brg [data-call='pass'],
+.brg [data-call='x'],
+.brg [data-call='xx'] {
+  color: var(--brg-on-seal);
+  background: var(--brg-pass);
+}
+.brg [data-call='x'] {
+  background: var(--brg-double);
+}
+.brg [data-call='xx'] {
+  background: var(--brg-redouble);
+}
+.brg [data-call='pass'] b,
+.brg [data-call='xx'] b {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.brg [data-call='pass'] b {
+  rotate: 180deg;
+  text-orientation: mixed;
+  font-size: 0.78em;
+}
+.brg-auction li[data-high='true'] {
+  box-shadow:
+    0 0 0 1px var(--jdck-ink),
+    0 0 0 4px var(--brg-ring);
+  z-index: 1;
+}
+/* A call is laid down from its seat, and yours comes up out of the box. */
+.brg-auction li {
+  animation: brg-lay-call 0.46s cubic-bezier(0.2, 1.15, 0.35, 1) both;
+}
+.brg-auction [data-at='n'] li {
+  --from: 0, -3.4em;
+}
+.brg-auction [data-at='s'] li {
+  --from: 0, 5em;
+}
+.brg-auction [data-at='w'] li {
+  --from: -4.4em, 0;
+}
+.brg-auction [data-at='e'] li {
+  --from: 4.4em, 0;
+}
+@keyframes brg-lay-call {
   from {
-    transform: translateY(0.7em) scale(0.6);
+    transform: translate(var(--from)) rotate(-24deg) scale(1.35);
     opacity: 0;
+  }
+  35% {
+    opacity: 1;
   }
 }
 .brg .jdck-event {
   justify-self: center;
-  max-width: calc(100% - 16px);
-  margin: 4px 0;
-  padding: 0.3em 0.7em;
+  max-width: calc(100% - 2 * var(--brg-edge));
+  margin: var(--brg-step) 0;
+  padding: 0.4em 0.85em 0.45em;
   color: var(--brg-ink);
   background: var(--brg-paper);
   font-weight: 700;
 }
-.brg-bidding .jdck-event {
-  display: grid;
-  place-content: center;
-  width: calc(100% - 16px);
-  max-width: 40em;
-  min-height: 2.9em;
-  padding-block: 0.15em;
-  white-space: normal;
-  text-wrap: balance;
+.brg .jdck-actions {
+  min-height: 0;
+  padding: 0;
 }
 .brg .jdck-actions:empty {
   display: none;
@@ -319,16 +445,33 @@
 
 @container game (max-width: 719px) {
   .brg-bidding {
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto clamp(136px, 26cqh, 230px);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto clamp(142px, 27cqh, 230px);
   }
 }
 
-/* The bidding box: how many, which suit, then say it. */
+/* The bidding box: one tray with the hint, how many, which suit, and what to say. */
+.brg-bidding .jdck-event,
+.brg-box {
+  width: calc(100% - 2 * var(--brg-edge));
+  max-width: 44em;
+  background: var(--brg-sky);
+}
+.brg-bidding .jdck-event {
+  display: grid;
+  place-content: center;
+  min-height: 3.1em;
+  margin: var(--brg-step) 0 0;
+  padding: 0.5em 0.8em 0.2em;
+  color: var(--brg-on-sky);
+  border-radius: 8px 8px 0 0;
+  white-space: normal;
+  text-wrap: balance;
+}
 .brg-box {
   display: grid;
-  gap: 5px;
-  width: calc(100% - 16px);
-  max-width: 34em;
+  gap: 6px;
+  padding: 6px 8px 8px;
+  border-radius: 0 0 8px 8px;
 }
 .brg-box > div {
   display: flex;
@@ -336,68 +479,94 @@
 }
 .brg-box button {
   flex: 1;
+  min-width: 0;
   min-height: 44px;
   padding: 0 0.3em;
   color: var(--brg-on-seal);
   background: var(--brg-seal);
+  border-radius: 4px;
   box-shadow: none;
   font: 800 1.15em/1 var(--font-code);
-}
-.brg-box .brg-tab,
-.brg-box .brg-quiet {
-  color: var(--brg-ink);
-  background: var(--brg-paper);
+  transition:
+    transform 0.2s cubic-bezier(0.2, 1.3, 0.4, 1),
+    background 0.2s,
+    opacity 0.2s;
 }
 .brg-box .brg-tab {
-  min-width: 40px;
-  font-size: 1.4em;
+  color: var(--jdck-ink);
+  background: var(--jdck-paper);
+  font-size: 1.35em;
 }
 .brg-box .brg-tab .brg-pip {
   width: 1.05em;
   height: 1.05em;
+  color: var(--jdck-ink);
   vertical-align: middle;
 }
+.brg-box .brg-tab .brg-pip[data-red='true'] {
+  color: var(--jdck-red);
+}
+/* The picked card stands up out of the box. */
 .brg-box .brg-tab[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 3px var(--brg-seal);
+  transform: translateY(-5px);
+  box-shadow:
+    0 0 0 3px var(--brg-ring),
+    0 5px 0 color-mix(in srgb, var(--jdck-ink) 60%, transparent);
 }
 .brg-box button:disabled {
-  opacity: 1;
+  opacity: 0.4;
 }
-.brg-box .brg-tab:disabled,
-.brg-box .brg-quiet:disabled {
-  color: color-mix(in srgb, var(--brg-ink) 45%, var(--brg-paper));
-  background: color-mix(in srgb, var(--brg-paper) 80%, var(--brg-sky));
-}
-.brg-box .brg-tab:disabled .brg-pip {
-  opacity: 0.45;
-}
-.brg-say button:last-child {
+.brg-box .brg-say button:last-child {
   flex: 2;
 }
-.brg-say button:last-child:disabled {
+.brg-box .brg-say button:last-child:disabled {
+  opacity: 1;
   color: var(--brg-on-sky);
-  background: var(--brg-sky);
+  background: color-mix(in srgb, var(--brg-on-sky) 14%, var(--brg-sky));
+}
+.brg-bidding .jdck-actions {
+  z-index: 4;
+}
+
+/* Your hand stands clear of every edge. */
+.brg > .jdck-hand {
+  padding: 0 calc(var(--brg-edge) - 2px) 12px;
+}
+@container game (min-width: 720px) {
+  .brg {
+    --brg-edge: 28px;
+    --brg-step: 14px;
+  }
+  .brg.brg-bidding:not(.jdck-tv) {
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto min(32cqh, 23cqw, 260px);
+  }
+  .brg:not(.jdck-tv, .brg-bidding, :has(.brg-laid)) {
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto min(29cqh, 22cqw, 250px);
+  }
+  .brg > .jdck-hand {
+    width: 100%;
+    max-width: 52em;
+    margin: 0 auto;
+    padding: 0 28px 14px;
+  }
 }
 
 /* The play. */
 .brg .jdck-field {
   flex-direction: column;
+  gap: 8px;
 }
 .brg-dummy {
   position: relative;
   flex: none;
   width: 100%;
-  height: clamp(132px, 41cqh, 260px);
+  height: clamp(126px, 38cqh, 260px);
+  padding: 0 var(--brg-edge);
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
 }
-.brg-dummy > span {
-  justify-self: center;
-  z-index: 5;
-  padding: 0.1em 0.7em;
-  color: var(--brg-ink);
-  background: var(--brg-paper);
-  font-size: 0.9em;
+.brg-dummy[data-at='s'] {
+  order: 2;
 }
 .brg-dummy .jdck-hand {
   grid-area: auto;
@@ -405,81 +574,136 @@
 .brg-dummy .jdck-rows {
   padding-top: 5px;
 }
+.brg-spread {
+  --d: min(53px, 14cqw);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 14px;
+  min-height: 0;
+}
+.brg-spread > div {
+  display: flex;
+  min-width: 0;
+  height: calc(var(--d) * 1.4);
+  padding-right: calc(var(--d) * 0.5);
+}
+.brg-spread span {
+  flex: 0 1 calc(var(--d) * 0.6);
+  min-width: 0;
+}
+.brg-spread .jdck-card {
+  width: var(--d);
+}
+.brg-dummy:has(.brg-spread) {
+  height: auto;
+  grid-template-rows: auto;
+}
 .brg-compass {
   flex: 1;
   min-height: 0;
   width: 100%;
   container-type: size;
-  display: grid;
-  place-items: center;
 }
 .brg-compass > div {
-  --w: min(37cqh, 15.5cqw);
+  --w: min(42cqh, calc((100cqw - 11.4em) / 2.8));
   position: relative;
-  width: min(100%, 175cqh);
   height: 100%;
 }
 .brg-at {
   position: absolute;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+}
+.brg-at .brg-plate {
+  max-width: 5.1em;
 }
 .brg-spot {
   flex: none;
   width: var(--w);
   aspect-ratio: 5/7;
-}
-.brg-plate {
-  max-width: min(8em, calc(50cqw - var(--w) * 1.62 - 8px));
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  padding: 0.2em 0.5em;
-  color: var(--brg-ink);
-  background: var(--brg-paper);
-  line-height: 1.05;
-}
-.brg-plate[data-active='true'] {
-  color: var(--brg-on-seal);
-  background: var(--brg-seal);
+  transition: transform 0.3s cubic-bezier(0.2, 1.3, 0.4, 1);
 }
 .brg-at[data-at='w'] {
-  right: calc(50% + var(--w) * 0.62);
+  right: calc(50% + var(--w) * 0.46);
   top: 50%;
   translate: 0 -50%;
 }
+.brg-at[data-at='w'] .brg-spot {
+  rotate: -4deg;
+}
 .brg-at[data-at='e'] {
-  left: calc(50% + var(--w) * 0.62);
+  left: calc(50% + var(--w) * 0.46);
   top: 50%;
   translate: 0 -50%;
   flex-direction: row-reverse;
+}
+.brg-at[data-at='e'] .brg-spot {
+  rotate: 3deg;
 }
 .brg-at[data-at='n'] {
   left: calc(50% - var(--w) / 2);
-  top: 1cqh;
+  top: 2px;
   flex-direction: row-reverse;
   align-items: flex-start;
 }
+.brg-at[data-at='n'] .brg-spot {
+  rotate: 2deg;
+}
 .brg-at[data-at='s'] {
   right: calc(50% - var(--w) / 2);
-  bottom: 1cqh;
+  bottom: 2px;
   align-items: flex-end;
+}
+.brg-at[data-at='s'] .brg-spot {
+  rotate: -2deg;
+}
+/* On a short phone the names above and below stand clear of the cards beside them. */
+@container (max-height: 175px) {
+  .brg-at[data-at='n'] .brg-plate {
+    margin-left: calc(var(--w) * 0.96);
+  }
+  .brg-at[data-at='s'] .brg-plate {
+    margin-right: calc(var(--w) * 0.96);
+  }
 }
 .brg-at[data-best='true'] .jdck-card {
   outline: 3px solid var(--brg-ring);
   outline-offset: 1px;
+}
+/* The trick is taken: the winning card stands out for a moment before they're gathered. */
+.brg-compass[data-over='true'] .brg-at[data-best='true'] {
+  z-index: 9 !important;
+}
+.brg-compass[data-over='true'] .brg-at[data-best='true'] .brg-spot {
+  transform: scale(1.13);
+  transition-delay: 0.45s;
 }
 .brg .jdck-card {
   box-shadow:
     0 0 0 1px var(--jdck-ink),
     0 2px 0 color-mix(in srgb, var(--jdck-ink) 40%, transparent);
 }
-/* Cards only look out of play while you're choosing one. */
-.brg:not(.brg-mine) .jdck-choice:disabled .jdck-card {
+/* On your turn the cards you can play stand up and the rest sit back. */
+.brg .jdck-choice:disabled {
+  background: none;
+}
+.brg .jdck-choice:disabled .jdck-card {
   opacity: 1;
 }
+.brg.brg-mine .jdck-choice:disabled .jdck-card {
+  background: color-mix(in srgb, var(--jdck-paper) 78%, var(--jdck-ink));
+}
+.brg.brg-mine .jdck-choice:enabled:not([aria-pressed='true']) .jdck-lift {
+  transform: translateY(-5px);
+}
 
+@keyframes brg-show {
+  from {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+}
 /* Every hand on the table once the deal is over. */
 .brg:has(.brg-laid) {
   grid-template-rows: auto auto minmax(0, 1fr) auto;
@@ -489,10 +713,10 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-areas: '. n .' 'w m e' '. s .';
   align-items: center;
-  gap: min(1em, 3cqh) 6px;
-  width: calc(100% - 12px);
+  gap: min(1em, 3cqh) 10px;
+  width: calc(100% - 2 * var(--brg-edge));
   max-width: 44em;
-  animation: brg-call 0.4s ease-out both;
+  animation: brg-show 0.4s ease-out both;
 }
 .brg-laid section {
   padding: 0.4em 0.6em;
@@ -512,6 +736,9 @@
   font: 700 1.02em/1.3 var(--font-code);
   white-space: nowrap;
   letter-spacing: -0.02em;
+}
+.brg-laid p > * {
+  flex: none;
 }
 .brg-laid [data-at='n'] {
   grid-area: n;
@@ -541,58 +768,142 @@
 @container game (min-width: 720px) {
   .brg-box {
     grid-template-columns: 7fr 5fr;
-    max-width: 46em;
+    padding: 8px 14px 14px;
+    column-gap: 14px;
   }
   .brg-say {
     grid-column: 1 / -1;
   }
   .brg-bidding .jdck-event {
-    min-height: 2em;
+    min-height: 2.5em;
   }
 }
 
 @container game (max-width: 480px) {
-  .brg-side span,
-  .brg-contract em {
-    font-size: 0.82em;
-  }
-  .brg-side em {
-    display: block;
-    margin: 0;
-  }
+  /* The pair on one line, what they've won and their score on the next. */
   .brg-side {
     padding-inline: 0.55em;
+    font-size: 0.84em;
+  }
+  .brg-side span {
+    grid-column: 1 / -1;
+  }
+  .brg-side em {
+    display: none;
   }
   .brg-side b {
-    font-size: 1.3em;
+    grid-area: 2 / 2;
+    font-size: 1.45em;
   }
   .brg-side small {
-    font-size: 0.8em;
+    grid-area: 2 / 1;
+    align-self: center;
+    font-size: 0.94em;
+    white-space: nowrap;
+  }
+  .brg-contract {
+    min-width: 3.4em;
+    padding: 0.2em 0.4em;
+  }
+  .brg-at .brg-plate {
+    max-width: 5.2em;
+    padding-inline: 0.45em;
+    font-size: 0.84em;
+  }
+  .brg-at {
+    gap: 6px;
+  }
+  .brg-compass > div {
+    --w: min(42cqh, calc((100cqw - 9.6em) / 2.8));
+  }
+}
+@container game (max-width: 719px) {
+  .brg:not(.brg-bidding):not(:has(.brg-laid)) {
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto clamp(142px, 29cqh, 260px);
   }
 }
 @container game (min-width: 720px) {
   .brg-dummy {
-    height: 47cqh;
+    height: 43cqh;
+  }
+  .brg-spread {
+    --d: min(76px, 8.6cqw);
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
+@container game (min-width: 960px) {
+  /* A hand at the side is laid beside its owner. */
+  .brg-dummy:has(.brg-spread) {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    width: auto;
+    padding: 0;
+  }
+  .brg-dummy[data-at='w'] {
+    left: var(--brg-edge);
+  }
+  .brg-dummy[data-at='e'] {
+    right: var(--brg-edge);
+  }
+  .brg-spread {
+    --d: min(15.5cqh, 5.2cqw);
+    grid-template-columns: calc(var(--d) * 5);
+  }
+  .brg-dummy:has(.brg-spread) + .brg-compass > div {
+    --w: min(34cqh, 10.5cqw);
+  }
+}
+
+.brg.jdck-tv {
+  --brg-edge: 1.2em;
+  --brg-step: 0.5em;
+}
+.brg.jdck-tv .brg-dummy:has(.brg-spread) {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  width: auto;
+  padding: 0;
+}
+.brg.jdck-tv .brg-dummy[data-at='w'] {
+  left: var(--brg-edge);
+}
+.brg.jdck-tv .brg-dummy[data-at='e'] {
+  right: var(--brg-edge);
+}
+.brg.jdck-tv .brg-spread {
+  --d: min(15.5cqh, 5.2cqw);
+  grid-template-columns: calc(var(--d) * 5);
+}
+.brg.jdck-tv .brg-dummy:has(.brg-spread) + .brg-compass > div {
+  --w: min(34cqh, 10.5cqw);
+}
 .brg.jdck-tv .brg-top {
   padding-top: 0.6em;
   max-width: 46em;
 }
-.brg.jdck-tv .brg-auction {
-  max-width: 40em;
-}
 .brg.jdck-tv .jdck-event {
-  font-size: 1.15em;
+  width: auto;
+  min-height: 0;
+  margin: var(--brg-step) 0;
+  padding: 0.35em 0.85em 0.4em;
+  color: var(--brg-ink);
+  background: var(--brg-paper);
+  border-radius: 0;
+  font-size: 1.1em;
 }
 .brg.jdck-tv .brg-laid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-areas: 'w n e s' 'm m m m';
   max-width: 52em;
 }
-.brg.jdck-tv .brg-dummy {
-  height: 38cqh;
+.brg.jdck-tv .brg-dummy:not(:has(.brg-spread)) {
+  height: 40cqh;
+}
+.brg.jdck-tv .brg-auction {
+  max-width: 38em;
 }
 
 /* The sheet at the end. */

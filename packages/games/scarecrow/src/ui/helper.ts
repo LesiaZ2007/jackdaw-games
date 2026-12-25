@@ -23,6 +23,10 @@ export const helper: GameHelper = {
       return v.setting.setter === me
         ? 'Choose a phrase. Give a clue about its topic without giving the words away.'
         : null;
+    if (v.swap?.stage === 'write')
+      return v.swap.ready.includes(me)
+        ? null
+        : 'Write a phrase they could find with a crow or two. You score a point for each crow.';
     if (
       !v.phrase ||
       v.phrase.answer !== undefined ||

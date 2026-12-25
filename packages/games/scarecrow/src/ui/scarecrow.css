@@ -687,3 +687,40 @@
 :root[data-theme='dark'] .scw-crow {
   filter: brightness(1.65) saturate(0.7);
 }
+
+/* Writing for each other: what everyone was given last round. */
+.scw-swaps {
+  display: grid;
+  gap: 8px;
+  width: min(100% - 28px, 460px);
+  margin: 0 auto;
+  padding: 12px;
+  list-style: none;
+  background: var(--scw-card);
+  border: 2px solid var(--scw-ink);
+}
+.scw-swaps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+.scw-swaps b,
+.scw-swaps small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.scw-swaps b {
+  font: 800 1.15em/1.15 var(--font-plaque);
+  text-transform: uppercase;
+}
+.scw-swaps strong {
+  font: 700 1em/1 var(--font-body);
+}
+.scw-swaps--tv {
+  grid-template-columns: repeat(auto-fit, minmax(calc(60 * var(--u)), 1fr));
+  gap: calc(2 * var(--u)) calc(6 * var(--u));
+  width: 88%;
+  padding: calc(3 * var(--u));
+  font-size: calc(3.2 * var(--u));
+}

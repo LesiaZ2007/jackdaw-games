@@ -15,6 +15,7 @@ import { boardOf, finished, pointsOf, ranking, tookOf } from '@jackdaw/race';
 import { columnsFor, LastCall, place, useTick } from '@jackdaw/race/ui';
 import type { ScarecrowTableView } from '../rules';
 import { breakLines, Fence, Letter } from './parts';
+import { SwapBefore } from './swaps';
 import { Before } from './turns';
 import './scarecrow.css';
 
@@ -28,9 +29,9 @@ function Fields({
   players: ScreenPlayer[];
   reactions: Reaction[];
 }) {
-  const s = t.setting;
+  const s = t.setting ?? t.swap;
   // Nobody guesses their own phrase, so the setter has no field.
-  const order = ranking(t.run).filter((id) => id !== s?.setter);
+  const order = ranking(t.run).filter((id) => id !== t.setting?.setter);
   // A field is wide and low, so it takes fewer columns than a tall board would.
   const cols =
     order.length <= 2 ? 1 : order.length <= 8 ? 2 : Math.min(3, columnsFor(order.length));
@@ -153,8 +154,44 @@ const TvTurns: GameUi['TvScreen'] = ({ tableView, reactions, now, ...props }) =>
   );
 };
 
-export const TvScreen: GameUi['TvScreen'] = (props) =>
-  (props.tableView as ScarecrowTableView).setting ? <TvTurns {...props} /> : <TvRace {...props} />;
+/** Writing for each other on the TV: who is ready, then everyone's own phrase filling up. */
+const TvSwaps: GameUi['TvScreen'] = ({ tableView, reactions, now, ...props }) => {
+  const t = tableView as ScarecrowTableView;
+  const s = t.swap!;
+  const players = props.players as ScreenPlayer[];
+  const writing = s.stage === 'write' && !t.run.over;
+  useTick();
+  return (
+    <div className="scw scw-tv">
+      <header className="scw-tv__head">
+        <Title />
+        <span className="scw-tv__clue">
+          {writing ? `${s.ready.length} of ${t.run.players.length} ready` : ''}
+        </span>
+        <b>{clockMs(Math.max(0, s.limitAt - now()))}</b>
+      </header>
+      {writing ? (
+        <div className="scw-tv__write">
+          <p>Write a phrase for each other</p>
+          {t.lastSwap && <SwapBefore last={t.lastSwap} players={players} tv />}
+        </div>
+      ) : (
+        <Fields t={t} players={players} reactions={reactions} />
+      )}
+    </div>
+  );
+};
+
+export const TvScreen: GameUi['TvScreen'] = (props) => {
+  const t = props.tableView as ScarecrowTableView;
+  return t.swap ? (
+    <TvSwaps {...props} />
+  ) : t.setting ? (
+    <TvTurns {...props} />
+  ) : (
+    <TvRace {...props} />
+  );
+};
 
 const TvRace: GameUi['TvScreen'] = ({ tableView, reactions, now, ...props }) => {
   const t = tableView as ScarecrowTableView;
@@ -197,18 +234,20 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
   now,
 }) => {
   const t = tableView as ScarecrowTableView;
-  const writing = t.setting?.stage === 'write' && !t.run.over;
+  const turn = t.setting ?? t.swap;
+  const writing = turn?.stage === 'write' && !t.run.over;
   useTick();
   return (
     <div className="scw scw--phone scw-watch">
       <header className="scw-head">
         <b>{writing ? 'Choosing a phrase' : 'Watching'}</b>
         <LastCall run={t.run} now={now} />
-        <time>
-          {clockMs(t.setting ? Math.max(0, t.setting.limitAt - now()) : now() - t.run.startedAt)}
-        </time>
+        <time>{clockMs(turn ? Math.max(0, turn.limitAt - now()) : now() - t.run.startedAt)}</time>
       </header>
       {writing && t.last && <Before last={t.last} players={players as ScreenPlayer[]} />}
+      {writing && t.lastSwap && (
+        <SwapBefore last={t.lastSwap} players={players as ScreenPlayer[]} />
+      )}
       <Fields t={t} players={players as ScreenPlayer[]} reactions={reactions} />
     </div>
   );

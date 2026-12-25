@@ -8,4 +8,6 @@ Guess a phrase letter by letter before seven crows land, alone or as a race over
 
 **Taking turns.** With “Players take turns” the players write the phrases. Each turn one of them types a phrase and can add a clue, and everyone else guesses it. The phrase stays on the server and with its writer, and the TV and the guessers see only its rules.
 
+**Writing for each other.** With “Each other” everyone writes a phrase for another player at the same time (90 seconds, then the list steps in), and then everyone guesses the one they were given. Each round you write for somebody new. The writer scores a point for each crow the phrase drew, but nothing when it isn't found. A phrase stays with its writer: its guesser and the TV see only its rules, and not even its length while others are still writing.
+
 **Bots.** They call common letters, and the sharper they are the more often they think of phrases that fit what they can see.

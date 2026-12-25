@@ -349,6 +349,8 @@ function buildResult(s: BilliardsState): GameResult | null {
   const runner = by((p) => p.best);
   const fouler = by((p) => p.fouls);
   const total = all.reduce((n, p) => n + p.pots, 0);
+  const fouls = all.reduce((n, p) => n + p.fouls, 0);
+  const sharp = by(pct);
   const facts: StoryFact[] = [];
   if (runner.best >= 2) {
     facts.push({
@@ -419,7 +421,19 @@ function buildResult(s: BilliardsState): GameResult | null {
               },
             ]
           : []),
-        ...(s.racks > 1 ? race.headlines.slice(0, 2) : []),
+        ...(sharp.pots
+          ? [
+              {
+                label: 'Best aim',
+                value: `${sharp.pots} in ${sharp.shots}`,
+                detail: `{${sharp.id}}`,
+                playerId: sharp.id,
+              },
+            ]
+          : []),
+        ...(s.racks > 1
+          ? race.headlines.slice(0, 2)
+          : [{ label: 'Fouls', value: `${fouls}`, detail: 'in the whole game' }]),
       ],
       charts: s.racks > 1 && !teams ? [race.chart] : [],
       bars: [

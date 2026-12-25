@@ -26,11 +26,11 @@ export const backgammonUi: GameUi = {
     pictures: [
       {
         src: '/games/backgammon/phone.webp',
-        alt: 'Backgammon on a phone: the tall inlaid board with bone and teal points, carved checkers, both name plates with their pip counts, and Double and Roll below.',
+        alt: 'Backgammon on a phone: the tall inlaid board with bone and teal points, carved checkers, both name plates with their pip counts, and Undo and Done below.',
       },
       {
         src: '/games/backgammon/desktop.webp',
-        alt: 'Backgammon on a laptop: the board beside both name plates and the last moves, with Double and Roll under it and table talk on the right.',
+        alt: 'Backgammon on a laptop: the board beside both name plates and the last moves, with Undo and Done under it and table talk on the right.',
         desktop: true,
       },
     ],

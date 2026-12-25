@@ -14,6 +14,17 @@ export const tetraUi: GameUi = {
   about: {
     description:
       'Panes of stained glass fall into your window. Turn them, slide them, and fill whole rows to clear them. Play alone against the clock, or against bots and friends: every good clear throws rubble into someone else’s window, and the last one standing takes the round.',
+    pictures: [
+      {
+        src: '/games/tetra/phone.webp',
+        alt: 'Tetra on a phone: panes of colored glass stacked in a stone window, the other players’ small windows and the next five pieces beside it, and the buttons below.',
+      },
+      {
+        src: '/games/tetra/desktop.webp',
+        alt: 'Tetra on a laptop: panes of colored glass stacked in a tall stone window, three other players’ windows on the left and the next five pieces on the right.',
+        desktop: true,
+      },
+    ],
     steps: [
       'Drag on the window to slide the falling glass, tap a side to turn it, and flick down to drop it. There are buttons too, and keys on a laptop.',
       'A full row clears. Each one lights a little more of the old window behind, and forty rows light all of it.',

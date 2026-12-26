@@ -24,8 +24,8 @@ test('Go Fish: ask a bot for a rank and fit every viewport', async ({ browser })
   await expect(askBtn).toBeEnabled();
   await askBtn.click();
 
-  await expect(page.getByRole('list', { name: 'Fish printed so far' })).toBeVisible();
-  await expect(page.getByRole('status').first()).toContainText(/You|asked|took|fished|printed/);
+  await expect(page.getByRole('list', { name: 'Fish', exact: true })).toBeVisible();
+  await expect(page.getByRole('status').first()).toContainText(/You|asked|took|fished|caught/);
 
   for (const [width, height] of [
     [320, 600],

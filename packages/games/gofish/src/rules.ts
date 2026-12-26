@@ -186,10 +186,10 @@ function eventText(e: AskEvent): string {
         ? `{${e.asker}} went fishing for ${want} and hooked one`
         : e.fished
           ? `{${e.asker}} asked {${e.target}} for ${want} and went fishing`
-          : `{${e.asker}} asked {${e.target}} for ${want}, pond empty`;
+          : `{${e.asker}} asked {${e.target}} for ${want}, with no cards left in the sea`;
   if (!e.booksMade.length) return base;
   const made = e.booksMade.map((r) => `${FISH_BY_RANK[r].name} (${rankPlural(r)})`).join(', ');
-  return `${base} — printed ${made}`;
+  return `${base}, and caught ${made}`;
 }
 
 function result(s: GoFishState): GameResult | null {
@@ -226,9 +226,9 @@ function result(s: GoFishState): GameResult | null {
   const race = raceStory({
     series: s.ids.map((playerId) => ({ playerId, points: pointsMap[playerId]! })),
     winners,
-    step: 'book',
-    title: 'Books printed',
-    unit: ' books',
+    step: 'set',
+    title: 'Fish caught',
+    unit: ' fish',
   });
 
   const facts: StoryFact[] = [];
@@ -250,7 +250,7 @@ function result(s: GoFishState): GameResult | null {
   if (luckiest && luckiest.n > 0) {
     facts.push({
       label: 'Lucky angler',
-      text: `{${luckiest.id}} pulled the exact rank from the pond ${luckiest.n} time${luckiest.n === 1 ? '' : 's'}.`,
+      text: `{${luckiest.id}} pulled the exact rank from the sea ${luckiest.n} time${luckiest.n === 1 ? '' : 's'}.`,
       playerIds: [luckiest.id],
       tone: 'good',
     });
@@ -268,10 +268,7 @@ function result(s: GoFishState): GameResult | null {
   return {
     // Everybody level is a draw, not a win they all share.
     winners: winners.length === s.ids.length ? [] : winners,
-    summary:
-      winners.length > 1
-        ? `${top} books each, a tie`
-        : `${top} book${top === 1 ? '' : 's'} to ${second}`,
+    summary: winners.length > 1 ? `${top} fish each, a tie` : `${top} fish to ${second}`,
     reveal: {
       ids: s.ids,
       books: Object.fromEntries(s.ids.map((id) => [id, [...s.books[id]!]])),
@@ -286,12 +283,12 @@ function result(s: GoFishState): GameResult | null {
       text: eventText(e),
       tag:
         e.booksMade.length > 0
-          ? `+${e.booksMade.length} book`
+          ? `+${e.booksMade.length} fish`
           : e.got > 0
             ? `+${e.got}`
             : e.fishedMatch
               ? 'Hooked'
-              : 'Pond',
+              : 'Sea',
       ...(e.booksMade.length > 0 ? { tone: 'good' as const, key: true } : {}),
       ...(e.got >= 2 && e.booksMade.length === 0 ? { tone: 'good' as const } : {}),
       ...(e.got === 0 && !e.fishedMatch ? { tone: 'bad' as const } : {}),
@@ -302,7 +299,7 @@ function result(s: GoFishState): GameResult | null {
         winners.length === s.ids.length ? 'draw' : winners.includes(playerId) ? 'win' : 'loss',
     })),
     stats: {
-      columns: ['Books', 'Cards taken', 'Asks', 'Hooked'],
+      columns: ['Fish', 'Cards taken', 'Asks', 'Hooked'],
       rows: order.map((id) => ({
         playerId: id,
         values: [score(id), hits[id]!, asks[id]!, fishedMatches[id]!],
@@ -495,10 +492,12 @@ export const gofish: GameModule<
     const e = next.log.at(-1)!;
     const lines: string[] = [];
     if (e.booksMade.length > 0) {
-      const name = FISH_BY_RANK[e.booksMade[0]!].name;
-      lines.push(`{${e.asker}} printed a book of ${name} (${rankPlural(e.booksMade[0]!)})!`);
+      const name = FISH_BY_RANK[e.booksMade[0]!].name.toLowerCase();
+      lines.push(`{${e.asker}} caught the ${name} with four ${rankPlural(e.booksMade[0]!)}!`);
     } else if (e.fishedMatch) {
-      lines.push(`{${e.asker}} fished their wish: a ${FISH_BY_RANK[e.rank].name.toLowerCase()}!`);
+      lines.push(
+        `{${e.asker}} fished their wish: ${e.rank === 'A' ? 'an' : 'a'} ${FISH_BY_RANK[e.rank].name.toLowerCase()}!`,
+      );
     }
     return lines;
   },

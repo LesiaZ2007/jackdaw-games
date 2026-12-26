@@ -1464,6 +1464,9 @@ importers:
 
   packages/games/stars:
     dependencies:
+      '@jackdaw/boards':
+        specifier: workspace:*
+        version: link:../../boards
       '@jackdaw/engine':
         specifier: workspace:*
         version: link:../../engine

@@ -92,7 +92,7 @@ export function Flight({
     if (!canvas || !svg || !ctx) return done.current();
     const plan = legs(move.path);
     const total = flightMs(move.path);
-    const accent = getComputedStyle(svg).getPropertyValue('--strmq-accent');
+    const accent = getComputedStyle(svg).getPropertyValue('--strmq-ink');
     const ball = document.createElement('canvas');
     ball.width = ball.height = N;
     const bctx = ball.getContext('2d', { willReadFrequently: true })!;

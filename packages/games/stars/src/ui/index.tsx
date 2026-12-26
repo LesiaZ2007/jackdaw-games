@@ -5,21 +5,21 @@ import type { GameUi } from '@jackdaw/ui';
 import { Reveal, TvReveal } from './reveal';
 import { PlayerScreen, TvScreen } from './screens';
 
-/** Chinese Checkers: an inlaid 121-hole marquetry star with polished hardstone marbles. */
+/** Chinese Checkers: a marble star on a tiled floor, and six kinds of polished stone. */
 export const starsUi: GameUi = {
   helper,
   art: { band: 'vert', field: 'lozengy', glyph: 'star' },
   about: {
     description:
-      'Race your ten polished stones across a 121-hole inlaid star into the opposite point. Step to an adjacent hole or chain jumps over any neighboring stones. First to fill their target triangle with at least one stone of their own wins.',
+      'Race your ten polished stones across a 121-hole marble star into the opposite point. Step to an adjacent hole or chain jumps over any neighboring stones. First to fill their target triangle with at least one stone of their own wins.',
     pictures: [
       {
         src: '/games/stars/phone.webp',
-        alt: 'Chinese Checkers on a phone: a 121-hole inlaid star with polished hardstone marbles and distinct rim notches.',
+        alt: 'Chinese Checkers on a phone: a marble star as wide as the screen, with red, blue, yellow and teal stones.',
       },
       {
         src: '/games/stars/desktop.webp',
-        alt: 'Chinese Checkers on a laptop: the full inlaid star beside the players strip and Move it button.',
+        alt: 'Chinese Checkers on a laptop: a marble star on a tiled floor, each player’s name beside their point.',
         desktop: true,
       },
     ],

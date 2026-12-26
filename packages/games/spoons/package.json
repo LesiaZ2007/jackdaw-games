@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Spoons: fast simultaneous beats around carved Welsh love spoons",
+  "description": "Spoons: fast simultaneous beats around a fan of silver spoons",
   "exports": {
     ".": "./src/index.ts",
     "./meta": "./src/meta.ts",

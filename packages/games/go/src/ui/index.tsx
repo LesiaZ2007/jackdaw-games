@@ -1,9 +1,11 @@
 'use client';
 import { helper } from './helper';
 import { useState } from 'react';
-import type { GameUi } from '@jackdaw/ui';
+import { usePrefersReducedMotion, useTheme, type GameUi } from '@jackdaw/ui';
 import { Grid, Table, screens, active, type Screen } from '@jackdaw/boards/ui';
+import { SolidBoard, Switches, crossing, useFlat } from '@jackdaw/boards/solid';
 import { handicap, point, place, tally, type Go } from '../board';
+import { stoneStage } from './scene';
 import './go.css';
 function Wood({ n }: { n: number }) {
   return (
@@ -127,7 +129,21 @@ function Game(screen: Screen<Go>) {
   );
   const counted = marking ? tally(p) : undefined;
   const totals = counted?.total ?? p.captures;
-  const finished = t.pauseUntil && t.rounds.at(-1)?.reason.startsWith('Black ');
+  const over = !!t.pauseUntil || !!screen.result,
+    finished = over && !!t.rounds.at(-1)?.reason.startsWith('Black ');
+  // The board in 3D, unless this device chose the flat one, asked for less, or can't draw it.
+  const calm = usePrefersReducedMotion(),
+    flat = useFlat('go'),
+    dark = useTheme() === 'dark',
+    [fails, failed] = useState(0),
+    [ground, setGround] = useState<HTMLElement | null>(null);
+  const canTurn = !calm && fails < 3,
+    solid = canTurn && flat === false;
+  const label = (i: number) =>
+    p.dead.includes(i) ? 'dead' : p.cells[i] === 1 ? 'black' : p.cells[i] ? 'white' : 'empty';
+  // The dead are off the board once the count is agreed.
+  const cells = finished ? p.cells.map((v, i) => (p.dead.includes(i) ? 0 : v)) : p.cells,
+    winner = over ? (t.rounds.at(-1)?.winner ?? 0) : 0;
   return (
     <Table
       screen={screen}
@@ -149,13 +165,21 @@ function Game(screen: Screen<Go>) {
               ? 'Passed'
               : undefined
       }
+      art={solid && <div className="solid-ground" ref={setGround} aria-hidden="true" />}
       extra={
-        <p className="sugi-terms">
-          {finished
-            ? 'Margin ' + Math.abs(totals[0]! - totals[1]!)
-            : (p.territory ? 'Territory' : 'Area') + ' · ' + (marking ? 'Score' : 'Captures')}{' '}
-          · Komi {p.komi}
-        </p>
+        <>
+          <p className="sugi-terms">
+            {finished
+              ? 'Margin ' + Math.abs(totals[0]! - totals[1]!)
+              : (p.territory ? 'Territory' : 'Area') +
+                ' · ' +
+                (marking ? 'Score' : 'Captures')}{' '}
+            · Komi {p.komi}
+          </p>
+          {!screen.result && flat !== null && (
+            <Switches game="go" flat={!solid} canTurn={canTurn} />
+          )}
+        </>
       }
       controls={
         mine &&
@@ -174,44 +198,76 @@ function Game(screen: Screen<Go>) {
         ))
       }
     >
-      <Grid
-        w={n}
-        p={p}
-        revision={p.moves}
-        selected={mine ? ghost : undefined}
-        letters="ABCDEFGHJKLMNOPQRST"
-        art={<Wood n={n} />}
-        tap={mine ? tap : undefined}
-        loupe={mine ? lens : undefined}
-        dragPiece={() => (marking ? null : <Stone v={p.turn} />)}
-        label={(i) =>
-          p.dead.includes(i) ? 'dead' : p.cells[i] === 1 ? 'black' : p.cells[i] ? 'white' : 'empty'
-        }
-        paint={({ i, v, selected }) => (
-          <>
-            {finished && counted?.owners[i] ? (
-              <svg
-                className="sugi-hatch"
-                viewBox="0 0 10 10"
-                aria-label={counted.owners[i] === 1 ? 'Black territory' : 'White territory'}
-              >
-                <path
-                  d="M1 5L5 1M1 9L9 1M5 9L9 5"
-                  stroke={counted.owners[i] === 1 ? 'var(--slate)' : 'var(--shell)'}
-                  strokeWidth="1.8"
-                />
-              </svg>
-            ) : v && !(finished && p.dead.includes(i)) ? (
-              <Stone v={v} />
-            ) : selected ? (
-              <span className="sugi-ghost">
-                <Stone v={p.turn} />
-              </span>
-            ) : null}
-            {!finished && p.dead.includes(i) && <b>×</b>}
-          </>
-        )}
-      />
+      {solid ? (
+        <SolidBoard
+          key={n + ':' + fails}
+          ground={ground}
+          open={stoneStage(n)}
+          input={{
+            cells,
+            turn: p.turn,
+            last: p.last?.to,
+            pick: mine && !marking ? ghost : undefined,
+            barred: !legal,
+            faded: finished ? [] : p.dead,
+            owners: counted && (marking || finished) ? counted.owners : [],
+            revision:
+              t.ply +
+              1000 * (t.rounds.length - (over && t.rounds.length ? 1 : 0)) +
+              (over ? 0.5 : 0),
+            over,
+            won: over ? cells.flatMap((v, i) => (v && v === winner ? [i] : [])) : [],
+            dark,
+            flip: false,
+          }}
+          spots={p.cells.map((_, i) => ({
+            ...crossing(i, n),
+            r: 4 / n,
+            label: point(i, n) + ' ' + label(i),
+          }))}
+          last={p.last?.to}
+          tap={mine ? tap : undefined}
+          loupe={mine ? lens : undefined}
+          onFail={() => failed((k) => k + 1)}
+        />
+      ) : flat === null ? null : (
+        <Grid
+          w={n}
+          p={p}
+          revision={p.moves}
+          selected={mine ? ghost : undefined}
+          letters="ABCDEFGHJKLMNOPQRST"
+          art={<Wood n={n} />}
+          tap={mine ? tap : undefined}
+          loupe={mine ? lens : undefined}
+          dragPiece={() => (marking ? null : <Stone v={p.turn} />)}
+          label={label}
+          paint={({ i, v, selected }) => (
+            <>
+              {finished && counted?.owners[i] ? (
+                <svg
+                  className="sugi-hatch"
+                  viewBox="0 0 10 10"
+                  aria-label={counted.owners[i] === 1 ? 'Black territory' : 'White territory'}
+                >
+                  <path
+                    d="M1 5L5 1M1 9L9 1M5 9L9 5"
+                    stroke={counted.owners[i] === 1 ? 'var(--slate)' : 'var(--shell)'}
+                    strokeWidth="1.8"
+                  />
+                </svg>
+              ) : v && !(finished && p.dead.includes(i)) ? (
+                <Stone v={v} />
+              ) : selected ? (
+                <span className="sugi-ghost">
+                  <Stone v={p.turn} />
+                </span>
+              ) : null}
+              {!finished && p.dead.includes(i) && <b>×</b>}
+            </>
+          )}
+        />
+      )}
     </Table>
   );
 }
@@ -225,11 +281,11 @@ export const goUi: GameUi = {
     pictures: [
       {
         src: '/games/go/phone.webp',
-        alt: 'Go on a phone: slate and shell stones on a thick kaya board framed in brocade.',
+        alt: 'Go on a phone: slate and shell stones on a pale kaya board, set on straw mats.',
       },
       {
         src: '/games/go/desktop.webp',
-        alt: 'Go on a laptop: slate and shell stones on a thick kaya board framed in brocade.',
+        alt: 'Go on a laptop: slate and shell stones on a pale kaya board, set on straw mats.',
         desktop: true,
       },
     ],

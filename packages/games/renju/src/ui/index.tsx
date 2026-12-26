@@ -3,7 +3,8 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import { Grid, Table, active, screens, type Screen } from '@jackdaw/boards/ui';
 import { seat } from '@jackdaw/boards';
-import type { GameUi } from '@jackdaw/ui';
+import { SolidBoard, Switches, crossing, useFlat } from '@jackdaw/boards/solid';
+import { usePrefersReducedMotion, useTheme, type GameUi } from '@jackdaw/ui';
 import {
   LETTERS,
   SIZE,
@@ -21,7 +22,10 @@ import { evalBlackMove, foulShort } from '../fouls';
 import { helper } from './helper';
 import { Dragon, flight } from './dragon';
 import { Inlay, Pearl } from './pearls';
+import { PearlStage } from './scene';
 import './renju.css';
+
+const open = (canvas: HTMLCanvasElement, onView: () => void) => new PearlStage(canvas, onView);
 
 /** How a pearl a square or two away moves when another lands: pushed off, then back. */
 function nudge(i: number, to: number | undefined) {
@@ -51,6 +55,15 @@ function Game(screen: Screen<Renju>) {
   }
 
   const mine = active(screen);
+  // The board in 3D, unless this device chose the flat one, asked for less, or can't draw it.
+  const calm = usePrefersReducedMotion();
+  const flat = useFlat('renju');
+  const dark = useTheme() === 'dark';
+  const [fails, failed] = useState(0);
+  const [ground, setGround] = useState<HTMLElement | null>(null);
+  const canTurn = !calm && fails < 3;
+  const solid = canTurn && flat === false;
+  const over = !!t.pauseUntil || !!screen.result;
   const turnC = nextColor(p);
   const showFouls = p.showFouls && p.swapStage === 'play' && turnC === 1;
   const forbiddenSet = new Set(p.forbidden);
@@ -106,6 +119,15 @@ function Game(screen: Screen<Renju>) {
   const s0Color = seatColor(p, 1);
   const s1Color = seatColor(p, -1);
   const [blackCount, whiteCount] = p.counts;
+
+  const label = (i: number) =>
+    p.cells[i] === 1
+      ? 'black'
+      : p.cells[i] === -1
+        ? 'white'
+        : showFouls && forbiddenSet.has(i)
+          ? 'forbidden'
+          : 'empty';
 
   const statusText = foulGhost
     ? `Forbidden: ${foulShort(foulGhost)}`
@@ -165,6 +187,7 @@ function Game(screen: Screen<Renju>) {
           score: s1Color === 1 ? blackCount : whiteCount,
         },
       ]}
+      art={solid && <div className="solid-ground" ref={setGround} aria-hidden="true" />}
       status={statusText}
       extra={
         <>
@@ -182,6 +205,9 @@ function Game(screen: Screen<Renju>) {
                 <span key={`${t.log.length - idx}-${entry}`}>{entry}</span>
               ))}
             </div>
+          )}
+          {!screen.result && flat !== null && (
+            <Switches game="renju" flat={!solid} canTurn={canTurn} />
           )}
         </>
       }
@@ -205,80 +231,109 @@ function Game(screen: Screen<Renju>) {
         data-won={!!way}
         data-still={!!screen.result}
         ref={(el) => {
-          gridRef.current = el?.querySelector<HTMLDivElement>('.jdduel-grid') ?? null;
+          gridRef.current = el?.querySelector<HTMLDivElement>('.jdduel-grid, .solid-sheet') ?? null;
         }}
       >
-        <Grid
-          w={SIZE}
-          p={p}
-          revision={p.moves}
-          selected={mine ? ghost : undefined}
-          letters={LETTERS}
-          art={
-            <Inlay
-              threats={t.pauseUntil ? [] : p.threats}
-              won={way?.line}
-              litAt={screen.result ? [] : (way?.litAt ?? [])}
-            />
-          }
-          tap={mine && turnC !== null ? tap : undefined}
-          loupe={mine && turnC !== null ? lens : undefined}
-          label={(i) =>
-            p.cells[i] === 1
-              ? 'black'
-              : p.cells[i] === -1
-                ? 'white'
-                : showFouls && forbiddenSet.has(i)
-                  ? 'forbidden'
-                  : 'empty'
-          }
-          paint={({ i, v, moving, selected }) => {
-            if (v === 1 || v === -1) {
-              const push = nudge(i, p.last?.to);
-              const order = strung.indexOf(i);
-              return (
-                <span
-                  key={push ? p.moves : 'still'}
-                  className="rnj-slot"
-                  data-drop={moving || undefined}
-                  data-nudge={!!push || undefined}
-                  data-strung={order >= 0 || undefined}
-                  style={
-                    order >= 0
-                      ? ({ ...push, '--k': order % 5 } as CSSProperties)
-                      : (push ?? undefined)
-                  }
-                >
-                  <i className="rnj-shadow" />
-                  <i className="rnj-ring" />
-                  <span className="rnj-ball">
-                    <Pearl v={v} tint={i} />
+        {solid ? (
+          <SolidBoard
+            key={fails}
+            ground={ground}
+            open={open}
+            input={{
+              cells: p.cells,
+              turn: turnC ?? 1,
+              last: p.last?.to,
+              pick: mine && turnC !== null ? ghost : undefined,
+              barred: isFoulGhost || isOpeningBlocked,
+              shake,
+              fouls: over || !showFouls ? [] : p.forbidden,
+              cords: way ? [way.line] : over ? [] : p.threats,
+              faded: way ? p.cells.flatMap((v, i) => (v && !way.line.includes(i) ? [i] : [])) : [],
+              lit: way,
+              won: [],
+              revision:
+                t.ply +
+                1000 * (t.rounds.length - (over && t.rounds.length ? 1 : 0)) +
+                (over ? 0.5 : 0),
+              over,
+              dark,
+              flip: false,
+            }}
+            spots={p.cells.map((_, i) => ({
+              ...crossing(i, SIZE),
+              r: 4 / SIZE,
+              label: `${point(i)} ${label(i)}`,
+            }))}
+            last={p.last?.to}
+            tap={mine && turnC !== null ? tap : undefined}
+            loupe={mine && turnC !== null ? lens : undefined}
+            onFail={() => failed((n) => n + 1)}
+          />
+        ) : flat === null ? null : (
+          <Grid
+            w={SIZE}
+            p={p}
+            revision={p.moves}
+            selected={mine ? ghost : undefined}
+            letters={LETTERS}
+            art={
+              <Inlay
+                threats={t.pauseUntil ? [] : p.threats}
+                won={way?.line}
+                litAt={screen.result ? [] : (way?.litAt ?? [])}
+              />
+            }
+            tap={mine && turnC !== null ? tap : undefined}
+            loupe={mine && turnC !== null ? lens : undefined}
+            label={label}
+            paint={({ i, v, moving, selected }) => {
+              if (v === 1 || v === -1) {
+                const push = nudge(i, p.last?.to);
+                const order = strung.indexOf(i);
+                return (
+                  <span
+                    key={push ? p.moves : 'still'}
+                    className="rnj-slot"
+                    data-drop={moving || undefined}
+                    data-nudge={!!push || undefined}
+                    data-strung={order >= 0 || undefined}
+                    style={
+                      order >= 0
+                        ? ({ ...push, '--k': order % 5 } as CSSProperties)
+                        : (push ?? undefined)
+                    }
+                  >
+                    <i className="rnj-shadow" />
+                    <i className="rnj-ring" />
+                    <span className="rnj-ball">
+                      <Pearl v={v} tint={i} />
+                    </span>
                   </span>
-                </span>
-              );
-            }
-            const foul = showFouls && forbiddenSet.has(i);
-            if (selected && turnC !== null) {
-              return (
-                <span
-                  key={shake}
-                  className="rnj-ghost"
-                  data-shake={isFoulGhost || isOpeningBlocked}
-                >
-                  {foul ? <span className="rnj-foul">×</span> : <Pearl v={turnC} />}
-                </span>
-              );
-            }
-            if (foul) {
-              return (
-                <span className="rnj-foul" aria-hidden="true">
-                  ×
-                </span>
-              );
-            }
-            return null;
-          }}
-        />
+                );
+              }
+              const foul = showFouls && forbiddenSet.has(i);
+              if (selected && turnC !== null) {
+                return (
+                  <span
+                    key={shake}
+                    className="rnj-ghost"
+                    data-shake={isFoulGhost || isOpeningBlocked}
+                  >
+                    {foul ? <span className="rnj-foul">×</span> : <Pearl v={turnC} />}
+                  </span>
+                );
+              }
+              if (foul) {
+                return (
+                  <span className="rnj-foul" aria-hidden="true">
+                    ×
+                  </span>
+                );
+              }
+              return null;
+            }}
+          />
+        )}
         {way && !screen.result && <Dragon gridRef={gridRef} way={way} />}
       </div>
     </Table>
@@ -295,11 +350,11 @@ export const renjuUi: GameUi = {
     pictures: [
       {
         src: '/games/renju/phone.webp',
-        alt: 'Renju on a phone: black and white pearls on a red lacquer tray, set on a dark tapestry.',
+        alt: 'Renju on a phone: black and white pearls on a red lacquer tray, laid on dragon silk.',
       },
       {
         src: '/games/renju/desktop.webp',
-        alt: 'Renju on a laptop: black and white pearls on a red lacquer tray over a tapestry of dragons.',
+        alt: 'Renju on a laptop: black and white pearls on a red lacquer tray, laid on dragon silk.',
         desktop: true,
       },
     ],

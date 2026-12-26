@@ -6,6 +6,7 @@ import {
   useState,
   type CSSProperties,
   type PointerEvent,
+  type ReactNode,
 } from 'react';
 import { drape } from './matrix';
 import { wakeSound } from './sound';
@@ -36,6 +37,7 @@ export function SolidBoard<I extends StageInput>({
   last,
   from,
   tap,
+  loupe,
   onFail,
 }: {
   ground: HTMLElement | null;
@@ -49,12 +51,15 @@ export function SolidBoard<I extends StageInput>({
   from?: number;
   /** A tap, or a drag from one place to another. */
   tap?: (to: number, from?: number) => void;
+  /** What's under a finger held on the board, shown bigger above it. */
+  loupe?: (i: number) => ReactNode;
   onFail: () => void;
 }) {
   const place = useRef<HTMLDivElement>(null),
     sheet = useRef<HTMLDivElement>(null),
     grip = useRef<{ id: number; from: number }>(null);
-  const [stage, setStage] = useState<Stage<I>>();
+  const [stage, setStage] = useState<Stage<I>>(),
+    [held, hold] = useState<{ i: number; x: number; y: number }>();
   const fail = useRef(onFail);
   useEffect(() => {
     fail.current = onFail;
@@ -135,6 +140,24 @@ export function SolidBoard<I extends StageInput>({
       [x, z] = stage!.still.under(e.clientX - r.left, e.clientY - r.top);
     return spots.findIndex((s) => Math.abs(x - s.x) <= s.r && Math.abs(z - s.z) <= s.r);
   };
+  // Beside the finger where there's no room above it.
+  const under = (e: PointerEvent) => {
+    if (!loupe || e.pointerType !== 'touch') return;
+    const r = place.current!.getBoundingClientRect(),
+      i = at(e),
+      x = e.clientX - r.left,
+      y = e.clientY - r.top,
+      low = y < 170;
+    hold(
+      i < 0
+        ? undefined
+        : {
+            i,
+            x: low ? x + (x < r.width / 2 ? 110 : -110) : Math.min(r.width - 62, Math.max(62, x)),
+            y: low ? Math.max(0, y - 70) : y - 170,
+          },
+    );
+  };
   const flip = input.flip,
     order = spots.map((_, k) => (flip ? spots.length - 1 - k : k));
   return (
@@ -148,15 +171,23 @@ export function SolidBoard<I extends StageInput>({
         if (i < 0) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         grip.current = { id: e.pointerId, from: i };
+        under(e);
+      }}
+      onPointerMove={(e) => {
+        if (grip.current?.id === e.pointerId) under(e);
       }}
       onPointerUp={(e) => {
         const g = grip.current;
         grip.current = null;
+        hold(undefined);
         if (!stage || !g || g.id !== e.pointerId) return;
         const i = at(e);
         if (i >= 0) tap?.(i, i === g.from ? undefined : g.from);
       }}
-      onPointerCancel={() => (grip.current = null)}
+      onPointerCancel={() => {
+        grip.current = null;
+        hold(undefined);
+      }}
     >
       <div
         ref={sheet}
@@ -210,6 +241,11 @@ export function SolidBoard<I extends StageInput>({
           );
         })}
       </div>
+      {held && loupe && (
+        <div className="jdduel-lens solid-lens" style={{ left: held.x, top: held.y }}>
+          {loupe(held.i)}
+        </div>
+      )}
     </div>
   );
 }

@@ -87,3 +87,30 @@ export function rounded(x: number, z: number, r: number, steps = 6): Spot[] {
     }
   return o;
 }
+
+/** A square frame with its corners mitred: a profile of (half its width, height), from the inside out. */
+export function moulding(profile: Spot[]): Shape {
+  const o: number[] = [];
+  profile.slice(1).forEach(([r1, y1], i) => {
+    const [r0, y0] = profile[i]!,
+      l = Math.hypot(r1 - r0, y1 - y0) || 1,
+      out = (y0 - y1) / l,
+      up = (r1 - r0) / l;
+    for (const [c, s] of [
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+    ] as const) {
+      const at = (r: number, y: number, way: number) => [
+          r * c - way * r * s,
+          y,
+          r * s + way * r * c,
+        ],
+        n = [out * c, up, out * s];
+      face(o, [at(r0, y0, -1), at(r1, y1, -1), at(r1, y1, 1)], [n, n, n]);
+      face(o, [at(r0, y0, -1), at(r1, y1, 1), at(r0, y0, 1)], [n, n, n]);
+    }
+  });
+  return new Float32Array(o);
+}

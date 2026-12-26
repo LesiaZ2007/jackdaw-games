@@ -20,10 +20,9 @@ test('Renju against a bot on phone, laptop, and TV', async ({ browser }) => {
   await expect(board).toBeVisible();
   await expect(page.locator('.jdduel-note')).toContainText('Your move');
 
-  // Two-tap placement with magnifier preview.
+  // Tapping a crossing previews the pearl; the button drops it.
   const h8 = board.locator('[aria-label^="H8 "]');
   await h8.click();
-  await expect(page.locator('.jdduel-lens')).toBeVisible();
   await page.getByRole('button', { name: /Place H8/i }).click();
   await expect(page.locator('.jdduel-cell[data-trace=to]')).toHaveCount(1);
 
@@ -52,6 +51,6 @@ test('Renju against a bot on phone, laptop, and TV', async ({ browser }) => {
     [960, 540],
   ] as const) {
     await tv.setViewportSize({ width, height });
-    await expect(tv.locator('.jdduel-tv .jdduel-grid')).toBeInViewport();
+    await expect(tv.locator('.jdduel-tv :is(.jdduel-grid, .solid-stage)')).toBeInViewport();
   }
 });

@@ -574,3 +574,19 @@
 .rnj.jdduel-tv .jdduel-tools {
   font-size: max(24px, 0.9em);
 }
+
+/* With the 3D board the whole table is the silk it lies on. */
+.rnj:has(.solid-ground) :is(.jdduel-stage, .jdduel-seat, .jdduel-mid) {
+  background: none;
+}
+.rnj:has(.solid-ground) .jdduel-stage {
+  padding: 0;
+}
+.rnj:has(.solid-ground) .jdduel-table .jdduel-seat {
+  border-color: transparent;
+}
+@container duel (min-aspect-ratio: 1.1) {
+  .rnj:has(.solid-ground) .jdduel-stage {
+    padding: 0 0 0 1.5cqw;
+  }
+}

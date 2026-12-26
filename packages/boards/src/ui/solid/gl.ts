@@ -144,7 +144,7 @@ export function grain(gl: WebGL2RenderingContext) {
 /** Sixteen small letters side by side. */
 export function names(gl: WebGL2RenderingContext, letters: string) {
   const c = document.createElement('canvas');
-  c.width = 1024;
+  c.width = 2048;
   c.height = 64;
   const g = c.getContext('2d')!;
   g.font = '700 56px "Alegreya Sans", "Gill Sans", "Segoe UI", sans-serif';

@@ -130,7 +130,10 @@ export function sceneOf(L: Layout, board: Board, wide: boolean): Scene {
     const t = L.tiles[e.tiles.find(land) ?? e.tiles[0]!]!;
     const l = Math.hypot(m.x - t.x, m.z - t.y) || 1;
     const d = { x: (m.x - t.x) / l, z: (m.z - t.y) / l };
-    const out = d.z < -0.1 ? PLAQUE_BEHIND : PLAQUE;
+    // Unless another island is close in front of it there.
+    const far = { x: m.x + d.x * PLAQUE_BEHIND, z: m.z + d.z * PLAQUE_BEHIND };
+    const clear = L.tiles.every((o, i) => !land(i) || Math.hypot(o.x - far.x, o.y - far.z) > 1.5);
+    const out = d.z < -0.1 && clear ? PLAQUE_BEHIND : PLAQUE;
     const s = { x: m.x + d.x * out, z: m.z + d.z * out };
     return {
       edge: q.edge,

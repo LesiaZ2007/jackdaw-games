@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import {
   Alegreya_Sans,
   Big_Shoulders,
+  Caprasimo,
   Germania_One,
   Grenze,
   IM_Fell_Double_Pica,
@@ -53,6 +54,12 @@ const rozha = Rozha_One({
   subsets: ['latin'],
   weight: '400',
   variable: '--ff-rozha',
+  preload: false,
+});
+const caprasimo = Caprasimo({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--ff-caprasimo',
   preload: false,
 });
 const jost = Jost({
@@ -135,7 +142,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${display.variable} ${code.variable} ${plaque.variable} ${body.variable} ${shoHeader.variable} ${shoText.variable} ${fell.variable} ${ruslan.variable} ${rozha.variable} ${jost.variable} ${shippori.variable} ${station.variable}`}
+      className={`${display.variable} ${code.variable} ${plaque.variable} ${body.variable} ${shoHeader.variable} ${shoText.variable} ${fell.variable} ${ruslan.variable} ${rozha.variable} ${caprasimo.variable} ${jost.variable} ${shippori.variable} ${station.variable}`}
       suppressHydrationWarning
     >
       <head>

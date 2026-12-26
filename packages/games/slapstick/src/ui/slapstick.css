@@ -1,0 +1,1759 @@
+/*
+ * Slapstick: a pop-up book at sunset, cut out of flat paper. No gradients: every piece has a cream
+ * cut edge and a flat shade. In the game everything is sized in --u, worked out from the book's
+ * own container, so one layout fits a phone, a laptop and the TV's canvas.
+ */
+
+.slp {
+  --slp-desk: #c98a93;
+  --slp-sky: #f8d5b2;
+  --slp-sky-ink: #4c2a44;
+  --slp-sun: #fce3a6;
+  --slp-far: #eaa98f;
+  --slp-mid: #c96f69;
+  --slp-floor: #e8b57e;
+  --slp-near: #5d8b88;
+  --slp-tree-1: #3f6e70;
+  --slp-tree-2: #7b4a6b;
+  --slp-rule-l: #c4604f;
+  --slp-rule-r: #4d7d7d;
+  --slp-cloud: #fff3e6;
+  --slp-card: #fff3e6;
+  --slp-edge: #efcfb4;
+  --slp-ink: #4c2a44;
+  --slp-soft: #7d5672;
+  --slp-win: #ffdc97;
+  --slp-btn: #6d3f61;
+  --slp-on: #fff3e6;
+  --slp-shade: #6b3c5a40;
+  --slp-dim: none;
+  --slp-title: var(--ff-caprasimo), Georgia, serif;
+  --ink: var(--slp-ink);
+  color: var(--slp-ink);
+  font-family: var(--font-body);
+  font-weight: 700;
+}
+.slp--dark {
+  --slp-desk: #2c2039;
+  --slp-sky: #3c2d50;
+  --slp-sky-ink: #f6dccb;
+  --slp-sun: #ecb673;
+  --slp-far: #5f3f66;
+  --slp-mid: #8a4a5d;
+  --slp-floor: #64405a;
+  --slp-near: #2f5a60;
+  --slp-tree-1: #4f8583;
+  --slp-tree-2: #b0644f;
+  --slp-rule-l: #b8604f;
+  --slp-rule-r: #4d8080;
+  --slp-cloud: #8d7391;
+  --slp-card: #f4dfcb;
+  --slp-edge: #c9a08f;
+  --slp-ink: #3d2236;
+  --slp-soft: #73506a;
+  --slp-win: #fbcf83;
+  --slp-btn: #e9a877;
+  --slp-on: #3a2338;
+  --slp-shade: #150d1c66;
+  --slp-dim: brightness(0.9);
+}
+.slp *,
+.slp *::before,
+.slp *::after {
+  box-sizing: border-box;
+}
+.slp :is(p, h2, ol, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.slp button {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+.slp button:not(:disabled) {
+  cursor: pointer;
+}
+.slp button:focus-visible {
+  outline: 3px solid var(--slp-btn);
+  outline-offset: 3px;
+}
+.slp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── The set ──────────────────────────────────────────────────────────── */
+.slp--stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  container: slp / size;
+  background: var(--slp-desk);
+}
+.slp-set {
+  --u: min(calc(100cqw / 390), calc(100cqh / 700));
+  --fold: calc(330 * var(--u));
+  --side: calc(14 * var(--u));
+  position: absolute;
+  inset: 0;
+  font-size: calc(17 * var(--u));
+  line-height: 1.15;
+}
+/* The keyboard takes half the height: the writing keeps its size at the top. */
+.slp-set--write {
+  --u: min(calc(100cqw / 390), max(calc(100cqh / 700), calc(100cqw / 470)));
+}
+@container slp (min-aspect-ratio: 1/1) and (min-width: 600px) {
+  .slp-set {
+    --u: min(calc(100cqw / 1440), calc(100cqh / 800));
+    --fold: calc(380 * var(--u));
+    --side: calc(90 * var(--u));
+    font-size: calc(24 * var(--u));
+  }
+}
+.slp-book {
+  position: absolute;
+  inset: 0;
+  perspective: calc(1500 * var(--u));
+  perspective-origin: 50% 20%;
+}
+.slp-page {
+  position: absolute;
+  inset: calc(8 * var(--u)) var(--side) var(--fold);
+  overflow: hidden;
+  background: var(--slp-sky);
+  border-radius: calc(8 * var(--u)) calc(8 * var(--u)) 0 0;
+  box-shadow:
+    0 0 0 calc(7 * var(--u)) var(--slp-card),
+    0 0 0 calc(9 * var(--u)) var(--slp-edge);
+}
+.slp-floor {
+  position: absolute;
+  inset: calc(100% - var(--fold)) var(--side) auto;
+  height: calc(430 * var(--u));
+  transform-origin: 50% 0;
+  transform: rotateX(58deg);
+  transform-style: preserve-3d;
+  background: var(--slp-floor);
+  box-shadow:
+    0 0 0 calc(7 * var(--u)) var(--slp-card),
+    0 calc(9 * var(--u)) 0 calc(7 * var(--u)) var(--slp-edge),
+    0 calc(30 * var(--u)) 0 calc(9 * var(--u)) var(--slp-shade);
+}
+.slp-up {
+  position: absolute;
+  transform-origin: 50% 100%;
+  transform: rotateX(-58deg);
+  animation: slp-up 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes slp-up {
+  from {
+    transform: rotateX(28deg);
+  }
+}
+.slp-strip {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.slp-strip__shade {
+  fill: var(--slp-shade);
+}
+.slp-strip__paper {
+  stroke: var(--slp-card);
+  stroke-width: calc(5 * var(--u));
+  vector-effect: non-scaling-stroke;
+}
+.slp-strip--far {
+  position: absolute;
+  bottom: 0;
+  height: calc(160 * var(--u));
+}
+.slp-strip--far .slp-strip__paper {
+  fill: var(--slp-far);
+}
+.slp-strip--mid .slp-strip__paper {
+  fill: var(--slp-mid);
+}
+.slp-strip--near .slp-strip__paper {
+  fill: var(--slp-near);
+}
+.slp-up--mid {
+  inset: calc(-110 * var(--u)) 0 auto;
+  animation-delay: 0.05s;
+}
+.slp-strip--mid {
+  height: calc(150 * var(--u));
+}
+.slp-up--near {
+  inset: calc(222 * var(--u)) 0 auto;
+  animation-delay: 0.4s;
+  pointer-events: none;
+}
+.slp-strip--near {
+  height: calc(70 * var(--u));
+}
+.slp-tree {
+  position: absolute;
+  overflow: visible;
+}
+.slp-tree__trunk {
+  fill: var(--slp-ink);
+}
+.slp-tree__top {
+  stroke: var(--slp-card);
+  stroke-width: 3;
+}
+.slp-tree--a {
+  left: 45%;
+  bottom: calc(60 * var(--u));
+  height: calc(72 * var(--u));
+}
+.slp-tree--a .slp-tree__top {
+  fill: var(--slp-tree-1);
+}
+.slp-tree--b {
+  left: 51%;
+  bottom: calc(50 * var(--u));
+  height: calc(54 * var(--u));
+}
+.slp-tree--b .slp-tree__top {
+  fill: var(--slp-tree-2);
+}
+.slp-sun {
+  position: absolute;
+  left: calc(50% - 75 * var(--u));
+  bottom: calc(60 * var(--u));
+  width: calc(150 * var(--u));
+  height: calc(150 * var(--u));
+  border-radius: 50%;
+  background: var(--slp-sun);
+}
+.slp-cloud {
+  position: absolute;
+  height: calc(40 * var(--u));
+  fill: var(--slp-cloud);
+}
+.slp-cloud--a {
+  left: 3%;
+  bottom: calc(180 * var(--u));
+}
+.slp-cloud--b {
+  right: 4%;
+  bottom: calc(130 * var(--u));
+  height: calc(34 * var(--u));
+}
+
+/* ── Animals and their signs ──────────────────────────────────────────── */
+.slp-beast {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.slp-beast img {
+  display: block;
+  flex: none;
+  max-width: none;
+  height: 100%;
+  width: auto;
+  filter: var(--slp-dim);
+}
+.slp-beast img.is-turned {
+  transform: scaleX(-1);
+}
+.slp-side {
+  --k: 1;
+  --fx: calc(-46 * var(--u));
+  --fy: calc(-24 * var(--u));
+  top: calc(-122 * var(--u));
+  width: calc(150 * var(--u));
+  height: calc(350 * var(--u));
+  transform-style: preserve-3d;
+}
+.slp-side--l {
+  right: calc(50% + 7 * var(--u));
+  animation-delay: 0.2s;
+}
+.slp-side--r {
+  --k: -1;
+  --fx: calc(52 * var(--u));
+  left: calc(50% + 7 * var(--u));
+  animation-delay: 0.32s;
+}
+.slp-side .slp-beast {
+  position: absolute;
+  bottom: 0;
+  left: calc(-25 * var(--u));
+  right: calc(-25 * var(--u));
+  height: calc(318 * var(--u));
+  transform-origin: 50% 100%;
+}
+/* The stoat sits, nearly as wide as it's tall. */
+.slp-side .slp-beast--stoat {
+  height: calc(270 * var(--u));
+}
+.slp-side .slp-beast--hound {
+  height: calc(300 * var(--u));
+}
+.slp-side > .slp-sign {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+.slp-side.is-lost .slp-beast {
+  animation: slp-flop 0.95s 0.2s both;
+}
+.slp-side.is-won .slp-beast {
+  animation: slp-hop 0.5s 0.8s 2 ease-in-out;
+}
+@keyframes slp-hop {
+  50% {
+    translate: 0 calc(-26 * var(--u));
+    rotate: -4deg;
+  }
+}
+/* Keels over sideways and lies flat on the stage, in front of the signs. */
+@keyframes slp-flop {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  18% {
+    transform: rotate(calc(var(--k) * -9deg));
+  }
+  62% {
+    transform: translate3d(var(--fx), var(--fy), calc(130 * var(--u))) scale(0.8) scaleY(0.62)
+      rotate(calc(var(--k) * 90deg));
+    animation-timing-function: ease-out;
+  }
+  76% {
+    transform: translate3d(var(--fx), calc(var(--fy) - 22 * var(--u)), calc(130 * var(--u)))
+      scale(0.8) scaleY(0.62) rotate(calc(var(--k) * 86deg));
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translate3d(var(--fx), var(--fy), calc(130 * var(--u))) scale(0.8) scaleY(0.62)
+      rotate(calc(var(--k) * 90deg));
+  }
+}
+
+.slp-sign {
+  position: relative;
+  display: grid;
+  place-content: center;
+  width: calc(150 * var(--u));
+  height: calc(158 * var(--u));
+  padding: calc(13 * var(--u));
+  border: 0;
+  background: var(--slp-card);
+  border-radius: calc(5 * var(--u));
+  box-shadow:
+    0 calc(5 * var(--u)) 0 var(--slp-edge),
+    0 calc(11 * var(--u)) 0 var(--slp-shade);
+  text-align: center;
+  transition:
+    transform 0.6s 0.3s,
+    background 0.3s;
+}
+.slp .slp-sign {
+  font-weight: 800;
+  font-size: calc(23 * var(--u));
+  line-height: 1.08;
+}
+.slp .slp-sign--b {
+  font-size: calc(20 * var(--u));
+}
+.slp .slp-sign--c {
+  font-size: calc(17 * var(--u));
+}
+.slp-sign::before {
+  content: '';
+  position: absolute;
+  inset: calc(6 * var(--u));
+  border: calc(4 * var(--u)) solid var(--slp-rule-l);
+  border-radius: calc(3 * var(--u));
+  pointer-events: none;
+}
+.slp-side--r .slp-sign::before {
+  border-color: var(--slp-rule-r);
+}
+.slp-sign__text {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.slp-sign__tag {
+  position: absolute;
+  left: 50%;
+  bottom: calc(-10 * var(--u));
+  translate: -50% 0;
+  padding: calc(5 * var(--u)) calc(11 * var(--u));
+  background: var(--slp-btn);
+  color: var(--slp-on);
+  border-radius: calc(4 * var(--u));
+  font-weight: 800;
+  font-size: calc(15 * var(--u));
+  line-height: 1;
+  white-space: nowrap;
+}
+.slp-sign.is-picked,
+.slp-side.is-won .slp-sign {
+  background: var(--slp-win);
+}
+button.slp-sign:hover {
+  background: var(--slp-win);
+}
+.slp-side.is-won .slp-sign {
+  transform: translateY(calc(-10 * var(--u))) scale(1.05);
+}
+.slp-side.is-lost .slp-sign {
+  transform: translateY(calc(6 * var(--u))) rotate(-3deg) scale(0.95);
+}
+/* A jinx: one sign, held by both. */
+.slp-mid {
+  left: calc(50% - 120 * var(--u));
+  top: calc(70 * var(--u));
+  animation-delay: 0.45s;
+}
+.slp-mid .slp-sign {
+  width: calc(240 * var(--u));
+}
+.slp-voters {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-20 * var(--u));
+  display: flex;
+  justify-content: center;
+  padding-left: calc(8 * var(--u));
+}
+.slp-voter {
+  min-width: 0;
+  margin-left: calc(-8 * var(--u));
+  animation: slp-land 0.36s var(--d, 0ms) cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.slp-voter .jd-token {
+  --z: calc(32 * var(--u));
+}
+@keyframes slp-land {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-60 * var(--u))) scale(1.5);
+  }
+}
+.slp .jd-token {
+  --ring-bg: var(--slp-card);
+}
+
+/* ── What lies flat over the book ─────────────────────────────────────── */
+.slp-flat {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(12 * var(--u)) calc(20 * var(--u)) calc(16 * var(--u));
+  pointer-events: none;
+}
+.slp-flat :is(button, textarea, label) {
+  pointer-events: auto;
+}
+.slp-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  min-height: max(44px, calc(44 * var(--u)));
+  color: var(--slp-sky-ink);
+}
+.slp-head__where {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(10 * var(--u));
+  font-size: calc(16 * var(--u));
+}
+.slp-head__where b {
+  font-weight: 800;
+}
+.slp-clock {
+  min-width: calc(44 * var(--u));
+  padding: calc(6 * var(--u)) calc(8 * var(--u));
+  background: var(--slp-card);
+  color: var(--slp-ink);
+  border-radius: calc(5 * var(--u));
+  box-shadow: 0 calc(3 * var(--u)) 0 var(--slp-edge);
+  font: 400 calc(20 * var(--u)) / 1 var(--slp-title);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.slp-clock.is-late {
+  background: var(--slp-rule-l);
+  color: var(--slp-card);
+}
+.slp-sound {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: max(44px, calc(44 * var(--u)));
+  height: max(44px, calc(44 * var(--u)));
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.slp-sound svg {
+  width: 62%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.slp-sound__horn {
+  fill: currentColor;
+  stroke-linejoin: round;
+}
+.slp-q {
+  flex: none;
+  align-self: center;
+  margin-top: calc(2 * var(--u));
+  max-width: 100%;
+  color: var(--slp-sky-ink);
+  font: 400 calc(27 * var(--u)) / 1.12 var(--slp-title);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.slp-q--long {
+  font-size: calc(22 * var(--u));
+}
+.slp-middle {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+.slp-dock {
+  flex: none;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(10 * var(--u));
+}
+.slp-set:is(.slp-set--reveal, .slp-set--scores) .slp-dock {
+  flex-direction: row;
+  justify-content: center;
+}
+.slp-hint {
+  padding: calc(10 * var(--u)) calc(16 * var(--u));
+  background: var(--slp-card);
+  border-radius: calc(5 * var(--u));
+  box-shadow: 0 calc(4 * var(--u)) 0 var(--slp-edge);
+  font-weight: 800;
+  font-size: calc(18 * var(--u));
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+}
+.slp-btn {
+  flex: none;
+  min-height: max(44px, calc(44 * var(--u)));
+  padding: calc(6 * var(--u)) calc(16 * var(--u));
+  border: 0;
+  background: var(--slp-card);
+  color: var(--slp-ink);
+  border-radius: calc(5 * var(--u));
+  box-shadow:
+    0 calc(4 * var(--u)) 0 var(--slp-edge),
+    0 calc(8 * var(--u)) 0 var(--slp-shade);
+}
+.slp .slp-btn {
+  font-weight: 800;
+  font-size: calc(18 * var(--u));
+  line-height: 1.1;
+}
+.slp-set:is(.slp-set--reveal, .slp-set--scores, .slp-set--vote) .slp-btn,
+.slp .slp-btn--go {
+  background: var(--slp-btn);
+  color: var(--slp-on);
+  box-shadow: 0 calc(4 * var(--u)) 0 var(--slp-shade);
+}
+.slp-btn:active:not(:disabled) {
+  transform: translateY(calc(3 * var(--u)));
+}
+.slp-btn:disabled {
+  opacity: 0.6;
+}
+
+/* Whose line it was, under its sign. */
+.slp-credit {
+  position: absolute;
+  bottom: calc(76 * var(--u));
+  width: calc(166 * var(--u));
+  display: grid;
+  justify-items: center;
+  gap: calc(3 * var(--u));
+  padding: calc(6 * var(--u)) calc(6 * var(--u));
+  background: var(--slp-card);
+  border-radius: calc(5 * var(--u));
+  box-shadow: 0 calc(4 * var(--u)) 0 var(--slp-edge);
+  font-size: calc(15 * var(--u));
+  text-align: center;
+  animation: slp-in 0.35s 0.75s both;
+}
+.slp-credit--l {
+  right: calc(50% + 5 * var(--u));
+}
+.slp-credit--r {
+  left: calc(50% + 5 * var(--u));
+}
+.slp-credit--mid {
+  left: calc(50% - 130 * var(--u));
+  width: calc(260 * var(--u));
+}
+.slp-credit__who {
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  font-size: calc(17 * var(--u));
+}
+.slp-credit__who b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 800;
+}
+.slp-credit .jd-token {
+  --z: calc(26 * var(--u));
+}
+.slp-credit__house {
+  color: var(--slp-soft);
+  font-size: calc(14 * var(--u));
+}
+@keyframes slp-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(8 * var(--u)));
+  }
+}
+
+/* The roll: whoever is done has popped up. */
+.slp-roll {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(8 * var(--u)) calc(6 * var(--u));
+}
+.slp-roll li {
+  position: relative;
+  width: calc(52 * var(--u));
+  display: grid;
+  justify-items: center;
+  gap: calc(5 * var(--u));
+  padding: calc(6 * var(--u)) calc(2 * var(--u)) calc(5 * var(--u));
+  background: var(--slp-edge);
+  border-radius: calc(5 * var(--u));
+  transition:
+    transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1),
+    background 0.3s;
+}
+.slp-roll li.is-done {
+  transform: translateY(calc(-8 * var(--u)));
+  background: var(--slp-win);
+  box-shadow: 0 calc(8 * var(--u)) 0 var(--slp-shade);
+}
+.slp-roll li:not(.is-done) .jd-token {
+  opacity: 0.75;
+}
+.slp-roll .jd-token {
+  --z: calc(32 * var(--u));
+}
+.slp-roll__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(13 * var(--u));
+}
+
+/* ── Writing ──────────────────────────────────────────────────────────── */
+.slp-write {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  align-self: center;
+}
+.slp-write__sign {
+  position: relative;
+  margin-top: calc(82 * var(--u));
+}
+.slp-peek {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: calc(84 * var(--u));
+  overflow: hidden;
+}
+.slp-peek .slp-beast {
+  height: calc(290 * var(--u));
+  animation: slp-peek 0.6s 0.15s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes slp-peek {
+  from {
+    transform: translateY(calc(90 * var(--u)));
+  }
+}
+.slp-sign--write {
+  display: block;
+  width: 100%;
+  height: calc(136 * var(--u));
+}
+.slp-write textarea {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: calc(82 * var(--u));
+  padding: calc(4 * var(--u));
+  border: 0;
+  outline: 0;
+  resize: none;
+  overflow: hidden;
+  background: none;
+  color: var(--slp-ink);
+  font: 800 max(16px, calc(24 * var(--u))) / 1.12 var(--font-body);
+  text-align: center;
+}
+.slp-write textarea::placeholder {
+  color: var(--slp-soft);
+  opacity: 1;
+}
+.slp-sign--write:focus-within {
+  outline: calc(3 * var(--u)) solid var(--slp-btn);
+  outline-offset: calc(2 * var(--u));
+}
+.slp-write__left {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 calc(6 * var(--u));
+  color: var(--slp-soft);
+  font-size: calc(15 * var(--u));
+  font-weight: 700;
+}
+.slp-write__left span:only-child {
+  margin-left: auto;
+}
+.slp-write__row {
+  display: flex;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+  margin-top: calc(22 * var(--u));
+}
+.slp-write__row .slp-btn {
+  flex: 1;
+  min-height: max(44px, calc(50 * var(--u)));
+}
+.slp-house {
+  margin-top: calc(18 * var(--u));
+  padding: calc(12 * var(--u));
+  background: var(--slp-card);
+  border-radius: calc(5 * var(--u));
+  box-shadow: 0 calc(5 * var(--u)) 0 var(--slp-edge);
+  font-size: calc(15 * var(--u));
+  animation: slp-in 0.35s both;
+}
+.slp-house p {
+  color: var(--slp-soft);
+}
+.slp-house ul {
+  display: grid;
+  gap: calc(8 * var(--u));
+  margin-top: calc(8 * var(--u));
+}
+.slp-house li button {
+  width: 100%;
+  min-height: max(44px, calc(44 * var(--u)));
+  padding: calc(6 * var(--u)) calc(10 * var(--u));
+  border: calc(2 * var(--u)) solid var(--slp-rule-r);
+  border-radius: calc(4 * var(--u));
+  background: none;
+}
+.slp .slp-house li button {
+  font-size: calc(18 * var(--u));
+  font-weight: 800;
+  line-height: 1.1;
+}
+.slp-mine {
+  display: grid;
+  gap: calc(12 * var(--u));
+  margin-top: calc(14 * var(--u));
+}
+.slp-mine li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(6 * var(--u)) calc(12 * var(--u));
+  padding: calc(12 * var(--u)) calc(14 * var(--u));
+  background: var(--slp-card);
+  border-radius: calc(5 * var(--u));
+  box-shadow: 0 calc(5 * var(--u)) 0 var(--slp-edge);
+}
+.slp-mine__q {
+  grid-column: 1 / -1;
+  color: var(--slp-soft);
+}
+.slp-mine b {
+  font-weight: 800;
+  font-size: calc(20 * var(--u));
+  overflow-wrap: anywhere;
+}
+.slp .slp-mine .slp-btn {
+  background: var(--slp-btn);
+  color: var(--slp-on);
+  box-shadow: none;
+}
+/* Upright, the sign you write on takes the stage alone. */
+@container slp (max-aspect-ratio: 1/1) or (max-width: 599px) {
+  .slp-set--write .slp-side {
+    visibility: hidden;
+  }
+}
+
+/* ── The final's board ────────────────────────────────────────────────── */
+.slp-board {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, calc(74 * var(--u)));
+  align-content: center;
+  gap: calc(9 * var(--u));
+  margin: calc(8 * var(--u)) 0 calc(14 * var(--u));
+}
+.slp-card {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: var(--slp-card);
+  border-radius: calc(5 * var(--u));
+  box-shadow: 0 calc(4 * var(--u)) 0 var(--slp-edge);
+  text-align: center;
+  animation: slp-in 0.35s calc(var(--i) * 60ms) both;
+}
+.slp-card > :is(button, .slp-card__in) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: calc(5 * var(--u)) calc(9 * var(--u));
+  border: calc(3 * var(--u)) solid var(--slp-rule-r);
+  border-radius: inherit;
+  background: none;
+}
+.slp-card:nth-child(3n + 1) > * {
+  border-color: var(--slp-rule-l);
+}
+.slp-card.is-picked,
+.slp-card.is-won {
+  background: var(--slp-win);
+}
+.slp-card__text {
+  font-weight: 800;
+  font-size: calc(17 * var(--u));
+  line-height: 1.05;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.slp-card .slp-sign__tag {
+  bottom: calc(-7 * var(--u));
+  padding: calc(3 * var(--u)) calc(8 * var(--u));
+  font-size: calc(13 * var(--u));
+}
+.slp-board--done .slp-card {
+  display: grid;
+  align-content: center;
+  gap: calc(4 * var(--u));
+  padding: calc(3 * var(--u)) calc(8 * var(--u));
+}
+.slp-board--done .slp-card__text {
+  font-size: calc(15 * var(--u));
+}
+.slp-board--one .slp-card:first-child {
+  grid-column: 1 / -1;
+}
+.slp-board--one .slp-card:first-child .slp-card__text {
+  font-size: calc(22 * var(--u));
+}
+.slp-card__by {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4 * var(--u));
+  min-width: 0;
+  font-size: calc(13 * var(--u));
+  line-height: 1;
+  white-space: nowrap;
+}
+.slp-card__by b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+.slp-card__by .jd-token {
+  --z: calc(18 * var(--u));
+}
+
+/* ── The scores ───────────────────────────────────────────────────────── */
+.slp-scores {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-auto-rows: minmax(0, calc(52 * var(--u)));
+  align-content: center;
+  gap: calc(6 * var(--u));
+  margin: calc(8 * var(--u)) 0 calc(14 * var(--u));
+}
+.slp-score {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto calc(58 * var(--u));
+  align-items: center;
+  gap: 0 calc(9 * var(--u));
+  padding: 0 calc(10 * var(--u)) 0 calc(8 * var(--u));
+  background: var(--slp-card);
+  border-radius: calc(5 * var(--u));
+  box-shadow: 0 calc(3 * var(--u)) 0 var(--slp-edge);
+  overflow: hidden;
+}
+.slp-score__bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--part) * 100%);
+  background: var(--slp-edge);
+  transform-origin: 0 50%;
+  animation: slp-grow-x 0.8s calc(0.15s + var(--i) * 50ms) cubic-bezier(0.3, 1.2, 0.5, 1) both;
+}
+@keyframes slp-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes slp-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+.slp-score.is-first .slp-score__bar {
+  background: var(--slp-win);
+}
+.slp-score > :not(.slp-score__bar) {
+  position: relative;
+}
+.slp-score .jd-token {
+  --z: calc(32 * var(--u));
+}
+.slp-score__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(19 * var(--u));
+}
+.slp-score.is-me .slp-score__name {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.slp-score__n {
+  font: 400 calc(20 * var(--u)) / 1 var(--slp-title);
+}
+.slp-score__gain {
+  color: var(--slp-soft);
+  text-align: right;
+}
+
+/* ── Wide: laptops and the TV ─────────────────────────────────────────── */
+@container slp (min-aspect-ratio: 1/1) and (min-width: 600px) {
+  .slp-floor {
+    height: calc(480 * var(--u));
+  }
+  .slp-strip--far {
+    height: calc(230 * var(--u));
+  }
+  .slp-up--mid {
+    top: calc(-160 * var(--u));
+  }
+  .slp-strip--mid {
+    height: calc(200 * var(--u));
+  }
+  .slp-up--near {
+    top: calc(236 * var(--u));
+  }
+  .slp-strip--near {
+    height: calc(80 * var(--u));
+  }
+  .slp-tree--a {
+    bottom: calc(80 * var(--u));
+    height: calc(150 * var(--u));
+  }
+  .slp-tree--b {
+    bottom: calc(70 * var(--u));
+    height: calc(112 * var(--u));
+  }
+  .slp-sun {
+    left: calc(50% - 150 * var(--u));
+    bottom: calc(40 * var(--u));
+    width: calc(300 * var(--u));
+    height: calc(300 * var(--u));
+  }
+  .slp-cloud--a {
+    left: 5%;
+    bottom: calc(270 * var(--u));
+    height: calc(84 * var(--u));
+  }
+  .slp-cloud--b {
+    right: 6%;
+    bottom: calc(210 * var(--u));
+    height: calc(74 * var(--u));
+  }
+
+  .slp-side {
+    --fx: calc(-40 * var(--u));
+    --fy: 0px;
+    top: calc(-190 * var(--u));
+    width: calc(560 * var(--u));
+    height: calc(430 * var(--u));
+  }
+  .slp-side--l {
+    right: calc(50% + 15 * var(--u));
+  }
+  .slp-side--r {
+    --fx: calc(40 * var(--u));
+    left: calc(50% + 15 * var(--u));
+  }
+  .slp-side .slp-beast,
+  .slp-side .slp-beast--hound {
+    left: 0;
+    right: auto;
+    width: calc(250 * var(--u));
+    height: calc(420 * var(--u));
+  }
+  .slp-side .slp-beast--stoat {
+    height: calc(340 * var(--u));
+  }
+  .slp-side--r .slp-beast {
+    left: auto;
+    right: 0;
+  }
+  .slp-side > .slp-sign {
+    left: auto;
+    right: 0;
+  }
+  .slp-side--r > .slp-sign {
+    left: 0;
+    right: auto;
+  }
+  .slp-sign {
+    width: calc(370 * var(--u));
+    height: calc(190 * var(--u));
+    padding: calc(22 * var(--u));
+  }
+  .slp-sign::before {
+    inset: calc(9 * var(--u));
+    border-width: calc(6 * var(--u));
+  }
+  .slp .slp-sign {
+    font-size: calc(34 * var(--u));
+  }
+  .slp .slp-sign--b {
+    font-size: calc(30 * var(--u));
+  }
+  .slp .slp-sign--c {
+    font-size: calc(26 * var(--u));
+  }
+  .slp-sign__tag,
+  .slp-card .slp-sign__tag {
+    font-size: calc(20 * var(--u));
+    padding: calc(6 * var(--u)) calc(14 * var(--u));
+  }
+  .slp-mid {
+    left: calc(50% - 230 * var(--u));
+    top: calc(50 * var(--u));
+  }
+  .slp-mid .slp-sign {
+    width: calc(460 * var(--u));
+  }
+  .slp-voters {
+    top: calc(-34 * var(--u));
+  }
+  .slp-voter .jd-token {
+    --z: calc(52 * var(--u));
+  }
+
+  .slp-flat {
+    padding: calc(16 * var(--u)) calc(112 * var(--u)) calc(18 * var(--u));
+  }
+  .slp-head {
+    min-height: calc(56 * var(--u));
+    margin-bottom: calc(-10 * var(--u));
+  }
+  .slp-head__where {
+    flex-direction: column;
+    font-size: calc(22 * var(--u));
+  }
+  .slp-head {
+    gap: calc(12 * var(--u));
+  }
+  .slp-clock {
+    min-width: calc(66 * var(--u));
+    font-size: calc(32 * var(--u));
+    padding: calc(9 * var(--u)) calc(10 * var(--u));
+  }
+  .slp-q {
+    max-width: calc(780 * var(--u));
+    margin-top: calc(-34 * var(--u));
+    font-size: calc(46 * var(--u));
+  }
+  .slp-q--long {
+    font-size: calc(37 * var(--u));
+  }
+  .slp-dock {
+    flex-direction: row;
+    justify-content: center;
+    gap: calc(16 * var(--u));
+  }
+  .slp-hint {
+    padding: calc(12 * var(--u)) calc(24 * var(--u));
+    font-size: calc(27 * var(--u));
+  }
+  .slp .slp-btn {
+    font-size: calc(24 * var(--u));
+    padding-inline: calc(24 * var(--u));
+  }
+  .slp-credit {
+    bottom: calc(84 * var(--u));
+    width: calc(370 * var(--u));
+    font-size: calc(22 * var(--u));
+    padding: calc(8 * var(--u)) calc(14 * var(--u));
+  }
+  .slp-credit--l {
+    right: calc(50% + 15 * var(--u));
+  }
+  .slp-credit--r {
+    left: calc(50% + 15 * var(--u));
+  }
+  .slp-credit--mid {
+    left: calc(50% - 230 * var(--u));
+    width: calc(460 * var(--u));
+  }
+  .slp-credit__who {
+    font-size: calc(25 * var(--u));
+    gap: calc(10 * var(--u));
+  }
+  .slp-credit .jd-token {
+    --z: calc(36 * var(--u));
+  }
+  .slp-credit__house {
+    font-size: calc(20 * var(--u));
+  }
+
+  .slp-roll {
+    max-width: calc(700 * var(--u));
+    gap: calc(16 * var(--u)) calc(12 * var(--u));
+  }
+  .slp-roll li {
+    width: calc(104 * var(--u));
+    padding: calc(12 * var(--u)) calc(6 * var(--u)) calc(9 * var(--u));
+    gap: calc(8 * var(--u));
+  }
+  .slp-roll .jd-token {
+    --z: calc(56 * var(--u));
+  }
+  .slp-roll__name {
+    font-size: calc(20 * var(--u));
+  }
+
+  .slp-write {
+    width: calc(600 * var(--u));
+  }
+  .slp-peek {
+    display: none;
+  }
+  .slp-write__sign {
+    margin-top: calc(40 * var(--u));
+  }
+  .slp-sign--write {
+    width: 100%;
+    height: calc(200 * var(--u));
+  }
+  .slp-write textarea {
+    height: calc(118 * var(--u));
+    font-size: calc(36 * var(--u));
+  }
+  .slp-write__left {
+    font-size: calc(20 * var(--u));
+  }
+  .slp-write__row {
+    margin-top: calc(28 * var(--u));
+  }
+  .slp-house {
+    font-size: calc(20 * var(--u));
+  }
+  .slp-house ul {
+    grid-template-columns: 1fr 1fr;
+  }
+  .slp .slp-house li button {
+    font-size: calc(23 * var(--u));
+  }
+  .slp-mine {
+    align-self: center;
+    width: calc(640 * var(--u));
+    margin-top: calc(34 * var(--u));
+  }
+  .slp-mine b {
+    font-size: calc(28 * var(--u));
+  }
+
+  .slp-board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, calc(140 * var(--u)));
+    gap: calc(18 * var(--u));
+    margin: calc(16 * var(--u)) 0 calc(24 * var(--u));
+  }
+  .slp-card__text {
+    font-size: calc(27 * var(--u));
+  }
+  .slp-board--done {
+    grid-auto-rows: minmax(0, calc(124 * var(--u)));
+    gap: calc(14 * var(--u));
+  }
+  .slp-board--done .slp-card__text {
+    font-size: calc(23 * var(--u));
+  }
+  .slp-board--one .slp-card:first-child .slp-card__text {
+    font-size: calc(40 * var(--u));
+  }
+  .slp-card__by {
+    gap: calc(7 * var(--u));
+    font-size: calc(20 * var(--u));
+  }
+  .slp-card__by .jd-token {
+    --z: calc(28 * var(--u));
+  }
+
+  .slp-scores {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: calc(12 * var(--u));
+    margin-bottom: calc(34 * var(--u));
+  }
+  .slp-score {
+    flex: 0 1 calc(130 * var(--u));
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(6 * var(--u));
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+    color: var(--slp-ink);
+  }
+  .slp-score__bar {
+    position: relative;
+    inset: auto;
+    order: 5;
+    width: 100%;
+    height: calc((var(--part) * 270 + 24) * var(--u));
+    background: var(--slp-card);
+    border-radius: calc(5 * var(--u)) calc(5 * var(--u)) 0 0;
+    box-shadow: 0 calc(6 * var(--u)) 0 var(--slp-edge);
+    transform-origin: 50% 100%;
+    animation-name: slp-grow-y;
+  }
+  .slp-score > :not(.slp-score__bar) {
+    z-index: 1;
+  }
+  .slp-score__tok {
+    order: 4;
+    margin-bottom: calc(-34 * var(--u));
+  }
+  .slp-score .jd-token {
+    --z: calc(60 * var(--u));
+  }
+  .slp-score__name {
+    order: 1;
+    max-width: 100%;
+    font-size: calc(23 * var(--u));
+    color: var(--slp-sky-ink);
+  }
+  .slp-score__n {
+    order: 2;
+    font-size: calc(28 * var(--u));
+    color: var(--slp-sky-ink);
+  }
+  .slp-score__gain {
+    order: 3;
+    font-size: calc(20 * var(--u));
+    padding: calc(2 * var(--u)) calc(8 * var(--u));
+    background: var(--slp-win);
+    color: var(--slp-ink);
+    border-radius: calc(4 * var(--u));
+  }
+}
+
+/* ── The lobby: the book at its title page ────────────────────────────── */
+.slp-lobby {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 16px 14px 28px;
+  background: var(--slp-desk);
+  --u: 1px;
+}
+.slp-title {
+  display: flex;
+  flex-direction: column;
+  background: var(--slp-sky);
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 6px var(--slp-card),
+    0 8px 0 6px var(--slp-edge);
+  overflow: clip;
+}
+.slp-title__sky {
+  position: relative;
+  padding: 20px 16px 16px;
+  text-align: center;
+  color: var(--slp-sky-ink);
+}
+.slp-title__sky h2,
+.slp-tvlobby h2 {
+  font: 400 clamp(52px, 15vw, 72px) / 1 var(--slp-title);
+}
+.slp-title__sky p {
+  margin-top: 8px;
+  font-size: 18px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.slp-title__code {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
+}
+.slp-title__stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 10px 16px;
+  background: var(--slp-floor);
+  border-top: 5px solid var(--slp-card);
+}
+.slp-crowd {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 8px;
+}
+.slp-crowd > li {
+  width: calc((100% - 16px) / 3);
+  animation: slp-rise 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  transform-origin: 50% 100%;
+}
+.slp-crowd--many > li {
+  width: calc((100% - 24px) / 4);
+}
+@keyframes slp-rise {
+  from {
+    transform: perspective(700px) rotateX(-85deg);
+  }
+}
+.slp-guest {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.slp-guest .slp-beast {
+  height: 138px;
+  width: 100%;
+}
+.slp-crowd--many .slp-beast {
+  height: 112px;
+}
+.slp-crowd .slp-beast--stoat img {
+  height: 80%;
+}
+.slp-guest.is-away .slp-beast {
+  opacity: 0.55;
+}
+.slp-guest__sign {
+  position: relative;
+  width: 100%;
+  margin-top: -46px;
+  min-height: 66px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  padding: 7px 4px 6px;
+  background: var(--slp-card);
+  border-radius: 5px;
+  box-shadow: 0 5px 0 var(--slp-edge);
+}
+.slp-guest__sign b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.15;
+}
+.slp-guest__sign .jd-token {
+  --z: 32px;
+}
+.slp-guest.is-me .slp-guest__sign {
+  background: var(--slp-win);
+}
+.slp-guest--open {
+  height: 100%;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.slp-guest--open .slp-guest__sign {
+  margin-top: 0;
+  min-height: 40px;
+}
+.slp-guest--open .slp-guest__sign b {
+  white-space: normal;
+  text-align: center;
+  font-size: 15px;
+}
+.slp-react {
+  justify-content: center;
+  gap: 6px;
+}
+.slp-react .jd-reactions__btn {
+  width: 44px;
+  height: 44px;
+  background: var(--slp-card);
+}
+.slp-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 16px 20px;
+  background: var(--slp-card);
+  border-radius: 8px;
+  box-shadow: 0 7px 0 var(--slp-edge);
+}
+.slp-opt__label {
+  display: block;
+  margin-bottom: 6px;
+  font: 400 19px/1 var(--slp-title);
+}
+.slp-opt__row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border: 2px solid var(--slp-ink);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.slp-opt__row button {
+  min-height: 44px;
+  padding: 4px;
+  border: 0;
+  background: none;
+}
+.slp-opt__row button + button {
+  border-left: 2px solid var(--slp-ink);
+}
+.slp .slp-opt__row button {
+  font-size: 17px;
+  font-weight: 700;
+}
+.slp-opt__row button[aria-checked='true'] {
+  background: var(--slp-ink);
+  color: var(--slp-card);
+}
+.slp-opt__row button:focus-visible {
+  outline-offset: -5px;
+}
+.slp-opt p {
+  margin-top: 6px;
+  color: var(--slp-soft);
+  font-size: 16px;
+  line-height: 1.25;
+}
+.slp-go {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+}
+.slp-go .slp-btn {
+  min-height: 56px;
+}
+.slp .slp-go .slp-btn {
+  font-size: 21px;
+}
+
+.slp-go__wait {
+  text-align: center;
+  line-height: 1.25;
+}
+.slp-go__link {
+  justify-self: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.slp-chat {
+  --lc-bg: var(--slp-card);
+  --lc-ink: var(--slp-ink);
+  --lc-dim: var(--slp-soft);
+  --lc-rule: var(--slp-edge);
+  --lc-radius: 8px;
+  --lc-title-font: var(--slp-title);
+}
+@media (min-width: 768px) {
+  .slp-lobby {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 26px;
+    padding: 26px 28px 36px;
+  }
+  .slp-title__sky h2 {
+    font-size: 84px;
+  }
+  .slp-title__stage {
+    justify-content: flex-end;
+    padding: 24px 20px 20px;
+  }
+  .slp-crowd,
+  .slp-crowd--many {
+    gap: 18px 12px;
+  }
+  .slp-crowd > li,
+  .slp-crowd--many > li {
+    width: calc((100% - 36px) / 4);
+    max-width: 150px;
+  }
+}
+@media (min-width: 1240px) {
+  .slp-lobby {
+    grid-template-columns: minmax(0, 1fr) 370px 350px;
+  }
+  .slp-title__sky {
+    padding-top: 34px;
+  }
+  .slp-title__sky h2 {
+    font-size: 104px;
+  }
+  .slp-title__sky p {
+    font-size: 21px;
+  }
+  .slp-crowd:not(.slp-crowd--many) .slp-beast {
+    height: 190px;
+  }
+}
+
+/* The TV's lobby, on the TV's own canvas. */
+.slp-tvlobby h2 {
+  font-size: calc(104 * var(--u));
+  color: var(--slp-sky-ink);
+  text-align: center;
+}
+.slp-tvlobby__left {
+  position: absolute;
+  inset: calc(26 * var(--u)) auto calc(26 * var(--u)) calc(110 * var(--u));
+  width: calc(800 * var(--u));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.slp-tvlobby .slp-crowd {
+  gap: calc(20 * var(--u)) calc(12 * var(--u));
+}
+.slp-tvlobby .slp-crowd > li {
+  width: calc(150 * var(--u));
+}
+.slp-tvlobby .slp-crowd--many > li {
+  width: calc(122 * var(--u));
+}
+.slp-tvlobby .slp-beast {
+  height: calc(280 * var(--u));
+}
+.slp-tvlobby .slp-crowd--many .slp-beast {
+  height: calc(200 * var(--u));
+}
+.slp-tvlobby .slp-guest__sign {
+  margin-top: calc(-80 * var(--u));
+  min-height: calc(96 * var(--u));
+}
+.slp-tvlobby .slp-guest__sign b {
+  font-size: calc(22 * var(--u));
+}
+.slp-tvlobby .slp-guest__sign .jd-token {
+  --z: calc(50 * var(--u));
+}
+.slp-tvlobby__card {
+  position: absolute;
+  top: 50%;
+  right: calc(60 * var(--u));
+  translate: 0 -50%;
+  width: calc(450 * var(--u));
+  padding: calc(24 * var(--u));
+  background: var(--slp-card);
+  border-radius: calc(8 * var(--u));
+  box-shadow: 0 calc(10 * var(--u)) 0 var(--slp-edge);
+}
+.slp-tvlobby__card > p {
+  margin-top: calc(18 * var(--u));
+  font-size: calc(24 * var(--u));
+  text-align: center;
+}
+
+/* ── After the game ───────────────────────────────────────────────────── */
+.slp-slips {
+  display: grid;
+  gap: 16px;
+}
+.slp-slips:is(ol) {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.slp-slip {
+  min-width: 0;
+  padding: 16px;
+  background: var(--slp-card);
+  border-radius: 6px;
+  box-shadow: 0 5px 0 var(--slp-edge);
+}
+.slp-slip__q {
+  font: 400 20px/1.15 var(--slp-title);
+  text-wrap: balance;
+}
+.slp-slip__q span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--slp-soft);
+  font: 800 15px/1.2 var(--font-body);
+}
+.slp-slip__how {
+  margin-top: 6px;
+  color: var(--slp-soft);
+}
+.slp-slip ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.slp-slip li {
+  padding: 9px 12px;
+  border: 2px solid var(--slp-edge);
+  border-radius: 4px;
+}
+.slp-slip li.is-won {
+  background: var(--slp-win);
+  border-color: var(--slp-win);
+}
+.slp-slip__line {
+  display: block;
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.slp-slip__by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 5px;
+  font-size: 15px;
+}
+.slp-slip__by .jd-token {
+  --z: 24px;
+}
+.slp-night {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 28px;
+  background: var(--slp-sky);
+  overflow: hidden;
+}
+.slp-night h2 {
+  font: 400 52px/1 var(--slp-title);
+  color: var(--slp-sky-ink);
+}
+.slp-night ol {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  align-content: space-evenly;
+  gap: 18px;
+}
+.slp-night .slp-slip {
+  padding: 18px 24px;
+}
+.slp-night .slp-slip__q {
+  font-size: 32px;
+}
+.slp-night .slp-slip__q span {
+  font-size: 24px;
+}
+.slp-night .slp-slip ul {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.slp-night .slp-slip__line {
+  font-size: 28px;
+}
+.slp-night .slp-slip__by {
+  font-size: 24px;
+}
+.slp-night .slp-slip__by .jd-token {
+  --z: 36px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slp *,
+  .slp *::before {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+  }
+}

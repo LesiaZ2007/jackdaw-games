@@ -25,6 +25,7 @@ import { meta as codenames } from '@jackdaw/game-codenames/meta';
 import { meta as crossword } from '@jackdaw/game-crossword/meta';
 import { meta as fandango } from '@jackdaw/game-fandango/meta';
 import { meta as fictionary } from '@jackdaw/game-fictionary/meta';
+import { meta as slapstick } from '@jackdaw/game-slapstick/meta';
 import { meta as kings } from '@jackdaw/game-kings/meta';
 import { meta as mafia } from '@jackdaw/game-mafia/meta';
 import { meta as maze } from '@jackdaw/game-maze/meta';
@@ -170,6 +171,7 @@ export const CAPTIONS: Record<string, [lead: string, strong: string]> = {
   eights: ['', 'Call the suit'],
   fandango: ['Plays like', 'LinkedIn’s Tango'],
   fictionary: ['Plays like', 'Fibbage'],
+  slapstick: ['Plays like', 'Quiplash'],
   fours: ['Plays like', 'Connections'],
   fish: ['Also known as', 'Literature'],
   gofish: ['', 'Ask or go fish'],
@@ -291,6 +293,7 @@ const BOXES: [GameMeta, Field, string][] = [
   [crossword, 'checky', 'crossword'],
   [fandango, 'semee', 'sunmoon'],
   [fictionary, 'lozengy', 'quill'],
+  [slapstick, 'bendy', 'popup'],
   [kings, 'checky', 'crown'],
   [mafia, 'fretty', 'fedora'],
   [maze, 'checky', 'chomper'],
@@ -398,6 +401,7 @@ export const SHELVES: Shelf[] = [
       'fish',
       'whereabouts',
       'wavelength',
+      'slapstick',
       'fictionary',
       'scarecrow',
       'codenames',
@@ -434,6 +438,7 @@ export const SHELVES: Shelf[] = [
       'crossword',
       'inkling',
       'keystone',
+      'slapstick',
       'fictionary',
       'wavelength',
       'whereabouts',

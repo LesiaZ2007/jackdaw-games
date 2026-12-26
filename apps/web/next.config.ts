@@ -89,6 +89,7 @@ const config: NextConfig = {
     '@jackdaw/game-zap',
     '@jackdaw/game-fandango',
     '@jackdaw/game-fictionary',
+    '@jackdaw/game-slapstick',
     '@jackdaw/game-solitaire',
     '@jackdaw/game-cambio',
     '@jackdaw/game-maze',

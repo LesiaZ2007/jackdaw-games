@@ -185,6 +185,9 @@ importers:
       '@jackdaw/game-secret-hitler':
         specifier: workspace:*
         version: link:../../packages/games/secret-hitler
+      '@jackdaw/game-slapstick':
+        specifier: workspace:*
+        version: link:../../packages/games/slapstick
       '@jackdaw/game-slots':
         specifier: workspace:*
         version: link:../../packages/games/slots

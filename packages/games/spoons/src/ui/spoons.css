@@ -70,7 +70,7 @@
   --below: var(--foot);
   --beside: 0px;
   --room: calc(100cqh - var(--above) - var(--below));
-  --sw: min((100cqw - 22px) / var(--across), (var(--room) - 14px) / var(--tall), 100px);
+  --sw: min((100cqw - 22px) / var(--across), (var(--room) - 14px) / var(--tall), 150px);
   --turn: var(--r);
   --high: var(--tall);
 }

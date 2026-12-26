@@ -18,8 +18,8 @@
     "react": "^19.0.0"
   },
   "devDependencies": {
-    "@types/react": "19.3.0",
-    "react": "19.3.0"
+    "@types/react": "19.3.4",
+    "react": "19.3.1"
   },
   "description": "Play chips for the casino games: a shared bank, and the tray they are bet from"
 }

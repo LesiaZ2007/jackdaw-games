@@ -7,7 +7,7 @@ import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
 import { TvScreen, WatchScreen } from './tv';
 
-/** Backgammon: the tables, an inlaid case with bone and dark wood checkers, in the lobby as well. */
+/** Backgammon: a plum leather case in 3D, drawn flat in the lobby. */
 export const backgammonUi: GameUi = {
   helper,
   art: { band: 'gules', field: 'paly', glyph: 'tables' },
@@ -26,11 +26,11 @@ export const backgammonUi: GameUi = {
     pictures: [
       {
         src: '/games/backgammon/phone.webp',
-        alt: 'Backgammon on a phone: the tall inlaid board with bone and teal points, carved checkers, both name plates with their pip counts, and Undo and Done below.',
+        alt: 'Backgammon on a phone: a plum case turned on end so it fills the screen, with cream and black checkers on rose and blue points, gold rings on the ones that can move, and Undo and Done below.',
       },
       {
         src: '/games/backgammon/desktop.webp',
-        alt: 'Backgammon on a laptop: the board beside both name plates and the last moves, with Undo and Done under it and table talk on the right.',
+        alt: 'Backgammon on a laptop: the board across the screen with dice and doubling cube, and the players, last moves, Undo and Done beside it.',
         desktop: true,
       },
     ],

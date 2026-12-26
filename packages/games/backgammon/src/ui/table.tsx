@@ -9,13 +9,12 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { pipOf, pointOf, type PlayedStep, type Position, type Side } from '../board';
-import type { TurnLog } from '../rules';
+import { pipOf, type Position, type Side } from '../board';
+import { count, STEP_MS, TUMBLE_MS, type Flight, type LocKey } from './places';
 
 /**
- * The tables: a folding wooden case with a band of small triangles let into the frame and the bar,
- * and points inlaid in bone and teal, each with its own line, dots and lozenge. Checkers are carved
- * with a rosette, one side bone and the other dark wood. Drawn as one SVG.
+ * The tables drawn flat, as one SVG: a plum leather case with a felt field, and points in rose and
+ * slate blue. For the lobby, and wherever the board in 3D isn't wanted or can't be shown.
  *
  * The case is as tall as the room it gets: long points on a phone held upright, the usual wide
  * board on a laptop or a TV.
@@ -23,24 +22,6 @@ import type { TurnLog } from '../rules';
  * The board turns to the viewer: their home board is always bottom right and their checkers
  * travel counterclockwise to it. A TV sees it from Ivory's side.
  */
-
-/** A place on the board: an absolute point 'p1'..'p24', the bar, or borne off. */
-export type LocKey = `p${number}` | 'bar' | 'off';
-
-export interface Flight {
-  side: Side;
-  from: LocKey;
-  /** Points it touches down on along the way. */
-  via?: LocKey[];
-  to: LocKey;
-  /** Knocked off its point: it's flipped into the air and lands on the bar. */
-  hit?: boolean;
-  /** ms */
-  delay: number;
-}
-/** How long one step of a slide takes, and a knocked checker's tumble. */
-const STEP_MS = 400;
-const TUMBLE_MS = 820;
 
 export const VB_W = 960;
 export const VB_H = 660;
@@ -59,12 +40,6 @@ const geo = (H: number): Geo => ({ H, MID: H / 2, PH: H / 2 - 72 });
 const BAR_X = 436;
 const TRAY_X = 902;
 const RIGHT0 = 466;
-
-export function locOf(side: Side, pip: number): LocKey {
-  if (pip >= 25) return 'bar';
-  if (pip <= 0) return 'off';
-  return `p${pointOf(side, pip)}`;
-}
 
 /** The viewer-relative column (0..11, left to right) and row of a board point. */
 function place(viewer: Side, point: number): { x: number; top: boolean } {
@@ -103,50 +78,10 @@ function slot(
   return { x, y: top ? F + R + k * step : H - F - R - k * step };
 }
 
-function count(pos: Position, key: LocKey, side: Side): number {
-  if (key === 'bar') return pos.bar[side];
-  if (key === 'off') return pos.off[side];
-  const v = pos.points[Number(key.slice(1)) - 1] ?? 0;
-  return side === 0 ? Math.max(0, v) : Math.max(0, -v);
-}
-
 /** Who has checkers on a point. */
 function owner(pos: Position, point: number): Side | null {
   const v = pos.points[point - 1] ?? 0;
   return v > 0 ? 0 : v < 0 ? 1 : null;
-}
-
-/** The checkers that moved in a turn, joined into one slide per checker, plus any it hit. */
-export function flightsOf(entry: TurnLog | null): Flight[] {
-  if (!entry || entry.kind !== 'move' || !entry.steps) return [];
-  return flightsFor(entry.side, entry.steps);
-}
-
-export function flightsFor(side: Side, steps: readonly PlayedStep[]): Flight[] {
-  const chains: { stops: number[]; hits: { pip: number; leg: number }[] }[] = [];
-  for (const step of steps) {
-    let chain = chains.find((c) => c.stops.at(-1) === step.from && step.from < 25);
-    if (chain) chain.stops.push(step.to);
-    else chains.push((chain = { stops: [step.from, step.to], hits: [] }));
-    if (step.hit) chain.hits.push({ pip: step.to, leg: chain.stops.length - 1 });
-  }
-  const out: Flight[] = [];
-  let start = 0;
-  for (const { stops, hits } of chains) {
-    const keys = stops.map((pip) => locOf(side, pip));
-    out.push({ side, from: keys[0]!, via: keys.slice(1, -1), to: keys.at(-1)!, delay: start });
-    for (const { pip, leg } of hits)
-      out.push({
-        side: side === 0 ? 1 : 0,
-        from: locOf(side, pip),
-        to: 'bar',
-        hit: true,
-        // The slide is nearly there when it strikes.
-        delay: start + leg * STEP_MS - 90,
-      });
-    start += (stops.length - 1) * STEP_MS - 80;
-  }
-  return out;
 }
 
 interface At {
@@ -235,13 +170,6 @@ function Moving({
       {children}
     </g>
   );
-}
-
-/** "24/18 13/11*": the turn in the usual notation, in the mover's own count. */
-export function notation(steps: readonly PlayedStep[]): string {
-  return steps
-    .map((s) => `${s.from === 25 ? 'bar' : s.from}/${s.to === 0 ? 'off' : s.to}${s.hit ? '*' : ''}`)
-    .join(' ');
 }
 
 export interface TablesProps {
@@ -476,13 +404,6 @@ export function Tables({
       preserveAspectRatio="xMidYMid meet"
     >
       <defs>
-        <pattern id={`${uid}-grain`} width={640} height={640} patternUnits="userSpaceOnUse">
-          <image href="/games/backgammon/grain.webp" width={640} height={640} />
-        </pattern>
-        <pattern id={`${uid}-band`} width={16} height={12} patternUnits="userSpaceOnUse">
-          <path className="bgm-band__a" d="M0 0L8 12 16 0Z" />
-          <path className="bgm-band__b" d="M0 0L8 12H-8ZM16 0L24 12H8Z" />
-        </pattern>
         <clipPath id={`${uid}-field`}>
           <rect x={F} y={F} width={RIGHT0 + 6 * W - F} height={H - 2 * F} />
         </clipPath>
@@ -492,28 +413,11 @@ export function Tables({
       {/* The field, each half */}
       <rect className="bgm-field" x={F} y={F} width={6 * W} height={H - 2 * F} />
       <rect className="bgm-field" x={RIGHT0} y={F} width={6 * W} height={H - 2 * F} />
-      <rect width={VB_W} height={H} fill={`url(#${uid}-grain)`} />
-      {!numbers &&
-        [0, H - F].map((y) => (
-          <rect
-            key={y}
-            width={VB_W}
-            height={12}
-            transform={`translate(0 ${y + 5})`}
-            fill={`url(#${uid}-band)`}
-          />
-        ))}
       <g clipPath={`url(#${uid}-field)`}>{points}</g>
       <rect className="bgm-edge" x={F} y={F} width={6 * W} height={H - 2 * F} />
       <rect className="bgm-edge" x={RIGHT0} y={F} width={6 * W} height={H - 2 * F} />
       {labels}
-      {/* The bar, with the same band let into it */}
-      <rect
-        width={H - 2 * F - 60}
-        height={12}
-        transform={`translate(${BAR_X + 6} ${F + 30}) rotate(90)`}
-        fill={`url(#${uid}-band)`}
-      />
+      <path className="bgm-seam" d={`M${BAR_X + 12} ${F}V${H - F}`} />
       {/* The tray, for borne-off checkers and the cube */}
       <rect className="bgm-tray" x={TRAY_X - 36} y={F} width={72} height={H - 2 * F} />
       <path className="bgm-tray__rule" d={`M${TRAY_X - 36} ${MID}h72`} />

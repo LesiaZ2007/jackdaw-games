@@ -4,20 +4,21 @@ import type { Reaction } from '@jackdaw/engine';
 import { PlayerReaction, Token, useCountdown, useMoment, type ScreenPlayer } from '@jackdaw/ui';
 import { pool, type Side } from '../board';
 import { KIND_NAME, type BackgammonTableView, type GameEnd, type TurnLog } from '../rules';
-import { CheckerIcon, DieIcon, flightsOf, notation, type Flight } from './table';
+import { flightsOf, notation, type Flight } from './places';
+import { CheckerIcon, DieIcon } from './table';
 import { useArrival } from './motion';
 
 export type Name = (id: string) => string;
 
-/** One player's name plate: token, checker color, pips to go and points won. */
-export function Plate({
+/** A player beside their side of the board: checker color, pips to go and points won. */
+export function Who({
   t,
   side,
   player,
   reactions,
   name,
   you,
-  size = 'phone',
+  size = 'hand',
 }: {
   t: BackgammonTableView;
   side: Side;
@@ -25,26 +26,24 @@ export function Plate({
   reactions: Reaction[];
   name: Name;
   you?: boolean;
-  size?: 'phone' | 'tv';
+  size?: 'hand' | 'tv';
 }) {
-  const id = t.players[side];
-  const turn = t.toAct === id;
-  const tok = size === 'tv' ? 72 : 36;
+  const id = t.players[side],
+    tv = size === 'tv',
+    won = t.score[side];
   return (
-    <div className={`bgm-plate${turn ? ' is-turn' : ''}${size === 'tv' ? ' bgm-plate--tv' : ''}`}>
-      <span className="bgm-plate__tok">
-        {player && <Token avatar={player.avatar} size={tok} />}
+    <div className="bgm-who" data-turn={t.toAct === id}>
+      <span className="bgm-who__tok">
+        {player && (
+          <Token avatar={player.avatar} size={tv ? 64 : 34} away={player.online === false} />
+        )}
         <PlayerReaction reactions={reactions} playerId={id} />
       </span>
-      <span className="bgm-plate__who">
-        <b title={name(id)}>{you ? 'You' : name(id)}</b>
-        <span>
-          <CheckerIcon side={side} size={size === 'tv' ? 30 : 16} />
-          {t.pips[side]} pips
-        </span>
-      </span>
-      <span className="bgm-plate__score" aria-label={`${t.score[side]} points`}>
-        {t.score[side]}
+      <b title={name(id)}>{you ? 'You' : name(id)}</b>
+      <span className="bgm-who__count">
+        <CheckerIcon side={side} size={tv ? 30 : 18} />
+        {t.pips[side]} pips
+        {t.matchTo > 1 && <i>{won === 1 ? '1 point' : `${won} points`}</i>}
       </span>
     </div>
   );

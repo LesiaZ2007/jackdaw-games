@@ -157,8 +157,11 @@ export function SolidBoard<I extends StageInput>({
       least = Infinity;
     if (live)
       spots.forEach((s, i) => {
-        const d = Math.hypot(x - s.x, z - s.z);
-        if (d < least && d < s.r * 2.4 && live(i)) {
+        const d = Math.hypot(
+          Math.max(0, Math.abs(x - s.x) - s.r),
+          Math.max(0, Math.abs(z - s.z) - (s.d ?? s.r)),
+        );
+        if (d < least && d < s.r * 1.4 && live(i)) {
           least = d;
           near = i;
         }

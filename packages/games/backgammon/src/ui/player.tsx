@@ -4,27 +4,24 @@ import { useState } from 'react';
 import { Plaque, useTheme, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import { diceLeft, nextSteps, playStep, pool, type Position, type Side, type Step } from '../board';
 import type { BackgammonAction, BackgammonPlayerView } from '../rules';
-import { flightsFor, locOf, Tables, type Flight, type LocKey } from './table';
 import {
   Clock,
   diceWords,
   endLine,
   lastLine,
-  Log,
-  MatchLine,
-  Plate,
   tableStatus,
   useFlights,
   useGameEnd,
   type Name,
 } from './parts';
+import { flightsFor, locOf, undoing, type Flight, type LocKey } from './places';
+import { Room } from './room';
 import './backgammon.css';
 
 /**
- * Backgammon on a phone: the tables turned so your home board is bottom right, your opponent's
- * plate above and yours below. On your turn you pick up a checker and set it down on a marked
- * point, one die at a time, with Undo, and send the whole turn with Done. A laptop puts the board
- * beside the plates and the last moves.
+ * Backgammon in the hand: the board as big as the screen allows, turned on end on a phone held
+ * upright, with your home nearest you. On your turn you pick up a checker and set it down on a
+ * marked point (or drag it there), one die at a time, with Undo, and send the whole turn with Done.
  */
 export const PlayerScreen: GameUi['PlayerScreen'] = ({
   view,
@@ -52,7 +49,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     setTracked(turnKey);
     setDraft([]);
     setPicked(null);
-    setSlide((x) => ({ ...x, flights: [] }));
+    setSlide({ n: 0, flights: [] });
   }
 
   const moving = v.side !== null && v.phase === 'move' && v.toAct === v.me && v.dice !== null;
@@ -74,25 +71,35 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     }
   }
 
-  const onLoc = (key: LocKey) => {
-    if (from !== null && targets.has(key)) {
-      const step = { from, die: targets.get(key)! };
-      const next = [...draft, step];
-      const { played } = playStep(pos, me, step);
-      setDraft(next);
-      setSlide((x) => ({
-        n: x.n + 1,
-        flights: flightsFor(me, [played]),
-      }));
-      // Keep hold of the checker if it can go on from where it landed.
-      const landed = Math.max(0, from - step.die);
-      const after = dice ? nextSteps(v.pos, me, dice, next) : [];
-      setPicked(landed > 0 && after.some((s) => s.from === landed) ? landed : null);
-      return;
-    }
+  const play = (step: Step) => {
+    const next = [...draft, step];
+    setDraft(next);
+    setSlide((x) => ({ n: x.n + 1, flights: flightsFor(me, [playStep(pos, me, step).played]) }));
+    // Keep hold of the checker if it can go on from where it landed.
+    const landed = Math.max(0, step.from - step.die);
+    const after = dice ? nextSteps(v.pos, me, dice, next) : [];
+    setPicked(landed > 0 && after.some((s) => s.from === landed) ? landed : null);
+  };
+  const onLoc = (key: LocKey, drawn?: LocKey) => {
+    // Dragged there: whatever was held before doesn't matter.
+    const way = drawn
+      ? options
+          .filter((s) => locOf(me, s.from) === drawn && locOf(me, s.from - s.die) === key)
+          .sort((a, b) => a.die - b.die)[0]
+      : undefined;
+    if (way) return play(way);
+    if (from !== null && targets.has(key)) return play({ from, die: targets.get(key)! });
     const pip = options.find((s) => locOf(me, s.from) === key)?.from;
     if (pip === undefined) return;
     setPicked(picked === pip ? null : pip);
+  };
+  const undo = () => {
+    let at = v.pos;
+    for (const step of draft.slice(0, -1)) at = playStep(at, me, step).pos;
+    const { played } = playStep(at, me, draft.at(-1)!);
+    setDraft(draft.slice(0, -1));
+    setSlide((x) => ({ n: x.n + 1, flights: undoing(me, played) }));
+    setPicked(null);
   };
 
   const send = async (action: BackgammonAction) => {
@@ -145,123 +152,99 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   return (
     <div className="bgm bgm--phone" data-look={look}>
-      <header className="bgm-head">
-        <h2 className="bgm-status">{status}</h2>
-        <Clock at={v.actBy} now={now} />
-      </header>
-
-      <div className="bgm-main">
-        <div className="bgm-side">
-          <MatchLine t={v} />
-          <Plate
-            t={v}
-            side={foe}
-            player={byId.get(v.players[foe])}
-            reactions={reactions}
-            name={name}
-          />
-          <Plate
-            t={v}
-            side={me}
-            player={byId.get(v.players[me])}
-            reactions={reactions}
-            name={name}
-            you={v.side !== null}
-          />
-          <Log t={v} name={name} />
+      <Room
+        t={v}
+        players={byId}
+        name={name}
+        reactions={reactions}
+        you={v.side !== null}
+        pos={pos}
+        viewer={me}
+        step={slide.n}
+        dice={shown}
+        spent={spent}
+        flights={moving ? slide.flights : flights.flights}
+        flightKey={moving ? `mine${slide.n}` : flights.key}
+        hand={
+          moving
+            ? {
+                movable,
+                selected: from === null ? null : locOf(me, from),
+                targets: new Set(targets.keys()),
+                onLoc,
+              }
+            : undefined
+        }
+        label={`The board. ${v.pips[me]} pips for you, ${v.pips[foe]} for ${name(v.players[foe])}.`}
+      >
+        <div className="bgm-say">
+          <h2 className="bgm-status">
+            {status} <Clock at={v.actBy} now={now} />
+          </h2>
+          {!(v.toAct === v.me) && (
+            <p role="status">
+              {v.phase === 'between' && v.lastEnd ? endLine(v.lastEnd) : lastLine(v.last, name)}
+            </p>
+          )}
         </div>
-
-        <div className="bgm-board">
-          <Tables
-            pos={pos}
-            viewer={me}
-            dice={shown}
-            diceSide={v.turn}
-            spent={spent}
-            rollKey={v.last?.seq}
-            cube={v.cube}
-            cubeOwner={v.cubeOwner === null ? null : v.cubeOwner === v.players[0] ? 0 : 1}
-            showCube={v.cubeOn && !v.crawford}
-            movable={moving ? movable : undefined}
-            selected={from === null ? null : locOf(me, from)}
-            targets={moving ? new Set(targets.keys()) : undefined}
-            onLoc={moving ? onLoc : undefined}
-            flights={moving ? slide.flights : flights.flights}
-            flightKey={moving ? `mine${slide.n}` : flights.key}
-            label={`The board. ${v.pips[me]} pips for you, ${v.pips[foe]} for ${name(v.players[foe])}.`}
-          />
-        </div>
-        <div className="bgm-below">
-          <Log t={v} name={name} rows={1} />
-        </div>
-      </div>
-
-      <footer className="bgm-dock">
-        {moving ? (
-          <>
-            <button
-              type="button"
-              className="bgm-btn"
-              disabled={draft.length === 0 || busy}
-              onClick={() => {
-                setDraft(draft.slice(0, -1));
-                setSlide((x) => ({ ...x, flights: [] }));
-                setPicked(null);
-              }}
-            >
-              Undo
-            </button>
-            <Plaque
-              go
-              disabled={!complete || busy}
-              onClick={() => void send({ type: 'move', steps: draft })}
-            >
-              Done
-            </Plaque>
-          </>
-        ) : v.phase === 'roll' && v.toAct === v.me ? (
-          <>
-            {v.canDouble && (
+        <div className="bgm-dock">
+          {moving ? (
+            <>
               <button
                 type="button"
-                className="bgm-btn bgm-btn--cube"
-                disabled={busy}
-                onClick={() => void send({ type: 'double' })}
+                className="bgm-btn"
+                disabled={draft.length === 0 || busy}
+                onClick={undo}
               >
-                Double to {v.cube * 2}
+                Undo
               </button>
-            )}
-            <Plaque go disabled={busy} onClick={() => void send({ type: 'roll' })}>
-              Roll
-            </Plaque>
-          </>
-        ) : v.phase === 'double' && v.toAct === v.me ? (
-          <>
-            <button
-              type="button"
-              className="bgm-btn"
-              disabled={busy}
-              onClick={() => void send({ type: 'drop' })}
-            >
-              Drop, lose {v.cube}
-            </button>
-            <Plaque go disabled={busy} onClick={() => void send({ type: 'take' })}>
-              Take at {v.cube * 2}
-            </Plaque>
-          </>
-        ) : v.phase === 'between' && v.side !== null ? (
-          <>
-            <p className="bgm-dock__line">{v.lastEnd ? endLine(v.lastEnd) : ''}</p>
-            <Plaque go disabled={busy} onClick={() => void send({ type: 'next' })}>
-              Next game
-            </Plaque>
-          </>
-        ) : (
-          <p className="bgm-dock__line" role="status">
-            {v.toAct && v.toAct !== v.me ? `Waiting for ${name(v.toAct)}.` : lastLine(v.last, name)}
-          </p>
-        )}
-      </footer>
+              <Plaque
+                go
+                disabled={!complete || busy}
+                onClick={() => void send({ type: 'move', steps: draft })}
+              >
+                Done
+              </Plaque>
+            </>
+          ) : v.phase === 'roll' && v.toAct === v.me ? (
+            <>
+              {v.canDouble && (
+                <button
+                  type="button"
+                  className="bgm-btn bgm-btn--cube"
+                  disabled={busy}
+                  onClick={() => void send({ type: 'double' })}
+                >
+                  Double to {v.cube * 2}
+                </button>
+              )}
+              <Plaque go disabled={busy} onClick={() => void send({ type: 'roll' })}>
+                Roll
+              </Plaque>
+            </>
+          ) : v.phase === 'double' && v.toAct === v.me ? (
+            <>
+              <button
+                type="button"
+                className="bgm-btn"
+                disabled={busy}
+                onClick={() => void send({ type: 'drop' })}
+              >
+                Drop, lose {v.cube}
+              </button>
+              <Plaque go disabled={busy} onClick={() => void send({ type: 'take' })}>
+                Take at {v.cube * 2}
+              </Plaque>
+            </>
+          ) : v.phase === 'between' && v.side !== null ? (
+            <>
+              <Plaque go disabled={busy} onClick={() => void send({ type: 'next' })}>
+                Next game
+              </Plaque>
+            </>
+          ) : null}
+        </div>
+      </Room>
 
       {ended && endOutcome && (
         <VerdictMoment

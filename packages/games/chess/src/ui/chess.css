@@ -206,6 +206,10 @@
   touch-action: none;
   cursor: pointer;
 }
+.jdduel-final .rookery-stage {
+  touch-action: auto;
+  cursor: auto;
+}
 .rookery-stage[data-carried='true'] {
   cursor: grabbing;
 }

@@ -2,7 +2,8 @@
 
 import { useTheme, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import { KIND_NAME, type BackgammonReveal } from '../rules';
-import { CheckerIcon, Tables } from './table';
+import { StillBoard } from './room';
+import { CheckerIcon } from './table';
 import './backgammon.css';
 
 /** The match as a score sheet: each game, who took it, how, the cube and the running score. */
@@ -58,18 +59,7 @@ export const Reveal: NonNullable<GameUi['Reveal']> = ({ result, players }) => {
   return (
     <div className="bgm bgm-reveal" data-look={look}>
       <Sheet rv={rv} players={players} size="phone" />
-      <div className="bgm-reveal__board">
-        <Tables
-          pos={rv.pos}
-          viewer={0}
-          dice={null}
-          diceSide={null}
-          cube={1}
-          cubeOwner={null}
-          showCube={false}
-          label="The last game, as it finished"
-        />
-      </div>
+      <StillBoard pos={rv.pos} viewer={0} label="The last game, as it finished" />
     </div>
   );
 };
@@ -80,18 +70,7 @@ export const TvReveal: NonNullable<GameUi['TvReveal']> = ({ result, players }) =
   return (
     <div className="bgm bgm-tv-end" data-look={look}>
       <Sheet rv={rv} players={players} size="tv" />
-      <div className="bgm-board">
-        <Tables
-          pos={rv.pos}
-          viewer={0}
-          dice={null}
-          diceSide={null}
-          cube={1}
-          cubeOwner={null}
-          showCube={false}
-          label="The last game, as it finished"
-        />
-      </div>
+      <StillBoard pos={rv.pos} viewer={0} label="The last game, as it finished" />
     </div>
   );
 };

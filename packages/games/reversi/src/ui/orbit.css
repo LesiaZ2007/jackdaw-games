@@ -141,3 +141,13 @@
     font-size: min(3.4em, 10cqh);
   }
 }
+/* With the 3D board the whole table is the cloth it stands on. */
+.orbitdisc:has(.solid-ground) .jdduel-stage {
+  background: none;
+  padding: 0;
+}
+@container duel (min-aspect-ratio: 1.1) {
+  .orbitdisc:has(.solid-ground) .jdduel-stage {
+    padding: 0 0 0 2cqw;
+  }
+}

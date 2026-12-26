@@ -263,44 +263,6 @@
 .rookery .rookery-sheet .jdduel-cell::after {
   content: none;
 }
-.rookery-switches {
-  position: absolute;
-  right: var(--edge);
-  top: 0;
-  display: flex;
-  gap: 6px;
-}
-.rookery-switches button {
-  min-width: 44px;
-  height: 44px;
-  padding: 0 8px;
-  display: grid;
-  place-items: center;
-  font: 700 16px/1 var(--lettering);
-  color: var(--type);
-  background: color-mix(in srgb, var(--ground) 70%, transparent);
-  border: 1px solid color-mix(in srgb, currentColor 62%, transparent);
-  cursor: pointer;
-}
-.rookery-switches svg {
-  width: 24px;
-  height: 24px;
-}
-.rookery-switches button:focus-visible {
-  outline: 3px solid var(--type);
-  outline-offset: 2px;
-}
-.rookery .jdduel-mid:has(.rookery-switches) :is(.jdduel-note, .jdduel-latest) {
-  padding-right: 116px;
-}
-@container duel (min-aspect-ratio: 1.1) {
-  .rookery-switches {
-    position: static;
-  }
-  .rookery .jdduel-mid:has(.rookery-switches) :is(.jdduel-note, .jdduel-latest) {
-    padding-right: 0;
-  }
-}
 /* Around the 3D board: limestone plates, and at night the slate of its floor. */
 .rookery:has(.rookery-ground) {
   --face: #b8b2a2;
@@ -312,9 +274,4 @@
 }
 .rookery:has(.rookery-ground) .rookery-tray {
   width: fit-content;
-}
-.jdduel-tv .rookery-switches button {
-  min-width: 64px;
-  height: 64px;
-  font-size: 24px;
 }

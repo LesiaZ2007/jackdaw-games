@@ -29,15 +29,15 @@ export function boardGame(id: string, name: string, points: string[]) {
       await page.getByRole('button', { name: /Place E5/i }).click();
     } else for (const point of points) await cell(point).click();
     await expect(page.locator('.jdduel-cell[data-trace=to]')).toHaveCount(1);
-    if (id === 'chess') {
-      // Flat and back, where this browser can draw the 3D board at all.
-      const flat = page.getByRole('button', { name: 'Show the board flat' });
-      if (await flat.isVisible()) {
-        await flat.click();
-        await expect(page.locator('.jdduel-cell .rookery-piece').first()).toBeVisible();
-        await page.getByRole('button', { name: 'Show the board in 3D' }).click();
-        await expect(page.locator('.rookery-stage[data-ready=true]')).toBeVisible();
-      }
+    // Flat and back, where this game has a 3D board and this browser can draw it.
+    const flat = page.getByRole('button', { name: 'Show the board flat' });
+    if (await flat.isVisible()) {
+      await flat.click();
+      await expect(page.locator('.jdduel-cell .jdduel-piece > *').first()).toBeVisible();
+      await page.getByRole('button', { name: 'Show the board in 3D' }).click();
+      await expect(
+        page.locator('.rookery-stage[data-ready=true], .solid-stage[data-ready=true]'),
+      ).toBeVisible();
     }
     for (const [width, height] of [
       [320, 600],
@@ -65,7 +65,7 @@ export function boardGame(id: string, name: string, points: string[]) {
       [960, 540],
     ] as const) {
       await tv.setViewportSize({ width, height });
-      await expect(tv.locator('.jdduel-tv .jdduel-grid')).toBeInViewport();
+      await expect(tv.locator('.jdduel-tv :is(.jdduel-grid, .solid-stage)')).toBeInViewport();
       if (process.env.E2E_SHOTS)
         await tv.screenshot({ path: process.env.E2E_SHOTS + '/' + id + '-tv-' + width + '.png' });
     }

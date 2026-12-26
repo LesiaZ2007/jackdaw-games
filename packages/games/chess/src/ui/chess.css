@@ -52,8 +52,29 @@
   display: block;
   object-fit: contain;
 }
+.rookery {
+  --edge-light: color-mix(in srgb, var(--type) 85%, transparent);
+}
 .rookery .jdduel-mark {
-  background: var(--face);
+  position: relative;
+  width: 3.2em;
+  height: 2.9em;
+}
+.rookery .jdduel-mark .jd-token {
+  --z: 2.6em;
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+/* A light edge keeps a black piece clear of a dark floor. */
+.rookery .jdduel-mark .rookery-piece {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  height: 2.1em;
+  filter: drop-shadow(0 0 1px var(--edge-light)) drop-shadow(0 0 1px var(--edge-light))
+    drop-shadow(1px 2px 2px rgb(0 0 0 / 0.55));
 }
 .rookery .jdduel-tools:has(img) {
   grid-auto-flow: column;
@@ -119,16 +140,18 @@
   background: var(--mark);
   padding: 0.1em 0.35em;
 }
+.rookery-haul {
+  display: grid;
+  justify-items: end;
+  max-width: 40%;
+  min-width: 0;
+}
 .rookery-tray {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  max-width: 36%;
+  max-width: 100%;
   min-width: 0;
-}
-.rookery-tray:not(:empty) {
-  background: var(--face);
-  padding-inline: 4px;
 }
 .rookery-tray img {
   width: 1.35em;
@@ -136,24 +159,36 @@
   object-fit: contain;
   object-position: center;
   min-width: 0;
+  filter: drop-shadow(0 0 1px var(--edge-light)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.4));
+}
+.rookery-haul small {
+  font: 700 0.9em/1.3 var(--font-body);
+}
+.jdduel-tv .rookery-haul small {
+  font-size: max(24px, 0.9em);
+}
+/* Black pieces are lifted off the floor, which is nearly as dark as they are. */
+.rookery-haul[data-of='black'] img {
+  filter: brightness(1.45) drop-shadow(0 0 1px var(--type)) drop-shadow(0 0 1px var(--type));
 }
 .rookery-tray:has(:nth-child(9)) {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
-  width: 36%;
+  width: 100%;
 }
 .rookery-tray:has(:nth-child(9)) img {
   width: 100%;
-  height: 1em;
+  height: 1.2em;
   object-fit: contain;
 }
 .rookery-book {
   display: none;
 }
 @container duel (min-aspect-ratio: 1.1) {
-  .rookery .jdduel-mark {
-    width: 2.6em;
-    height: 2.6em;
+  .rookery-haul {
+    justify-items: start;
+    max-width: 100%;
+    width: 100%;
   }
   .rookery-tray,
   .rookery-tray:has(:nth-child(9)) {
@@ -282,7 +317,4 @@
   min-width: 64px;
   height: 64px;
   font-size: 24px;
-}
-.rookery .jdduel-mark {
-  grid-template: 100% / 100%;
 }

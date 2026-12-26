@@ -171,3 +171,13 @@
     stroke-dashoffset: 0;
   }
 }
+
+/* With the tiles in 3D the wall runs under the whole table. */
+.iznwall:has(.solid-ground) .jdduel-stage {
+  background: none;
+}
+@container duel (min-aspect-ratio: 1.1) {
+  .iznwall:has(.solid-ground) .jdduel-stage {
+    padding: 0 0 0 1.5cqw;
+  }
+}

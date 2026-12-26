@@ -2,9 +2,12 @@
 import { helper } from './helper';
 import { useState } from 'react';
 import { Grid, Table, active, screens, style, type Screen } from '@jackdaw/boards/ui';
-import type { GameUi } from '@jackdaw/ui';
+import { SolidBoard, Switches, useFlat } from '@jackdaw/boards/solid';
+import { coord } from '@jackdaw/boards';
+import { usePrefersReducedMotion, useTheme, type GameUi } from '@jackdaw/ui';
 import { boardOf, mark, options } from '../boards';
 import { owned, type Ultimate } from '../rules';
+import { openTiles, square } from './scene';
 import './iznik.css';
 
 /** A cross from a split brush, or a ring from a round one. */
@@ -52,12 +55,29 @@ function Game(screen: Screen<Ultimate>) {
     if (pick !== undefined) void sendAction?.({ type: 'move', to: pick });
     set(undefined);
   };
+  const calm = usePrefersReducedMotion(),
+    flat = useFlat('ultimate'),
+    dark = useTheme() === 'dark',
+    [fails, failed] = useState(0),
+    [ground, setGround] = useState<HTMLElement | null>(null);
+  const canTurn = !calm && fails < 3,
+    solid = canTurn && flat === false,
+    over = !!t.pauseUntil || !!screen.result;
+  const label = (i: number) => (p.cells[i] === 1 ? 'cross' : p.cells[i] ? 'ring' : 'empty');
+  const tap = mine
+    ? (i: number) => (i === pick ? send() : can.includes(i) ? set(i) : undefined)
+    : undefined;
   const [a, c] = p.line ? [p.line[0]!, p.line[2]!] : [0, 0];
   return (
     <Table
       screen={screen}
       world="iznwall"
       shape={1}
+      art={solid && <div className="solid-ground" ref={setGround} aria-hidden="true" />}
+      extra={
+        !screen.result &&
+        flat !== null && <Switches game="ultimate" flat={!solid} canTurn={canTurn} />
+      }
       sides={[
         { name: 'Crosses', mark: <Stroke v={1} />, score: owned(p.won, 1) },
         { name: 'Rings', mark: <Stroke v={-1} />, score: owned(p.won, -1) },
@@ -81,50 +101,80 @@ function Game(screen: Screen<Ultimate>) {
         )
       }
     >
-      <Grid
-        p={p}
-        revision={t.ply}
-        w={9}
-        selected={mine ? pick : undefined}
-        tap={mine ? (i) => (i === pick ? send() : can.includes(i) ? set(i) : undefined) : undefined}
-        label={(i) => (p.cells[i] === 1 ? 'cross' : p.cells[i] ? 'ring' : 'empty')}
-        paint={({ v, moving, selected }) =>
-          v ? (
-            <Stroke v={v} className={moving ? 'iznmark-new' : ''} />
-          ) : selected ? (
-            <Stroke v={p.turn} className="iznmark-ghost" />
-          ) : null
-        }
-        art={
-          <div className="iznwall-tiles">
-            {p.won.map((w, b) => (
-              <div
-                key={b}
-                className="iznwall-tile"
-                data-won={w || undefined}
-                data-open={!t.pauseUntil && !w && can.some((i) => boardOf(i) === b)}
-                data-sent={ghost && ghost.target === b}
-                data-line={p.line?.includes(b)}
-                style={style({ '--c': b % 3, '--r': Math.floor(b / 3) })}
-              >
-                <svg className="iznwall-rules" viewBox="0 0 3 3">
-                  <path d="M1 0V3M2 0V3M0 1H3M0 2H3" />
+      {solid ? (
+        <SolidBoard
+          key={fails}
+          ground={ground}
+          open={openTiles}
+          input={{
+            cells: p.cells,
+            won: p.won,
+            turn: p.turn,
+            last: p.last?.to,
+            pick: mine ? pick : undefined,
+            open: over
+              ? []
+              : p.won.flatMap((w, b) => (!w && can.some((i) => boardOf(i) === b) ? [b] : [])),
+            sent: ghost && ghost.target >= 0 ? ghost.target : undefined,
+            line: p.line ?? [],
+            revision:
+              t.ply +
+              1000 * (t.rounds.length - (over && t.rounds.length ? 1 : 0)) +
+              (over ? 0.5 : 0),
+            dark,
+            flip: false,
+          }}
+          spots={p.cells.map((_, i) => ({ ...square(i), label: coord(i, 9) + ' ' + label(i) }))}
+          last={p.last?.to}
+          tap={tap}
+          onFail={() => failed((n) => n + 1)}
+        />
+      ) : flat === null ? null : (
+        <Grid
+          p={p}
+          revision={t.ply}
+          w={9}
+          selected={mine ? pick : undefined}
+          tap={tap}
+          label={label}
+          paint={({ v, moving, selected }) =>
+            v ? (
+              <Stroke v={v} className={moving ? 'iznmark-new' : ''} />
+            ) : selected ? (
+              <Stroke v={p.turn} className="iznmark-ghost" />
+            ) : null
+          }
+          art={
+            <div className="iznwall-tiles">
+              {p.won.map((w, b) => (
+                <div
+                  key={b}
+                  className="iznwall-tile"
+                  data-won={w || undefined}
+                  data-open={!t.pauseUntil && !w && can.some((i) => boardOf(i) === b)}
+                  data-sent={ghost && ghost.target === b}
+                  data-line={p.line?.includes(b)}
+                  style={style({ '--c': b % 3, '--r': Math.floor(b / 3) })}
+                >
+                  <svg className="iznwall-rules" viewBox="0 0 3 3">
+                    <path d="M1 0V3M2 0V3M0 1H3M0 2H3" />
+                  </svg>
+                  <i />
+                  {(w === 1 || w === -1) && <Stroke v={w} className="iznmark-claim" />}
+                </div>
+              ))}
+              {p.line && (
+                <svg className="iznwall-line" viewBox="0 0 3 3" data-side={-p.turn}>
+                  <path
+                    pathLength="1"
+                    d={`M${(a % 3) + 0.5} ${Math.floor(a / 3) + 0.5}L${(c % 3) + 0.5} ${Math.floor(c / 3) + 0.5}`}
+                  />
                 </svg>
-                <i />
-                {(w === 1 || w === -1) && <Stroke v={w} className="iznmark-claim" />}
-              </div>
-            ))}
-            {p.line && (
-              <svg className="iznwall-line" viewBox="0 0 3 3" data-side={-p.turn}>
-                <path
-                  pathLength="1"
-                  d={`M${(a % 3) + 0.5} ${Math.floor(a / 3) + 0.5}L${(c % 3) + 0.5} ${Math.floor(c / 3) + 0.5}`}
-                />
-              </svg>
-            )}
-          </div>
-        }
-      />
+              )}
+            </div>
+          }
+        />
+      )}
     </Table>
   );
 }
@@ -146,7 +196,7 @@ export const ultimateUi: GameUi = {
       },
       {
         src: '/games/ultimate/desktop.webp',
-        alt: 'Ultimate Tic Tac Toe on a laptop: nine painted tiles with won boards marked large.',
+        alt: 'Ultimate Tic Tac Toe on a laptop: nine painted tiles in a tiled wall, with glazed crosses and rings.',
         desktop: true,
       },
     ],

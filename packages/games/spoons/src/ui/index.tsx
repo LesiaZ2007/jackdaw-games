@@ -5,23 +5,31 @@ import type { SpoonsTableView } from '../rules';
 import { helper } from './helper';
 import { PlayerScreen, Reveal, TvReveal, TvScreen, WatchScreen } from './screens';
 
-/** Spoons: simultaneous-beat card race over a banquet table of carved Welsh love spoons. */
+/** Spoons: simultaneous-beat card race over a plain cloth and a fan of silver spoons. */
 export const spoonsUi: GameUi = {
   art: { band: 'azure', field: 'paly', glyph: 'lovespoon' },
   about: {
     description:
-      'Everyone passes a card left at the same moment. Get four of a kind and grab a carved wooden spoon from the table. Once anyone grabs, everyone races for the remaining spoons, and the slowest takes a letter of S-P-O-O-N.',
+      'Everyone passes a card left at the same moment. Get four of a kind and grab a silver spoon from the table. Once anyone grabs, everyone races for the remaining spoons, and the slowest takes a letter of S-P-O-O-N.',
     steps: [
-      'Each active player holds 4 cards. One fewer spoon than players sits on the oak banquet table.',
+      'Each active player holds 4 cards. One fewer spoon than players lies on the table.',
       'Each beat, pick one card to pass left. When everyone picks or the beat timer ends, hands shift together.',
-      'When you hold four of a kind, grab any carved spoon to kick off the race.',
+      'When you hold four of a kind, grab any spoon to kick off the race.',
       'As soon as a spoon is grabbed, every other player grabs too. Reactions are measured fairly from when each screen shows the grab.',
       'The slowest player or anyone who misses takes a letter. False grabs also take a letter. Last player left wins.',
     ],
-    credit: 'Carved spoon motifs inspired by 17th to 19th century Welsh wooden love spoons.',
+    credit:
+      'Traditional card game. The spoon is a silver teaspoon in The Metropolitan Museum of Art, released to the public domain.',
     pictures: [
-      { src: '/games/spoons/phone.webp', alt: 'Spoons played on a phone' },
-      { src: '/games/spoons/desktop.webp', alt: 'Spoons played on a laptop', desktop: true },
+      {
+        src: '/games/spoons/phone.webp',
+        alt: 'Spoons on a phone, with silver spoons fanned out on a blue cloth and four cards below',
+      },
+      {
+        src: '/games/spoons/desktop.webp',
+        alt: 'Spoons on a laptop, with players down both sides of the cloth',
+        desktop: true,
+      },
     ],
   },
   optionHelp: {

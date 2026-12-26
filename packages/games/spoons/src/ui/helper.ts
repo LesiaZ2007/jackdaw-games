@@ -2,7 +2,7 @@ import type { GameHelper } from '@jackdaw/ui';
 import type { SpoonsPlayerView } from '../rules';
 
 export const helper: GameHelper = {
-  goal: 'Avoid spelling S-P-O-O-N. Match four cards of the same rank and grab a wooden spoon.',
+  goal: 'Avoid spelling S-P-O-O-N. Match four cards of the same rank and grab a spoon.',
   steps: [
     {
       text: 'Everyone picks one card, then all the picked cards pass left together.',

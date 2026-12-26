@@ -622,17 +622,14 @@ export const GLYPHS: Record<string, ReactNode> = {
       <circle cx="32" cy="18" r="3" fill="currentColor" stroke="none" />
     </g>
   ),
-  /** A carved Welsh wooden love spoon with heart cutout (Spoons). */
+  /** A spoon (Spoons). */
   lovespoon: (
     <g {...stroke(2.8)}>
-      <ellipse cx="32" cy="16" rx="9" ry="11" />
-      <path d="M32 27v6" />
       <path
-        d="M32 39c-6-7-11 0-8 7l8 11 8-11c3-7-2-14-8-7z"
+        d="M32 7c6 0 10 7 10 14s-5 11-8 12l3 21c.4 3-1.5 5-5 5s-5.4-2-5-5l3-21c-3-1-8-5-8-12S26 7 32 7z"
         fill="currentColor"
         fillOpacity="0.22"
       />
-      <circle cx="32" cy="44" r="2.2" fill="currentColor" stroke="none" />
     </g>
   ),
   /** A six-panel Japanese folding battle screen (War). */

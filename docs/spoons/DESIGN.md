@@ -4,7 +4,7 @@ A fast simultaneous-beat card race for three to eight players (bots fill open se
 
 ## Rules
 
-- **Setup:** 3 to 8 players. Each active player receives 4 cards. Only one more rank than there are active players is in play, picked at random each round, which brings four of a kind around in a median of 7 to 16 passes, depending on the table (25 simulated rounds each; the full deck took 21 to 55, and as many as 303). One fewer carved wooden spoon than active players lies on the table.
+- **Setup:** 3 to 8 players. Each active player receives 4 cards. Only one more rank than there are active players is in play, picked at random each round, which brings four of a kind around in a median of 7 to 16 passes, depending on the table (25 simulated rounds each; the full deck took 21 to 55, and as many as 303). One fewer spoon than active players lies on the table.
 - **Options:**
   - **Beat length:** 5, 8 (default), or 12 seconds per pass beat.
   - **Letters to lose:** 3 (`S-P-O`) or 5 (`S-P-O-O-N`, default).
@@ -17,9 +17,11 @@ A fast simultaneous-beat card race for three to eight players (bots fill open se
 
 ## Art direction
 
-A smoked oak banquet table viewed from above with a faded blue cloth runner, moss green accents, and pewter trim.
+One plain, calm cloth seen from above, the same silver spoon every time, everyone around the edge, and nothing else. The cloth is a soft blue, deeper at night.
 
-- **Love spoons.** Seven distinct carved handle motifs inspired by 17th to 19th century Welsh wooden love spoons (heart, chain links, wheel, twin keys, twisted stem, diamond lattice, and anchor). They lie side by side across the runner, and on a phone each spoon is itself the button. They rattle once a grab starts, and a taken one lifts away and leaves its new owner's name.
+- **Spoons.** A silver teaspoon from The Metropolitan Museum of Art (CC0), fanned out in the middle like a hand of cards, as big as the table allows. They rattle once a grab starts, and a taken one goes to its new owner.
+- **Players.** Along the top of a tall screen and down both sides of a wide one, clockwise from your left, so the card you pass goes to the first of them. A face-down card beside someone means they have picked. Each shift shows every card moving one place on.
+- **Letters.** Everyone has S-P-O-O-N under their name, with the letters they have taken lit up.
 
 ## Fair races
 

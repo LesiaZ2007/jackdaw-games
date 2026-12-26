@@ -56,6 +56,17 @@ export interface SceneInput extends Setting {
   hover?: number;
 }
 
+let set: Promise<ArrayBuffer> | undefined;
+/** The carved pieces, fetched once. */
+export function pieces() {
+  set ??= fetch('/games/chess/set/staunton.bin').then((res) => {
+    if (!res.ok) throw new Error('No pieces');
+    return res.arrayBuffer();
+  });
+  set.catch(() => (set = undefined));
+  return set;
+}
+
 export class Hall {
   /** The view the player taps through: never mid-swoop. */
   still!: Lens;
@@ -90,23 +101,21 @@ export class Hall {
   private lastFrame = 0;
   private dead = false;
 
-  static async open(canvas: HTMLCanvasElement, onView: () => void): Promise<Hall> {
+  static async open(canvas: HTMLCanvasElement, onView: (hall: Hall) => void): Promise<Hall> {
     const gl = canvas.getContext('webgl2', {
       alpha: false,
       antialias: true,
       powerPreference: 'high-performance',
     });
     if (!gl) throw new Error('No WebGL');
-    const res = await fetch('/games/chess/set/staunton.bin');
-    if (!res.ok) throw new Error('No pieces');
-    return new Hall(canvas, gl, await res.arrayBuffer(), onView);
+    return new Hall(canvas, gl, await pieces(), onView);
   }
 
   private constructor(
     private canvas: HTMLCanvasElement,
     gl: WebGL2RenderingContext,
     set: ArrayBuffer,
-    private onView: () => void,
+    private onView: (hall: Hall) => void,
   ) {
     this.gl = gl;
     this.programs = {
@@ -157,7 +166,11 @@ export class Hall {
       const shape = gl.createVertexArray();
       gl.bindVertexArray(shape);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-r, r, r, r, -r, -r, r, -r]), gl.STATIC_DRAW);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-r, r, r, r, -r, -r, r, -r]),
+        gl.STATIC_DRAW,
+      );
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       return shape;
@@ -192,15 +205,18 @@ export class Hall {
       this.canvas.height = ch;
     }
     this.still = this.view(0, 0);
-    this.onView();
+    this.onView(this);
     this.draw();
   }
 
+  get flipped() {
+    return !!this.now?.flip;
+  }
   private get narrow() {
     return this.box.width < 600;
   }
   private get rim() {
-    return this.narrow ? 0.14 : 0.3;
+    return this.narrow ? 0.14 : 0.42;
   }
 
   private view(swoop: number, zoom: number): Lens {
@@ -220,7 +236,7 @@ export class Hall {
     return look(
       {
         turn: (flip ? Math.PI : 0) + swoop * 0.5,
-        tilt: (narrow ? 0.54 : 0.72) + swoop * 0.42 + zoom * 0.1,
+        tilt: (narrow ? 0.46 : 0.5) + swoop * 0.42 + zoom * 0.1,
         zoom: 1 + zoom * (narrow ? 0.45 : 0.4) + swoop * 0.12,
         at: [this.king[0] * zoom, 0, this.king[1] * zoom],
       },
@@ -266,9 +282,7 @@ export class Hall {
   }
 
   private fallen(next: SceneInput) {
-    return next.over && next.fallen
-      ? this.actors.find((a) => a.v === 6 * next.fallen!)
-      : undefined;
+    return next.over && next.fallen ? this.actors.find((a) => a.v === 6 * next.fallen!) : undefined;
   }
 
   private act(from: number, time: number, run: (u: number) => void) {
@@ -282,18 +296,23 @@ export class Hall {
     this.actors = this.actors.filter((a) => a.cell >= 0);
   }
 
-  /** The way from a piece with the most room to lie down in, starting from `wish`. */
-  private heading(a: Actor, wish = Math.atan2(-a.z || 1, -a.x || 1)) {
-    let best = wish,
+  /**
+   * The way for a piece to lie down: where there's room, and across the player's view, since one
+   * that falls straight away from the eye still looks as if it's standing.
+   */
+  private heading(a: Actor, push = -a.x || 1) {
+    const near = this.now?.flip ? -1 : 1;
+    let best = 0,
       least = Infinity;
-    for (let i = 0; i < 8; i++) {
-      const way = wish + (i * Math.PI) / 4,
+    for (let i = 0; i < 12; i++) {
+      const way = (i * Math.PI) / 6,
         x = a.x + Math.cos(way) * 1.05,
         z = a.z + Math.sin(way) * 1.05;
-      let cost = (1 - Math.cos(way - wish)) * 0.35;
+      let cost = Math.cos(way) * push < 0 ? 0.3 : 0;
+      cost += Math.abs(Math.sin(way)) * (Math.sin(way) * near < 0 ? 2.2 : 0.5);
       if (Math.abs(x) > 3.9 || Math.abs(z) > 3.9) cost += 0.5;
       for (const b of this.actors)
-        if (b !== a && b.cell >= 0 && Math.hypot(b.x - x, b.z - z) < 0.75) cost += 1;
+        if (b !== a && b.cell >= 0 && Math.hypot(b.x - x, b.z - z) < 0.75) cost += 0.8;
       if (cost < least) {
         least = cost;
         best = way;
@@ -313,9 +332,8 @@ export class Hall {
         const a = on(s.cell);
         if (!a) return;
         a.cell = -1;
-        const hit = s.by === undefined ? 60 : this.span(s.by, s.cell) * 0.8;
-        const [bx, bz] = s.by === undefined ? [a.x, a.z + 1] : [across(s.by), down(s.by)];
-        const way = this.heading(a, Math.atan2(a.z - bz, a.x - bx));
+        const hit = s.by === undefined ? 60 : this.span(s.by, s.cell) * 0.55;
+        const way = this.heading(a, s.by === undefined ? 1 : a.x - across(s.by) || 1);
         const x = a.x,
           z = a.z;
         a.toward = way;
@@ -358,7 +376,9 @@ export class Hall {
           const t = ease(u);
           a.x = mix(x, tx, t);
           a.z = mix(z, tz, t);
-          a.y = near ? y * (1 - t) ** 2 : y * (1 - t) + Math.sin(Math.PI * u) ** (s.hop ? 1 : 0.6) * top;
+          a.y = near
+            ? y * (1 - t) ** 2
+            : y * (1 - t) + Math.sin(Math.PI * u) ** (s.hop ? 1 : 0.6) * top;
           // It leans into the move and rights itself.
           a.toward = way;
           a.fall = near || u === 1 ? 0 : -Math.sin(2 * Math.PI * u) * (s.hop ? 0.07 : 0.045);
@@ -422,7 +442,8 @@ export class Hall {
       // It rocks, holds a moment, and goes over.
       this.act(end + 250, 1150, (u) => {
         king.toward = way;
-        king.fall = u < 0.42 ? Math.sin((u / 0.42) * Math.PI * 2) * -0.09 * u : topple((u - 0.42) / 0.58);
+        king.fall =
+          u < 0.42 ? Math.sin((u / 0.42) * Math.PI * 2) * -0.09 * u : topple((u - 0.42) / 0.58);
       });
       this.act(end + 860, 0, () => sound('fall'));
       this.act(end + 3000, 1100, (u) => {
@@ -470,7 +491,8 @@ export class Hall {
   /** The square of the piece or slab under a spot on the canvas, or -1. */
   spot(px: number, py: number): { slab: number; piece: number } {
     const [x, z] = this.still.under(px, py);
-    const slab = Math.abs(x) < 4 && Math.abs(z) < 4 ? Math.floor(z + 4) * 8 + Math.floor(x + 4) : -1;
+    const slab =
+      Math.abs(x) < 4 && Math.abs(z) < 4 ? Math.floor(z + 4) * 8 + Math.floor(x + 4) : -1;
     let piece = -1,
       near = Infinity;
     for (const a of this.actors) {
@@ -580,7 +602,17 @@ export class Hall {
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadeTo);
     if (this.shadeSize !== want) {
       this.shadeSize = want;
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, want, want, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.DEPTH_COMPONENT24,
+        want,
+        want,
+        0,
+        gl.DEPTH_COMPONENT,
+        gl.UNSIGNED_INT,
+        null,
+      );
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.shadeMap, 0);
     }
     gl.viewport(0, 0, want, want);
@@ -602,7 +634,7 @@ export class Hall {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-    const [r, g, b] = n.dark ? [0.13, 0.12, 0.17] : [0.62, 0.56, 0.52];
+    const [r, g, b] = n.dark ? [0.1, 0.12, 0.18] : [0.36, 0.17, 0.15];
     gl.clearColor(r!, g!, b!, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const units: [string, WebGLTexture][] = [
@@ -685,7 +717,19 @@ export class Hall {
 }
 
 function stand(v: number, cell: number): Actor {
-  return { v, cell, x: across(cell), z: down(cell), y: 0, toward: 0, fall: 0, yaw: 0, size: 1, alpha: 1, glow: 0 };
+  return {
+    v,
+    cell,
+    x: across(cell),
+    z: down(cell),
+    y: 0,
+    toward: 0,
+    fall: 0,
+    yaw: 0,
+    size: 1,
+    alpha: 1,
+    glow: 0,
+  };
 }
 
 /** Over it goes, lands, and rocks once. */
@@ -731,10 +775,22 @@ function sunlight([x, y, z]: readonly [number, number, number]): Mat {
     // up = forward x across
     [ux, uy, uz] = [fy * az, fz * ax - fx * az, -fy * ax];
   return new Float32Array([
-    ax * k, ux * k, -fx / 9, 0,
-    0, uy * k, -fy / 9, 0,
-    az * k, uz * k, -fz / 9, 0,
-    0, 0, 0, 1,
+    ax * k,
+    ux * k,
+    -fx / 9,
+    0,
+    0,
+    uy * k,
+    -fy / 9,
+    0,
+    az * k,
+    uz * k,
+    -fz / 9,
+    0,
+    0,
+    0,
+    0,
+    1,
   ]);
 }
 
@@ -832,7 +888,10 @@ function grain(gl: WebGL2RenderingContext) {
       const cloud = sum(b, x, y),
         bend = (cloud - 0.5) * 60;
       const vein = sum(a, x + bend, y - bend);
-      data.set([vein * 255, Math.max(0, Math.min(1, (cloud - 0.3) * 2.4)) * 255, 0, 255], (y * N + x) * 4);
+      data.set(
+        [vein * 255, Math.max(0, Math.min(1, (cloud - 0.3) * 2.4)) * 255, 0, 255],
+        (y * N + x) * 4,
+      );
     }
   const t = texture(gl, gl.LINEAR_MIPMAP_LINEAR, gl.REPEAT);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);

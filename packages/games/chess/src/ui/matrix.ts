@@ -68,9 +68,9 @@ export interface Lens {
 }
 
 /** Squares from the eye to the middle of the board: far enough off that the lines stay calm. */
-const FAR = 15;
-const NEAR = 4;
-const DEEP = 60;
+const FAR = 24;
+const NEAR = 10;
+const DEEP = 90;
 
 /** The view that lays every one of `points` inside `box`, as large as it goes. */
 export function look(eye: Eye, canvas: { w: number; h: number }, box: Box, points: Point[]): Lens {

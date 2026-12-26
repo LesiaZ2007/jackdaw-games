@@ -1,16 +1,19 @@
 'use client';
-import { helper } from './helper';
 import { useState } from 'react';
-import type { GameUi } from '@jackdaw/ui';
+import { usePrefersReducedMotion, useTheme, type GameUi } from '@jackdaw/ui';
 import { Grid, Table, screens, active, type Screen } from '@jackdaw/boards/ui';
 import { legal, type Chess, type Move } from '../position';
+import { helper } from './helper';
+import { StoneBoard, Switches, useFlat } from './hall';
 import './chess.css';
 const roles = ['', 'pawn', 'knight', 'bishop', 'rook', 'queen', 'king'];
-function Piece({ v }: { v: number }) {
+/** A picture of a piece: a carved figure, or the turned pieces that stand on the 3D board. */
+function Piece({ v, turned }: { v: number; turned?: boolean }) {
+  const set = turned ? 'set/' + (v > 0 ? 'white-' : 'black-') : v > 0 ? 'ivory-' : 'walnut-';
   return (
     <img
       className="rookery-piece"
-      src={'/games/chess/' + (v > 0 ? 'ivory' : 'walnut') + '-' + roles[Math.abs(v)] + '.webp'}
+      src={'/games/chess/' + set + roles[Math.abs(v)] + '.webp'}
       alt=""
       draggable={false}
     />
@@ -18,7 +21,7 @@ function Piece({ v }: { v: number }) {
 }
 
 /** The pieces a side has taken, worth most first, standing on the floor beside the board. */
-function Tray({ taken, side }: { taken: string; side: number }) {
+function Tray({ taken, side, turned }: { taken: string; side: number; turned: boolean }) {
   // The chess characters run king to pawn, white (U+2654) and then black (U+265A).
   const pieces = [...taken]
     .map((c) => c.codePointAt(0)!)
@@ -28,7 +31,7 @@ function Tray({ taken, side }: { taken: string; side: number }) {
   return (
     <span className="rookery-tray" role="img" aria-label={pieces.length + ' taken'}>
       {pieces.map((v, i) => (
-        <Piece key={i} v={v} />
+        <Piece key={i} v={v} turned={turned} />
       ))}
     </span>
   );
@@ -47,18 +50,38 @@ function Game(screen: Screen<Chess>) {
   }
   const mine = active(screen),
     moves = mine ? legal(p) : [];
+  // The board in 3D, unless this device chose the flat one, asked for less, or can't draw it.
+  const calm = usePrefersReducedMotion(),
+    flat = useFlat(),
+    dark = useTheme() === 'dark',
+    [fails, failed] = useState(0),
+    [ground, setGround] = useState<HTMLElement | null>(null);
+  const canTurn = !calm && fails < 3,
+    stone = canTurn && flat === false;
+  const last = t.rounds.at(-1),
+    over = !!t.pauseUntil || !!screen.result;
   function play(m: Move) {
-    void sendAction?.({ type: 'move', ...m });
     promote(undefined);
     select(undefined);
+    return sendAction?.({ type: 'move', ...m }) ?? Promise.resolve(false);
   }
   function tap(i: number, from = pick) {
     promote(undefined);
     const targets = moves.filter((m) => m.from === from && m.to === i);
     if (targets.length > 1) promote(targets);
-    else if (targets.length) play(targets[0]!);
+    else if (targets.length) void play(targets[0]!);
     else select(p.cells[i]! * p.turn > 0 && pick !== i ? i : undefined);
   }
+  function drop(from: number, to: number) {
+    const targets = moves.filter((m) => m.from === from && m.to === to);
+    if (targets.length === 1) return play(targets[0]!);
+    promote(targets);
+    return Promise.resolve(false);
+  }
+  const label = (i: number) => {
+    const v = p.cells[i]!;
+    return v ? (v > 0 ? 'White ' : 'Black ') + roles[Math.abs(v)] : 'empty';
+  };
   const draw = (i: number) => (p.cells[i]! * p.turn > 0 ? <Piece v={p.cells[i]!} /> : null);
   return (
     <Table
@@ -66,11 +89,25 @@ function Game(screen: Screen<Chess>) {
       world="rookery"
       shape={1}
       sides={[
-        { name: 'White', mark: <Piece v={6} />, tray: <Tray taken={p.taken} side={1} /> },
-        { name: 'Black', mark: <Piece v={-6} />, tray: <Tray taken={p.taken} side={-1} /> },
+        {
+          name: 'White',
+          mark: <Piece v={6} turned={stone} />,
+          tray: <Tray taken={p.taken} side={1} turned={stone} />,
+        },
+        {
+          name: 'Black',
+          mark: <Piece v={-6} turned={stone} />,
+          tray: <Tray taken={p.taken} side={-1} turned={stone} />,
+        },
       ]}
       status={promotion ? 'Promote' : p.check ? 'Check' : p.rookFiles ? 'Chess960' : undefined}
-      extra={t.rounds.at(-1)?.reason === 'Checkmate' ? <p>{t.log.at(-1)}</p> : undefined}
+      art={stone && <div className="rookery-ground" ref={setGround} aria-hidden="true" />}
+      extra={
+        <>
+          {last?.reason === 'Checkmate' && <p>{t.log.at(-1)}</p>}
+          {!screen.result && flat !== null && <Switches flat={!stone} canTurn={canTurn} />}
+        </>
+      }
       record={
         <div className="rookery-book" aria-label="Moves" tabIndex={0}>
           {Array.from(
@@ -89,47 +126,73 @@ function Game(screen: Screen<Chess>) {
         <button
           key={m.promotion}
           aria-label={'Promote to ' + roles[m.promotion!]}
-          onClick={() => play(m)}
+          onClick={() => void play(m)}
         >
-          <Piece v={m.promotion! * p.turn} />
+          <Piece v={m.promotion! * p.turn} turned={stone} />
         </button>
       ))}
     >
-      <Grid
-        p={p}
-        revision={t.log.length}
-        companion={p.companion}
-        w={8}
-        flip={me === t.ids[1]}
-        selected={mine ? pick : undefined}
-        tap={mine ? tap : undefined}
-        dragPiece={draw}
-        label={(i) => {
-          const v = p.cells[i]!;
-          return v ? (v > 0 ? 'White ' : 'Black ') + roles[Math.abs(v)] : 'empty';
-        }}
-        paint={({ i, v }) => (
-          <>
-            {v !== 0 && <Piece v={v} />}
-            {moves.some((m) => m.from === pick && m.to === i) && (
-              <i className={v ? 'rookery-dot is-take' : 'rookery-dot'} />
-            )}
-            {p.check &&
-              v === 6 * p.turn &&
-              (t.rounds.at(-1)?.reason === 'Checkmate' ? (
-                <span className="rookery-mate" />
-              ) : (
-                <span className="rookery-check">!</span>
-              ))}
-          </>
-        )}
-      />
+      {stone ? (
+        <StoneBoard
+          key={fails}
+          ground={ground}
+          scene={{
+            cells: p.cells,
+            turn: p.turn,
+            last: p.last,
+            companion: p.companion,
+            check: !!p.check,
+            revision: t.log.length + 1000 * t.rounds.length - (over ? 1000 : 0),
+            over,
+            fallen:
+              last && (last.reason === 'Checkmate' || last.reason === 'Resignation')
+                ? -last.winner
+                : undefined,
+            dark,
+            flip: me === t.ids[1],
+            selected: mine ? pick : undefined,
+            moves,
+          }}
+          label={label}
+          select={mine ? (i) => (promote(undefined), select(i)) : undefined}
+          play={mine ? drop : undefined}
+          onFail={() => failed((n) => n + 1)}
+        />
+      ) : flat === null ? null : (
+        <Grid
+          p={p}
+          revision={t.log.length}
+          companion={p.companion}
+          w={8}
+          flip={me === t.ids[1]}
+          selected={mine ? pick : undefined}
+          tap={mine ? tap : undefined}
+          dragPiece={draw}
+          label={label}
+          paint={({ i, v }) => (
+            <>
+              {v !== 0 && <Piece v={v} />}
+              {moves.some((m) => m.from === pick && m.to === i) && (
+                <i className={v ? 'rookery-dot is-take' : 'rookery-dot'} />
+              )}
+              {p.check &&
+                v === 6 * p.turn &&
+                (t.rounds.at(-1)?.reason === 'Checkmate' ? (
+                  <span className="rookery-mate" />
+                ) : (
+                  <span className="rookery-check">!</span>
+                ))}
+            </>
+          )}
+        />
+      )}
     </Table>
   );
 }
 export const chessUi: GameUi = {
   helper,
   ...screens(Game),
+  simple: true,
   art: { band: 'vert', field: 'checky', glyph: 'aviary' },
   about: {
     description:

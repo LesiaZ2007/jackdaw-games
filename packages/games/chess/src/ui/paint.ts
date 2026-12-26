@@ -18,7 +18,7 @@ float shade(vec4 at){
 float pool(vec2 p){ return mix(1.,mix(.16,1.12,smoothstep(3.6,.5,distance(p,uPool.xy))),uPool.z); }
 vec3 develop(vec3 c){
   c=max(c,0.);
-  c=c*(1.+c*.12)/(1.+c*.42);
+  c=c*(1.+c*.1)/(1.+c*.62);
   return pow(c,vec3(1./2.2));
 }`;
 
@@ -50,7 +50,7 @@ void main(){
   // Polished stone: the sun's glint, tall windows, and a pale edge where it turns away.
   vec3 r=reflect(-v,n),h=normalize(v+uSun);
   float f=pow(1.-max(dot(n,v),0.),4.);
-  float glint=pow(max(dot(n,h),0.),160.)*3.*lit;
+  float glint=pow(max(dot(n,h),0.),48.)*.8*lit;
   float window=smoothstep(.10,.14,r.y)*smoothstep(.86,.78,r.y)*smoothstep(.02,.05,abs(fract(atan(r.x,r.z)*1.9099+.12)-.5)-.17)*step(0.,dot(r,vec3(uSun.x,0.,uSun.z))+.25);
   c+=(uSunColor*glint+uSky*(window*(.07+f*.5)+.02)*open)*uGloss;
   c+=uRim*f*open;
@@ -84,6 +84,7 @@ vec4 window(vec2 p){
   float pick=fract(sin(dot(floor(vec2(pane.x+.5,pane.y+.5)),vec2(12.99,78.2))+id)*437.5);
   return vec4(mix(vec3(1.),pick<.3?uGlassA:pick<.55?uGlassB:vec3(1.),.75),inside*mix(.55,1.,bars));
 }
+float name(float id,vec2 z){return z.x>0.&&z.y>0.&&z.x<1.&&z.y<1.?textureLod(uNames,vec2((id+z.x)/16.,z.y),0.).a:0.;}
 void main(){
   vec2 p=vAt;vec2 w=fwidth(p)*1.1;float ww=max(w.x,w.y);
   vec2 a=abs(p);float m=max(a.x,a.y);
@@ -106,16 +107,23 @@ void main(){
     if(k.g==2u)c=mix(c,uDot,edge(abs(d-.43)-.035,ww)*.95);
     if(k.b>0u)c=mix(c,uAlarm,(.62+.38*uBeat)*smoothstep(.95,.25,d));
     c*=mix(1.,.55,edge(rim-.008,ww));
-    // Letters and numbers in the outer corners, the right way up for whoever is looking.
-    vec2 u=uTurn>0.?q:8.-q;ivec2 t=ivec2(floor(u));vec2 i=fract(u);
-    vec4 ink=vec4(0.);
-    if(t.x==0){vec2 z=(i-vec2(.05,.04))/.27;if(z.x>0.&&z.y>0.&&z.x<1.&&z.y<1.)ink=textureLod(uNames,vec2((float(uTurn>0.?7-t.y:t.y)+z.x)/16.,z.y),0.);}
-    if(t.y==7){vec2 z=(i-vec2(.7,.68))/.27;if(z.x>0.&&z.y>0.&&z.x<1.&&z.y<1.)ink=max(ink,textureLod(uNames,vec2((8.+float(uTurn>0.?t.x:7-t.x)+z.x)/16.,z.y),0.));}
-    c=mix(c,(dark&&k.r==0u)?uPale*1.1:uInlay,ink.a*.92);
+    if(uRimWide<.3){
+      // Letters and numbers in the near corners, the right way up for whoever is looking.
+      vec2 u=uTurn>0.?q:8.-q;ivec2 t=ivec2(floor(u));vec2 i=fract(u);float ink=0.;
+      if(t.x==0)ink=name(float(uTurn>0.?7-t.y:t.y),(i-vec2(.02,.7))/.28);
+      if(t.y==7)ink=max(ink,name(8.+float(uTurn>0.?t.x:7-t.x),(i-vec2(.71,.7))/.28));
+      c=mix(c,(dark&&k.r==0u)?uPale*1.1:uInlay,ink*.92);
+    }
     mirror=dark?.2:.13;gloss=1.;
   }else if(m<4.+uRimWide){
     c=mix(uInlay,uInlay*1.9,g2.g*.35);
-    c=mix(c,uLine,edge(abs(m-4.-uRimWide*.5)-uRimWide*.09,ww));
+    c=mix(c,uLine,edge(abs(m-4.-uRimWide*(uRimWide>.3?.1:.5))-uRimWide*(uRimWide>.3?.035:.09),ww));
+    if(uRimWide>.3){
+      vec2 u=p*uTurn+4.;float ink=0.;
+      if(u.x<0.&&u.y>0.&&u.y<8.)ink=name(uTurn>0.?7.-floor(u.y):floor(u.y),vec2((u.x+.37)/.3,(fract(u.y)-.35)/.3));
+      if(u.y>8.&&u.x>0.&&u.x<8.)ink=name(8.+(uTurn>0.?floor(u.x):7.-floor(u.x)),vec2((fract(u.x)-.35)/.3,(u.y-8.08)/.3));
+      c=mix(c,uLine*1.5,ink);
+    }
     mirror=.16;gloss=1.;
   }else{
     // Clay tiles, each fired a little differently.
@@ -130,9 +138,9 @@ void main(){
   float lit=shade(vShade);
   // The slab's own shadow line against the tiles.
   if(m>=4.+uRimWide)c*=mix(.5,1.,smoothstep(0.,.3,m-4.-uRimWide));
-  vec4 pane=window(p);float on=m<4.+uRimWide?.18:1.;
+  vec4 pane=window(p);float on=m<4.+uRimWide?.34:1.;
   vec3 sun=uSunColor*uSun.y*lit;
-  sun*=mix(vec3(1.),mix(vec3(.52),pane.rgb*1.45,pane.a),uGlass*on);
+  sun*=mix(vec3(1.),mix(vec3(.62),pane.rgb*1.32,pane.a),uGlass*on);
   c*=sun+uSky*.92;
   c+=uSky*gloss*.015;
   o=vec4(develop(c*pool(p)),1.-mirror*uMirrorOn);
@@ -143,7 +151,7 @@ export const blobVertex = `#version 300 es
 layout(location=0) in vec2 aAt;uniform mat4 uView;uniform vec4 uSpot;out vec2 vAt;
 void main(){vAt=aAt;gl_Position=uView*vec4(uSpot.x+aAt.x*uSpot.z,.004,uSpot.y+aAt.y*uSpot.z,1.);}`;
 export const blobFragment = `#version 300 es
-precision mediump float;in vec2 vAt;uniform vec4 uSpot;out vec4 o;
+precision highp float;in vec2 vAt;uniform vec4 uSpot;out vec4 o;
 void main(){float d=length(vAt);o=vec4(0.,0.,0.,uSpot.w*smoothstep(1.,.45,d));}`;
 
 export const shadeVertex = `#version 300 es
@@ -156,9 +164,7 @@ const hex = (s: string) =>
   [1, 3, 5].map((i) => (parseInt(s.slice(i, i + 2), 16) / 255) ** 2.2) as [number, number, number];
 export type Hall = Record<string, [number, number, number] | number>;
 const hall = (h: Record<string, string | number>, over: Hall): Hall => ({
-  ...Object.fromEntries(
-    Object.entries(h).map(([k, v]) => [k, typeof v === 'string' ? hex(v) : v]),
-  ),
+  ...Object.fromEntries(Object.entries(h).map(([k, v]) => [k, typeof v === 'string' ? hex(v) : v])),
   ...over,
 });
 
@@ -166,22 +172,66 @@ const hall = (h: Record<string, string | number>, over: Hall): Hall => ({
 export const halls: Record<'light' | 'dark', Hall> = {
   light: hall(
     {
-      uPale: '#dccfb2', uPaleVein: '#b9a582', uDeep: '#a4553f', uDeepVein: '#c98a70',
-      uInlay: '#2a1c1c', uLine: '#d0b06a', uTile: '#8a3a30', uTile2: '#6f2c28', uGrout: '#3a1816',
-      uWent: '#dcc060', uCame: '#d0a030', uHeld: '#7fa08a', uDot: '#22181a', uAlarm: '#d01c14',
-      uGlassA: '#ffb04a', uGlassB: '#6f9ae0', uGlass: 1,
-      uBody1: '#f3e8d0', uVein1: '#c8ac80', uBody2: '#23211f', uVein2: '#4d4640',
+      uPale: '#b8b2a2',
+      uPaleVein: '#8b8678',
+      uDeep: '#8c4636',
+      uDeepVein: '#b0745e',
+      uInlay: '#231719',
+      uLine: '#b8944e',
+      uTile: '#5e2a26',
+      uTile2: '#481f20',
+      uGrout: '#241012',
+      uWent: '#c2a548',
+      uCame: '#b8871e',
+      uHeld: '#6a927c',
+      uDot: '#1c1415',
+      uAlarm: '#d8140c',
+      uGlassA: '#ffb860',
+      uGlassB: '#7f9fe0',
+      uGlass: 1,
+      uBody1: '#ead4a8',
+      uVein1: '#a98450',
+      uBody2: '#1d1b1b',
+      uVein2: '#45403c',
     },
-    { uSunColor: [2.5, 2.3, 1.95], uSky: [0.62, 0.66, 0.74], uFloorGlow: [0.42, 0.3, 0.26], uRim1: [0.1, 0.09, 0.07], uRim2: [0.42, 0.42, 0.44] },
+    {
+      uSunColor: [2.1, 1.92, 1.6],
+      uSky: [0.42, 0.45, 0.52],
+      uFloorGlow: [0.24, 0.16, 0.13],
+      uRim1: [0.08, 0.06, 0.04],
+      uRim2: [0.25, 0.25, 0.27],
+    },
   ),
   dark: hall(
     {
-      uPale: '#a99b82', uPaleVein: '#80705a', uDeep: '#6b3a34', uDeepVein: '#8e5c4e',
-      uInlay: '#120d12', uLine: '#a5834a', uTile: '#33202a', uTile2: '#271a24', uGrout: '#120b12',
-      uWent: '#b39a4a', uCame: '#a87c22', uHeld: '#5c8272', uDot: '#0f0b0e', uAlarm: '#c81a14',
-      uGlassA: '#88a6e8', uGlassB: '#a8b8e0', uGlass: 0.6,
-      uBody1: '#e6d6b6', uVein1: '#b3946a', uBody2: '#1c1a1c', uVein2: '#443e40',
+      uPale: '#8f8e8c',
+      uPaleVein: '#67696f',
+      uDeep: '#34445e',
+      uDeepVein: '#5c6c86',
+      uInlay: '#0a0c12',
+      uLine: '#a5834a',
+      uTile: '#1f2739',
+      uTile2: '#171e2e',
+      uGrout: '#090c14',
+      uWent: '#a8914a',
+      uCame: '#a87c22',
+      uHeld: '#5f8f6c',
+      uDot: '#0b0c10',
+      uAlarm: '#d8140c',
+      uGlassA: '#ffc070',
+      uGlassB: '#c86a5c',
+      uGlass: 0.7,
+      uBody1: '#e8d4aa',
+      uVein1: '#b08a58',
+      uBody2: '#1a1a1d',
+      uVein2: '#403e42',
     },
-    { uSunColor: [2.0, 1.55, 1.05], uSky: [0.32, 0.36, 0.5], uFloorGlow: [0.24, 0.17, 0.16], uRim1: [0.07, 0.07, 0.09], uRim2: [0.5, 0.52, 0.62] },
+    {
+      uSunColor: [2.0, 1.62, 1.15],
+      uSky: [0.32, 0.37, 0.52],
+      uFloorGlow: [0.17, 0.17, 0.22],
+      uRim1: [0.06, 0.06, 0.08],
+      uRim2: [0.34, 0.37, 0.46],
+    },
   ),
 };

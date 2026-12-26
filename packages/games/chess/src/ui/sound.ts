@@ -51,7 +51,14 @@ function noise(ac: BaseAudioContext): AudioBuffer {
   return buffer;
 }
 
-function ring(ac: BaseAudioContext, out: AudioNode, at: number, hz: number, secs: number, vol: number) {
+function ring(
+  ac: BaseAudioContext,
+  out: AudioNode,
+  at: number,
+  hz: number,
+  secs: number,
+  vol: number,
+) {
   const osc = ac.createOscillator(),
     gain = ac.createGain();
   osc.frequency.value = hz;
@@ -82,7 +89,14 @@ function knock(ac: BaseAudioContext, out: AudioNode, at: number, hz: number, vol
 }
 
 /** A tower bell some way off. */
-function bell(ac: BaseAudioContext, out: AudioNode, at: number, hz: number, secs: number, vol: number) {
+function bell(
+  ac: BaseAudioContext,
+  out: AudioNode,
+  at: number,
+  hz: number,
+  secs: number,
+  vol: number,
+) {
   for (const [part, loud, long] of [
     [0.5, 0.5, 1],
     [1, 1, 0.8],

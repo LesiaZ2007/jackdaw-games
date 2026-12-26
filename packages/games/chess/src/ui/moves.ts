@@ -69,5 +69,4 @@ export function plan(a: Setting | undefined, b: Setting): Step[] | null {
   }
   return [...gone.map((cell): Step => ({ kind: 'take', cell })), ...steps];
 }
-const apart = (a: number, b: number) =>
-  Math.hypot((a % 8) - (b % 8), (a >> 3) - (b >> 3));
+const apart = (a: number, b: number) => Math.hypot((a % 8) - (b % 8), (a >> 3) - (b >> 3));

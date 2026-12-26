@@ -8,7 +8,9 @@ import type { RoomStorage } from './storage';
  * really changes: opened, joined, a game started or finished.
  *
  * It never holds a client address or a device token: the place is the city the host worked out,
- * what sent a visitor is only its name, and entries are deleted after 90 days.
+ * what sent a visitor is only its name, and entries are deleted after 90 days. A device's own
+ * entries share a short mark (`who`), so that one visitor's history can be read in order. It's cut
+ * from the token's hash, and nothing can be opened or looked up with it.
  */
 
 export const TRACK_DAYS = 90;
@@ -32,9 +34,12 @@ export interface TrackPlace {
   lon?: number;
 }
 
-/** One of the site's own pages, and how far down it someone got. */
+/** One stop on a visit: one of the site's own pages, and how far down it someone got. */
 export interface TrackLook {
   path: string;
+  /** When they came to it, and how many seconds it was in front of them. */
+  at?: number;
+  secs?: number;
   /** 0 to 100. Not set when the whole page fit the screen. */
   depth?: number;
   /** The last heading they got to. */
@@ -47,6 +52,8 @@ export interface TrackFrom {
   device?: TrackDevice;
   /** Visits: what sent them, as `sourceOf` (source.ts) names it. */
   via?: string;
+  /** The device's mark (`markOf`). Not set on entries from before it was kept. */
+  who?: string;
 }
 
 export interface TrackEntry extends TrackFrom {
@@ -58,16 +65,20 @@ export interface TrackEntry extends TrackFrom {
   gameId?: string;
   /** Started and finished games: the people who played, and how many bots sat with them. */
   players?: string[];
+  /** The mark of each of `players`, or null for a seat with no device. */
+  whos?: (string | null)[];
   bots?: number;
   /** Finished games. Neither is set when the game was dropped partway. */
   winners?: string[];
   ms?: number;
-  /** Visits: the pages looked at, in order. */
+  /** Visits: the pages looked at, in order. One they went back to is there again. */
   pages?: TrackLook[];
 }
 
 const dayOf = (at: number) => new Date(at).toISOString().slice(0, 10);
 const dayKey = (day: string) => `jackdaw:track:${day}`;
+/** A device's mark in the log, from its hashed token. */
+export const markOf = (deviceKey: string) => deviceKey.slice(0, 12);
 const seenKey = (day: string, device: string) => `jackdaw:track-seen:${day}:${device}`;
 
 /** A header's text made safe to keep and show: decoded, one line, short. */
@@ -90,26 +101,30 @@ const line = (text: string, max: number) =>
 
 /** The only pages the log keeps. A lobby's address holds its code, so lobbies aren't here. */
 const PAGES = /^\/(?:about|games(?:\/[a-z0-9-]{1,40})?)?$/;
-const MAX_LOOKS = 12;
+const MAX_LOOKS = 40;
 
 /** The pages a browser says it showed, made safe to keep. */
 export function cleanLooks(raw: unknown): TrackLook[] {
   if (!Array.isArray(raw)) return [];
-  const out = new Map<string, TrackLook>();
-  for (const item of raw.slice(0, 50)) {
-    const { path, depth, reached } = (item ?? {}) as Record<string, unknown>;
-    if (typeof path !== 'string' || !PAGES.test(path) || out.has(path)) continue;
+  const out: TrackLook[] = [];
+  for (const item of raw.slice(0, 2 * MAX_LOOKS)) {
+    const { path, at, secs, depth, reached } = (item ?? {}) as Record<string, unknown>;
+    if (typeof path !== 'string' || !PAGES.test(path)) continue;
     const heading = typeof reached === 'string' ? line(reached, 60) : undefined;
-    out.set(path, {
+    out.push({
       path,
+      ...(typeof at === 'number' && Number.isFinite(at) ? { at: Math.round(at) } : {}),
+      ...(typeof secs === 'number' && secs >= 1 && secs <= DAY_MS / 1000
+        ? { secs: Math.round(secs) }
+        : {}),
       ...(typeof depth === 'number' && depth >= 0 && depth <= 100
         ? { depth: Math.round(depth) }
         : {}),
       ...(heading ? { reached: heading } : {}),
     });
-    if (out.size === MAX_LOOKS) break;
+    if (out.length === MAX_LOOKS) break;
   }
-  return [...out.values()];
+  return out;
 }
 
 /** A latitude or longitude to a tenth of a degree. */
@@ -185,16 +200,29 @@ export function trackChanges(
 ): TrackEntry[] {
   const out: TrackEntry[] = [];
   const here = new Set(before.players.map((p) => p.id));
-  for (const p of after.players)
-    if (!p.bot && !here.has(p.id))
-      out.push({ kind: 'joined', at, name: p.name, code: after.code, ...from });
-
   const people = new Map([...before.players, ...after.players].map((p) => [p.id, p]));
+  const marks = new Map(
+    Object.entries({ ...before.seats, ...after.seats }).map(([key, id]) => [id, markOf(key)]),
+  );
+  for (const p of after.players) {
+    if (p.bot || here.has(p.id)) continue;
+    const who = marks.get(p.id);
+    out.push({
+      kind: 'joined',
+      at,
+      name: p.name,
+      code: after.code,
+      ...from,
+      ...(who ? { who } : {}),
+    });
+  }
   const seats = (play: Play) => {
     const seated = play.playerIds.flatMap((id) => people.get(id) ?? []);
     const bots = seated.filter((p) => p.bot).length;
+    const players = seated.filter((p) => !p.bot);
     return {
-      players: seated.filter((p) => !p.bot).map((p) => p.name),
+      players: players.map((p) => p.name),
+      whos: players.map((p) => marks.get(p.id) ?? null),
       ...(bots > 0 ? { bots } : {}),
     };
   };
@@ -248,7 +276,13 @@ export function createTracker({
     const at = now();
     const id = crypto.randomUUID();
     if (!(await storage.setIfAbsent(seenKey(dayOf(at), deviceKey), id, SEEN_TTL_SECONDS))) return;
-    const entry: TrackEntry = { kind: 'visit', at, ...(name ? { name } : {}), ...from };
+    const entry: TrackEntry = {
+      kind: 'visit',
+      at,
+      ...(name ? { name } : {}),
+      ...from,
+      who: markOf(deviceKey),
+    };
     await storage.hset(dayKey(dayOf(at)), id, JSON.stringify(entry), TRACK_TTL_SECONDS);
   }
 
@@ -256,8 +290,13 @@ export function createTracker({
    * Adds the pages a device looked at to its visit, replacing what it said before. They go in a
    * field of their own beside the visit's, so nothing has to be read and written back.
    */
-  async function looked(deviceKey: string, pages: TrackLook[]) {
-    if (pages.length === 0) return;
+  async function looked(deviceKey: string, seen: TrackLook[]) {
+    if (seen.length === 0) return;
+    // The times are the visitor's own clock's. One that's far off is left out.
+    const [from, to] = [now() - 2 * DAY_MS, now() + 5 * 60_000];
+    const pages = seen.map(({ at, ...look }) =>
+      at !== undefined && at > from && at < to ? { ...look, at } : look,
+    );
     // The UTC day can turn over partway through a visit: in the evening, in the Americas.
     for (const day of [dayOf(now()), dayOf(now() - DAY_MS)]) {
       const id = await storage.get(seenKey(day, deviceKey));

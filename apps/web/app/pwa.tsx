@@ -45,11 +45,18 @@ export function Visit() {
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production' || !isLogged(path)) return;
     const looks = new Looks(deviceStore());
+    looks.back(path);
     looks.see({ path });
     let timer: ReturnType<typeof setTimeout> | undefined;
     const look = () => {
       timer = undefined;
       looks.see({ path, ...measure() });
+    };
+    // Only while the page is in front: a tab left open behind others isn't being read.
+    let since = document.visibilityState === 'visible' ? Date.now() : null;
+    const pause = () => {
+      if (since !== null) looks.stay(path, Date.now() - since);
+      since = null;
     };
     // Once the page has settled, then as it scrolls, a few times a second at most.
     timer = setTimeout(look, 1000);
@@ -57,20 +64,37 @@ export function Visit() {
       timer ??= setTimeout(look, 300);
     };
     const onHide = () => {
-      if (document.visibilityState !== 'hidden') return;
+      if (document.visibilityState === 'visible') {
+        since ??= Date.now();
+        looks.back(path);
+        return;
+      }
       looks.see({ path, ...measure() });
-      const pages = looks.toSend();
-      if (pages) tell({ pages });
+      pause();
     };
     // Capturing, since a list that scrolls inside the page doesn't tell the window.
     window.addEventListener('scroll', onScroll, { passive: true, capture: true });
     document.addEventListener('visibilitychange', onHide);
     return () => {
       clearTimeout(timer);
+      pause();
       window.removeEventListener('scroll', onScroll, { capture: true });
       document.removeEventListener('visibilitychange', onHide);
     };
   }, [path]);
+
+  // From any page, since someone may leave from a lobby. Listening on the window puts it after
+  // the page's own last note above, which is on the document.
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production') return;
+    const send = () => {
+      if (document.visibilityState !== 'hidden') return;
+      const pages = new Looks(deviceStore()).toSend();
+      if (pages) tell({ pages });
+    };
+    window.addEventListener('visibilitychange', send);
+    return () => window.removeEventListener('visibilitychange', send);
+  }, []);
   return null;
 }
 

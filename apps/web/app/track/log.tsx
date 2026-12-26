@@ -1,13 +1,27 @@
 'use client';
 
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useMemo, useState, useSyncExternalStore } from 'react';
-import type { TrackEntry } from '@jackdaw/server';
+import type { TrackEntry, TrackLook } from '@jackdaw/server';
 import { DIRECT, INSTALLED, LOBBY_LINK } from '@jackdaw/server/source';
 import { Ruled } from '../parts';
 import { ThemeButton } from '../theme-toggle';
 import { PlaceMap } from './map';
-import { howFar, pageName, placeName, RANGES, rangeStart, sentence, sums } from './sums';
+import {
+  historyOf,
+  howFar,
+  howLong,
+  pageName,
+  placeName,
+  RANGES,
+  rangeStart,
+  sentence,
+  sums,
+  whoIs,
+  type Person,
+  type Step,
+} from './sums';
 
 const PAGE = 100;
 const TOP = 10;
@@ -23,6 +37,15 @@ function dayLabel(at: number, now: number): string {
   return dayName.format(at);
 }
 
+/** Opens one person's history, or everyone's again. The back button undoes it. */
+function show(who: string | null) {
+  const url = new URL(location.href);
+  if (who) url.searchParams.set('who', who);
+  else url.searchParams.delete('who');
+  window.history.pushState(null, '', url);
+  window.scrollTo(0, 0);
+}
+
 /** The log itself. Times are the reader's own, so it's drawn once the page is in the browser. */
 export function TrackLog(props: {
   days: number;
@@ -34,6 +57,7 @@ export function TrackLog(props: {
     () => true,
     () => false,
   );
+  const who = useSearchParams().get('who');
   return (
     <main className="track papered">
       <header className="track__top">
@@ -51,7 +75,7 @@ export function TrackLog(props: {
         {RANGES.map((r) => (
           <Link
             key={r.days}
-            href={`/track?days=${r.days}`}
+            href={`/track?days=${r.days}${who ? `&who=${encodeURIComponent(who)}` : ''}`}
             prefetch={false}
             aria-current={r.days === props.days ? 'page' : undefined}
           >
@@ -59,7 +83,7 @@ export function TrackLog(props: {
           </Link>
         ))}
       </nav>
-      {here && <Log key={props.days} {...props} />}
+      {here && <Log key={props.days} who={who} {...props} />}
     </main>
   );
 }
@@ -68,18 +92,30 @@ function Log({
   days,
   entries: all,
   games,
+  who,
 }: {
+  who: string | null;
   days: number;
   entries: TrackEntry[];
   games: Record<string, string>;
 }) {
   const [now] = useState(() => Date.now());
   const [shown, setShown] = useState(PAGE);
-  const { entries, total } = useMemo(() => {
+  const { entries, total, about } = useMemo(() => {
     const entries = all.filter((e) => e.at >= rangeStart(now, days));
-    return { entries, total: sums(entries) };
+    return { entries, total: sums(entries), about: whoIs(entries) };
   }, [all, days, now]);
   const gameName = (id: string) => games[id] ?? id;
+
+  if (who)
+    return (
+      <History
+        key={who}
+        who={who}
+        person={total.people.find((p) => p.key === who)}
+        {...{ entries, days, now, gameName }}
+      />
+    );
 
   if (entries.length === 0)
     return (
@@ -130,11 +166,16 @@ function Log({
         />
         <Count
           title="People"
-          none="No names yet."
+          none="Nobody yet."
           rows={total.people.map((p) => ({
-            key: p.name.toLowerCase(),
+            key: p.key,
             name: p.name,
-            under: [p.games > 0 && (p.games === 1 ? '1 game' : `${p.games} games`), p.place]
+            open: () => show(p.key),
+            under: [
+              p.days > 1 && `${p.days} days`,
+              p.games > 0 && (p.games === 1 ? '1 game' : `${p.games} games`),
+              p.named && p.place,
+            ]
               .filter(Boolean)
               .join(' · '),
             side: p.seen >= rangeStart(now, 1) ? clock.format(p.seen) : shortDay.format(p.seen),
@@ -154,7 +195,13 @@ function Log({
                 <li key={`${e.at}-${i}`} data-kind={e.kind}>
                   <time dateTime={new Date(e.at).toISOString()}>{clock.format(e.at)}</time>
                   <div>
-                    <b>{sentence(e, gameName)}</b>
+                    {e.players ? (
+                      <b>{sentence(e, gameName)}</b>
+                    ) : (
+                      <button type="button" onClick={() => show(about(e)[0]!.key)}>
+                        {sentence({ ...e, name: about(e)[0]!.name }, gameName)}
+                      </button>
+                    )}
                     <span>
                       {[
                         e.via && viaWords(e.via),
@@ -165,16 +212,7 @@ function Log({
                         .filter(Boolean)
                         .join(' · ')}
                     </span>
-                    {e.pages && (
-                      <p>
-                        {e.pages
-                          .map((p) => {
-                            const far = howFar(p);
-                            return `${pageName(p.path, gameName)}${far ? ` (${far})` : ''}`;
-                          })
-                          .join(' → ')}
-                      </p>
-                    )}
+                    {e.pages && <p>{trail(e.pages, gameName)}</p>}
                   </div>
                 </li>
               ))}
@@ -192,6 +230,131 @@ function Log({
         )}
       </section>
     </>
+  );
+}
+
+/** A visit's pages on one line. */
+const trail = (pages: TrackLook[], gameName: (id: string) => string) =>
+  pages
+    .map((p) => {
+      const far = howFar(p);
+      return `${pageName(p.path, gameName)}${far ? ` (${far})` : ''}`;
+    })
+    .join(' → ');
+
+/** Everything one person did: each day from its start, the latest day first. */
+function History({
+  who,
+  person,
+  entries,
+  days,
+  now,
+  gameName,
+}: {
+  who: string;
+  person: Person | undefined;
+  entries: TrackEntry[];
+  days: number;
+  now: number;
+  gameName: (id: string) => string;
+}) {
+  const [shown, setShown] = useState(PAGE);
+  const past = useMemo(() => historyOf(entries, who), [entries, who]);
+  const back = (
+    <button type="button" className="jd-link track-one__back" onClick={() => show(null)}>
+      Everyone
+    </button>
+  );
+  if (!person)
+    return (
+      <section className="track-one">
+        {back}
+        <p className="track__none">
+          Nothing from them {days === 1 ? 'today' : `in these ${days} days`}.
+        </p>
+      </section>
+    );
+
+  const byDay: { day: string; steps: Step[] }[] = [];
+  for (const s of past.steps.slice(0, shown)) {
+    const day = dayLabel(s.at, now);
+    const last = byDay.at(-1);
+    if (last?.day === day) last.steps.unshift(s);
+    else byDay.push({ day, steps: [s] });
+  }
+  const facts = [
+    ['Days here', String(person.days)],
+    ['Games', person.games > 0 ? `${person.games}, won ${past.won}` : 'None'],
+    ['Found it', past.via && viaWords(past.via)],
+    ['Where', past.places.join(' · ')],
+    ['On', past.devices.join(' · ')],
+  ].filter((f): f is [string, string] => !!f[1]);
+
+  return (
+    <section className="track-one" aria-labelledby="who">
+      {back}
+      <h2 id="who">{person.name}</h2>
+      <dl>
+        {facts.map(([k, v]) => (
+          <div key={k}>
+            <dt className="jd-label">{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="track__log">
+        {byDay.map((d) => (
+          <section key={d.day} aria-label={d.day}>
+            <h3 className="jd-label">{d.day}</h3>
+            <ol>
+              {d.steps.map((s, i) => (
+                <StepRow key={`${s.at}-${i}`} step={s} gameName={gameName} />
+              ))}
+            </ol>
+          </section>
+        ))}
+        {shown < past.steps.length && (
+          <button
+            type="button"
+            className="jd-plaque jd-plaque--small"
+            onClick={() => setShown(shown + PAGE)}
+          >
+            Show older
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function StepRow({ step: s, gameName }: { step: Step; gameName: (id: string) => string }) {
+  const [kind, words, side] =
+    s.kind === 'page'
+      ? [
+          'page',
+          pageName(s.look.path, gameName),
+          [s.look.secs && howLong(s.look.secs), howFar(s.look)],
+        ]
+      : [
+          s.entry.kind,
+          s.entry.kind === 'visit' ? 'Came to the site' : sentence(s.entry, gameName),
+          [
+            s.won === undefined ? null : s.won ? 'Won' : 'Didn’t win',
+            s.entry.via && viaWords(s.entry.via),
+            s.entry.code && `Lobby ${s.entry.code}`,
+            placeName(s.entry.place),
+            s.entry.device,
+          ],
+        ];
+  return (
+    <li data-kind={kind}>
+      <time dateTime={new Date(s.at).toISOString()}>{clock.format(s.at)}</time>
+      <div>
+        <b>{words}</b>
+        <span>{side.filter(Boolean).join(' · ')}</span>
+        {s.kind === 'entry' && s.entry.pages && <p>{trail(s.entry.pages, gameName)}</p>}
+      </div>
+    </li>
   );
 }
 
@@ -214,7 +377,13 @@ function Count({
   id?: string;
   title: string;
   none: string;
-  rows: { key: string; name: string; under?: string; side: string | number }[];
+  rows: {
+    key: string;
+    name: string;
+    under?: string;
+    side: string | number;
+    open?: () => void;
+  }[];
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -225,7 +394,13 @@ function Count({
         {(open ? rows : rows.slice(0, TOP)).map((r) => (
           <li key={r.key}>
             <span>
-              {r.name}
+              {r.open ? (
+                <button type="button" onClick={r.open}>
+                  {r.name}
+                </button>
+              ) : (
+                r.name
+              )}
               {r.under && <small>{r.under}</small>}
             </span>
             <b>{r.side}</b>

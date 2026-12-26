@@ -6,7 +6,8 @@
   "description": "Slapstick for 3 to 12 players",
   "exports": {
     ".": "./src/index.ts",
-    "./meta": "./src/meta.ts"
+    "./meta": "./src/meta.ts",
+    "./ui": "./src/ui/index.tsx"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"

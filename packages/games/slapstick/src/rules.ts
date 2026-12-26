@@ -37,6 +37,7 @@ import {
   type Times,
 } from './constants';
 import { meta } from './meta';
+import { byVotes, winnersOf } from './outcome';
 
 /**
  * Slapstick for 3–12 players. In each round there are as many prompts as players, every prompt
@@ -52,6 +53,7 @@ import { meta } from './meta';
  */
 
 export * from './constants';
+export { winnersOf } from './outcome';
 
 export const optionsSchema = z.object({
   length: z.enum(LENGTHS).describe('Length'),
@@ -425,16 +427,6 @@ function who(ids: string[]): string {
 }
 const pts = (n: number) => n.toLocaleString('en-US');
 const votes = (n: number) => `${n} ${n === 1 ? 'vote' : 'votes'}`;
-const byVotes = (m: Matchup) =>
-  [...m.entries].sort((a, b) => b.voters.length - a.voters.length || b.points - a.points);
-/** The line (or lines, in a tie) with the most votes; none if nobody voted. */
-export function winnersOf(m: Matchup): ShownEntry[] {
-  if (m.how === 'walkover') return m.entries;
-  if (m.how !== 'votes') return [];
-  const top = byVotes(m)[0]!.voters.length;
-  return top === 0 ? [] : m.entries.filter((e) => e.voters.length === top);
-}
-
 /** What a matchup adds to the recap. */
 export function recapOf(m: Matchup): RecapEvent[] {
   const name = m.final ? 'The final' : `Round ${m.round}`;

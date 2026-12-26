@@ -72,6 +72,10 @@
   touch-action: auto;
   cursor: auto;
 }
+.solid-lens {
+  width: max-content;
+  translate: -50% 0;
+}
 .solid-sheet {
   position: absolute;
   left: 0;

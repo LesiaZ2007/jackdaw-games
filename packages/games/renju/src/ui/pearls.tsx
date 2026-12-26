@@ -30,7 +30,7 @@ export function Pearl({ v, tint = 0 }: { v: Color; tint?: number }) {
 const at = (i: number) => ({ x: colOf(i) + 0.5, y: rowOf(i) + 0.5 });
 
 /** One pearl's flame, after the ones the dragons chase on the cloth under the tray. */
-const FLAME =
+export const FLAME =
   'M-.5 .2C-.78-.05-.7-.42-.44-.62C-.46-.4-.38-.32-.28-.3C-.36-.62-.16-.86.1-1.04C.04-.8.12-.66.24-.56C.3-.68.3-.78.27-.9C.56-.66.74-.3.56.06C.62.02.68-.04.72-.12C.78.3.42.62 0 .62C-.24.62-.42.44-.5 .2Z';
 
 /**

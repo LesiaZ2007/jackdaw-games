@@ -61,7 +61,7 @@ export interface World {
   /** How high things stand at the far edge, so they fit in the view. */
   tall: number;
   looks: Record<'light' | 'dark', Hall>;
-  /** Up to 16 letters for the board's edge. */
+  /** Up to 32 letters for the board's edge. */
   letters?: string;
   /** GLSL: `vec3 skin(vec3 own, vec3 n, vec4 g, vec3 body, vec3 vein, inout float gloss)`. */
   skin: string;
@@ -72,6 +72,8 @@ export interface World {
   floor: string;
   /** The size of the marks texture: a cell of four numbers each. */
   marks: readonly [number, number];
+  /** Too dull a board to show reflections. */
+  dull?: boolean;
   /** A picture that repeats, for the table (`uCloth`). */
   cloth?: string;
 }
@@ -122,7 +124,7 @@ uniform sampler2D uGrain,uNames,uCloth;uniform usampler2D uMarks;
 uniform float uTurn,uMirrorOn,uLow,uNarrow;
 ${LIGHT}
 float edge(float d,float w){return clamp(.5-d/w,0.,1.);}
-float letter(float id,vec2 z){return z.x>0.&&z.y>0.&&z.x<1.&&z.y<1.?textureLod(uNames,vec2((id+z.x)/16.,z.y),0.).a:0.;}
+float letter(float id,vec2 z){return z.x>0.&&z.y>0.&&z.x<1.&&z.y<1.?textureLod(uNames,vec2((id+z.x)/32.,z.y),0.).a:0.;}
 ${floor}
 void main(){
   vec2 w=fwidth(vAt)*1.1;float ww=max(w.x,w.y),mirror=0.;
@@ -464,7 +466,7 @@ export abstract class Stage<I extends StageInput = StageInput> {
       for (const k in look) p.set(k, look[k]!);
       return p;
     };
-    const mirrors = this.thrift === 0;
+    const mirrors = this.thrift === 0 && !this.world.dull;
     if (mirrors) this.solids(lit(this.programs.thing), things, models, look, -1);
     gl.clear(gl.DEPTH_BUFFER_BIT);
 

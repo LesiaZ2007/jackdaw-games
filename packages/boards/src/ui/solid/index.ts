@@ -5,4 +5,5 @@ export * from './sound';
 export * from './choice';
 export * from './shapes';
 export * from './stage';
+export * from './points';
 export * from './board';

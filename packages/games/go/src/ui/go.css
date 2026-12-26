@@ -51,7 +51,7 @@
   background: var(--grain);
 }
 .sugi-terms {
-  font-size: 0.9em;
+  font-size: 1em;
 }
 .sugi .jdduel-rank {
   top: 50%;
@@ -110,4 +110,14 @@
 }
 .sugi .jdduel-lens span:nth-child(5) svg {
   opacity: 0.72;
+}
+/* With the 3D board the whole table is the mats it stands on. */
+.sugi:has(.solid-ground) .jdduel-stage {
+  background: none;
+  padding: 0;
+}
+@container duel (min-aspect-ratio: 1.1) {
+  .sugi:has(.solid-ground) .jdduel-stage {
+    padding: 0 0 0 1.5cqw;
+  }
 }

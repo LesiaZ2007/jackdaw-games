@@ -105,7 +105,7 @@ export function myMoment(
   return {
     outcome: 'loss',
     title: won.length > 1 ? 'Others tied it' : `${names(best.by, name)} won it`,
-    detail: `${votes(mine.voters.length)} for you, ${plus}`,
+    detail: `${votes(mine.voters.length)} for you, ${gain > 0 ? plus : 'no points'}`,
   };
 }
 

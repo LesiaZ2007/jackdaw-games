@@ -1,14 +1,7 @@
 'use client';
 
 import { type ReactNode } from 'react';
-import {
-  PlayerReaction,
-  Tally,
-  Token,
-  useCountdown,
-  type GameUi,
-  type ScreenPlayer,
-} from '@jackdaw/ui';
+import { PlayerReaction, Token, useCountdown, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import type { ComponentProps } from 'react';
 import { byVotes, winnersOf } from '../outcome';
 import type { Matchup, ShownEntry, SlapstickTableView } from '../rules';
@@ -57,7 +50,11 @@ export function Roll({
   reactions?: Reactions;
 }) {
   return (
-    <ul className="slp-roll" aria-label={`${done.length} of ${ids.length} done`}>
+    <ul
+      className="slp-roll"
+      aria-label={`${done.length} of ${ids.length} done`}
+      style={vars({ '--per': ids.length > 6 ? Math.ceil(ids.length / 2) : ids.length })}
+    >
       {ids.map((id) => {
         const p = players.get(id);
         if (!p) return null;
@@ -99,22 +96,20 @@ function Voters({ entry, m, players }: { entry: ShownEntry; m: Matchup; players:
   );
 }
 
-/** Whose line it was and what it earned, on a tag under its sign. */
+/** Whose line it was and what it earned, written on its sign once it's judged. */
 function Credit({
   entry,
   m,
   players,
   name,
-  className,
 }: {
   entry: ShownEntry;
   m: Matchup;
   players: People;
   name: NameOf;
-  className: string;
 }) {
   return (
-    <div className={cx('slp-credit', className)}>
+    <span className="slp-credit">
       <span className="slp-credit__who">
         {entry.by.map((id) => {
           const p = players.get(id);
@@ -122,11 +117,13 @@ function Credit({
         })}
         <b>{names(entry.by, name)}</b>
       </span>
-      <span className="slp-credit__pts">
-        {m.how === 'votes' && `${votes(entry.voters.length)}, `}+{pts(entry.points)}
-      </span>
+      {(m.how === 'votes' || entry.points > 0) && (
+        <span className="slp-credit__pts">
+          {m.how === 'votes' && `${votes(entry.voters.length)}, `}+{pts(entry.points)}
+        </span>
+      )}
       {entry.house && <span className="slp-credit__house">House line, half points</span>}
-    </div>
+    </span>
   );
 }
 
@@ -165,11 +162,11 @@ export function MatchupStage({
       <Sign
         key={e.id}
         text={e.text}
-        tag={mine.includes(e.id) ? 'Yours' : picked.includes(e.id) ? 'Your vote' : undefined}
+        judged={Boolean(m && judged)}
         picked={picked.includes(e.id)}
         onClick={onVote && !m && !mine.includes(e.id) ? () => onVote(e.id) : undefined}
       >
-        {shown && m && <Voters entry={shown} m={m} players={players} />}
+        {shown && m && judged && <Credit entry={shown} m={m} players={players} name={name} />}
       </Sign>
     );
   };
@@ -186,46 +183,50 @@ export function MatchupStage({
           lines.slice(0, 2).map((e, i) => (
             <Side key={e.id} side={i ? 'r' : 'l'} animal={cast[i]!} fate={fateOf(e.id)}>
               {sign(e)}
+              {!m && (mine.includes(e.id) || picked.includes(e.id)) && (
+                <span className="slp-voters">
+                  <span className="slp-sign__tag">
+                    {mine.includes(e.id) ? 'Yours' : 'Your vote'}
+                  </span>
+                </span>
+              )}
+              {m?.entries[i] && <Voters entry={m.entries[i]} m={m} players={players} />}
             </Side>
           ))
         )}
+        {m && lines.length === 0 && (
+          <>
+            <Side side="l" animal={cast[0]} />
+            <Side side="r" animal={cast[1]} />
+          </>
+        )}
       </Book>
-      {m && judged && (
-        <div className="slp-credits" aria-live="polite">
-          {m.entries.map((e, i) => (
-            <Credit
-              key={e.id}
-              entry={e}
-              m={m}
-              players={players}
-              name={name}
-              className={jinx ? 'slp-credit--mid' : i ? 'slp-credit--r' : 'slp-credit--l'}
-            />
-          ))}
-        </div>
-      )}
     </>
   );
 }
 
 function Sign({
   text,
-  tag,
   picked,
+  judged,
   onClick,
   children,
 }: {
   text: string;
-  tag?: string;
+  judged?: boolean;
   picked?: boolean;
   onClick?: () => void;
   children?: ReactNode;
 }) {
-  const cls = cx('slp-sign', `slp-sign--${lineSize(text)}`, picked && 'is-picked');
+  const cls = cx(
+    'slp-sign',
+    `slp-sign--${lineSize(text)}`,
+    picked && 'is-picked',
+    judged && 'is-judged',
+  );
   const inside = (
     <>
       <span className="slp-sign__text">{text}</span>
-      {tag && <span className="slp-sign__tag">{tag}</span>}
       {children}
     </>
   );
@@ -236,6 +237,16 @@ function Sign({
   ) : (
     <div className={cls}>{inside}</div>
   );
+}
+
+/** Up to this many lines get bigger cards. */
+const FEW = 6;
+
+/** Where a short last row starts on a wide board, so it sits in the middle. */
+function inset(i: number, n: number, few: boolean): string | false {
+  const cols = few ? 3 : 4;
+  const short = n % cols;
+  return short > 0 && i === n - short && `is-in-${cols - short}`;
 }
 
 /** The final's lines on a board of signs: to vote on, then again with votes, the winner on top. */
@@ -258,15 +269,28 @@ export function FinalBoard({
   if (m) {
     const won = winnersOf(m);
     const alone = won.length === 1;
+    const few = m.entries.length <= FEW;
     return (
-      <ol className={cx('slp-board slp-board--done', alone && 'slp-board--one')}>
+      <ol
+        className={cx(
+          'slp-board slp-board--done',
+          alone && 'slp-board--one',
+          few && 'slp-board--few',
+        )}
+      >
         {byVotes(m).map((e, i) => (
           <li
             key={e.id}
-            className={cx('slp-card', won.includes(e) && 'is-won')}
+            className={cx(
+              'slp-card',
+              won.includes(e) && 'is-won',
+              alone
+                ? i > 0 && inset(i - 1, m.entries.length - 1, few)
+                : inset(i, m.entries.length, few),
+            )}
             style={vars({ '--i': i })}
           >
-            <span className="slp-card__text">{e.text}</span>
+            <span className={cx('slp-card__text', e.text.length > 42 && 'is-long')}>{e.text}</span>
             <span className="slp-card__by">
               {e.by.map((id) => {
                 const p = players.get(id);
@@ -282,19 +306,24 @@ export function FinalBoard({
       </ol>
     );
   }
+  const few = (t.stage?.entries.length ?? 0) <= FEW;
   return (
-    <ol className="slp-board">
+    <ol className={cx('slp-board', few && 'slp-board--few')}>
       {t.stage?.entries.map((e, i) => {
         const own = mine.includes(e.id);
         const on = picked.includes(e.id);
         const inside = (
           <>
-            <span className="slp-card__text">{e.text}</span>
+            <span className={cx('slp-card__text', e.text.length > 42 && 'is-long')}>{e.text}</span>
             {(own || on) && <span className="slp-sign__tag">{own ? 'Yours' : 'Your vote'}</span>}
           </>
         );
         return (
-          <li key={e.id} className={cx('slp-card', on && 'is-picked')} style={vars({ '--i': i })}>
+          <li
+            key={e.id}
+            className={cx('slp-card', on && 'is-picked', inset(i, t.stage!.entries.length, few))}
+            style={vars({ '--i': i })}
+          >
             {onPick && !own ? (
               <button type="button" aria-pressed={on} onClick={() => onPick(e.id)}>
                 {inside}
@@ -341,9 +370,7 @@ export function Scores({
             </span>
             <span className="slp-score__bar" aria-hidden="true" />
             <span className="slp-score__name">{id === me ? 'You' : p.name}</span>
-            <span className="slp-score__n">
-              <Tally value={t.scores[id]!} />
-            </span>
+            <span className="slp-score__n">{pts(t.scores[id]!)}</span>
             <span className="slp-score__gain">+{pts(gains[id] ?? 0)}</span>
           </li>
         );

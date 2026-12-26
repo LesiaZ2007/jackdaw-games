@@ -62,7 +62,7 @@
 .slp *::after {
   box-sizing: border-box;
 }
-.slp :is(p, h2, ol, ul) {
+:where(.slp) :where(p, h2, ol, ul) {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -109,7 +109,7 @@
   line-height: 1.15;
 }
 /* The keyboard takes half the height: the writing keeps its size at the top. */
-.slp-set--write {
+.slp-set--write .slp-flat {
   --u: min(calc(100cqw / 390), max(calc(100cqh / 700), calc(100cqw / 470)));
 }
 @container slp (min-aspect-ratio: 1/1) and (min-width: 600px) {
@@ -118,6 +118,9 @@
     --fold: calc(380 * var(--u));
     --side: calc(90 * var(--u));
     font-size: calc(24 * var(--u));
+  }
+  .slp-set--write .slp-flat {
+    --u: min(calc(100cqw / 1440), calc(100cqh / 800));
   }
 }
 .slp-book {
@@ -187,20 +190,24 @@
 .slp-strip--near .slp-strip__paper {
   fill: var(--slp-near);
 }
+/* Set flat into the stage, anything outside its own box is cut off: so the box holds the trees. */
 .slp-up--mid {
   inset: calc(-110 * var(--u)) 0 auto;
+  height: calc(150 * var(--u));
   animation-delay: 0.05s;
 }
 .slp-strip--mid {
+  position: absolute;
+  bottom: 0;
   height: calc(150 * var(--u));
 }
 .slp-up--near {
-  inset: calc(222 * var(--u)) 0 auto;
+  inset: calc(300 * var(--u)) -8% auto;
   animation-delay: 0.4s;
   pointer-events: none;
 }
 .slp-strip--near {
-  height: calc(70 * var(--u));
+  height: calc(110 * var(--u));
 }
 .slp-tree {
   position: absolute;
@@ -274,7 +281,7 @@
 .slp-side {
   --k: 1;
   --fx: calc(-46 * var(--u));
-  --fy: calc(-24 * var(--u));
+  --fy: calc(-12 * var(--u));
   top: calc(-122 * var(--u));
   width: calc(150 * var(--u));
   height: calc(350 * var(--u));
@@ -332,17 +339,17 @@
     transform: rotate(calc(var(--k) * -9deg));
   }
   62% {
-    transform: translate3d(var(--fx), var(--fy), calc(130 * var(--u))) scale(0.8) scaleY(0.62)
+    transform: translate3d(var(--fx), var(--fy), calc(160 * var(--u))) scale(0.8) scaleY(0.62)
       rotate(calc(var(--k) * 90deg));
     animation-timing-function: ease-out;
   }
   76% {
-    transform: translate3d(var(--fx), calc(var(--fy) - 22 * var(--u)), calc(130 * var(--u)))
+    transform: translate3d(var(--fx), calc(var(--fy) - 22 * var(--u)), calc(160 * var(--u)))
       scale(0.8) scaleY(0.62) rotate(calc(var(--k) * 86deg));
     animation-timing-function: ease-in;
   }
   100% {
-    transform: translate3d(var(--fx), var(--fy), calc(130 * var(--u))) scale(0.8) scaleY(0.62)
+    transform: translate3d(var(--fx), var(--fy), calc(160 * var(--u))) scale(0.8) scaleY(0.62)
       rotate(calc(var(--k) * 90deg));
   }
 }
@@ -352,7 +359,7 @@
   display: grid;
   place-content: center;
   width: calc(150 * var(--u));
-  height: calc(158 * var(--u));
+  height: calc(172 * var(--u));
   padding: calc(13 * var(--u));
   border: 0;
   background: var(--slp-card);
@@ -409,11 +416,19 @@
 .slp-side.is-won .slp-sign {
   background: var(--slp-win);
 }
-button.slp-sign:hover {
-  background: var(--slp-win);
+@media (hover: hover) {
+  button.slp-sign:hover {
+    background: var(--slp-win);
+  }
 }
 .slp-side.is-won .slp-sign {
   transform: translateY(calc(-10 * var(--u))) scale(1.05);
+}
+.slp-voters {
+  transition: transform 0.6s 0.3s;
+}
+.slp-side.is-won .slp-voters {
+  transform: translateY(calc(-18 * var(--u)));
 }
 .slp-side.is-lost .slp-sign {
   transform: translateY(calc(6 * var(--u))) rotate(-3deg) scale(0.95);
@@ -430,8 +445,8 @@ button.slp-sign:hover {
 .slp-voters {
   position: absolute;
   left: 0;
-  right: 0;
-  top: calc(-20 * var(--u));
+  bottom: calc(160 * var(--u));
+  width: calc(150 * var(--u));
   display: flex;
   justify-content: center;
   padding-left: calc(8 * var(--u));
@@ -443,6 +458,11 @@ button.slp-sign:hover {
 }
 .slp-voter .jd-token {
   --z: calc(32 * var(--u));
+}
+.slp-voters .slp-sign__tag {
+  position: static;
+  translate: none;
+  align-self: center;
 }
 @keyframes slp-land {
   from {
@@ -590,42 +610,40 @@ button.slp-sign:hover {
 .slp-btn:active:not(:disabled) {
   transform: translateY(calc(3 * var(--u)));
 }
-.slp-btn:disabled {
-  opacity: 0.6;
+.slp-btn:disabled,
+.slp .slp-btn--go:disabled {
+  color: color-mix(in srgb, var(--slp-ink) 62%, var(--slp-edge));
+  background: var(--slp-edge);
 }
 
-/* Whose line it was, under its sign. */
+/* Whose line it was, on its sign once it's judged. */
+.slp .slp-sign.is-judged {
+  gap: calc(8 * var(--u));
+}
+.slp .slp-sign--a.is-judged {
+  font-size: calc(20 * var(--u));
+}
+.slp .slp-sign--b.is-judged {
+  font-size: calc(17 * var(--u));
+}
+.slp .slp-sign--c.is-judged {
+  font-size: calc(15.5 * var(--u));
+}
 .slp-credit {
-  position: absolute;
-  bottom: calc(76 * var(--u));
-  width: calc(166 * var(--u));
+  min-width: 0;
   display: grid;
   justify-items: center;
-  gap: calc(3 * var(--u));
-  padding: calc(6 * var(--u)) calc(6 * var(--u));
-  background: var(--slp-card);
-  border-radius: calc(5 * var(--u));
-  box-shadow: 0 calc(4 * var(--u)) 0 var(--slp-edge);
+  gap: calc(2 * var(--u));
   font-size: calc(15 * var(--u));
-  text-align: center;
-  animation: slp-in 0.35s 0.75s both;
-}
-.slp-credit--l {
-  right: calc(50% + 5 * var(--u));
-}
-.slp-credit--r {
-  left: calc(50% + 5 * var(--u));
-}
-.slp-credit--mid {
-  left: calc(50% - 130 * var(--u));
-  width: calc(260 * var(--u));
+  font-weight: 700;
+  animation: slp-in 0.35s 0.15s both;
 }
 .slp-credit__who {
   max-width: 100%;
   display: flex;
   align-items: center;
-  gap: calc(6 * var(--u));
-  font-size: calc(17 * var(--u));
+  gap: calc(5 * var(--u));
+  font-size: calc(16 * var(--u));
 }
 .slp-credit__who b {
   min-width: 0;
@@ -635,11 +653,11 @@ button.slp-sign:hover {
   font-weight: 800;
 }
 .slp-credit .jd-token {
-  --z: calc(26 * var(--u));
+  --z: calc(22 * var(--u));
 }
 .slp-credit__house {
   color: var(--slp-soft);
-  font-size: calc(14 * var(--u));
+  font-size: calc(12.5 * var(--u));
 }
 @keyframes slp-in {
   from {
@@ -654,6 +672,7 @@ button.slp-sign:hover {
   flex-wrap: wrap;
   justify-content: center;
   gap: calc(8 * var(--u)) calc(6 * var(--u));
+  max-width: calc(var(--per) * 58 * var(--u));
 }
 .slp-roll li {
   position: relative;
@@ -824,6 +843,33 @@ button.slp-sign:hover {
   color: var(--slp-on);
   box-shadow: none;
 }
+/* With the keyboard open the animal ducks, so the sign and its buttons stay above the keys. */
+@container slp (max-height: 420px) and (max-width: 599px) {
+  .slp-peek {
+    display: none;
+  }
+  .slp-write__sign {
+    margin-top: calc(10 * var(--u));
+  }
+  .slp-write__row {
+    margin-top: calc(12 * var(--u));
+  }
+}
+@container slp (max-height: 290px) and (max-width: 599px) {
+  .slp-set--write .slp-flat {
+    padding-top: 0;
+  }
+  .slp-write .slp-q {
+    margin-top: calc(-6 * var(--u));
+  }
+  .slp-write .slp-sign--write {
+    height: calc(98 * var(--u));
+    padding: calc(11 * var(--u));
+  }
+  .slp-write textarea {
+    height: calc(58 * var(--u));
+  }
+}
 /* Upright, the sign you write on takes the stage alone. */
 @container slp (max-aspect-ratio: 1/1) or (max-width: 599px) {
   .slp-set--write .slp-side {
@@ -836,8 +882,8 @@ button.slp-sign:hover {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: minmax(0, calc(74 * var(--u)));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, calc(88 * var(--u)));
   align-content: center;
   gap: calc(9 * var(--u));
   margin: calc(8 * var(--u)) 0 calc(14 * var(--u));
@@ -849,8 +895,26 @@ button.slp-sign:hover {
   background: var(--slp-card);
   border-radius: calc(5 * var(--u));
   box-shadow: 0 calc(4 * var(--u)) 0 var(--slp-edge);
+  grid-column: auto / span 2;
   text-align: center;
   animation: slp-in 0.35s calc(var(--i) * 60ms) both;
+}
+/* A short last row sits in the middle. */
+:where(.slp-board:not(.slp-board--one)) .slp-card:where(:nth-child(odd):last-child),
+:where(.slp-board--one) .slp-card:where(:nth-child(even):last-child) {
+  grid-column-start: 2;
+}
+.slp-board--few {
+  grid-auto-rows: minmax(0, calc(100 * var(--u)));
+}
+.slp-board--few .slp-card__text {
+  font-size: calc(20 * var(--u));
+}
+.slp-board--few.slp-board--done .slp-card__text {
+  font-size: calc(17 * var(--u));
+}
+.slp-board .slp-card__text.is-long {
+  font-size: calc(15 * var(--u));
 }
 .slp-card > :is(button, .slp-card__in) {
   position: relative;
@@ -894,7 +958,7 @@ button.slp-sign:hover {
 .slp-board--one .slp-card:first-child {
   grid-column: 1 / -1;
 }
-.slp-board--one .slp-card:first-child .slp-card__text {
+.slp-board--one.slp-board .slp-card:first-child .slp-card__text {
   font-size: calc(22 * var(--u));
 }
 .slp-card__by {
@@ -903,7 +967,7 @@ button.slp-sign:hover {
   justify-content: center;
   gap: calc(4 * var(--u));
   min-width: 0;
-  font-size: calc(13 * var(--u));
+  font-size: calc(14.5 * var(--u));
   line-height: 1;
   white-space: nowrap;
 }
@@ -962,6 +1026,7 @@ button.slp-sign:hover {
 }
 .slp-score > :not(.slp-score__bar) {
   position: relative;
+  z-index: 1;
 }
 .slp-score .jd-token {
   --z: calc(32 * var(--u));
@@ -994,16 +1059,17 @@ button.slp-sign:hover {
     height: calc(230 * var(--u));
   }
   .slp-up--mid {
-    top: calc(-160 * var(--u));
+    top: calc(-200 * var(--u));
+    height: calc(240 * var(--u));
   }
   .slp-strip--mid {
     height: calc(200 * var(--u));
   }
   .slp-up--near {
-    top: calc(236 * var(--u));
+    top: calc(310 * var(--u));
   }
   .slp-strip--near {
-    height: calc(80 * var(--u));
+    height: calc(130 * var(--u));
   }
   .slp-tree--a {
     bottom: calc(80 * var(--u));
@@ -1015,7 +1081,7 @@ button.slp-sign:hover {
   }
   .slp-sun {
     left: calc(50% - 150 * var(--u));
-    bottom: calc(40 * var(--u));
+    bottom: calc(-35 * var(--u));
     width: calc(300 * var(--u));
     height: calc(300 * var(--u));
   }
@@ -1031,8 +1097,8 @@ button.slp-sign:hover {
   }
 
   .slp-side {
-    --fx: calc(-40 * var(--u));
-    --fy: 0px;
+    --fx: calc(10 * var(--u));
+    --fy: calc(6 * var(--u));
     top: calc(-190 * var(--u));
     width: calc(560 * var(--u));
     height: calc(430 * var(--u));
@@ -1041,7 +1107,7 @@ button.slp-sign:hover {
     right: calc(50% + 15 * var(--u));
   }
   .slp-side--r {
-    --fx: calc(40 * var(--u));
+    --fx: calc(-10 * var(--u));
     left: calc(50% + 15 * var(--u));
   }
   .slp-side .slp-beast,
@@ -1097,7 +1163,14 @@ button.slp-sign:hover {
     width: calc(460 * var(--u));
   }
   .slp-voters {
-    top: calc(-34 * var(--u));
+    left: auto;
+    right: 0;
+    bottom: calc(172 * var(--u));
+    width: calc(370 * var(--u));
+  }
+  .slp-side--r .slp-voters {
+    left: 0;
+    right: auto;
   }
   .slp-voter .jd-token {
     --z: calc(52 * var(--u));
@@ -1122,6 +1195,9 @@ button.slp-sign:hover {
     font-size: calc(32 * var(--u));
     padding: calc(9 * var(--u)) calc(10 * var(--u));
   }
+  .slp--tv .slp-head__where {
+    font-size: calc(25 * var(--u));
+  }
   .slp-q {
     max-width: calc(780 * var(--u));
     margin-top: calc(-34 * var(--u));
@@ -1143,35 +1219,34 @@ button.slp-sign:hover {
     font-size: calc(24 * var(--u));
     padding-inline: calc(24 * var(--u));
   }
+  .slp .slp-sign.is-judged {
+    gap: calc(12 * var(--u));
+  }
+  .slp .slp-sign--a.is-judged {
+    font-size: calc(32 * var(--u));
+  }
+  .slp .slp-sign--b.is-judged {
+    font-size: calc(27 * var(--u));
+  }
+  .slp .slp-sign--c.is-judged {
+    font-size: calc(24 * var(--u));
+  }
   .slp-credit {
-    bottom: calc(84 * var(--u));
-    width: calc(370 * var(--u));
-    font-size: calc(22 * var(--u));
-    padding: calc(8 * var(--u)) calc(14 * var(--u));
-  }
-  .slp-credit--l {
-    right: calc(50% + 15 * var(--u));
-  }
-  .slp-credit--r {
-    left: calc(50% + 15 * var(--u));
-  }
-  .slp-credit--mid {
-    left: calc(50% - 230 * var(--u));
-    width: calc(460 * var(--u));
+    font-size: calc(21 * var(--u));
   }
   .slp-credit__who {
-    font-size: calc(25 * var(--u));
-    gap: calc(10 * var(--u));
+    font-size: calc(23 * var(--u));
+    gap: calc(9 * var(--u));
   }
   .slp-credit .jd-token {
-    --z: calc(36 * var(--u));
+    --z: calc(32 * var(--u));
   }
   .slp-credit__house {
-    font-size: calc(20 * var(--u));
+    font-size: calc(21 * var(--u));
   }
 
   .slp-roll {
-    max-width: calc(700 * var(--u));
+    max-width: calc(var(--per) * 116 * var(--u));
     gap: calc(16 * var(--u)) calc(12 * var(--u));
   }
   .slp-roll li {
@@ -1183,7 +1258,7 @@ button.slp-sign:hover {
     --z: calc(56 * var(--u));
   }
   .slp-roll__name {
-    font-size: calc(20 * var(--u));
+    font-size: calc(21 * var(--u));
   }
 
   .slp-write {
@@ -1228,27 +1303,61 @@ button.slp-sign:hover {
   }
 
   .slp-board {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(8, minmax(0, 1fr));
     grid-auto-rows: minmax(0, calc(140 * var(--u)));
     gap: calc(18 * var(--u));
     margin: calc(16 * var(--u)) 0 calc(24 * var(--u));
   }
+  .slp-board--few {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, calc(190 * var(--u)));
+  }
+  .slp-board .slp-card.slp-card {
+    grid-column: auto / span 2;
+  }
+  .slp-board .slp-card.slp-card.is-in-1 {
+    grid-column-start: 2;
+  }
+  .slp-board .slp-card.slp-card.is-in-2 {
+    grid-column-start: 3;
+  }
+  .slp-board .slp-card.slp-card.is-in-3 {
+    grid-column-start: 4;
+  }
+  .slp-board--one .slp-card.slp-card:first-child {
+    grid-column: 1 / -1;
+  }
   .slp-card__text {
     font-size: calc(27 * var(--u));
+  }
+  .slp-board--few .slp-card__text {
+    font-size: calc(36 * var(--u));
+  }
+  .slp-board .slp-card__text.is-long {
+    font-size: calc(24 * var(--u));
+  }
+  .slp-board--few .slp-card__text.is-long {
+    font-size: calc(30 * var(--u));
   }
   .slp-board--done {
     grid-auto-rows: minmax(0, calc(124 * var(--u)));
     gap: calc(14 * var(--u));
   }
-  .slp-board--done .slp-card__text {
+  .slp-board--few.slp-board--done {
+    grid-auto-rows: minmax(0, calc(160 * var(--u)));
+  }
+  .slp-board--done.slp-board .slp-card__text {
     font-size: calc(23 * var(--u));
   }
-  .slp-board--one .slp-card:first-child .slp-card__text {
-    font-size: calc(40 * var(--u));
+  .slp-board--few.slp-board--done .slp-card__text {
+    font-size: calc(30 * var(--u));
+  }
+  .slp-board--one.slp-board .slp-card:first-child .slp-card__text {
+    font-size: calc(42 * var(--u));
   }
   .slp-card__by {
     gap: calc(7 * var(--u));
-    font-size: calc(20 * var(--u));
+    font-size: calc(21 * var(--u));
   }
   .slp-card__by .jd-token {
     --z: calc(28 * var(--u));
@@ -1266,7 +1375,6 @@ button.slp-sign:hover {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: calc(6 * var(--u));
     padding: 0;
     background: none;
     box-shadow: none;
@@ -1278,15 +1386,12 @@ button.slp-sign:hover {
     inset: auto;
     order: 5;
     width: 100%;
-    height: calc((var(--part) * 270 + 24) * var(--u));
+    height: calc((var(--part) * 230 + 40) * var(--u));
     background: var(--slp-card);
     border-radius: calc(5 * var(--u)) calc(5 * var(--u)) 0 0;
     box-shadow: 0 calc(6 * var(--u)) 0 var(--slp-edge);
     transform-origin: 50% 100%;
     animation-name: slp-grow-y;
-  }
-  .slp-score > :not(.slp-score__bar) {
-    z-index: 1;
   }
   .slp-score__tok {
     order: 4;
@@ -1297,23 +1402,40 @@ button.slp-sign:hover {
   }
   .slp-score__name {
     order: 1;
-    max-width: 100%;
-    font-size: calc(23 * var(--u));
-    color: var(--slp-sky-ink);
+    width: 100%;
+    padding: calc(5 * var(--u)) calc(5 * var(--u)) 0;
+    background: var(--slp-card);
+    border-radius: calc(5 * var(--u)) calc(5 * var(--u)) 0 0;
+    text-align: center;
+    font-size: calc(22 * var(--u));
   }
   .slp-score__n {
     order: 2;
-    font-size: calc(28 * var(--u));
-    color: var(--slp-sky-ink);
+    width: 100%;
+    padding: calc(2 * var(--u)) 0 calc(4 * var(--u));
+    background: var(--slp-card);
+    text-align: center;
+    font-size: calc(27 * var(--u));
   }
   .slp-score__gain {
     order: 3;
-    font-size: calc(20 * var(--u));
-    padding: calc(2 * var(--u)) calc(8 * var(--u));
+    width: 100%;
+    margin-bottom: calc(8 * var(--u));
+    padding: calc(4 * var(--u)) 0 calc(5 * var(--u));
     background: var(--slp-win);
     color: var(--slp-ink);
-    border-radius: calc(4 * var(--u));
+    border-radius: 0 0 calc(5 * var(--u)) calc(5 * var(--u));
+    text-align: center;
+    line-height: 1;
+    font-size: calc(21 * var(--u));
   }
+}
+
+/* The kit's own pieces (the add-a-bot ring, how to join) sit on card here, day and dark. */
+.slp-crowd,
+.slp-tvlobby__card {
+  --ink-2: var(--slp-soft);
+  --paper: var(--slp-card);
 }
 
 /* ── The lobby: the book at its title page ────────────────────────────── */
@@ -1550,7 +1672,7 @@ button.slp-sign:hover {
     padding: 26px 28px 36px;
   }
   .slp-title__sky h2 {
-    font-size: 84px;
+    font-size: clamp(64px, 8.4vw, 104px);
   }
   .slp-title__stage {
     justify-content: flex-end;
@@ -1566,6 +1688,17 @@ button.slp-sign:hover {
     max-width: 150px;
   }
 }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .slp-lobby {
+    grid-template-columns: minmax(0, 1fr) 310px;
+    gap: 22px;
+    padding: 22px 20px 30px;
+  }
+  .slp-crowd > li,
+  .slp-crowd--many > li {
+    width: calc((100% - 24px) / 3);
+  }
+}
 @media (min-width: 1240px) {
   .slp-lobby {
     grid-template-columns: minmax(0, 1fr) 370px 350px;
@@ -1573,14 +1706,21 @@ button.slp-sign:hover {
   .slp-title__sky {
     padding-top: 34px;
   }
-  .slp-title__sky h2 {
-    font-size: 104px;
-  }
   .slp-title__sky p {
     font-size: 21px;
   }
+  .slp-crowd:not(.slp-crowd--many) > li {
+    width: calc((100% - 24px) / 3);
+    max-width: 190px;
+  }
   .slp-crowd:not(.slp-crowd--many) .slp-beast {
-    height: 190px;
+    height: clamp(170px, 25vh, 240px);
+  }
+  .slp-crowd.slp-crowd--few .slp-beast {
+    height: clamp(240px, 40vh, 380px);
+  }
+  .slp-crowd--many:not(.slp-crowd--full) .slp-beast {
+    height: clamp(130px, 22vh, 210px);
   }
 }
 
@@ -1602,16 +1742,26 @@ button.slp-sign:hover {
   gap: calc(20 * var(--u)) calc(12 * var(--u));
 }
 .slp-tvlobby .slp-crowd > li {
-  width: calc(150 * var(--u));
+  width: calc(230 * var(--u));
+  max-width: none;
 }
 .slp-tvlobby .slp-crowd--many > li {
-  width: calc(122 * var(--u));
+  width: calc(180 * var(--u));
 }
-.slp-tvlobby .slp-beast {
-  height: calc(280 * var(--u));
+.slp-tvlobby .slp-crowd--full > li {
+  width: calc(120 * var(--u));
 }
-.slp-tvlobby .slp-crowd--many .slp-beast {
-  height: calc(200 * var(--u));
+.slp-tvlobby .slp-crowd.slp-crowd .slp-beast {
+  height: calc(260 * var(--u));
+}
+.slp-tvlobby .slp-crowd.slp-crowd--few .slp-beast {
+  height: calc(400 * var(--u));
+}
+.slp-tvlobby .slp-crowd.slp-crowd--many .slp-beast {
+  height: calc(250 * var(--u));
+}
+.slp-tvlobby .slp-crowd.slp-crowd--full .slp-beast {
+  height: calc(210 * var(--u));
 }
 .slp-tvlobby .slp-guest__sign {
   margin-top: calc(-80 * var(--u));

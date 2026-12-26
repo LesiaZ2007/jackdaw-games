@@ -62,7 +62,7 @@ function Show({ tableView, reactions, now, tv, ...props }: Props & { tv?: boolea
         {(t.phase === 'vote' || t.phase === 'reveal') && !t.final ? (
           <MatchupStage t={t} players={players} name={name} judged={judged} />
         ) : (
-          <Book key={`${t.phase}:${t.round}`}>
+          <Book key={`${t.phase === 'reveal' ? 'vote' : t.phase}:${t.round}`}>
             {t.phase === 'write' && (
               <>
                 <Side side="l" animal={cast[0]} />

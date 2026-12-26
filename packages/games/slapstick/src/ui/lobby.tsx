@@ -41,7 +41,14 @@ function Crowd({
   Partial<Pick<GameLobbyProps, 'me' | 'isHost' | 'onSeat' | 'onAddBot'>> & { open: boolean }) {
   const cells = players.length + (open ? 1 : 0);
   return (
-    <ol className={cx('slp-crowd', cells > 6 && 'slp-crowd--many')}>
+    <ol
+      className={cx(
+        'slp-crowd',
+        cells > 6 && 'slp-crowd--many',
+        cells > 8 && 'slp-crowd--full',
+        cells < 4 && 'slp-crowd--few',
+      )}
+    >
       {players.map((p, i) => {
         const mine = p.id === me;
         const inside = (

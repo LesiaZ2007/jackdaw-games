@@ -49,7 +49,7 @@ export function usePassed(at: number | null, ms: number, now: () => number): boo
 /** Votes land one by one over this long, then the lines are judged. */
 export const VOTES_MS = 1100;
 /** A player's own result waits for the fall. */
-export const MOMENT_MS = 2300;
+export const MOMENT_MS = 2900;
 
 /** Paper springing up, votes landing, the hop and the flop. */
 export function useBookSounds(t: SlapstickTableView, judged: boolean) {
@@ -101,12 +101,12 @@ export function SoundButton() {
 /** A strip of cut paper as wide as its place: a wavy top, a cream cut edge, a flat shade. */
 export function Strip({ tops, className }: { tops: number[]; className: string }) {
   const step = 1000 / (tops.length - 1);
-  let d = `M-40 160V${tops[0]}H0`;
+  let d = `M0 160V${tops[0]}`;
   tops.slice(1).forEach((y, i) => {
     const m = (i + 0.5) * step;
     d += `C${m} ${tops[i]} ${m} ${y} ${(i + 1) * step} ${y}`;
   });
-  d += 'H1040V160Z';
+  d += 'V160Z';
   return (
     <svg
       className={cx('slp-strip', className)}

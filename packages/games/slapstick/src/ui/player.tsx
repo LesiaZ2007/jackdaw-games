@@ -115,7 +115,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                 onVote={v.phase === 'vote' && v.votesDue > 0 ? voteOne : undefined}
               />
             ) : (
-              <Book key={`${v.phase}:${v.round}`} />
+              <Book key={`${v.phase === 'scores' ? 'scores' : 'board'}:${v.round}`} />
             )}
             <div className="slp-flat">
               <Head t={v} now={now} />

@@ -151,13 +151,20 @@ export const roadFace = (scene: Scene, id: string) => paving(scene, id, false, 0
 
 /* ---------- The rest ---------- */
 
-/** Which side of its land the robber stands on: the one whose near corner is empty. */
-export function robberSide(scene: Scene, tile: number, taken: (corner: string) => boolean): 1 | -1 {
+/** 1 right, -1 left, 0 the front corner. */
+type Side = 1 | -1 | 0;
+
+/**
+ * Which side of its land the robber stands on: the one whose near corner is empty. With both taken
+ * the front corner never is (buildings keep a corner apart), so it steps out in front of them.
+ */
+export function robberSide(scene: Scene, tile: number, taken: (corner: string) => boolean): Side {
   const c = scene.L.tiles[tile]!.corners;
-  return taken(c[2]!) && !taken(c[4]!) ? -1 : 1;
+  return !taken(c[2]!) ? 1 : !taken(c[4]!) ? -1 : 0;
 }
 
-export function robberAt(scene: Scene, tile: number, side: 1 | -1, numbered: boolean): Point {
+export function robberAt(scene: Scene, tile: number, side: Side, numbered: boolean): Point {
+  if (!side) return scene.tile(tile, numbered ? 0.42 : 0, 0.72);
   return numbered ? scene.tile(tile, 0.56 * side, 0.52) : scene.tile(tile, 0.3 * side, 0.4);
 }
 
@@ -289,7 +296,7 @@ export function Pieces({
     });
   }
   const side = on.robber >= 0 ? robberSide(scene, on.robber, taken) : 1;
-  const spot = (tile: number, s: 1 | -1) => robberAt(scene, tile, s, !!board.tiles[tile]!.number);
+  const spot = (tile: number, s: Side) => robberAt(scene, tile, s, !!board.tiles[tile]!.number);
   if (on.robber >= 0) {
     const at = spot(on.robber, side);
     const from =
@@ -316,7 +323,7 @@ export function Pieces({
   }
   if (on.merchant) {
     const { tile, owner } = on.merchant;
-    const s = on.robber === tile ? -side : robberSide(scene, tile, taken);
+    const s = on.robber === tile ? (side === -1 ? 1 : -1) : robberSide(scene, tile, taken) || 1;
     const at = scene.tile(tile, 0.56 * s, 0.5, TILE + lifted(tile));
     items.push({
       y: at.y,

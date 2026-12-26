@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Go Fish: Japanese gyotaku fish prints on washi paper",
+  "description": "Go Fish: out at sea, with a fish for every rank",
   "exports": {
     ".": "./src/index.ts",
     "./meta": "./src/meta.ts",

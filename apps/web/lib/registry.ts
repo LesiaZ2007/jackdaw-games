@@ -40,6 +40,7 @@ import { wordhoard } from '@jackdaw/game-wordhoard';
 import { zap } from '@jackdaw/game-zap';
 import { fandango } from '@jackdaw/game-fandango';
 import { fictionary } from '@jackdaw/game-fictionary';
+import { slapstick } from '@jackdaw/game-slapstick';
 import { solitaire } from '@jackdaw/game-solitaire';
 import { cambio } from '@jackdaw/game-cambio';
 import { maze } from '@jackdaw/game-maze';
@@ -112,6 +113,7 @@ export const games: GameRegistry = {
   [zap.meta.id]: zap,
   [fandango.meta.id]: fandango,
   [fictionary.meta.id]: fictionary,
+  [slapstick.meta.id]: slapstick,
   [solitaire.meta.id]: solitaire,
   [cambio.meta.id]: cambio,
   [maze.meta.id]: maze,

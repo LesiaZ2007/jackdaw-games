@@ -393,6 +393,13 @@ export const GLYPHS: Record<string, ReactNode> = {
       <path d="M10 56h20" />
     </g>
   ),
+  /** An open pop-up book with a sign standing up out of it (Slapstick). */
+  popup: (
+    <g {...stroke(3.4)}>
+      <path d="M6 46l26 8 26-8M6 46v6l26 8 26-8v-6M18 8h28v20H18zM32 28v24" />
+      <path d="M25 15h14M25 21h9M12 40l8 6M52 40l-8 6" />
+    </g>
+  ),
   /** Two cards fanned, the front one with a Reverse's arrows (UNO). */
   uno: (
     <g {...stroke(3.4)}>

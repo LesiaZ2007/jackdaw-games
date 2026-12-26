@@ -41,6 +41,7 @@ import { wordhoardUi } from '@jackdaw/game-wordhoard/ui';
 import { zapUi } from '@jackdaw/game-zap/ui';
 import { fandangoUi } from '@jackdaw/game-fandango/ui';
 import { fictionaryUi } from '@jackdaw/game-fictionary/ui';
+import { slapstickUi } from '@jackdaw/game-slapstick/ui';
 import { solitaireUi } from '@jackdaw/game-solitaire/ui';
 import { mazeUi } from '@jackdaw/game-maze/ui';
 import { inklingUi } from '@jackdaw/game-inkling/ui';
@@ -130,6 +131,7 @@ export const gameUis: Record<string, GameUi> = {
   zap: zapUi,
   fandango: fandangoUi,
   fictionary: fictionaryUi,
+  slapstick: slapstickUi,
   solitaire: solitaireUi,
   maze: mazeUi,
   inkling: inklingUi,

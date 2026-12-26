@@ -28,7 +28,6 @@ export const CAST = [
   { id: 'weasel', looks: 'left' },
   { id: 'stoat', looks: 'left' },
   { id: 'hound', looks: 'left' },
-  { id: 'poet', looks: 'right' },
 ] as const;
 export type Animal = (typeof CAST)[number];
 

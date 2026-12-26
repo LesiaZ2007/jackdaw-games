@@ -1857,13 +1857,13 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 28px;
+  gap: 14px;
+  padding: 22px 28px;
   background: var(--slp-sky);
   overflow: hidden;
 }
 .slp-night h2 {
-  font: 400 52px/1 var(--slp-title);
+  font: 400 46px/1 var(--slp-title);
   color: var(--slp-sky-ink);
 }
 .slp-night ol {
@@ -1874,7 +1874,7 @@
   gap: 18px;
 }
 .slp-night .slp-slip {
-  padding: 18px 24px;
+  padding: 14px 22px;
 }
 .slp-night .slp-slip__q {
   font-size: 32px;

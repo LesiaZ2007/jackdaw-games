@@ -66,18 +66,18 @@ export const Reveal: NonNullable<GameUi['Reveal']> = ({ result, players, me }) =
   );
 };
 
-/** The matchups worth another look: the final, then the lines with the most votes. */
+/** The two worth another look: the line with the most votes, then the final. */
 function best(history: Matchup[]): Matchup[] {
   const top = (m: Matchup) => byVotes(m)[0]?.voters.length ?? 0;
   const final = history.filter((m) => m.final && m.entries.length > 0);
   const rest = history
     .filter((m) => !m.final && m.how === 'votes')
     .sort((a, b) => top(b) - top(a) || a.n - b.n)
-    .slice(0, 3 - final.length);
+    .slice(0, 2 - final.length);
   return [...rest.sort((a, b) => a.n - b.n), ...final];
 }
 
-/** On the TV: the three best matchups of the night. */
+/** On the TV: the two best matchups of the night. */
 export const TvReveal: NonNullable<GameUi['TvReveal']> = ({ result, players }) => {
   const r = result.reveal as SlapstickReveal;
   const byId = new Map(players.map((p) => [p.id, p]));

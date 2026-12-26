@@ -1,0 +1,44 @@
+/* The Flat and sound buttons every board in 3D has. */
+.solid-switches {
+  position: absolute;
+  right: var(--edge);
+  top: 0;
+  display: flex;
+  gap: 6px;
+}
+.solid-switches button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  font: 700 16px/1 var(--lettering);
+  color: var(--type);
+  background: color-mix(in srgb, var(--ground) 70%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 62%, transparent);
+  cursor: pointer;
+}
+.solid-switches svg {
+  width: 24px;
+  height: 24px;
+}
+.solid-switches button:focus-visible {
+  outline: 3px solid var(--type);
+  outline-offset: 2px;
+}
+.jdduel .jdduel-mid:has(.solid-switches) :is(.jdduel-note, .jdduel-latest) {
+  padding-right: 116px;
+}
+@container duel (min-aspect-ratio: 1.1) {
+  .solid-switches {
+    position: static;
+  }
+  .jdduel .jdduel-mid:has(.solid-switches) :is(.jdduel-note, .jdduel-latest) {
+    padding-right: 0;
+  }
+}
+.jdduel-tv .solid-switches button {
+  min-width: 64px;
+  height: 64px;
+  font-size: 24px;
+}

@@ -2,7 +2,7 @@ import { createRng } from '@jackdaw/engine';
 import { describe, expect, it } from 'vitest';
 import { fen as parse, type Chess } from '../position';
 import { chess } from '../rules';
-import { drape, look, mul, place, type Point } from './matrix';
+import { drape, look, mul, place, type Point } from '@jackdaw/boards/solid';
 import { plan, type Setting, type Step } from './moves';
 import { topple } from './scene';
 

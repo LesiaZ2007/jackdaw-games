@@ -10,7 +10,8 @@ import {
 import { Grid, Table, screens, active, type Screen } from '@jackdaw/boards/ui';
 import { legal, type Chess, type Move } from '../position';
 import { helper } from './helper';
-import { StoneBoard, Switches, useFlat } from './hall';
+import { StoneBoard } from './hall';
+import { Switches, useFlat } from '@jackdaw/boards/solid';
 import './chess.css';
 const roles = ['', 'pawn', 'knight', 'bishop', 'rook', 'queen', 'king'];
 /** A picture of a piece: a carved figure, or the turned pieces that stand on the 3D board. */
@@ -61,7 +62,7 @@ function Game(screen: Screen<Chess>) {
     moves = mine ? legal(p) : [];
   // The board in 3D, unless this device chose the flat one, asked for less, or can't draw it.
   const calm = usePrefersReducedMotion(),
-    flat = useFlat(),
+    flat = useFlat('chess'),
     dark = useTheme() === 'dark',
     [fails, failed] = useState(0),
     [ground, setGround] = useState<HTMLElement | null>(null);
@@ -126,7 +127,9 @@ function Game(screen: Screen<Chess>) {
       extra={
         <>
           {last?.reason === 'Checkmate' && <p>{t.log.at(-1)}</p>}
-          {!screen.result && flat !== null && <Switches flat={!stone} canTurn={canTurn} />}
+          {!screen.result && flat !== null && (
+            <Switches game="chess" flat={!stone} canTurn={canTurn} />
+          )}
         </>
       }
       record={

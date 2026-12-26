@@ -1424,6 +1424,24 @@
   }
 }
 
+/* A narrow phone: smaller crests, so both card counts stay clear of the points. */
+@container game (max-width: 352px) {
+  .ctn--phone .ctn-opp__tok {
+    zoom: 0.74;
+  }
+  .ctn--phone .ctn-opp {
+    column-gap: 4px;
+    padding-inline: 3px;
+  }
+  .ctn--phone .ctn-opp__meta {
+    gap: 3px;
+  }
+  .ctn--phone .ctn-opp__meta svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
 /* Five rivals on a narrow phone: two short rows, names before crests, so the island keeps its room. */
 @container game (max-width: 350px) {
   .ctn--phone .ctn-rail[data-count='5'] {

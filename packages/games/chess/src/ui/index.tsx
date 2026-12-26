@@ -1,12 +1,6 @@
 'use client';
 import { useState } from 'react';
-import {
-  Token,
-  usePrefersReducedMotion,
-  useTheme,
-  type GameUi,
-  type ScreenPlayer,
-} from '@jackdaw/ui';
+import { usePrefersReducedMotion, useTheme, type GameUi } from '@jackdaw/ui';
 import { Grid, Table, screens, active, type Screen } from '@jackdaw/boards/ui';
 import { legal, type Chess, type Move } from '../position';
 import { helper } from './helper';
@@ -93,18 +87,6 @@ function Game(screen: Screen<Chess>) {
     return v ? (v > 0 ? 'White ' : 'Black ') + roles[Math.abs(v)] : 'empty';
   };
   const draw = (i: number) => (p.cells[i]! * p.turn > 0 ? <Piece v={p.cells[i]!} /> : null);
-  // Who plays which color: the player's own crest, with their king in front.
-  const mark = (side: 0 | 1) => {
-    const avatar = (screen.players as Partial<ScreenPlayer>[]).find(
-      (x) => x.id === t.ids[side],
-    )?.avatar;
-    return (
-      <>
-        {avatar && <Token avatar={avatar} />}
-        <Piece v={side ? -6 : 6} turned={stone} />
-      </>
-    );
-  };
   return (
     <Table
       screen={screen}
@@ -113,12 +95,12 @@ function Game(screen: Screen<Chess>) {
       sides={[
         {
           name: 'White',
-          mark: mark(0),
+          mark: <Piece v={6} turned={stone} />,
           tray: <Tray taken={p.taken} side={1} turned={stone} />,
         },
         {
           name: 'Black',
-          mark: mark(1),
+          mark: <Piece v={-6} turned={stone} />,
           tray: <Tray taken={p.taken} side={-1} turned={stone} />,
         },
       ]}

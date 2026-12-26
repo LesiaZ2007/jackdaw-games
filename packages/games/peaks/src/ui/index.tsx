@@ -6,7 +6,7 @@ import { PlayerScreen } from './player';
 import { Reveal, TvReveal } from './reveal';
 import { TvScreen, WatchScreen } from './tv';
 
-/** TriPeaks: ink-wash mountains over blank silk. It uses Jackdaw's lobby. */
+/** TriPeaks: peaks of cards in front of misty mountains at sunset. It uses Jackdaw's lobby. */
 export const peaksUi: GameUi = {
   helper,
   art: { band: 'azure', field: 'semee', glyph: 'summit' },
@@ -16,11 +16,11 @@ export const peaksUi: GameUi = {
     pictures: [
       {
         src: '/games/peaks/phone.webp',
-        alt: 'TriPeaks on a phone: three peaks of cards, partly cleared, in front of ink-painted mountains, with the card to match below.',
+        alt: 'TriPeaks on a phone: three peaks of cards, partly cleared, in front of misty mountains at sunset, with the card to match below.',
       },
       {
         src: '/games/peaks/desktop.webp',
-        alt: 'TriPeaks on a laptop: three peaks of cards, partly cleared, in front of ink-painted mountains, with the card to match below.',
+        alt: 'TriPeaks on a laptop: three peaks of cards, partly cleared, in front of misty mountains at sunset, with the card to match below.',
         desktop: true,
       },
     ],
@@ -32,7 +32,8 @@ export const peaksUi: GameUi = {
       'Reaching a summit is worth 10, then 15, then 25. Clear all three and each hour of light left adds 5.',
       'Most points wins. Once someone finishes, the rest have two minutes.',
     ],
-    credit: 'After TriPeaks, by Robert Hogue. Lettering set in Big Shoulders by Patric King.',
+    credit:
+      'After TriPeaks, by Robert Hogue. The mountains are from Wang Ximeng’s A Thousand Li of Rivers and Mountains (1113, Palace Museum, public domain).',
   },
   optionHelp: {
     days: 'Everyone gets the same days, in the same order.',

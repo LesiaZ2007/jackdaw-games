@@ -1,13 +1,22 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { clockMs, useMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
-import { finished, plural, ranking, tookOf } from '@jackdaw/race';
-import { Lanes, LastCall, LaterVerdict, place, useTick } from '@jackdaw/race/ui';
+import type { Reaction } from '@jackdaw/engine';
+import {
+  clockMs,
+  PlayerReaction,
+  Token,
+  useMoment,
+  type GameUi,
+  type ScreenPlayer,
+} from '@jackdaw/ui';
+import { finished, plural, pointsOf, ranking, tookOf } from '@jackdaw/race';
+import { LastCall, LaterVerdict, place, useTick } from '@jackdaw/race/ui';
 import { cleared, isFree, isOver, playable, replay, SPOTS, step, SUMMIT, TURN } from '../day';
 import { left, type DayView, type PeaksAction, type PeaksPlayerView } from '../rules';
+import { Face, NAMES, suitsOf } from './card';
 import { flyCard } from './fly';
-import { NAMES, neighbors, say, Sky, SummitSeals } from './scene';
+import { neighbors, say, Sky, SummitSeals } from './scene';
 import './peaks.css';
 
 /** Moves that aren't followed by an hour go in after this long, so the others see them. */
@@ -71,6 +80,45 @@ function useDay(
   return [moves, make] as const;
 }
 
+/** Everyone in the race, the leader first: their crest, name and points. */
+function Racers({
+  v,
+  players,
+  points,
+  reactions,
+}: {
+  v: PeaksPlayerView;
+  players: ScreenPlayer[];
+  /** Mine as this phone has them, which may be ahead of the server. */
+  points: number;
+  reactions: Reaction[];
+}) {
+  const order = ranking(v.run);
+  const mine = order.indexOf(v.me);
+  // The leaders, and always you.
+  const shown = mine < 5 ? order.slice(0, 5) : [...order.slice(0, 4), v.me];
+  return (
+    <ol className="tpk-racers" aria-label="The race">
+      {shown.map((id) => {
+        const p = players.find((x) => x.id === id);
+        const done = finished(v.run, id);
+        return (
+          <li key={id} className={id === v.me ? 'is-me' : undefined}>
+            <span>
+              {p && <Token avatar={p.avatar} size={52} away={p.online === false} />}
+              <PlayerReaction reactions={reactions} playerId={id} />
+            </span>
+            <b>
+              {id === v.me ? points : pointsOf(v.run, id) + (done ? 0 : v.progress[id]!.points)}
+            </b>
+            <small>{id === v.me ? 'You' : (p?.name ?? 'Someone')}</small>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export const PlayerScreen: GameUi['PlayerScreen'] = ({
   view,
   sendAction,
@@ -101,6 +149,10 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const hoursLeft = shown.hours - 1 - day.hour;
   const waits = hoursLeft > 0 && shown.pack[day.hour + 1] === undefined;
   const [prevRank, nextRank] = neighbors(day.up);
+  const suits = useMemo(() => suitsOf([...shown.cards, ...shown.pack]), [shown]);
+  const inPack = (hour: number) => suits[shown.cards.length + hour] ?? 0;
+  const lastMove = moves.at(-1) ?? TURN;
+  const upSuit = lastMove === TURN ? inPack(day.hour) : suits[lastMove]!;
 
   const [no, setNo] = useState<{ card: number; n: number } | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -117,9 +169,10 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     const el = root.current;
     flyCard(
       el,
-      el?.querySelector(move === TURN ? '.tpk-turn__pack' : `[data-spot="${move}"] .tpk-rock`),
+      el?.querySelector(move === TURN ? '.tpk-turn__pack' : `[data-spot="${move}"] .tpk-card`),
       el?.querySelector('.tpk-sun'),
-      NAMES[to.up]!,
+      to.up,
+      move === TURN ? inPack(to.hour) : suits[move]!,
       move === TURN,
     );
     make(move, isOver(deal, to, shown.hours));
@@ -131,23 +184,29 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     return all[board]!.at - (board ? all[board - 1]!.at : v.run.startedAt);
   };
 
+  const total = earlier + day.points;
+  const clock = clockMs(doneAll ? tookOf(v.run, v.me) : past ? took() : now() - v.since);
+  const order = ranking(v.run);
   return (
     <div className={`tpk tpk--phone${solo ? ' is-solo' : ''}`} ref={root}>
       <Sky hour={day.hour} hours={shown.hours} dark={over && !won} className="tpk-main">
         <header className="tpk-head">
-          <strong aria-label={`${plural(earlier + day.points, 'point')}`}>
-            {earlier + day.points}
-          </strong>
-          <span>
-            {doneAll && !solo
-              ? `${place(ranking(v.run).indexOf(v.me))} place`
-              : v.run.count > 1
-                ? `Day ${board + 1} of ${v.run.count}`
-                : ''}
-          </span>
+          <strong aria-label={plural(total, 'point')}>{total}</strong>
           <LastCall run={v.run} me={v.me} now={now} />
-          <time>{clockMs(doneAll ? tookOf(v.run, v.me) : past ? took() : now() - v.since)}</time>
+          <p>
+            {!solo && (
+              <b>
+                {place(order.indexOf(v.me))} of {order.length}
+              </b>
+            )}
+            <span>
+              {v.run.count > 1 && !doneAll && `Day ${board + 1} of ${v.run.count}, `}
+              <time>{clock}</time>
+            </span>
+          </p>
         </header>
+
+        {!solo && <Racers v={v} players={players} points={total} reactions={reactions} />}
 
         {won && (
           <div className="tpk-banner" role="status">
@@ -182,12 +241,11 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                 aria-label={`${say(card)}${!free ? ', behind others' : canTake ? ', take' : ''}`}
                 onClick={() => play(i)}
               >
-                <span className="tpk-rock">
-                  <b className={card === 10 ? 'is-ten' : ''}>{NAMES[card]}</b>
-                </span>
+                <Face rank={card} suit={suits[i]!} />
               </button>
             );
           })}
+          <span className="tpk-mist is-near" aria-hidden="true" />
           {reached.map((spot, k) => (
             <span
               key={`s${spot}`}
@@ -199,69 +257,48 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             </span>
           ))}
         </div>
-      </Sky>
+        <div className="tpk-ground">
+          <p className="tpk-match" aria-label={`Match ${say(prevRank)} or ${say(nextRank)}`}>
+            <span>Take {prevRank === 1 || prevRank === 8 ? 'an' : 'a'}</span>{' '}
+            <strong>
+              {NAMES[prevRank]} or {NAMES[nextRank]}
+            </strong>
+          </p>
 
-      <div className="tpk-ground">
-        <span
-          className="tpk-hours"
-          role="img"
-          aria-label={`${plural(hoursLeft, 'hour')} of light left`}
-        >
-          {Array.from({ length: shown.hours }, (_, i) => (
-            <i key={i} className={i < day.hour ? 'is-past' : i === day.hour ? 'is-now' : ''} />
-          ))}
-        </span>
-
-        <div className="tpk-match" aria-label={`Match ${say(prevRank)} or ${say(nextRank)}`}>
-          <span className="tpk-nbr" aria-hidden="true">
-            {NAMES[prevRank]}
-          </span>
           <span className="tpk-sun">
             <span role="status" aria-label={`${say(day.up)} is up`}>
-              <b key={`${board}:${moves.length}`}>{NAMES[day.up]}</b>
+              <span key={`${board}:${moves.length}`} className="tpk-sun__card">
+                <Face rank={day.up} suit={upSuit} />
+              </span>
             </span>
           </span>
-          <span className="tpk-nbr" aria-hidden="true">
-            {NAMES[nextRank]}
-          </span>
+
+          <button
+            type="button"
+            className={`tpk-turn${live && !fits.length ? ' is-due' : ''}${hoursLeft ? '' : ' is-out'}`}
+            data-hour={day.hour}
+            disabled={!live || hoursLeft === 0 || waits}
+            aria-label={hoursLeft ? `Next hour, ${hoursLeft} left` : 'Last light'}
+            onClick={() => play(TURN)}
+          >
+            <span className="tpk-turn__pack">
+              <span className="tpk-back" />
+              <span className="tpk-back" />
+              <span className="tpk-back" />
+            </span>
+          </button>
+
+          <p className="tpk-hours">
+            {hoursLeft ? (
+              <>
+                <strong>{hoursLeft}</strong> <span>{hoursLeft === 1 ? 'hour' : 'hours'} left</span>
+              </>
+            ) : (
+              <span>Last light</span>
+            )}
+          </p>
         </div>
-
-        <p className="tpk-meta">
-          <b key={day.run}>+{day.run + 1}</b>
-          <span>next card</span>
-        </p>
-
-        <button
-          type="button"
-          className={`tpk-turn${live && !fits.length ? ' is-due' : ''}`}
-          disabled={!live || hoursLeft === 0 || waits}
-          onClick={() => play(TURN)}
-        >
-          <span className="tpk-turn__pack" aria-hidden="true">
-            {hoursLeft > 0 && <b>{hoursLeft}</b>}
-          </span>
-          <span className="tpk-turn__say">
-            {hoursLeft ? 'Next hour' : 'Last light'}
-            {hoursLeft > 0 && <span className="sr-only">, {hoursLeft} left</span>}
-          </span>
-        </button>
-      </div>
-
-      {!solo && (
-        <aside className="tpk-side">
-          <Lanes
-            run={v.run}
-            players={players}
-            me={v.me}
-            now={now}
-            reactions={reactions}
-            extra={(id) => {
-              const p = id === v.me ? { gone: day.gone } : v.progress[id]!;
-              return <span className="tpk-left">{left(p)} up</span>;
-            }}
-          />
-        </aside>
-      )}
+      </Sky>
 
       {closing && v.last && (
         <LaterVerdict

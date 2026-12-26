@@ -42,3 +42,47 @@
   height: 64px;
   font-size: 24px;
 }
+
+/* The scene behind the table, and the clear buttons over it. */
+.solid-ground,
+.solid-ground canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.solid-ground canvas {
+  animation: solid-dawn 0.35s ease-out;
+}
+@keyframes solid-dawn {
+  from {
+    opacity: 0;
+  }
+}
+.solid-stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+.jdduel-final .solid-stage {
+  touch-action: auto;
+  cursor: auto;
+}
+.solid-sheet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.jdduel .solid-spot.solid-spot {
+  position: absolute;
+  background: none;
+  border: 0;
+}
+.jdduel .solid-spot.solid-spot::after {
+  content: none;
+}

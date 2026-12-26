@@ -2,11 +2,15 @@
 import { helper } from './helper';
 import { useState } from 'react';
 import { Grid, Table, active, screens, style, type Screen } from '@jackdaw/boards/ui';
-import type { GameUi } from '@jackdaw/ui';
+import { SolidBoard, Switches, useFlat } from '@jackdaw/boards/solid';
+import { usePrefersReducedMotion, useTheme, type GameUi } from '@jackdaw/ui';
 import { coord } from '@jackdaw/boards';
 import { count, moves } from '../disc';
 import type { Reversi } from '../rules';
+import { DiscStage, across, down } from './scene';
 import './orbit.css';
+
+const open = (canvas: HTMLCanvasElement, onView: () => void) => new DiscStage(canvas, onView);
 
 function Face({ v, delay = 0 }: { v: number; delay?: number }) {
   return (
@@ -41,6 +45,17 @@ function Game(screen: Screen<Reversi>) {
   }
   const options = moves(p.cells, p.turn),
     [b, w] = count(p);
+  // The board in 3D, unless this device chose the flat one, asked for less, or can't draw it.
+  const calm = usePrefersReducedMotion(),
+    flat = useFlat('reversi'),
+    dark = useTheme() === 'dark',
+    [fails, failed] = useState(0),
+    [ground, setGround] = useState<HTMLElement | null>(null);
+  const canTurn = !calm && fails < 3,
+    solid = canTurn && flat === false,
+    over = !!t.pauseUntil || !!screen.result;
+  const chosen = mine ? options.find((m) => m.to === pick) : undefined;
+  const label = (i: number) => (p.cells[i] === 1 ? 'black' : p.cells[i] ? 'white' : 'empty');
   const counted = t.pauseUntil && t.rounds.at(-1)?.reason.startsWith('Black ');
   const tap = (i: number, from?: number) => {
     if (!options.some((m) => m.to === i)) return;
@@ -59,20 +74,26 @@ function Game(screen: Screen<Reversi>) {
         { name: 'Black', mark: <Face v={1} />, score: b },
         { name: 'White', mark: <Face v={-1} />, score: w },
       ]}
+      art={solid && <div className="solid-ground" ref={setGround} aria-hidden="true" />}
       extra={
-        <div className="orbitdisc-tally">
-          <div className="orbitdisc-rail" data-lead={counted ? Math.sign(b - w) : 0}>
-            <i />
-            <Iris />
+        <>
+          <div className="orbitdisc-tally">
+            <div className="orbitdisc-rail" data-lead={counted ? Math.sign(b - w) : 0}>
+              <i />
+              <Iris />
+            </div>
+            {counted && (
+              <p>
+                {b === w
+                  ? 'Even count'
+                  : 'Margin ' + Math.abs(b - w) + ' ' + (Math.abs(b - w) === 1 ? 'disc' : 'discs')}
+              </p>
+            )}
           </div>
-          {counted && (
-            <p>
-              {b === w
-                ? 'Even count'
-                : 'Margin ' + Math.abs(b - w) + ' ' + (Math.abs(b - w) === 1 ? 'disc' : 'discs')}
-            </p>
+          {!screen.result && flat !== null && (
+            <Switches game="reversi" flat={!solid} canTurn={canTurn} />
           )}
-        </div>
+        </>
       }
       status={p.passed ? (p.turn === 1 ? 'White passes' : 'Black passes') : undefined}
       controls={
@@ -83,26 +104,60 @@ function Game(screen: Screen<Reversi>) {
         )
       }
     >
-      <Grid
-        p={p}
-        revision={t.ply}
-        w={8}
-        selected={mine ? pick : undefined}
-        dragPiece={() => <Face v={p.turn} />}
-        tap={mine ? tap : undefined}
-        label={(i) => (p.cells[i] === 1 ? 'black' : p.cells[i] ? 'white' : 'empty')}
-        paint={({ v, i, selected }) => {
-          const j = p.last?.to ?? i;
-          const distance = Math.max(Math.abs((i % 8) - (j % 8)), Math.abs((i >> 3) - (j >> 3)));
-          return v ? (
-            <Face v={v} delay={p.flips.includes(i) ? distance * 32 : 0} />
-          ) : selected ? (
-            <Face v={p.turn} />
-          ) : !t.pauseUntil && p.hints && options.some((m) => m.to === i) ? (
-            <b className="orbitdisc-hint" />
-          ) : null;
-        }}
-      />
+      {solid ? (
+        <SolidBoard
+          key={fails}
+          ground={ground}
+          open={open}
+          input={{
+            cells: p.cells,
+            turn: p.turn,
+            last: p.last ?? undefined,
+            flips: p.flips,
+            revision:
+              t.ply +
+              1000 * (t.rounds.length - (over && t.rounds.length ? 1 : 0)) +
+              (over ? 0.5 : 0),
+            over,
+            won: over ? Math.sign(b - w) : 0,
+            pick: chosen?.to,
+            would: chosen?.flips ?? [],
+            hints: !over && p.hints ? options.map((m) => m.to) : [],
+            dark,
+            flip: false,
+          }}
+          spots={p.cells.map((_, i) => ({
+            x: across(i),
+            z: down(i),
+            r: 0.5,
+            label: coord(i, 8) + ' ' + label(i),
+          }))}
+          last={p.last?.to}
+          tap={mine ? tap : undefined}
+          onFail={() => failed((n) => n + 1)}
+        />
+      ) : flat === null ? null : (
+        <Grid
+          p={p}
+          revision={t.ply}
+          w={8}
+          selected={mine ? pick : undefined}
+          dragPiece={() => <Face v={p.turn} />}
+          tap={mine ? tap : undefined}
+          label={label}
+          paint={({ v, i, selected }) => {
+            const j = p.last?.to ?? i;
+            const distance = Math.max(Math.abs((i % 8) - (j % 8)), Math.abs((i >> 3) - (j >> 3)));
+            return v ? (
+              <Face v={v} delay={p.flips.includes(i) ? distance * 32 : 0} />
+            ) : selected ? (
+              <Face v={p.turn} />
+            ) : !t.pauseUntil && p.hints && options.some((m) => m.to === i) ? (
+              <b className="orbitdisc-hint" />
+            ) : null;
+          }}
+        />
+      )}
     </Table>
   );
 }

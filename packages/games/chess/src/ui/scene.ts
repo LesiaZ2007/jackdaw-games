@@ -213,7 +213,8 @@ export class Hall {
     return !!this.now?.flip;
   }
   private get narrow() {
-    return this.box.width < 600;
+    // A small TV has a small board too, but room around it.
+    return this.box.width < 600 && this.size.w < 900;
   }
   private get rim() {
     return this.narrow ? 0.14 : 0.42;
@@ -311,8 +312,18 @@ export class Hall {
       let cost = Math.cos(way) * push < 0 ? 0.3 : 0;
       cost += Math.abs(Math.sin(way)) * (Math.sin(way) * near < 0 ? 2.2 : 0.5);
       if (Math.abs(x) > 3.9 || Math.abs(z) > 3.9) cost += 0.5;
-      for (const b of this.actors)
-        if (b !== a && b.cell >= 0 && Math.hypot(b.x - x, b.z - z) < 0.75) cost += 0.8;
+      for (const b of this.actors) {
+        if (b === a || b.cell < 0) continue;
+        // How far off the whole length of it the other piece stands.
+        const bx = b.x - a.x,
+          bz = b.z - a.z,
+          along = Math.max(
+            0.3,
+            Math.min(tall[Math.abs(a.v)]! + 0.2, bx * Math.cos(way) + bz * Math.sin(way)),
+          );
+        const gap = Math.hypot(bx - along * Math.cos(way), bz - along * Math.sin(way));
+        cost += 3 * Math.max(0, 0.7 - gap);
+      }
       if (cost < least) {
         least = cost;
         best = way;
@@ -574,7 +585,9 @@ export class Hall {
   /** Slow frames in a row: drop the reflections, then sharpness, a step at a time. */
   private pace(at: number) {
     const gap = at - this.lastFrame;
-    if (this.lastFrame && gap < 400) this.slow = Math.max(0, this.slow + (gap > 30 ? 1 : -0.6));
+    // The slower they are, the sooner it gives something up. A gap over a second is a hidden page.
+    if (this.lastFrame && gap < 1000)
+      this.slow = Math.max(0, this.slow + (gap > 30 ? Math.min(5, gap / 30) : -0.6));
     this.lastFrame = at;
     if (this.slow > 9 && this.thrift < 3) {
       this.slow = 0;
@@ -759,7 +772,9 @@ function model(a: Actor): Mat {
     r = foot[kind]! * a.size,
     c = Math.cos(way),
     s = Math.sin(way);
-  const tip = place([s, 0, -c], turn, [a.x + c * r, a.y, a.z + s * r]);
+  // A falling king's foot slides back, so it lies nearer its own square.
+  const slip = r - (kind === 6 ? 0.45 * Math.max(0, a.fall) : 0);
+  const tip = place([s, 0, -c], turn, [a.x + c * slip, a.y, a.z + s * slip]);
   own[12] = -c * r;
   own[14] = -s * r;
   return mul(tip, own);

@@ -193,27 +193,30 @@ export const chessUi: GameUi = {
   helper,
   ...screens(Game),
   simple: true,
+  // The king has fallen before table talk says so.
+  talkLag: 1800,
   art: { band: 'vert', field: 'checky', glyph: 'aviary' },
   about: {
     description:
-      'Play at your pace with carved ivory and walnut pieces. Try a shuffled back rank in Chess960.',
+      'Carved pieces on a stone board, in 3D or flat. Try a shuffled back rank in Chess960.',
     pictures: [
       {
         src: '/games/chess/phone.webp',
-        alt: 'Chess on a phone: carved pieces on limestone and clay checks.',
+        alt: 'Chess on a phone: ivory and black pieces on a stone board in 3D.',
       },
       {
         src: '/games/chess/desktop.webp',
-        alt: 'Chess on a laptop: carved pieces on limestone and clay checks.',
+        alt: 'Chess on a laptop: a stone board in 3D with the moves beside it.',
         desktop: true,
       },
     ],
     steps: [
-      'White opens. Tap a piece and a marked square or drag it there.',
+      'White opens. Tap a piece and a marked square or drag it there. The Flat button lays the board flat and 3D brings it back, on your screen only.',
       'Castle by moving the king two squares, or onto its rook in Chess960. Take en passant on the very next turn. Pick a piece when a pawn reaches the end.',
       'Checkmate wins. Stalemate, insufficient material, three repetitions or fifty moves each without a capture or pawn move draw.',
     ],
-    credit: 'Traditional chess.',
+    credit:
+      'Traditional chess. 3D pieces from “Chess Set” by Riley Queen at Poly Haven, public domain (CC0).',
   },
   optionHelp: {
     clock:

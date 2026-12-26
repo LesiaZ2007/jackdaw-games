@@ -144,8 +144,8 @@ export function look(eye: Eye, canvas: { w: number; h: number }, box: Box, point
   };
 }
 
-/** The CSS matrix that lays a `size` px square element over four corners (nw, ne, se, sw). */
-export function drape(size: number, q: [number, number][]): string {
+/** The CSS matrix that lays an element of `w` by `h` px over four corners (nw, ne, se, sw). */
+export function drape(w: number, h: number, q: [number, number][]): string {
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q as [
     [number, number],
     [number, number],
@@ -160,19 +160,19 @@ export function drape(size: number, q: [number, number][]): string {
     dy3 = y0 - y1 + y2 - y3,
     det = dx1 * dy2 - dx2 * dy1,
     g = (dx3 * dy2 - dx2 * dy3) / det,
-    h = (dx1 * dy3 - dx3 * dy1) / det;
+    i = (dx1 * dy3 - dx3 * dy1) / det;
   const n = (v: number) => Number(v.toFixed(8));
   return (
     'matrix3d(' +
     [
-      (x1 - x0 + g * x1) / size,
-      (y1 - y0 + g * y1) / size,
+      (x1 - x0 + g * x1) / w,
+      (y1 - y0 + g * y1) / w,
       0,
-      g / size,
-      (x3 - x0 + h * x3) / size,
-      (y3 - y0 + h * y3) / size,
+      g / w,
+      (x3 - x0 + i * x3) / h,
+      (y3 - y0 + i * y3) / h,
       0,
-      h / size,
+      i / h,
       0,
       0,
       1,

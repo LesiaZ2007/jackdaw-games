@@ -12,7 +12,7 @@ import { drape } from './matrix';
 import { wakeSound } from './sound';
 import type { Stage, StageInput } from './stage';
 
-/** The clear sheet the buttons lie on, in px before it's tilted. */
+/** How wide the clear sheet the buttons lie on is, in px before it's tilted. */
 const SHEET = 640;
 
 /** A place on the board that can be tapped, in the board's own units. */
@@ -21,6 +21,8 @@ export interface Spot {
   z: number;
   /** Half its width. */
   r: number;
+  /** Half its depth, where that's not the same. */
+  d?: number;
   label: string;
 }
 
@@ -96,7 +98,8 @@ export function SolidBoard<I extends StageInput>({
         const [px, py] = mine!.still.spot([x!, 0, z!]);
         return [(px - at.left + under.left) / shrunk, (py - at.top + under.top) / shrunk];
       });
-      sheet.current.style.transform = drape(SHEET, corners);
+      sheet.current.style.transform = drape(SHEET, (SHEET * deep) / half, corners);
+      sheet.current.dataset.turned = String(mine.turned);
     };
     try {
       mine = open(canvas, lay);
@@ -147,7 +150,7 @@ export function SolidBoard<I extends StageInput>({
   const at = (e: PointerEvent) => {
     const r = ground!.getBoundingClientRect(),
       [x, z] = stage!.still.under(e.clientX - r.left, e.clientY - r.top);
-    return spots.findIndex((s) => Math.abs(x - s.x) <= s.r && Math.abs(z - s.z) <= s.r);
+    return spots.findIndex((s) => Math.abs(x - s.x) <= s.r && Math.abs(z - s.z) <= (s.d ?? s.r));
   };
   // Beside the finger where there's no room above it.
   const under = (e: PointerEvent) => {
@@ -203,7 +206,7 @@ export function SolidBoard<I extends StageInput>({
         className="solid-sheet"
         role="group"
         aria-label="Board"
-        style={{ width: SHEET, height: SHEET }}
+        style={{ width: SHEET, height: (SHEET * deep) / half }}
       >
         {order.map((i, k) => {
           const s = spots[i]!,
@@ -216,9 +219,9 @@ export function SolidBoard<I extends StageInput>({
               style={
                 {
                   left: pc(half + s.x * side - s.r),
-                  top: pc(deep + s.z * side - s.r, deep),
+                  top: pc(deep + s.z * side - (s.d ?? s.r), deep),
                   width: pc(2 * s.r),
-                  height: pc(2 * s.r, deep),
+                  height: pc(2 * (s.d ?? s.r), deep),
                 } as CSSProperties
               }
               aria-label={s.label}
@@ -228,9 +231,10 @@ export function SolidBoard<I extends StageInput>({
                 if (!e.detail) tap?.(i);
               }}
               onKeyDown={(e) => {
-                const way = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]; // prettier-ignore
-                if (!way) return;
+                const key = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]; // prettier-ignore
+                if (!key) return;
                 e.preventDefault();
+                const way = stage?.turned ? [key[1]!, -key[0]!] : key;
                 // The nearest place that way, as the player sees it.
                 let best = -1,
                   least = Infinity;

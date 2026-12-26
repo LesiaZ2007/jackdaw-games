@@ -76,7 +76,7 @@ export function StoneBoard({
         const [px, py] = open.still.spot([x!, 0, z!]);
         return [px - at.left + from.left, py - at.top + from.top];
       });
-      grid.current.style.transform = drape(SHEET, corners);
+      grid.current.style.transform = drape(SHEET, SHEET, corners);
     };
     Hall.open(canvas, lay).then(
       (open) => {

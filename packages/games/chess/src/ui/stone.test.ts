@@ -155,6 +155,7 @@ describe('the view', () => {
       const s = turn ? -4 : 4;
       const css = drape(
         640,
+        640,
         [
           [-s, -s],
           [s, -s],

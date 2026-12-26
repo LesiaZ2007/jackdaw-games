@@ -239,3 +239,33 @@
     translate: -50% -54%;
   }
 }
+
+/* The tray in 3D, on matting that runs under the whole table */
+.mncmat:has(.solid-ground) .jdduel-table {
+  --shape: 0.63;
+}
+.mncmat:has(.solid-ground) .jdduel-stage {
+  background: none;
+  padding: 0;
+}
+.mnctray-count {
+  position: absolute;
+  translate: -50% -50%;
+  font: 400 32px/1 var(--lettering);
+  color: #f6ebcd;
+  pointer-events: none;
+}
+.mnctray-count[data-store='true'] {
+  font-size: 40px;
+}
+.solid-sheet[data-turned='true'] .mnctray-count {
+  rotate: -90deg;
+}
+@container duel (min-aspect-ratio: 1.1) {
+  .mncmat:has(.solid-ground) .jdduel-table {
+    --shape: 1.55;
+  }
+  .mncmat:has(.solid-ground) .jdduel-stage {
+    padding: 0 0 0 1.5cqw;
+  }
+}

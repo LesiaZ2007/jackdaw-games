@@ -172,6 +172,7 @@ const world = (w: number, h: number): World => {
     tilt: 0,
     tall: 0.3,
     bare: true,
+    far: true,
     sun: [-0.42, 0.78, -0.46],
     marks: [1, 1],
     skin: `

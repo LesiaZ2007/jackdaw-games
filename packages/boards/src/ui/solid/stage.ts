@@ -73,10 +73,13 @@ export interface World {
   /** The size of the marks texture: a cell of four numbers each. */
   marks: readonly [number, number];
   /**
-   * No slab and nothing lying on it: only things, before the `table`, which no shadow falls on.
-   * For something that stands upright, seen from in front.
+   * No slab: the board is one of the things, for one that's more than a flat top.
    */
   bare?: boolean;
+  /** The `table` is far behind a board that stands upright, so no shadow falls on it. */
+  far?: boolean;
+  /** Longer than it's deep, so it's turned on end where there's more height than width. */
+  long?: boolean;
   /** Where the light comes from, as the first seat sees it. Behind their left shoulder if not given. */
   sun?: readonly [number, number, number];
   /** Too dull a board to show reflections. */
@@ -278,18 +281,26 @@ export abstract class Stage<I extends StageInput = StageInput> {
   get flipped() {
     return !!this.now?.flip;
   }
+  /** Whether it stands on end: its right side is then nearest. */
+  get turned() {
+    return !!this.world.long && this.box.height > this.box.width;
+  }
+  private get turn() {
+    return (this.flipped ? Math.PI : 0) + (this.turned ? Math.PI / 2 : 0);
+  }
   protected get narrow() {
     // A small TV has a small board too, but room around it.
     return this.box.width < 600 && this.size.w < 900;
   }
 
   private view(swoop: number): Lens {
-    const flip = this.flipped,
-      s = flip ? -1 : 1,
+    const turn = this.turn,
+      sin = Math.sin(turn),
+      cos = Math.cos(turn),
       { depth, tall, tilt = 0.52 } = this.world,
       edge = this.world.outline(this.narrow);
     const points = edge.flatMap(([x, z]): Point[] =>
-      z * s > 0
+      x * sin + z * cos > 0
         ? [
             [x, 0, z],
             [x, -depth, z],
@@ -301,7 +312,7 @@ export abstract class Stage<I extends StageInput = StageInput> {
     );
     return look(
       {
-        turn: (flip ? Math.PI : 0) + swoop * 0.5,
+        turn: turn + swoop * 0.5,
         tilt: Math.max(0, tilt - (this.narrow ? 0.14 : 0)) + swoop * 0.42,
         zoom: 1 + swoop * 0.12,
         at: [0, 0, 0],
@@ -413,8 +424,10 @@ export abstract class Stage<I extends StageInput = StageInput> {
       lens = this.swoop ? this.view(this.swoop) : this.still,
       view = lens.matrix;
     // The sun keeps its place for whichever side the player sits on.
-    const { bare, sun: from = [-0.46, 0.83, 0.32] } = this.world,
-      sun = [from[0] * s, from[1], from[2] * s] as const,
+    const { bare, far, sun: from = [-0.46, 0.83, 0.32] } = this.world,
+      cos = Math.cos(this.turn),
+      sin = Math.sin(this.turn),
+      sun = [from[0] * cos + from[2] * sin, from[1], from[2] * cos - from[0] * sin] as const,
       sunView = sunlight(sun, 7);
     const things = this.things().filter((t) => t.alpha > 0),
       models = things.map(model),
@@ -482,7 +495,7 @@ export abstract class Stage<I extends StageInput = StageInput> {
     floor.set('uTurn', s);
     floor.set('uNarrow', this.narrow ? 1 : 0);
     floor.set('uMirrorOn', mirrors ? 1 : 0);
-    floor.set('uOpen', bare ? 1 : 0);
+    floor.set('uOpen', far ? 1 : 0);
     floor.set('uLow', 0);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     if (!bare) {

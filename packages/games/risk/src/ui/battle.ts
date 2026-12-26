@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { prefersReducedMotion } from '@jackdaw/ui';
+import { useEffect, useMemo, useState } from 'react';
 import type { Armies, Owner } from '../board';
 import type { MapDef } from '../maps';
 import type { Battle } from '../rules';
@@ -12,9 +13,24 @@ export const MARCH_MS = 1300;
 /** How long the view stays on a settled battle before it lifts away. */
 const REST_MS = 1500;
 
-export const stillMotion = () =>
-  typeof window !== 'undefined' &&
-  !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export const stillMotion = prefersReducedMotion;
+
+/** The same things under the same names. */
+const alike = (a: object, b: object) => {
+  const [x, y] = [Object.entries(a), Object.entries(b)];
+  return x.length === y.length && x.every(([k, v]) => (b as Record<string, unknown>)[k] === v);
+};
+
+/**
+ * The value as it was first handed over, for as long as what's in it stays the same. Every message
+ * from the table brings new objects, and the board is inked again only for a real change.
+ */
+export function useSame<T extends object>(value: T): T {
+  const [kept, setKept] = useState(value);
+  if (kept === value || alike(kept, value)) return kept;
+  setKept(value);
+  return value;
+}
 
 /** A battle being acted out on the table. */
 export interface Fight {
@@ -149,15 +165,16 @@ export function useAction(map: MapDef, battle: Battle | null, owner: Owner, armi
   }, [now, taken]);
 
   // While the dice are in the air the two lands look as they did before the throw.
-  let shown = { owner, armies };
-  if (fight?.step === 'fight') {
-    const { from, to } = fight.battle;
-    const { before } = fight;
-    shown = {
+  const waiting = fight?.step === 'fight' ? fight : null;
+  const shown = useMemo(() => {
+    if (!waiting) return { owner, armies };
+    const { from, to } = waiting.battle;
+    const { before } = waiting;
+    return {
       owner: { ...owner, [from]: before.owner[0], [to]: before.owner[1] },
       armies: { ...armies, [from]: before.armies[0], [to]: before.armies[1] },
     };
-  }
+  }, [waiting, owner, armies]);
   return { fight, walk, endWalk: () => setWalk(null), shown };
 }
 

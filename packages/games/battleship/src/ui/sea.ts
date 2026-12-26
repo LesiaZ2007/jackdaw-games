@@ -16,6 +16,7 @@ import {
 } from './camera';
 import { circle, PLANS, type Pt } from './plans';
 import { rewind } from './shown';
+import { sound } from './sound';
 
 type Spot = [number, number, number];
 
@@ -257,6 +258,8 @@ export class SeaTable {
   private time = 0;
   private last = 0;
   private odd = false;
+  /** With motion off: the table has changed since it was last drawn. */
+  private stale = true;
   private puffed = 0;
   private raf = 0;
   private gone = false;
@@ -286,6 +289,7 @@ export class SeaTable {
     const first = !this.input;
     if (input.key !== this.input?.key) this.pan = null;
     this.input = input;
+    this.stale = true;
     this.pal = input.dark ? NIGHT : DAY;
     if (first || input.seq < this.seq) {
       this.round++;
@@ -299,8 +303,13 @@ export class SeaTable {
     this.queue.push(...input.log.filter((v) => v.seq > known).sort((a, b) => a.seq - b.seq));
     if (this.playing) return;
     if (this.queue.length) {
-      if (input.calm || document.hidden) this.settleAll();
-      else void this.play();
+      if (input.calm || document.hidden) {
+        // Nothing is seen to land, but the last volley is still heard.
+        const last = this.queue.at(-1)!;
+        const hurt = last.shots.some((s) => s.result !== 'miss');
+        sound(last.sunk.length ? 'sunk' : hurt ? 'hit' : 'splash');
+        this.settleAll();
+      } else void this.play();
       return;
     }
     this.show(input.seq, !first);
@@ -335,6 +344,7 @@ export class SeaTable {
     const near = flat(this.frame, 0);
     const to = (y: number) => Math.max(far.y, Math.min(near.y, y));
     const calm = this.input.calm;
+    this.stale = true;
     this.cam.y = to(this.cam.y - pixels / square);
     this.speed.y = calm ? 0 : -glide / square;
     this.pan = to(this.cam.y + this.speed.y * 0.3);
@@ -422,16 +432,29 @@ export class SeaTable {
       const early = this.called ? this.time - this.called.at : 0;
       if (!this.called) this.goal = across(f);
       this.called = null;
-      const guns = this.train(cells);
+      const firing = this.train(cells);
       await this.wait(Math.max(0, PULL_BACK - early));
       if (stopped()) return false;
-      muzzle = cells.map((_, i) => guns[i % Math.max(1, guns.length)] ?? this.gate(0));
-      for (const model of this.models[0].filter((m) => !m.down).slice(0, guns.length))
-        this.flash(model);
+      muzzle = cells.map((cell, i) => {
+        const ship = firing[i % Math.max(1, firing.length)];
+        return ship ? this.muzzle(ship, cell) : this.gate(0);
+      });
+      // Each ship's smoke goes up where and when its own shell leaves.
+      firing.forEach((ship, i) =>
+        this.waits.push({
+          until: this.time + i * SALVO_GAP,
+          go: () => {
+            this.flash(ship, muzzle[i]!);
+            sound('gun');
+          },
+        }),
+      );
     } else {
       this.goal = over(f, side);
       await this.wait(0.45);
       if (stopped()) return false;
+      // On a screen that hides both fleets, and for shells coming at yours: guns over the horizon.
+      sound('far');
       muzzle = cells.map((_, i) => {
         const [x, y] = this.gate(side ? 0 : 1);
         return f.wide
@@ -461,6 +484,7 @@ export class SeaTable {
       this.marks[side][shot.cell] = shot.result === 'miss' ? 'miss' : 'hit';
       if (shot.result === 'miss') this.splash(x, y);
       else this.burst(x, y, shot.result === 'sunk');
+      sound(shot.result === 'miss' ? 'splash' : 'hit');
     }
     this.target = null;
     this.events.onLanded(volley.seq);
@@ -476,6 +500,7 @@ export class SeaTable {
       await this.wait(0.5);
       if (stopped()) return false;
       model.sinking = true;
+      sound('sunk');
       for (let i = 0; i < 7; i++) {
         const at = centre(f, side, wreck.cells[Math.floor(rnd() * wreck.cells.length)]!);
         this.burst(at[0], at[1], i % 3 === 0);
@@ -496,7 +521,7 @@ export class SeaTable {
   }
 
   /** Turns your guns on the target. Returns the ships that will fire. */
-  private train(cells: number[]): [number, number][] {
+  private train(cells: number[]): Model[] {
     const afloat = this.models[0].filter((m) => !m.down);
     const armed = afloat.filter((m) => PLANS[m.id].guns.length);
     const firing = (cells.length > 1 || !armed.length ? afloat : armed).slice(0, cells.length);
@@ -505,7 +530,19 @@ export class SeaTable {
       const [tx, ty] = centre(this.frame, 1, cells[i % cells.length]!);
       m.gunTo = Math.atan2(ty - y, tx - x);
     }
-    return firing.map((m) => this.middle(0, m));
+    return firing;
+  }
+
+  /** Where a ship's shell leaves it: the end of the barrels nearest the target, or its deck. */
+  private muzzle(m: Model, cell: number): [number, number] {
+    const [tx, ty] = centre(this.frame, 1, cell);
+    const [x, y] = centre(this.frame, 0, m.cells[0]!);
+    const far = (p: readonly number[]) => Math.hypot(p[0]! - tx, p[1]! - ty);
+    const ends = PLANS[m.id].guns.map(({ u, r }): [number, number] => [
+      (m.dir === 'v' ? x : x - 0.5 + u) + Math.cos(m.gunTo) * r * 2.1,
+      (m.dir === 'v' ? y - 0.5 + u : y) + Math.sin(m.gunTo) * r * 2.1,
+    ]);
+    return ends.sort((a, b) => far(a) - far(b))[0] ?? this.middle(0, m);
   }
 
   private middle(side: Side, m: { cells: number[] }): [number, number] {
@@ -598,8 +635,7 @@ export class SeaTable {
       this.bits.push({ vx: 0, vy: 0, vz: 0, fall: 0, grow: 0, age: 0, ...bit });
   }
 
-  private flash(m: Model) {
-    const [x, y] = this.middle(0, m);
+  private flash(m: Model, [x, y]: [number, number]) {
     const c = Math.cos(m.gunTo);
     const s = Math.sin(m.gunTo);
     m.kick = 1;
@@ -608,9 +644,9 @@ export class SeaTable {
       const slow = 0.4 + rnd();
       this.puff({
         kind: 'fire',
-        x: x + c * 0.6,
-        y: y + s * 0.6,
-        z: 0.5,
+        x: x + c * 0.08,
+        y: y + s * 0.08,
+        z: 0.4,
         vx: c * v,
         vy: s * v,
         vz: rnd(),
@@ -619,9 +655,9 @@ export class SeaTable {
       });
       this.puff({
         kind: 'smoke',
-        x: x + c * 0.7,
-        y: y + s * 0.7,
-        z: 0.45,
+        x: x + c * 0.16,
+        y: y + s * 0.16,
+        z: 0.4,
         vx: c * slow,
         vy: s * slow,
         vz: 0.3 + rnd() * 0.3,
@@ -707,6 +743,15 @@ export class SeaTable {
       return;
     }
     const passed = (ms - this.last) / 1000;
+    // Motion off, and nothing to finish: the picture stands as it is until something changes.
+    if (this.input.calm && !this.playing && !this.bits.length && !this.rings.length) {
+      this.last = ms;
+      if (!this.stale) return;
+      this.stale = false;
+      this.step(0);
+      this.models.flat().forEach((m) => (m.seen = 1));
+      return this.draw();
+    }
     // With only the swell and the smoke moving, half the frames are plenty.
     this.odd = !this.odd;
     if (this.odd && passed < 0.03 && !this.lively()) return;
@@ -1027,11 +1072,29 @@ export class SeaTable {
         this.reticle(side, cell, 1, this.target.cells.length === 1);
       return this.target.cells;
     }
+    if (input.calm) this.latest(side);
     if (side === 0) return [];
     for (const cell of input.picked) this.reticle(1, cell, 1, false);
     if (input.aim === null || this.marks[1][input.aim] !== 'blank') return [];
     this.reticle(1, input.aim, 0.8, true);
     return [input.aim];
+  }
+
+  /** With motion off nobody sees a shell land, so the squares of the last volley are outlined. */
+  private latest(side: Side) {
+    const { g } = this;
+    const input = this.input!;
+    const last = input.log.find((v) => v.seq === this.seq);
+    if (last?.at !== input.ids[side]) return;
+    const [x, y] = corner(this.frame, side);
+    g.strokeStyle = this.pal.letter === INK ? INK : FOAM;
+    g.lineWidth = this.thick(0.07, 2.4);
+    for (const { cell } of last.shots) {
+      this.path(
+        this.rect(x + (cell % GRID) + 0.04, y + Math.floor(cell / GRID) + 0.04, 0.92, 0.92),
+      );
+      g.stroke();
+    }
   }
 
   private reticle(side: Side, cell: number, alpha: number, bars: boolean) {

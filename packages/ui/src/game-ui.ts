@@ -165,6 +165,11 @@ export interface GameUi {
    */
   roomy?: boolean;
   /**
+   * The game has a simplified view (`useSimpleView`): drawn with less, and nothing in it moves. The
+   * menu has the switch, and a device that can't keep up is offered it.
+   */
+  simple?: boolean;
+  /**
    * The phone screen needs height (a board above a hand and its buttons): on a phone on its side,
    * players are asked to turn it upright, and can play on as it is if they'd rather.
    */

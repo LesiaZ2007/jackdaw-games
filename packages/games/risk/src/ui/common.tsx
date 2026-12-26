@@ -183,47 +183,54 @@ export function DiceStrip({
   if (!battle) return null;
   const name = namer(players);
   const lost = beaten(battle.attackDice, battle.defendDice);
+  const side = (dice: number[], who: string, gone: boolean[]) => (
+    <span className="rk-dice__side" aria-hidden={rolling}>
+      {dice.map((f, i) => (
+        <DieFace
+          key={`${battle.seq}-${i}`}
+          face={f}
+          colour={armyColour(who, seats)}
+          lost={gone[i]!}
+        />
+      ))}
+    </span>
+  );
   return (
     <div className={`rk-dice${rolling ? ' is-rolling' : ''}`} aria-live="polite">
-      <span className="rk-dice__side" aria-hidden={rolling}>
-        {battle.attackDice.map((f, i) => (
-          <DieFace
-            key={`${battle.seq}-a${i}`}
-            face={f}
-            colour={armyColour(battle.attacker, seats)}
-            lost={lost.attack[i]!}
-          />
-        ))}
+      <span className="rk-dice__where">
+        {territoryName(map, battle.from)} → {territoryName(map, battle.to)}
       </span>
+      {side(battle.attackDice, battle.attacker, lost.attack)}
       <span className="rk-dice__what">
-        <span className="rk-dice__line">
-          {territoryName(map, battle.from)} → {territoryName(map, battle.to)}
-        </span>
         {rolling ? (
-          <span className="rk-dice__line">{battle.mode === 'blitz' ? 'Blitz…' : 'Rolling…'}</span>
+          battle.mode === 'blitz' ? (
+            'Blitz…'
+          ) : (
+            'Rolling…'
+          )
         ) : (
-          <span className="rk-dice__line">
-            {battle.mode === 'blitz' &&
-              `Blitz, ${battle.throws} throw${battle.throws === 1 ? '' : 's'}: `}
-            {name(battle.attacker)} −{battle.attackerLost} · {name(battle.defender)} −
-            {battle.defenderLost}
+          <>
+            {battle.mode === 'blitz' && (
+              <span>
+                {battle.throws} throw{battle.throws === 1 ? '' : 's'}
+              </span>
+            )}
             {battle.ended && (
-              <OutcomeChip outcome={battle.conquered ? 'win' : 'loss'} className="rk-dice__chip">
+              <OutcomeChip outcome={battle.conquered ? 'win' : 'loss'}>
                 {battle.conquered ? 'Taken' : 'Held'}
               </OutcomeChip>
             )}
-          </span>
+          </>
         )}
       </span>
-      <span className="rk-dice__side" aria-hidden={rolling}>
-        {battle.defendDice.map((f, i) => (
-          <DieFace
-            key={`${battle.seq}-d${i}`}
-            face={f}
-            colour={armyColour(battle.defender, seats)}
-            lost={lost.defend[i]!}
-          />
-        ))}
+      {side(battle.defendDice, battle.defender, lost.defend)}
+      <span className="rk-dice__lost" aria-hidden={rolling}>
+        <span>
+          <b>{name(battle.attacker)}</b> −{battle.attackerLost}
+        </span>
+        <span>
+          <b>{name(battle.defender)}</b> −{battle.defenderLost}
+        </span>
       </span>
     </div>
   );

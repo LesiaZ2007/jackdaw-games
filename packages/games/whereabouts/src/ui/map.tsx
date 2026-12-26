@@ -12,6 +12,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react';
+import { prefersReducedMotion } from '@jackdaw/ui';
 import { lines, WORLD, type Part } from '../coast';
 import { draw, loadSeas, type World } from './chart';
 import { beside, fromMap, HEIGHT, toMap, WIDTH, type Spot } from '../geo';
@@ -306,7 +307,7 @@ export function WorldMap({
       : within({ x: from.x, y: toMap({ lat: 24, lon: 0 }).y, k: 0 }, size);
     // Whichever way round is shorter.
     to.x = beside(to.x, from.x);
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = prefersReducedMotion();
     const began = performance.now();
     const trail = still ? undefined : target.current.focus?.trail;
     let run = (t: number) => {
@@ -380,8 +381,7 @@ export function WorldMap({
       const by = Math.exp(-e.deltaY * lines * 0.0022);
       const k = clamp((was?.k ?? cam.k) * by, covers(size), CLOSEST);
       const at = { x: e.clientX - r.left, y: e.clientY - r.top };
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-        return zoom(k / cam.k, at.x, at.y);
+      if (prefersReducedMotion()) return zoom(k / cam.k, at.x, at.y);
       live.current.wheel = { k, ...at, t: was?.t ?? performance.now() };
       if (!was) live.current.fly = requestAnimationFrame(follow);
     };
@@ -402,7 +402,7 @@ export function WorldMap({
   /** The buttons and keys zoom in one smooth glide. */
   const glide = (by: number) => {
     halt();
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = prefersReducedMotion();
     if (still) return zoom(by);
     const began = performance.now();
     let done = 0;

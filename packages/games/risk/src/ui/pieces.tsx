@@ -163,10 +163,11 @@ function Line({
   const s = sizeAt(l, p.f);
   const off = (to: Spot) => {
     const q = project(l, ...to);
-    return [`${(q.x - p.x) / s}px`, `${(q.y - p.y) / s}px`];
+    return [`${(q.x - p.x) / s}px`, `${(q.y - p.y) / s}px`] as const;
   };
-  const [hx, hy] = off(home);
-  const [gx, gy] = goal ? off(goal) : ['0px', '0px'];
+  // Only where they set out from matters, so it isn't worked out again as the view comes down.
+  const [[hx, hy]] = useState(() => off(home));
+  const [gx, gy] = goal ? off(goal) : (['0px', '0px'] as const);
   return (
     <div className="rk-army" style={place(p.x, p.y, s)}>
       <div className="rk-line" style={{ '--hx': hx, '--hy': hy } as CSSProperties}>

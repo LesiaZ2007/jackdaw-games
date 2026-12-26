@@ -319,6 +319,18 @@
   paint-order: stroke;
   animation: rk-lost 1500ms ease-out both;
 }
+[data-simple] .rk-counts .rk-lost {
+  animation: none;
+}
+.rk-arrow path {
+  fill: var(--paper);
+  stroke: var(--paper);
+  stroke-width: 8;
+  stroke-linejoin: round;
+}
+.rk-arrow path + path {
+  stroke-width: 4;
+}
 @keyframes rk-lost {
   from {
     transform: translateY(8px);
@@ -672,9 +684,11 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
+  gap: 2px var(--space-2);
+  padding: var(--space-1) var(--space-3);
   border-block: 1px solid var(--rule);
+  font-size: var(--step--1);
+  line-height: 1.2;
 }
 .rk-dice__side {
   display: flex;
@@ -706,26 +720,46 @@
   stroke-linecap: round;
 }
 /* While the dice are on the table, their places here stay empty. */
-.rk-dice.is-rolling .rk-dice__side {
+.rk-dice.is-rolling :is(.rk-dice__side, .rk-dice__lost) {
   visibility: hidden;
 }
-.rk-dice__what {
-  display: grid;
-  gap: 2px;
+.rk-dice > :nth-child(4) {
+  justify-self: end;
+}
+.rk-dice__where,
+.rk-dice__lost {
+  grid-column: 1 / -1;
+}
+.rk-dice__where {
+  font-weight: 700;
   text-align: center;
+  text-wrap: balance;
+}
+.rk-dice__what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px var(--space-1);
+  color: var(--ink-2);
+}
+/* What it cost each side, under its own dice. */
+.rk-dice__lost {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+.rk-dice__lost > span {
+  display: flex;
+  gap: 0.35em;
   min-width: 0;
 }
-.rk-dice__line {
-  font-size: var(--step--1);
+.rk-dice__lost b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 400;
   color: var(--ink-2);
-  overflow-wrap: anywhere;
-}
-.rk-dice__line:first-child {
-  color: var(--ink);
-  font-weight: 700;
-}
-.rk-dice__chip {
-  margin-left: var(--space-1);
 }
 
 /* The dock: what you can do now, one plain instruction and its buttons. */
@@ -954,12 +988,13 @@
 .rk--phone > .rk-dice {
   grid-area: 2 / 1;
   box-sizing: border-box;
-  height: 60px;
+  align-content: center;
+  min-height: 86px;
   background: var(--paper);
   border-top: 2px solid var(--ink);
 }
-/* On your own turn the dice are on the map; this is only read out. */
-.rk--phone:has(> .rk-dock:not(.rk-dock--wait)) > .rk-dice {
+/* On your own turn the dice are on the map (but not in the simplified view); this is only read out. */
+:root:not([data-simple]) .rk--phone:has(> .rk-dock:not(.rk-dock--wait)) > .rk-dice {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -980,7 +1015,7 @@
   border-top: 2px solid var(--ink);
 }
 .rk--phone > .rk-dice ~ .rk-dock--wait {
-  min-height: calc(var(--panel) - 22px - 58px);
+  min-height: calc(var(--panel) - 22px - 84px);
   border-top: 0;
 }
 .rk--phone .rk-dock__title {
@@ -1040,9 +1075,6 @@
     border: 0;
     box-shadow: none;
   }
-  .rk--phone:not(.rk--watch) .rk-turn__phase {
-    display: inline;
-  }
   .rk--phone .rk-turn__who {
     font-size: var(--step-1);
   }
@@ -1071,6 +1103,7 @@
   }
   .rk--phone > .rk-dice {
     grid-area: 2 / 1;
+    padding-block: 8px;
   }
   .rk--phone > .rk-dock,
   .rk--watch > .rk-ledger {
@@ -1261,16 +1294,6 @@ td.rk-ledger__out {
 .rk--tv .rk-die {
   width: 2.2em;
   height: 2.2em;
-}
-/* The dice face each other, and what happened reads in full lines under them. */
-.rk--tv .rk-dice {
-  display: grid;
-  grid-template-columns: auto auto;
-  justify-content: space-between;
-  gap: 0.35em 1em;
-}
-.rk--tv .rk-dice__what {
-  grid-area: 2 / 1 / auto / -1;
 }
 .rk--tv .rk-seats {
   gap: 8px;

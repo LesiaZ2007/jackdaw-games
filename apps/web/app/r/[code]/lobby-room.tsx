@@ -19,6 +19,7 @@ import { Chat } from './chat';
 import { GameShell } from './game-shell';
 import { JoinCard } from './join-card';
 import { EndGameSheet, KnockSheet, MenuSheet } from './menu-sheet';
+import { SimpleOffer } from './simple';
 import { MeSheet } from './me-sheet';
 import { Results } from './results';
 import { ShareSheet } from './share-sheet';
@@ -387,6 +388,9 @@ export function LobbyRoom({ code }: { code: string }) {
               setPicking={setPicking}
               chat={lobbyChat}
             />
+          )}
+          {snapshot.status === 'in_game' && catalogEntry(snapshot.session?.gameId)?.ui?.simple && (
+            <SimpleOffer />
           )}
           {snapshot.status === 'in_game' && (
             <GameShell

@@ -25,12 +25,8 @@ export interface BoardProps {
   seats: readonly string[];
   selected?: string | null;
   targets: readonly string[];
-  /** Lands raised off the board. */
-  raised: readonly string[];
-  flood: Flood | null;
   fog: boolean;
   onPick?: (territory: string) => void;
-  uid: string;
 }
 
 const LAYERS = [1, 0.8, 0.6, 0.4, 0.2];
@@ -45,24 +41,14 @@ export const Board = memo(function Board({
   seats,
   selected,
   targets,
-  raised,
-  flood,
   fog,
   onPick,
-  uid,
 }: BoardProps) {
   const byId = new Map(map.territories.map((t) => [t.id, t]));
   const own = (pid: string) => ({ '--rk-own': armyColour(pid, seats) }) as CSSProperties;
   const aiming = targets.length > 0;
   return (
     <>
-      <defs>
-        {raised.map((id) => (
-          <clipPath id={`${uid}-${id}`} key={id}>
-            <path d={byId.get(id)?.path} />
-          </clipPath>
-        ))}
-      </defs>
       <path d={map.sea} className="rk-ink rk-coast-halo" />
       {map.lanes.map(([a, b]) => {
         const [ta, tb] = [byId.get(a)!, byId.get(b)!];
@@ -134,7 +120,38 @@ export const Board = memo(function Board({
         </g>
       ))}
       <path d={map.sea} className="rk-ink rk-coast" />
-      {/* Raised lands are drawn again on top; the buttons under them stay where they are. */}
+    </>
+  );
+});
+
+/**
+ * Lands lifted off the board, drawn again on top; the buttons under them stay where they are. None
+ * of it is inked, so raising a land never inks the board again.
+ */
+export const Raised = memo(function Raised({
+  map,
+  owner,
+  seats,
+  raised,
+  flood,
+  fog,
+  uid,
+}: Pick<BoardProps, 'map' | 'owner' | 'seats' | 'fog'> & {
+  raised: readonly string[];
+  flood: Flood | null;
+  uid: string;
+}) {
+  const byId = new Map(map.territories.map((t) => [t.id, t]));
+  const own = (pid: string) => ({ '--rk-own': armyColour(pid, seats) }) as CSSProperties;
+  return (
+    <>
+      <defs>
+        {raised.map((id) => (
+          <clipPath id={`${uid}-${id}`} key={id}>
+            <path d={byId.get(id)?.path} />
+          </clipPath>
+        ))}
+      </defs>
       <g className="rk-raised" aria-hidden="true">
         {raised.map((id) => {
           const t = byId.get(id);

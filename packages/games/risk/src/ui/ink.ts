@@ -4,6 +4,7 @@
  * ink, and in which colors, is read from the board's own svg (every `rk-ink` in it, which is laid
  * out but never shown), so risk.css stays the one place that says how the map looks.
  */
+import { simpleView } from '@jackdaw/ui';
 import type { Sheet } from './camera';
 
 /** No canvas has more pixels than this: a phone's memory is small. */
@@ -33,7 +34,8 @@ export function ink(canvas: HTMLCanvasElement, svg: SVGSVGElement, { x0, y0, x1,
   // The TV scales its whole page up, so a pixel there can be several of the screen's.
   const view = canvas.closest('.rk-view') as HTMLElement | null;
   const page = view?.offsetWidth ? view.getBoundingClientRect().width / view.offsetWidth : 1;
-  const fine = fineness(w, h, (window.devicePixelRatio || 1) * page);
+  const dots = (window.devicePixelRatio || 1) * page;
+  const fine = fineness(w, h, simpleView() ? Math.min(1.25, dots) : dots);
   canvas.width = Math.round(w * fine);
   canvas.height = Math.round(h * fine);
   const c = canvas.getContext('2d');

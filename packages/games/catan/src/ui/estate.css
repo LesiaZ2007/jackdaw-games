@@ -776,6 +776,11 @@
   box-shadow: 0 2px 0 var(--ctn-frame-2);
   cursor: pointer;
 }
+/* An offer lies over the bottom of the island, buttons and all: the glass goes up out of its way. */
+.ctn-zoom:has(~ .ctn-offercard) {
+  top: 12px;
+  bottom: auto;
+}
 .ctn-zoom svg {
   width: 24px;
   height: 24px;

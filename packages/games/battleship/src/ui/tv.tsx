@@ -7,7 +7,7 @@ import type { Side } from './camera';
 import { Clock, FleetPanel } from './fleets';
 import { sinkingMoment } from './moments';
 import { rewind } from './shown';
-import { SeaBoard, useSeaClock, volleyLine } from './table';
+import { SeaBoard, SoundButton, useSeaClock, volleyLine } from './table';
 import './battleship.css';
 
 /** Everything a screen with no seat shows: shots and wrecks, never a ship still afloat. */
@@ -167,6 +167,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
           <p className="bs-bar__line">{s.lines[1]}</p>
         </div>
         <Clock at={t.phase === 'place' ? t.placeBy : t.actBy} now={now} />
+        <SoundButton />
       </header>
       <PublicSea
         t={t}

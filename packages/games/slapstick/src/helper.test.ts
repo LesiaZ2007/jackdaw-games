@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import { slapstick as game } from './rules';
 import { helper } from './ui/helper';
 import { CAST, castOf, myMoment, resultLine, withNames } from './ui/words';
+import { lineSize } from './ui/scene';
 
 const playerIds = ['a', 'b', 'c', 'd'];
 const name = (id: string) => ({ a: 'Wren', b: 'Rook', c: 'Magpie', d: 'Robin' })[id] ?? '?';
@@ -72,4 +73,11 @@ it('casts two different animals for every matchup', () => {
       seen.add(l.id).add(r.id);
     }
   expect(seen.size).toBe(CAST.length);
+});
+
+it('sets a line smaller for its length or its longest word', () => {
+  expect(lineSize('Mostly soup')).toBe('a');
+  expect(lineSize('Synchronized sulking')).toBe('b');
+  expect(lineSize('Congratulations, me')).toBe('c');
+  expect(lineSize('My cousin Gerald, who is technically still a deputy mayor')).toBe('c');
 });

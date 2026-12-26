@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { LobbyChatPanel, type LobbyChat, type ScreenPlayer } from '@jackdaw/ui';
+import { LobbyChatPanel, useRootClass, type LobbyChat, type ScreenPlayer } from '@jackdaw/ui';
 import './sho/sho.css';
 import './sho/jackdaw.css';
 
@@ -20,6 +20,7 @@ export function ShFrame({
   className?: string;
   children: ReactNode;
 }) {
+  useRootClass('has-sho');
   return (
     <div className={['sho sho-page sho-frame', className].filter(Boolean).join(' ')}>
       <div className="sho-frame__main">{children}</div>

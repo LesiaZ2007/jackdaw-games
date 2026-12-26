@@ -465,7 +465,7 @@
 }
 /* The code is on the table here, so the bar doesn't repeat it (phones keep just the bar's). */
 @media (min-width: 768px) {
-  .lobby-page:has(.lob-invite) .lobby-bar__code {
+  .lobby-page--invite .lobby-bar__code {
     visibility: hidden;
   }
 }

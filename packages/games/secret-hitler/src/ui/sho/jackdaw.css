@@ -6,9 +6,9 @@
  */
 
 /* The site's background is its html and body, so it reaches past the page to the window's edge. */
-body:has(.sho-page),
-.lobby-page:has(.sho-page),
-.lobby-page:has(.sho-page) .lobby-layout {
+html.has-sho body,
+html.has-sho .lobby-page,
+html.has-sho .lobby-layout {
   background-color: #4d4945;
 }
 

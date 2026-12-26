@@ -1,58 +1,81 @@
 'use client';
 
 import { useState, type CSSProperties } from 'react';
-import { Token, useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
-import { FISH_BY_RANK, rankPlural } from '../fish';
-import {
-  TOTAL_BOOKS,
-  type GoFishAction,
-  type GoFishPlayerView,
-  type GoFishReveal,
-  type GoFishTableView,
-} from '../rules';
+import { label, type Code } from '@jackdaw/cards';
+import { FrenchCard } from '@jackdaw/cards/ui';
+import { cx, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
+import { rankPlural } from '../fish';
+import type { GoFishAction, GoFishPlayerView, GoFishReveal, GoFishTableView } from '../rules';
 import type { Rank } from '../types';
-import { askSummary, CardFace, nameOf, PrintSheet, SeatCard, useLiveTable } from './parts';
+import { askSummary, nameOf, Sea, useLiveTable } from './parts';
 import './gofish.css';
 
-function BookMoment({
-  v,
-  players,
-  me,
-  tv,
+/** Cards of one rank lie together, so each rank after the first takes less than half a card. */
+const wide = (groups: number, cards: number) => 1 + (groups - 1) * 0.46 + (cards - groups) * 0.28;
+
+/** The hand by rank, in one row or, on a phone with a lot of cards, two. */
+function Hand({
+  hand,
+  picked,
+  live,
+  onPick,
 }: {
-  v: GoFishTableView;
-  players: ScreenPlayer[];
-  me?: string;
-  tv?: boolean;
+  hand: readonly Code[];
+  picked: Rank | null;
+  live: boolean;
+  onPick: (r: Rank) => void;
 }) {
-  const total = Object.values(v.books).reduce((n, list) => n + list.length, 0);
-  const [fresh, dismiss] = useMoment(total);
-  // Not just the last ask: they may have asked again before this screen heard.
-  const e = fresh ? v.log.filter((x) => x.booksMade.length > 0).at(-1) : null;
-  if (!e) return null;
-  const r = e.booksMade[0]!;
-  const fish = FISH_BY_RANK[r];
-  const mine = me && e.asker === me;
+  const groups = [...new Set(hand.map((c) => c[0] as Rank))].map((r) => ({
+    r,
+    cards: hand.filter((c) => c[0] === r),
+  }));
+  const count = (g: typeof groups) => g.reduce((n, x) => n + x.cards.length, 0);
+  const two = wide(groups.length, hand.length) > 6.2;
+  const half = Math.ceil(groups.length / 2);
+  const rows = two ? [groups.slice(0, half), groups.slice(half)] : [groups];
+  const size = (g: typeof groups) => ({ G: Math.max(1, g.length - 1), S: count(g) - g.length });
+  const all = size(groups);
   return (
-    <VerdictMoment
-      key={fresh}
-      size={tv ? 'tv' : undefined}
-      outcome={mine ? 'win' : 'reveal'}
-      title={`${fish.name} printed!`}
-      detail={`${nameOf(players, e.asker, me)} completed the ${rankPlural(r)}`}
-      avatar={players.find((p) => p.id === e.asker)?.avatar}
-      ms={2200}
-      onDone={dismiss}
-    />
+    <div
+      className="gfsh-hand"
+      role="group"
+      aria-label="Your cards"
+      style={
+        {
+          '--g': all.G,
+          '--s': all.S,
+          '--units': wide(groups.length, hand.length),
+          '--row-units': Math.max(...rows.map((g) => wide(g.length, count(g)))),
+          '--rows': rows.length,
+        } as CSSProperties
+      }
+    >
+      {rows.map((row, n) => (
+        <div
+          key={n}
+          className="gfsh-row"
+          style={{ '--rg': size(row).G, '--rs': size(row).S } as CSSProperties}
+        >
+          {row.flatMap(({ r, cards }) =>
+            cards.map((c, i) => (
+              <button
+                key={c}
+                type="button"
+                className={cx('gfsh-card', i > 0 && 'is-tucked', picked === r && 'is-picked')}
+                disabled={!live}
+                aria-pressed={picked === r}
+                aria-label={label(c)}
+                onClick={() => onPick(r)}
+              >
+                <FrenchCard card={c} small />
+              </button>
+            )),
+          )}
+        </div>
+      ))}
+    </div>
   );
 }
-
-/** How many card widths a row of the hand takes: cards of one rank overlap, and big hands wrap. */
-const units = (hand: readonly string[]) => {
-  const groups = new Set(hand.map((c) => c[0])).size;
-  const wide = groups + (hand.length - groups) * 0.42;
-  return Math.max(4, wide > 7 ? wide / 2 + 0.8 : wide);
-};
 
 export const PlayerScreen: GameUi['PlayerScreen'] = ({
   view,
@@ -67,7 +90,6 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const others = v.ids.filter((id) => id !== me);
   const myTurn = !v.over && v.turn === me;
   const activeTargets = others.filter((id) => (v.counts[id] ?? 0) > 0);
-  const totalBooks = Object.values(v.books).reduce((n, list) => n + list.length, 0);
 
   const [pickedRank, setPickedRank] = useState<Rank | null>(null);
   const [pickedTarget, setPickedTarget] = useState<string | null>(null);
@@ -101,11 +123,11 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   };
 
   const statusLine = v.over
-    ? 'All 13 books printed.'
+    ? 'Every fish is caught.'
     : v.lastEvent
       ? askSummary(v.lastEvent, players, me)
       : myTurn
-        ? 'Your turn. Pick a card and a player.'
+        ? 'You start.'
         : `Waiting for ${nameOf(players, v.turn, me)}.`;
 
   const actionLabel = !myTurn
@@ -120,192 +142,121 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   return (
     <div className="gfsh gfsh--play">
-      <header className="gfsh-head">
-        <span className="gfsh-head__books">
-          <strong>{totalBooks}</strong>/{TOTAL_BOOKS} books
-        </span>
-        <span className="gfsh-head__status" role="status">
-          {statusLine}
-        </span>
-      </header>
-
-      <section className="gfsh-stage" aria-label="The table">
-        <div
-          className="gfsh-seats"
-          data-count={others.length}
-          role="group"
-          aria-label="Other players"
-        >
-          {others.map((id) => (
-            <SeatCard
-              key={id}
-              v={live}
-              id={id}
-              players={players}
-              reactions={reactions}
-              selected={myTurn && validTarget === id}
-              selectable={myTurn && !busy}
-              onSelect={() => setPickedTarget(id)}
-            />
-          ))}
-        </div>
-
-        <PrintSheet v={live} players={players} asking={validRank} />
-      </section>
+      <Sea
+        v={live}
+        players={players}
+        me={me}
+        asking={myTurn ? validRank : null}
+        target={myTurn ? validTarget : null}
+        onTarget={myTurn && !busy ? setPickedTarget : undefined}
+        reactions={reactions}
+      />
+      <Say line={statusLine} pond={v.over ? undefined : v.pondCount} />
 
       <section className="gfsh-dock" aria-label="Your hand">
-        <div
-          className="gfsh-hand"
-          role="group"
-          aria-label="Your cards"
-          style={{ '--units': units(v.hand) } as CSSProperties}
-        >
-          {v.hand.length > 0 ? (
-            [...new Set(v.hand.map((c) => c[0] as Rank))].map((r) => (
-              // one rank stays together when the hand wraps
-              <span key={r} className="gfsh-hand__rank">
-                {v.hand
-                  .filter((c) => c[0] === r)
-                  .map((c, i) => (
-                    <CardFace
-                      key={c}
-                      card={c}
-                      follows={i > 0}
-                      selected={myTurn && validRank === r}
-                      disabled={!myTurn || busy}
-                      onClick={() => setPickedRank((prev) => (prev === r ? null : r))}
-                    />
-                  ))}
-              </span>
-            ))
-          ) : (
-            <p className="gfsh-empty">{v.pondCount === 0 ? 'Out of cards.' : 'No cards.'}</p>
-          )}
-        </div>
-
         <button
           type="button"
-          className={`gfsh-ask${myTurn && validRank && validTarget ? ' is-ready' : ''}`}
+          className={cx('gfsh-ask', myTurn && validRank && validTarget && 'is-ready')}
           disabled={!myTurn || !validRank || !validTarget || busy}
           onClick={() => void ask()}
         >
           {actionLabel}
         </button>
+        {v.hand.length > 0 ? (
+          <Hand
+            hand={v.hand}
+            picked={myTurn ? validRank : null}
+            live={myTurn && !busy}
+            onPick={(r) => setPickedRank((prev) => (prev === r ? null : r))}
+          />
+        ) : (
+          <p className="gfsh-empty">{v.pondCount === 0 ? 'Out of cards' : 'No cards'}</p>
+        )}
       </section>
-
-      <BookMoment v={v} players={players} me={me} />
     </div>
   );
 };
 
-export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, ...props }) => {
-  const v = tableView as GoFishTableView;
-  const live = useLiveTable(v);
-  const players = props.players as ScreenPlayer[];
-  const totalBooks = Object.values(v.books).reduce((n, list) => n + list.length, 0);
-  const recentLog = v.log.slice(-6).reverse();
-
+/** What just happened, and how many cards are left to fish for. */
+function Say({ line, pond }: { line: string; pond?: number }) {
   return (
-    <div className="gfsh gfsh-tv">
-      <div className="gfsh-tv__main">
-        <div className="gfsh-tv__banner" role="status">
-          {v.lastEvent ? askSummary(v.lastEvent, players) : `${nameOf(players, v.turn)} starts!`}
-        </div>
-
-        <div className="gfsh-tv__seats" data-count={v.ids.length}>
-          {v.ids.map((id) => (
-            <SeatCard key={id} v={live} id={id} players={players} reactions={reactions} tv />
-          ))}
-        </div>
-
-        <PrintSheet v={live} players={players} tv />
-      </div>
-
-      <aside className="gfsh-tv__side">
-        <h2>
-          Books <strong>{totalBooks}</strong>
-          <small> / {TOTAL_BOOKS}</small>
-        </h2>
-        <p>{v.over ? 'All prints done' : `${nameOf(players, v.turn)} to ask`}</p>
-        <ol className="gfsh-tv__log" aria-label="Ask log">
-          {recentLog.map((e) => (
-            <li key={e.seq} className={e.got > 0 ? 'is-hit' : e.fishedMatch ? 'is-hook' : ''}>
-              {askSummary(e, players)}
-            </li>
-          ))}
-        </ol>
-      </aside>
-
-      <BookMoment v={v} players={players} tv />
+    <div className="gfsh-say">
+      <p role="status">{line}</p>
+      {pond !== undefined && (
+        <p className="gfsh-pond">
+          {pond ? (
+            <>
+              {pond} <span>{pond === 1 ? 'card ' : 'cards '}</span>in the sea
+            </>
+          ) : (
+            'No cards left in the sea'
+          )}
+        </p>
+      )}
     </div>
   );
-};
+}
+
+/** The table for everyone: the same sea, with nobody's hand. */
+function Table({
+  v,
+  players,
+  reactions,
+  tv,
+}: {
+  v: GoFishTableView;
+  players: ScreenPlayer[];
+  reactions: Parameters<typeof Sea>[0]['reactions'];
+  tv?: boolean;
+}) {
+  const live = useLiveTable(v);
+  return (
+    <div className={cx('gfsh', 'gfsh--table', tv && 'gfsh-tv')}>
+      <Sea v={live} players={players} reactions={reactions} tv={tv} />
+      <Say
+        line={
+          v.over
+            ? 'Every fish is caught.'
+            : v.lastEvent
+              ? askSummary(v.lastEvent, players)
+              : `${nameOf(players, v.turn)} starts`
+        }
+        pond={v.over ? undefined : v.pondCount}
+      />
+    </div>
+  );
+}
+
+export const TvScreen: GameUi['TvScreen'] = ({ tableView, players, reactions }) => (
+  <Table
+    v={tableView as GoFishTableView}
+    players={players as ScreenPlayer[]}
+    reactions={reactions}
+    tv
+  />
+);
 
 export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
   tableView,
   players,
   reactions,
-}) => {
-  const v = tableView as GoFishTableView;
-  const live = useLiveTable(v);
-  const ps = players as ScreenPlayer[];
-  const totalBooks = Object.values(v.books).reduce((n, list) => n + list.length, 0);
+}) => (
+  <Table
+    v={tableView as GoFishTableView}
+    players={players as ScreenPlayer[]}
+    reactions={reactions}
+  />
+);
 
-  return (
-    <div className="gfsh gfsh-watch">
-      <header className="gfsh-head">
-        <span className="gfsh-head__books">
-          <strong>{totalBooks}</strong>/{TOTAL_BOOKS} books
-        </span>
-        <span className="gfsh-head__status">
-          {v.lastEvent ? askSummary(v.lastEvent, ps) : `${nameOf(ps, v.turn)} to ask`}
-        </span>
-      </header>
-      <section className="gfsh-stage">
-        <div className="gfsh-seats" data-count={v.ids.length}>
-          {v.ids.map((id) => (
-            <SeatCard key={id} v={live} id={id} players={ps} reactions={reactions} />
-          ))}
-        </div>
-        <PrintSheet v={live} players={ps} />
-      </section>
-    </div>
-  );
-};
-
-function BooksGallery({
-  rv,
-  players,
-  tv,
-}: {
-  rv: GoFishReveal;
-  players: ScreenPlayer[];
-  tv?: boolean;
-}) {
-  const order = [...rv.ids].sort((a, b) => (rv.books[b]?.length ?? 0) - (rv.books[a]?.length ?? 0));
-  return (
-    <div className={`gfsh gfsh-reveal${tv ? ' gfsh-reveal--tv' : ''}`}>
-      <ul className="gfsh-tally" aria-label="Books printed">
-        {order.map((id) => {
-          const p = players.find((x) => x.id === id);
-          return (
-            <li key={id}>
-              {p && <Token avatar={p.avatar} size={tv ? 44 : 24} />}
-              <span>{p?.name ?? 'Someone'}</span>
-              <b>{rv.books[id]?.length ?? 0}</b>
-            </li>
-          );
-        })}
-      </ul>
-      <PrintSheet v={rv} players={players} tv={tv} />
-    </div>
-  );
-}
-
+/** Everyone's line at the end, with all they caught. */
 export const Reveal: NonNullable<GameUi['Reveal']> = ({ result, players }) => (
-  <BooksGallery rv={result.reveal as GoFishReveal} players={players} />
+  <div className="gfsh gfsh-reveal">
+    <Sea v={result.reveal as GoFishReveal} players={players} />
+  </div>
 );
 
 export const TvReveal: NonNullable<GameUi['TvReveal']> = ({ result, players }) => (
-  <BooksGallery rv={result.reveal as GoFishReveal} players={players} tv />
+  <div className="gfsh gfsh-reveal gfsh-reveal--tv">
+    <Sea v={result.reveal as GoFishReveal} players={players} tv />
+  </div>
 );

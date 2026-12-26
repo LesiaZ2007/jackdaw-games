@@ -8,20 +8,20 @@ export interface FishSpecies {
   label: string;
 }
 
-/** Each of the 13 ranks corresponds to one Japanese gyotaku fish or sea creature print. */
+/** A fish swims in the sea for each of the 13 ranks. */
 export const FISH: readonly FishSpecies[] = [
-  { rank: 'A', slug: 'sardine', name: 'Sardine', plural: 'As', label: 'A' },
+  { rank: 'A', slug: 'angelfish', name: 'Angelfish', plural: 'As', label: 'A' },
   { rank: '2', slug: 'mackerel', name: 'Mackerel', plural: '2s', label: '2' },
-  { rank: '3', slug: 'seahorse', name: 'Seahorse', plural: '3s', label: '3' },
-  { rank: '4', slug: 'flounder', name: 'Flounder', plural: '4s', label: '4' },
-  { rank: '5', slug: 'seabream', name: 'Sea bream', plural: '5s', label: '5' },
+  { rank: '3', slug: 'cowfish', name: 'Cowfish', plural: '3s', label: '3' },
+  { rank: '4', slug: 'bream', name: 'Sea bream', plural: '4s', label: '4' },
+  { rank: '5', slug: 'plaice', name: 'Plaice', plural: '5s', label: '5' },
   { rank: '6', slug: 'puffer', name: 'Puffer', plural: '6s', label: '6' },
-  { rank: '7', slug: 'carp', name: 'Carp', plural: '7s', label: '7' },
-  { rank: '8', slug: 'crab', name: 'Crab', plural: '8s', label: '8' },
-  { rank: '9', slug: 'squid', name: 'Squid', plural: '9s', label: '9' },
-  { rank: 'T', slug: 'octopus', name: 'Octopus', plural: '10s', label: '10' },
-  { rank: 'J', slug: 'eel', name: 'Eel', plural: 'Js', label: 'J' },
-  { rank: 'Q', slug: 'ray', name: 'Ray', plural: 'Qs', label: 'Q' },
+  { rank: '7', slug: 'goldfish', name: 'Goldfish', plural: '7s', label: '7' },
+  { rank: '8', slug: 'moray', name: 'Moray eel', plural: '8s', label: '8' },
+  { rank: '9', slug: 'lionfish', name: 'Lionfish', plural: '9s', label: '9' },
+  { rank: 'T', slug: 'stingray', name: 'Stingray', plural: '10s', label: '10' },
+  { rank: 'J', slug: 'triggerfish', name: 'Triggerfish', plural: 'Js', label: 'J' },
+  { rank: 'Q', slug: 'mahi', name: 'Mahi-mahi', plural: 'Qs', label: 'Q' },
   { rank: 'K', slug: 'swordfish', name: 'Swordfish', plural: 'Ks', label: 'K' },
 ];
 

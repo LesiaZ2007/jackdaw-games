@@ -3,7 +3,7 @@ import type { GameMeta } from '@jackdaw/engine';
 export const meta: GameMeta = {
   id: 'gofish',
   name: 'Go Fish',
-  tagline: 'Ask a neighbor for a match, or cast into the pond.',
+  tagline: 'Ask a neighbor for a match, or go fish.',
   minPlayers: 2,
   maxPlayers: 6,
   category: 'card',

@@ -65,7 +65,7 @@ export function boardGame(id: string, name: string, points: string[]) {
       [960, 540],
     ] as const) {
       await tv.setViewportSize({ width, height });
-      await expect(tv.locator('.jdduel-tv .jdduel-grid')).toBeInViewport();
+      await expect(tv.locator('.jdduel-tv :is(.jdduel-grid, .solid-stage)')).toBeInViewport();
       if (process.env.E2E_SHOTS)
         await tv.screenshot({ path: process.env.E2E_SHOTS + '/' + id + '-tv-' + width + '.png' });
     }

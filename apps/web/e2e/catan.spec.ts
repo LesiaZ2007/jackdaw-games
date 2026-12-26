@@ -34,8 +34,13 @@ async function phone(browser: Browser, key: string, code: string) {
 
 /** Taps the first ringed spot on the board, then confirms the ghost. */
 async function placeOne(page: Page) {
-  await page.locator('.ctn-board [data-spot]').first().click({ force: true });
-  await page.getByRole('button', { name: 'Place it here' }).click();
+  const put = page.getByRole('button', { name: 'Place it here' });
+  // The board moves a little as the turn begins, so a tap that quick can miss its spot.
+  await expect(async () => {
+    await page.locator('.ctn-board [data-spot]').first().click({ force: true });
+    await expect(put).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
+  await put.click();
 }
 
 test('catan: the opening, a roll, a trade and a turn, on phones and the TV', async ({

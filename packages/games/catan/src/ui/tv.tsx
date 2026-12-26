@@ -12,10 +12,11 @@ import { awardMoment, robberyMoment, type Moment } from '../moments';
 import type { CatanTableView } from '../rules';
 import { TRACKS } from '../ck';
 import { CARDS } from '../types';
-import { CatanBoard } from './board';
+import { CatanBoard, crownOf } from './board';
 import { BarbarianTrack } from './estate';
 import { Clock, Dice, PHASE_LABEL, SeatToken, logLine, namer } from './common';
 import { DevGlyph, Pip } from './glyphs';
+import { AWARD_MS, Flights, ROB_MS, SoundButton, useAfter, useIslandSound } from './island/flights';
 import { RollMoment } from './roll';
 import { CardRow } from './sheets';
 import { seatColour } from './palette';
@@ -47,10 +48,13 @@ export const TvScreen: GameUi['TvScreen'] = ({
   const players = shellPlayers as ScreenPlayer[];
   const name = namer(players);
   const [rolling, rolled] = useMoment(t.rollSeq);
+  useIslandSound(rolling);
   const [freshRob, dropRob] = useMoment(t.robbery?.seq ?? 0);
+  const robShown = useAfter(freshRob, ROB_MS);
   const [freshAward, dropAward] = useMoment(t.award?.seq ?? 0);
-  const rob = freshRob ? robberyMoment(t, null) : null;
-  const award = !rob && freshAward ? awardMoment(t, null) : null;
+  const awardShown = useAfter(freshAward, AWARD_MS);
+  const rob = robShown ? robberyMoment(t, null) : null;
+  const award = !freshRob && awardShown ? awardMoment(t, null) : null;
   const who = t.phase === 'robber' ? t.robberBy : t.phase === 'discard' ? null : t.actor;
   const total = t.dice ? t.dice[0] + t.dice[1] : null;
   const paid = Object.entries(t.produced).filter(([, c]) => CARDS.some((r) => c[r]));
@@ -72,7 +76,8 @@ export const TvScreen: GameUi['TvScreen'] = ({
           roads={t.roads}
           robber={t.robber}
           seats={t.seats}
-          roll={total ? { total, seq: t.rollSeq } : null}
+          roll={total && rolling === null ? { total, seq: t.rollSeq } : null}
+          crown={crownOf(t)}
           label="The island"
           ships={t.sea?.ships}
           pirate={t.sea?.pirate ?? null}
@@ -81,6 +86,7 @@ export const TvScreen: GameUi['TvScreen'] = ({
           metros={ck?.metros}
           merchant={ck?.merchant ?? null}
         />
+        <SoundButton />
       </div>
       <aside className="ctn-tv__side">
         <header className="ctn-tv__head">
@@ -121,6 +127,7 @@ export const TvScreen: GameUi['TvScreen'] = ({
             return (
               <li
                 key={id}
+                data-ctn-seat={id}
                 className={active ? 'ctn-tvp is-turn' : 'ctn-tvp'}
                 style={{ '--ctn-own': seatColour(id, t.seats) } as CSSProperties}
               >
@@ -216,6 +223,7 @@ export const TvScreen: GameUi['TvScreen'] = ({
           onDone={rolled}
         />
       )}
+      <Flights t={t} hold={rolling !== null} />
       {(rob || award) && (
         <VerdictMoment
           key={rob ? `r${rob.key}` : `a${award!.key}`}

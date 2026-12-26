@@ -204,7 +204,8 @@ export function wakeSound() {
   }
 }
 
-export function sound(kind: Noise) {
+/** Makes one noise now, or `wait` seconds from now. */
+export function sound(kind: Noise, wait = 0) {
   if (!ac || !master || ac.state !== 'running' || isQuiet() || document.hidden) return;
-  strike(ac, master, kind, ac.currentTime + 0.005);
+  strike(ac, master, kind, ac.currentTime + 0.005 + wait);
 }

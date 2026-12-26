@@ -184,6 +184,7 @@ function CardPile({
     <span
       className={['ctn-pile', fresh && 'is-fresh', !n && 'is-none'].filter(Boolean).join(' ')}
       style={style}
+      data-ctn-pile={res}
       role="img"
       aria-label={`${n} ${RESOURCE_NAME[res]}`}
     >

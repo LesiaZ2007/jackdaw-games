@@ -758,11 +758,10 @@
   width: 200%;
   height: 200%;
 }
-.ctn-zoom {
+.ctn-zoom,
+.ctn-sound {
   appearance: none;
   position: absolute;
-  right: 12px;
-  bottom: 12px;
   z-index: 3;
   width: 44px;
   height: 44px;
@@ -776,12 +775,25 @@
   box-shadow: 0 2px 0 var(--ctn-frame-2);
   cursor: pointer;
 }
+.ctn-zoom {
+  right: 12px;
+  bottom: 12px;
+}
+.ctn-sound {
+  top: 12px;
+  left: 12px;
+}
+/* Below the barbarians' voyage. */
+.ctn-stage--voyage > .ctn-sound {
+  top: 50px;
+}
 /* An offer lies over the bottom of the island, buttons and all: the glass goes up out of its way. */
 .ctn-zoom:has(~ .ctn-offercard) {
   top: 12px;
   bottom: auto;
 }
-.ctn-zoom svg {
+.ctn-zoom svg,
+.ctn-sound svg {
   width: 24px;
   height: 24px;
   fill: none;
@@ -795,7 +807,7 @@
 }
 /* A laptop shows the island big already. */
 @container game (min-width: 760px) and (orientation: landscape) {
-  .ctn-zoom {
+  .ctn .ctn-zoom {
     display: none;
   }
   .ctn-island.is-zoomed {
@@ -805,4 +817,25 @@
     width: 100%;
     height: 100%;
   }
+  .ctn-stage--voyage > .ctn-sound {
+    top: 88px;
+  }
+}
+.ctn--phone,
+.ctn-tv__board {
+  position: relative;
+}
+.ctn--tv .ctn-sound {
+  top: 22px;
+  left: 22px;
+  width: 72px;
+  height: 72px;
+  border-width: 3px;
+}
+.ctn--tv .ctn-sound svg {
+  width: 40px;
+  height: 40px;
+}
+.ctn-sound .ctn-sound__horn {
+  fill: currentColor;
 }

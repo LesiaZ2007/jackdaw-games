@@ -171,7 +171,7 @@ export function Tile({
         );
       })}
       {t.number ? (
-        <Disc at={scene.tile(i, 0, 0.12, h + 0.13)} r={scene.v.disc} n={t.number} />
+        <Disc at={scene.tile(i, 0, 0.07, h + 0.13)} r={scene.v.disc} n={t.number} />
       ) : null}
     </>
   );
@@ -203,8 +203,6 @@ export function TileSides({
 
 function Pier({ scene, harbour }: { scene: Scene; harbour: Harbour }) {
   const res = harbour.kind === 'any' ? null : harbour.kind;
-  const { at } = harbour;
-  const land = res ? LAND_OF[res]! : 'any';
   return (
     <g className="isl-harbour">
       {harbour.piers.map((p, n) => (
@@ -223,28 +221,38 @@ function Pier({ scene, harbour }: { scene: Scene; harbour: Harbour }) {
           <path d={p.deck} className="isl-pier" />
         </g>
       ))}
-      <g
-        transform={`translate(${at.x.toFixed(3)} ${at.y.toFixed(3)}) scale(${(at.k * scene.v.disc * 1.08).toFixed(4)})`}
-      >
-        <ellipse cx=".18" cy=".24" rx="1" ry=".9" className="isl-shade" />
-        <circle r="1" className={`isl-plaque isl-plaque--${land}`} />
-        <circle r=".8" className="isl-plaque__face" />
-        {res ? (
-          <>
-            <g transform={`translate(-.36 -.7) scale(${0.72 / 24})`} className="isl-plaque__art">
-              {resourceArt(res)}
-            </g>
-            <text y=".56" className="isl-plaque__n isl-plaque__n--two">
-              2:1
-            </text>
-          </>
-        ) : (
-          <text y=".25" className="isl-plaque__n">
-            3:1
-          </text>
-        )}
-      </g>
+      <Plaque scene={scene} harbour={harbour} />
       <title>{res ? `Harbor: 2 ${res} for 1` : 'Harbor: 3 of a kind for 1'}</title>
+    </g>
+  );
+}
+
+/** What a harbor trades. */
+export function Plaque({ scene, harbour }: { scene: Scene; harbour: Harbour }) {
+  const res = harbour.kind === 'any' ? null : harbour.kind;
+  const { at } = harbour;
+  const land = res ? LAND_OF[res]! : 'any';
+  return (
+    <g
+      transform={`translate(${at.x.toFixed(3)} ${at.y.toFixed(3)}) scale(${(at.k * scene.v.disc * 1.08).toFixed(4)})`}
+    >
+      <ellipse cx=".18" cy=".24" rx="1" ry=".9" className="isl-shade" />
+      <circle r="1" className={`isl-plaque isl-plaque--${land}`} />
+      <circle r=".8" className="isl-plaque__face" />
+      {res ? (
+        <>
+          <g transform={`translate(-.36 -.7) scale(${0.72 / 24})`} className="isl-plaque__art">
+            {resourceArt(res)}
+          </g>
+          <text y=".56" className="isl-plaque__n isl-plaque__n--two">
+            2:1
+          </text>
+        </>
+      ) : (
+        <text y=".25" className="isl-plaque__n">
+          3:1
+        </text>
+      )}
     </g>
   );
 }
@@ -286,7 +294,7 @@ export const Land = memo(function Land({
       <path d={all('top')} className="isl-top" />
       {board.tiles.map((t, i) =>
         t.terrain === 'sea' ? null : (
-          <g key={i} className="isl-land">
+          <g key={i} className="isl-land" data-ctn-tile={i}>
             <TileSides scene={scene} board={board} i={i} h={TILE} low={TILE - 0.07} />
             <Tile scene={scene} board={board} i={i} uid={uid} />
             <title>{tileName(board, i)}</title>

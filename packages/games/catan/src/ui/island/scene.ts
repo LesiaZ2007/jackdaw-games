@@ -50,7 +50,9 @@ export interface Scene {
   harbours: Harbour[];
 }
 
+/** How far out a harbor's plaque lies. Those behind the island lie further, clear of the castles. */
 const PLAQUE = 0.86;
+const PLAQUE_BEHIND = 1.24;
 
 export function sceneOf(L: Layout, board: Board, wide: boolean): Scene {
   const v = viewOf(L.bounds, wide);
@@ -128,7 +130,8 @@ export function sceneOf(L: Layout, board: Board, wide: boolean): Scene {
     const t = L.tiles[e.tiles.find(land) ?? e.tiles[0]!]!;
     const l = Math.hypot(m.x - t.x, m.z - t.y) || 1;
     const d = { x: (m.x - t.x) / l, z: (m.z - t.y) / l };
-    const s = { x: m.x + d.x * PLAQUE, z: m.z + d.z * PLAQUE };
+    const out = d.z < -0.1 ? PLAQUE_BEHIND : PLAQUE;
+    const s = { x: m.x + d.x * out, z: m.z + d.z * out };
     return {
       edge: q.edge,
       kind: q.kind,

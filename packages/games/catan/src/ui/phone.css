@@ -368,7 +368,7 @@
   font: 800 17px/1 var(--font-code);
 }
 .ctn-pile.is-fresh .ctn-rcard:not(.ctn-rcard--under) {
-  animation: ctn-card-in 700ms var(--ease-out) 1.9s both;
+  animation: ctn-card-in 700ms var(--ease-out) 3.3s both;
 }
 @keyframes ctn-card-in {
   0% {

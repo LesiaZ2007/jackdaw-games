@@ -647,3 +647,92 @@
     animation: none;
   }
 }
+
+/* ---------- Cards in the air ---------- */
+
+.isl-sky {
+  --fly: 38px;
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ctn--tv .isl-sky {
+  --fly: 72px;
+}
+.isl-fly {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--fly);
+  aspect-ratio: 5 / 7;
+  padding: calc(var(--fly) * 0.08);
+  border-radius: calc(var(--fly) * 0.08);
+  background: var(--ctn-stock);
+  border: 1px solid var(--ctn-stock-ink);
+  box-shadow: 0 3px 0 var(--ctn-card-shade);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.isl-fly__face,
+.isl-fly__back {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 1px;
+}
+.isl-fly__face svg {
+  width: 84%;
+  color: var(--ctn-ribbon);
+}
+/* The backs: resource cards in the sea's ink, drawn cards in black. */
+.isl-fly__back {
+  background: repeating-linear-gradient(
+      45deg,
+      var(--ctn-frame-2) 0 2px,
+      transparent 2px calc(var(--fly) * 0.16)
+    )
+    var(--ctn-frame);
+}
+.isl-fly--drawn .isl-fly__back {
+  background: repeating-linear-gradient(
+      -45deg,
+      var(--ctn-stock) 0 1px,
+      transparent 1px calc(var(--fly) * 0.2)
+    )
+    var(--sable);
+}
+.isl-chest {
+  position: absolute;
+  width: calc(var(--fly) * 1.5);
+  line-height: 0;
+  transform: translateY(140%);
+}
+.isl-chest svg {
+  width: 100%;
+}
+.isl-chest__lid {
+  fill: var(--ctn-frame-2);
+}
+.isl-chest__box {
+  fill: var(--ctn-frame);
+}
+.isl-chest__band {
+  stroke: var(--ctn-stock);
+  stroke-width: 4;
+}
+.isl-chest__ink {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.isl-chest__lock {
+  fill: var(--ctn-stock);
+  stroke: var(--isl-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}

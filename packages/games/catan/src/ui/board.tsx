@@ -15,6 +15,7 @@ import { usePrefersReducedMotion, useSimpleView } from '@jackdaw/ui';
 import type { Buildings, Roads } from '../build';
 import type { Knight, Track } from '../ck';
 import { layout } from '../geometry';
+import type { CatanTableView } from '../rules';
 import type { Board } from '../types';
 import { COG, HOUSE, knight as knightParts } from './island/art';
 import { LIFT, Land, Tile, TileSides, tileName } from './island/land';
@@ -56,6 +57,10 @@ export const TRACK_COLOUR: Record<Track, string> = {
   trade: 'var(--ctn-trade)',
   politics: 'var(--ctn-politics)',
 };
+
+/** The Longest Road's last new holder, for the shine along it. */
+export const crownOf = (t: Pick<CatanTableView, 'award'>) =>
+  t.award?.kind === 'road' && t.award.to ? { seq: t.award.seq, to: t.award.to } : null;
 
 export interface CatanBoardProps {
   board: Board;
@@ -369,7 +374,7 @@ function Ghost({ scene, ghost, colour }: { scene: Scene; ghost: Spot; colour: st
   const foot =
     kind === 'ship'
       ? scene.berth(at)
-      : scene.corner(at, grand ? 0.24 : kind === 'knight' ? 0.13 : 0.16);
+      : scene.corner(at, grand ? 0.24 : kind === 'knight' ? 0.2 : 0.16);
   const under = kind === 'ship' ? foot : scene.corner(at);
   return (
     <Coloured colour={colour}>
@@ -393,7 +398,7 @@ function Ghost({ scene, ghost, colour }: { scene: Scene; ghost: Spot; colour: st
                   ? cityParts(kind === 'wall')
                   : HOUSE
           }
-          k={kind === 'ship' ? 0.92 : grand ? 0.94 : 1}
+          k={kind === 'ship' ? 0.92 : grand ? 0.94 : kind === 'knight' ? 0.88 : 1}
         />
       </g>
     </Coloured>

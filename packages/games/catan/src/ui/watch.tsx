@@ -4,9 +4,10 @@ import { VerdictMoment, useMoment, type GameUi, type ScreenPlayer } from '@jackd
 import { awardMoment, robberyMoment } from '../moments';
 import type { CatanTableView } from '../rules';
 import { CARDS } from '../types';
-import { CatanBoard } from './board';
+import { CatanBoard, crownOf } from './board';
 import { logLine, namer } from './common';
 import { Pip } from './glyphs';
+import { AWARD_MS, Flights, ROB_MS, SoundButton, useAfter, useIslandSound } from './island/flights';
 import { RollMoment } from './roll';
 import { CardRow } from './sheets';
 import { BarbarianTrack } from './estate';
@@ -30,10 +31,13 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
   const players = shellPlayers as ScreenPlayer[];
   const name = namer(players);
   const [rolling, rolled] = useMoment(t.rollSeq);
+  useIslandSound(rolling);
   const [freshRob, dropRob] = useMoment(t.robbery?.seq ?? 0);
+  const robShown = useAfter(freshRob, ROB_MS);
   const [freshAward, dropAward] = useMoment(t.award?.seq ?? 0);
-  const rob = freshRob ? robberyMoment(t, null) : null;
-  const award = !rob && freshAward ? awardMoment(t, null) : null;
+  const awardShown = useAfter(freshAward, AWARD_MS);
+  const rob = robShown ? robberyMoment(t, null) : null;
+  const award = !freshRob && awardShown ? awardMoment(t, null) : null;
   const total = t.dice ? t.dice[0] + t.dice[1] : null;
   const paid = Object.entries(t.produced).filter(([, c]) => CARDS.some((r) => c[r]));
   const offers = t.phase === 'main' ? t.offers.slice(-1) : [];
@@ -67,7 +71,8 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
           roads={t.roads}
           robber={t.robber}
           seats={t.seats}
-          roll={total ? { total, seq: t.rollSeq } : null}
+          roll={total && rolling === null ? { total, seq: t.rollSeq } : null}
+          crown={crownOf(t)}
           label="The island"
           ships={t.sea?.ships}
           pirate={t.sea?.pirate ?? null}
@@ -76,6 +81,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
           metros={t.ck?.metros}
           merchant={t.ck?.merchant ?? null}
         />
+        <SoundButton />
       </div>
       <section className="ctn-watch" aria-live="polite">
         {total !== null && t.phase !== 'setup' && (
@@ -105,6 +111,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
         ))}
         {last && <p className="ctn-watch__log">{logLine(last, name)}</p>}
       </section>
+      <Flights t={t} hold={rolling !== null} />
       {(rob || award) && (
         <VerdictMoment
           key={rob ? `r${rob.key}` : `a${award!.key}`}

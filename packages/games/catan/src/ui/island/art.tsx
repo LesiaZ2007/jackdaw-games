@@ -498,14 +498,19 @@ export const WALLED: Part = {
   ),
 };
 
-/** A metropolis flies a tall banner in its track's color from the middle tower. */
+/** A metropolis flies a big banner in its track's color from its right tower, clear of the number
+ * behind it. */
 export const metropolis = (track: Track): Part => ({
   is: 'metro',
-  outline: 'M-1.6 -40V-78H1.6V-40ZM1 -78H25L19 -70L25 -62H1Z',
+  outline: 'M25.4 -30V-72H28.6V-30ZM28 -72H52L46 -63L52 -54H28Z',
   art: (
     <>
-      <path d="M0 -40V-78" className="isl-pole" />
-      <path d="M1 -78H25L19 -70L25 -62H1Z" className={`isl-line ctn-fill--${track}`} />
+      <path d="M27 -30V-72" className="isl-pole" />
+      <path
+        d="M28 -72H52L46 -63L52 -54H28Z"
+        className="isl-line"
+        style={{ fill: `var(--ctn-${track})` }}
+      />
     </>
   ),
 });

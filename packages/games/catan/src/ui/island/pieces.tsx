@@ -14,7 +14,7 @@ import {
   metropolis,
   type Part,
 } from './art';
-import { Sprite } from './land';
+import { Plaque, Sprite } from './land';
 import { TILE, project, ring, type Point } from './project';
 import type { Scene } from './scene';
 import { crop } from './scenery';
@@ -268,7 +268,7 @@ export function Pieces({
     });
   }
   for (const [id, k] of Object.entries(on.knights)) {
-    const at = scene.corner(id, 0.13);
+    const at = scene.corner(id, 0.2);
     items.push({
       y: at.y,
       node: (
@@ -277,6 +277,7 @@ export function Pieces({
             scene={scene}
             at={at}
             parts={knight(k)}
+            k={0.88}
             wide={14}
             className={isNew('knight', id)}
           />
@@ -340,6 +341,16 @@ export function Pieces({
         </g>
       ),
     });
+  }
+  // A harbor's plaque lies over any ship berthed round it, or nobody could read the trade.
+  const berths = Object.keys(on.ships).map(scene.berth);
+  for (const h of scene.harbours) {
+    const near = berths.filter((b) => Math.hypot(b.x - h.at.x, b.y - h.at.y) < 0.8 * h.at.k);
+    if (near.length)
+      items.push({
+        y: Math.max(...near.map((b) => b.y)) + 0.001,
+        node: <Plaque key={`h${h.edge}`} scene={scene} harbour={h} />,
+      });
   }
   items.sort((a, b) => a.y - b.y);
   return (

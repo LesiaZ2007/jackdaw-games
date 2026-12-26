@@ -21,6 +21,6 @@ describe('first-time hints', () => {
     expect(now(later, s.turn)).toMatch(/big pieces/);
     expect(
       now({ ...later, remaining: { ...s.remaining, [s.turn]: ['I1', 'I2'] } }, s.turn),
-    ).toMatch(/dots show/);
+    ).toMatch(/diamonds show/);
   });
 });

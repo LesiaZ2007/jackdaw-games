@@ -4,9 +4,9 @@ import type { Blocks4View } from '../rules';
 export const helper: GameHelper = {
   goal: 'Fit as many of your pieces on the floor as you can. The fewest squares left over wins.',
   steps: [
-    { text: 'These are your pieces. Tap one to pick it up.', at: '.crnst-tray' },
+    { text: 'These are your pieces. Tap one, or drag it onto the floor.', at: '.crnst-tray' },
     {
-      text: 'Tap the floor to move it. Use these to turn it, flip it and put it down.',
+      text: 'Drag on the floor to move it. Use these to turn it, flip it and put it down.',
       at: '.crnst-actions',
     },
     { text: 'Your first piece has to cover your starting mark.' },
@@ -21,6 +21,6 @@ export const helper: GameHelper = {
     const biggest = Math.max(0, ...(view.remaining[me] ?? []).map((id) => Number(id.slice(-1))));
     return biggest === 5
       ? 'Touch one of your corners, never a side. Use big pieces while there’s room.'
-      : 'Touch one of your corners, never a side. The dots show where you can start.';
+      : 'Touch one of your corners, never a side. The diamonds show where you can start.';
   },
 };

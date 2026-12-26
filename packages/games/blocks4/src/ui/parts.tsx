@@ -68,19 +68,16 @@ export function StoneSwatch({ stone }: { stone: StoneId }) {
   );
 }
 
-/** One piece from the tray, all drawn to the same scale. */
+/** One piece from the tray, all drawn to the same scale. The long five may stick out a little. */
 export function PieceGlyph({ pieceId, stone }: { pieceId: string; stone: StoneId }) {
   const def = PIECE_BY_ID[pieceId];
   if (!def) return null;
-  // The long five is laid on its side; everything else fits a 4 by 4 view.
   let cells = transformCells(def.cells, 0, false);
   if (pieceBounds(cells).height > pieceBounds(cells).width)
     cells = transformCells(def.cells, 1, false);
   const { width, height } = pieceBounds(cells);
-  const w = Math.max(4, width) + 0.2;
-  const h = 3.2;
   return (
-    <svg viewBox={`${(width - w) / 2} ${(height - h) / 2} ${w} ${h}`} aria-hidden="true">
+    <svg viewBox={`${(width - 4.2) / 2} ${(height - 3.2) / 2} 4.2 3.2`} aria-hidden="true">
       <Slabs cells={cells} stone={stone} />
     </svg>
   );
@@ -89,7 +86,7 @@ export function PieceGlyph({ pieceId, stone }: { pieceId: string; stone: StoneId
 /** Rotate 90° clockwise icon. */
 export function RotateIcon() {
   return (
-    <svg viewBox="0 0 24 24" width={18} height={18} aria-hidden="true">
+    <svg viewBox="0 0 24 24" width={22} height={22} aria-hidden="true">
       <path
         d="M17.5 8A7 7 0 1 0 19 13M17.5 4v4.5H13"
         fill="none"
@@ -104,7 +101,7 @@ export function RotateIcon() {
 /** Mirror horizontally icon. */
 export function FlipIcon() {
   return (
-    <svg viewBox="0 0 24 24" width={18} height={18} aria-hidden="true">
+    <svg viewBox="0 0 24 24" width={22} height={22} aria-hidden="true">
       <path
         d="M12 3v18M8 7L4 12l4 5V7zM16 7l4 5-4 5V7z"
         fill="none"
@@ -167,6 +164,7 @@ export function MarbleBoard({
   stones,
   starts,
   anchors,
+  dot,
   ghost,
   last,
   label,
@@ -176,6 +174,8 @@ export function MarbleBoard({
   stones: readonly StoneId[];
   starts?: readonly Coord[];
   anchors?: readonly Coord[];
+  /** The stone those corners belong to. */
+  dot?: StoneId;
   ghost?: Ghost | null;
   last?: readonly Coord[];
   label?: string;
@@ -206,7 +206,13 @@ export function MarbleBoard({
       )}
       {last?.length ? <Outline cells={last} className="crnst-last" /> : null}
       {anchors?.map(([x, y]) => (
-        <circle key={coordKey(x, y)} cx={x + 0.5} cy={y + 0.5} r=".21" className="crnst-dot" />
+        <circle
+          key={coordKey(x, y)}
+          cx={x + 0.5}
+          cy={y + 0.5}
+          r=".21"
+          className={`crnst-dot crnst-slab--${dot ?? stones[0]}`}
+        />
       ))}
       {ghost && (
         <>

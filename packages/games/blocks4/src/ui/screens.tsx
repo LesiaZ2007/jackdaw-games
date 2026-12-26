@@ -7,7 +7,14 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { Token, useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
+import {
+  Token,
+  useMoment,
+  useTheme,
+  VerdictMoment,
+  type GameUi,
+  type ScreenPlayer,
+} from '@jackdaw/ui';
 import { PIECE_BY_ID, PIECES, pieceBounds, transformCells } from '../pieces';
 import {
   checkPlacement,
@@ -17,27 +24,39 @@ import {
   type Blocks4Reveal,
   type Blocks4View,
 } from '../rules';
-import { FlipIcon, MarbleBoard, PieceGlyph, RotateIcon, stoneInfo, StoneSwatch } from './parts';
+import { FlipIcon, PieceGlyph, RotateIcon, StoneSwatch } from './parts';
+import { Laid, nameOf, Room, signed, StillFloor } from './room';
+import type { Pose } from './scene';
 import './blocks4.css';
 
-const nameOf = (players: ScreenPlayer[], id: string, me?: string): string =>
-  id === me ? 'You' : (players.find((p) => p.id === id)?.name ?? 'Someone');
+type TrayPage = '5' | '4' | '1-3';
+const pageOf = (size: number): TrayPage => (size > 3 ? (String(size) as TrayPage) : '1-3');
+const PAGES: [TrayPage, string][] = [
+  ['5', '5 squares'],
+  ['4', '4 squares'],
+  ['1-3', '1 to 3'],
+];
+/** Biggest first: those are the ones to lay early. */
+const TRAY = [...PIECES].sort((a, b) => b.size - a.size);
 
-/** Squares still to lay while playing; the score once it's settled. */
-const standing = (v: Blocks4View, id: string): string => {
-  const n = v.scores[id] ?? 0;
-  return v.over || n > 0 ? signed(n) : `${-n} left`;
-};
-
-const signed = (n: number): string => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
-
-type TrayPage = '1-3' | '4' | '5';
-
-const PAGE_PIECES: Record<TrayPage, readonly string[]> = {
-  '1-3': PIECES.filter((p) => p.size <= 3).map((p) => p.id),
-  '4': PIECES.filter((p) => p.size === 4).map((p) => p.id),
-  '5': PIECES.filter((p) => p.size === 5).map((p) => p.id),
-};
+/** The same pose, moved back inside the floor. */
+function within(p: Pose, n: number): Pose {
+  const { width, height } = pieceBounds(
+    transformCells(PIECE_BY_ID[p.id]!.cells, p.rotation, p.flipped),
+  );
+  return {
+    ...p,
+    x: Math.max(0, Math.min(n - width, p.x)),
+    y: Math.max(0, Math.min(n - height, p.y)),
+  };
+}
+/** The same pose with its middle at a spot on the floor. */
+function centered(p: Pose, x: number, y: number, n: number): Pose {
+  const { width, height } = pieceBounds(
+    transformCells(PIECE_BY_ID[p.id]!.cells, p.rotation, p.flipped),
+  );
+  return within({ ...p, x: Math.round(x - width / 2), y: Math.round(y - height / 2) }, n);
+}
 
 function EndMoment({
   v,
@@ -76,377 +95,294 @@ function EndMoment({
 export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...props }) => {
   const v = view as Blocks4View;
   const players = props.players as ScreenPlayer[];
+  const look = useTheme();
   const mySeat = v.ids.indexOf(me);
   const myStone = v.stones[mySeat] ?? 'porphyry';
   const myTurn = !v.over && v.turn === me;
-  const remaining = useMemo(() => v.remaining[me] ?? [], [v.remaining, me]);
-  const remSet = useMemo(() => new Set(remaining), [remaining]);
+  const remaining = useMemo(() => new Set(v.remaining[me] ?? []), [v.remaining, me]);
 
   const [page, setPage] = useState<TrayPage>('5');
-  const [pickedId, setPickedId] = useState<string | null>(null);
-  const [rotation, setRotation] = useState<0 | 1 | 2 | 3>(0);
-  const [flipped, setFlipped] = useState(false);
-  const [anchor, setAnchor] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [picked, setPicked] = useState<Pose | null>(null);
   const [busy, setBusy] = useState(false);
+  const floorRef = useRef<HTMLDivElement | null>(null);
+  /** The floor held by a finger, and where the piece was when it was taken hold of. */
+  const grip = useRef<{ x: number; y: number; from: Pose; moved: boolean } | null>(null);
+  const dragged = useRef(false);
 
-  const boardWrapRef = useRef<HTMLDivElement | null>(null);
-  const dragging = useRef(false);
-
-  const activePiece = pickedId && remSet.has(pickedId) ? pickedId : null;
+  const pose = picked && remaining.has(picked.id) && !v.over ? picked : null;
 
   const anchors = useMemo(() => {
     if (mySeat < 0 || v.over) return [];
     return getCornerAnchors(v.board, v.size, mySeat, v.starts[mySeat]!, !!v.placedFirst[me]);
   }, [v.board, v.size, v.starts, v.placedFirst, mySeat, me, v.over]);
 
-  const check = useMemo(() => {
-    if (!activePiece || mySeat < 0) return null;
-    return checkPlacement(v, mySeat, activePiece, rotation, flipped, anchor.x, anchor.y);
-  }, [v, mySeat, activePiece, rotation, flipped, anchor]);
+  const check = useMemo(
+    () =>
+      pose && mySeat >= 0
+        ? checkPlacement(v, mySeat, pose.id, pose.rotation, pose.flipped, pose.x, pose.y)
+        : null,
+    [v, mySeat, pose],
+  );
 
-  const selectPiece = (pid: string) => {
-    if (!remSet.has(pid)) return;
-    if (activePiece === pid) {
-      setPickedId(null);
-      return;
-    }
-    setPickedId(pid);
-    // Smartly drop the preview onto a legal spot for this piece if one exists.
-    const hint = mySeat >= 0 ? hasLegalMoveForPiece(v, mySeat, pid, anchors) : null;
-    if (hint) {
-      setRotation(hint.rotation);
-      setFlipped(hint.flipped);
-      setAnchor({ x: hint.x, y: hint.y });
-    } else {
-      setRotation(0);
-      setFlipped(false);
-      const fallback = anchors[0] ??
-        v.starts[mySeat] ?? [Math.floor(v.size / 2), Math.floor(v.size / 2)];
-      setAnchor({ x: fallback[0], y: fallback[1] });
-    }
+  /** A piece just picked goes to somewhere it fits, if there is anywhere. */
+  const poseFor = (id: string): Pose => {
+    const hint = mySeat >= 0 ? hasLegalMoveForPiece(v, mySeat, id, anchors) : null;
+    if (hint) return { id, rotation: hint.rotation, flipped: hint.flipped, x: hint.x, y: hint.y };
+    const [x, y] = anchors[0] ?? v.starts[mySeat] ?? [v.size / 2, v.size / 2];
+    return within({ id, rotation: 0, flipped: false, x, y }, v.size);
   };
 
-  const centerOnSquare = (tx: number, ty: number) => {
-    if (!activePiece) return;
-    const def = PIECE_BY_ID[activePiece];
-    if (!def) return;
-    const cells = transformCells(def.cells, rotation, flipped);
-    const { width, height } = pieceBounds(cells);
-    const nx = Math.max(0, Math.min(v.size - width, tx - Math.floor(width / 2)));
-    const ny = Math.max(0, Math.min(v.size - height, ty - Math.floor(height / 2)));
-    setAnchor({ x: nx, y: ny });
+  /** Where on the floor a finger is, in squares; it may be past the edge. */
+  const onFloor = (clientX: number, clientY: number) => {
+    const solid = floorRef.current?.querySelector('.solid-sheet'),
+      r = (solid ?? floorRef.current?.querySelector('.crnst-board'))?.getBoundingClientRect();
+    if (!r?.width) return null;
+    // The flat drawing has a thin border round the squares.
+    const rim = solid ? 0 : 0.12,
+      all = v.size + 2 * rim;
+    return {
+      x: ((clientX - r.left) / r.width) * all - rim,
+      y: ((clientY - r.top) / r.height) * all - rim,
+    };
   };
 
-  const squareFromClient = (clientX: number, clientY: number): { x: number; y: number } | null => {
-    // Through the drawing's own scale, which has a border round the squares.
-    const el = boardWrapRef.current?.querySelector<SVGSVGElement>('svg.crnst-board');
-    const toBoard = el?.getScreenCTM()?.inverse();
-    if (!toBoard) return null;
-    const at = new DOMPoint(clientX, clientY).matrixTransform(toBoard);
-    const x = Math.floor(at.x);
-    const y = Math.floor(at.y);
-    if (x < 0 || y < 0 || x >= v.size || y >= v.size) return null;
-    return { x, y };
-  };
-
-  // Tap a square or drag: the piece follows the finger. Nothing is sent until Place.
-  const point = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const sq = squareFromClient(e.clientX, e.clientY);
-    if (sq) centerOnSquare(sq.x, sq.y);
-  };
-  const onBoardPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!activePiece || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    dragging.current = true;
+  // Tap the floor and the piece goes there. Drag anywhere on it and the piece moves along, so the
+  // finger needn't cover it. Nothing is sent until Place.
+  const floorDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!pose || !e.isPrimary || e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    point(e);
+    grip.current = { x: e.clientX, y: e.clientY, from: pose, moved: false };
   };
-  const onBoardPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (dragging.current) point(e);
-  };
-  const onBoardPointerUp = () => {
-    dragging.current = false;
-  };
-  const onBoardKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
-    const key = e.key.toLowerCase();
-    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[
-      e.key
-    ];
-    if (!activePiece || (!step && !['r', 'f', 'enter'].includes(key))) return;
-    e.preventDefault();
-    if (step) {
-      const { width, height } = pieceBounds(
-        transformCells(PIECE_BY_ID[activePiece]!.cells, rotation, flipped),
+  const floorMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const g = grip.current;
+    if (!g) return;
+    if (!g.moved && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 7) return;
+    g.moved = true;
+    const a = onFloor(g.x, g.y),
+      b = onFloor(e.clientX, e.clientY);
+    if (a && b)
+      setPicked(
+        within(
+          { ...g.from, x: g.from.x + Math.round(b.x - a.x), y: g.from.y + Math.round(b.y - a.y) },
+          v.size,
+        ),
       );
-      setAnchor((at) => ({
-        x: Math.max(0, Math.min(v.size - width, at.x + step[0]!)),
-        y: Math.max(0, Math.min(v.size - height, at.y + step[1]!)),
-      }));
-    } else if (key === 'r') rotatePiece();
-    else if (key === 'f') flipPiece();
-    else void confirmPlace();
+  };
+  const floorUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const g = grip.current;
+    grip.current = null;
+    if (!g || g.moved) return;
+    const at = onFloor(e.clientX, e.clientY);
+    if (at) setPicked(centered(g.from, at.x, at.y, v.size));
   };
 
-  const rotatePiece = () => {
-    if (!activePiece) return;
-    const nextRot = ((rotation + 1) % 4) as 0 | 1 | 2 | 3;
-    const cells = transformCells(PIECE_BY_ID[activePiece]!.cells, nextRot, flipped);
-    const { width, height } = pieceBounds(cells);
-    setRotation(nextRot);
-    setAnchor((prev) => ({
-      x: Math.max(0, Math.min(v.size - width, prev.x)),
-      y: Math.max(0, Math.min(v.size - height, prev.y)),
-    }));
+  // A piece can also be dragged straight out of the tray. It hangs just above a finger.
+  const trayDown = (e: ReactPointerEvent<HTMLButtonElement>, id: string) => {
+    dragged.current = false;
+    if (!e.isPrimary || e.button !== 0) return;
+    const { clientX: x0, clientY: y0, pointerId } = e,
+      lift = e.pointerType === 'touch' ? 2 : 0,
+      base = pose?.id === id ? pose : poseFor(id);
+    const move = (m: PointerEvent) => {
+      if (m.pointerId !== pointerId) return;
+      if (!dragged.current && Math.hypot(m.clientX - x0, m.clientY - y0) < 10) return;
+      dragged.current = true;
+      const at = onFloor(m.clientX, m.clientY);
+      const over = at && at.x > -1 && at.y > -1 && at.x < v.size + 1 && at.y < v.size + 1 + lift;
+      setPicked(over ? centered(base, at.x, at.y - lift, v.size) : base);
+    };
+    const stop = (m: PointerEvent) => {
+      if (m.pointerId !== pointerId) return;
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', stop);
+      window.removeEventListener('pointercancel', stop);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
   };
 
-  const flipPiece = () => {
-    if (!activePiece) return;
-    const nextFlip = !flipped;
-    const cells = transformCells(PIECE_BY_ID[activePiece]!.cells, rotation, nextFlip);
-    const { width, height } = pieceBounds(cells);
-    setFlipped(nextFlip);
-    setAnchor((prev) => ({
-      x: Math.max(0, Math.min(v.size - width, prev.x)),
-      y: Math.max(0, Math.min(v.size - height, prev.y)),
-    }));
+  // Round its middle. Half squares go one way and then back, so four turns end where they began.
+  const rotate = () => {
+    if (!pose) return;
+    const { width, height } = pieceBounds(
+        transformCells(PIECE_BY_ID[pose.id]!.cells, pose.rotation, pose.flipped),
+      ),
+      near = height > width ? Math.floor : Math.ceil;
+    setPicked(
+      within(
+        {
+          ...pose,
+          rotation: (pose.rotation + 1) % 4,
+          x: near(pose.x + (width - height) / 2),
+          y: near(pose.y + (height - width) / 2),
+        },
+        v.size,
+      ),
+    );
   };
+  // Flipped as it looks now: once it's on its side, that's half a turn more.
+  const flip = () =>
+    pose &&
+    setPicked(
+      within(
+        {
+          ...pose,
+          flipped: !pose.flipped,
+          rotation: pose.rotation % 2 ? (pose.rotation + 2) % 4 : pose.rotation,
+        },
+        v.size,
+      ),
+    );
 
-  const confirmPlace = async () => {
-    if (!myTurn || !activePiece || !check?.legal || busy) return;
+  const place = async () => {
+    if (!myTurn || !pose || !check?.legal || busy) return;
     setBusy(true);
     const action: Blocks4Action = {
       type: 'place',
       seq: v.seq,
-      pieceId: activePiece,
-      rotation,
-      flipped,
-      x: anchor.x,
-      y: anchor.y,
+      pieceId: pose.id,
+      rotation: pose.rotation as 0 | 1 | 2 | 3,
+      flipped: pose.flipped,
+      x: pose.x,
+      y: pose.y,
     };
-    const ok = await sendAction(action);
-    if (ok) {
-      setPickedId(null);
-    }
+    await sendAction(action);
     setBusy(false);
   };
 
-  const statusText = v.over
-    ? 'Floor complete.'
-    : !myTurn
-      ? v.stuck[me]
-        ? 'No room left for your pieces.'
-        : `${nameOf(players, v.turn, me)} to place.`
-      : activePiece && check
-        ? check.reason
-        : !v.placedFirst[me]
-          ? 'Pick a piece to cover your mark.'
-          : 'Pick a piece. It has to touch a dot.';
+  const onKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const key = e.key.toLowerCase();
+    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[
+      e.key
+    ];
+    if (!pose || (!step && !['r', 'f', 'enter'].includes(key))) return;
+    e.preventDefault();
+    if (step) setPicked(within({ ...pose, x: pose.x + step[0]!, y: pose.y + step[1]! }, v.size));
+    else if (key === 'r') rotate();
+    else if (key === 'f') flip();
+    else void place();
+  };
 
-  const pageIds = PAGE_PIECES[page];
+  const status = v.over
+    ? 'The floor is finished.'
+    : v.stuck[me]
+      ? 'No room left for your pieces.'
+      : pose && check && (myTurn || !check.legal)
+        ? check.reason
+        : !myTurn
+          ? `${nameOf(players, v.turn, me)} to place.`
+          : !v.placedFirst[me]
+            ? 'Pick a piece to cover your mark.'
+            : 'Pick a piece. It has to touch a diamond.';
+
+  // A page with nothing left on it gives way to the next one.
+  const left = (p: TrayPage) =>
+    PIECES.filter((d) => pageOf(d.size) === p && remaining.has(d.id)).length;
+  const shown = left(page) ? page : (PAGES.find(([p]) => left(p))?.[0] ?? page);
 
   return (
-    <div className="crnst crnst--play">
-      <header className="crnst-head">
-        <span className="crnst-head__stone">
-          <StoneSwatch stone={myStone} />
-          <strong>{standing(v, me)}</strong>
-        </span>
-        <span className="crnst-head__status" role="status" aria-live="polite">
-          {statusText}
-        </span>
-      </header>
-
-      <div className="crnst-body">
-        <section className="crnst-stage" aria-label="The floor">
+    <div className="crnst crnst--play" data-look={look}>
+      <Room
+        v={v}
+        players={players}
+        me={me}
+        anchors={myTurn ? anchors : undefined}
+        held={pose && check ? { ...pose, cells: check.cells, legal: check.legal } : null}
+        status={status}
+        onFloor={(floor) => (
           <div
-            ref={boardWrapRef}
-            className="crnst-board-wrap"
+            ref={floorRef}
+            className="crnst-grip"
+            data-held={!!pose}
             role="group"
             tabIndex={0}
             aria-label="Place on the floor. Arrow keys move the piece, R turns it, F flips it, Enter places it."
-            onKeyDown={onBoardKey}
-            onPointerDown={onBoardPointerDown}
-            onPointerMove={onBoardPointerMove}
-            onPointerUp={onBoardPointerUp}
-            onPointerCancel={onBoardPointerUp}
+            onKeyDown={onKey}
+            onPointerDown={floorDown}
+            onPointerMove={floorMove}
+            onPointerUp={floorUp}
+            onPointerCancel={() => (grip.current = null)}
           >
-            <MarbleBoard
-              size={v.size}
-              board={v.board}
-              stones={v.stones}
-              starts={v.starts}
-              anchors={myTurn ? anchors : undefined}
-              ghost={
-                activePiece && check
-                  ? { cells: check.cells, legal: check.legal, stone: myStone }
-                  : null
-              }
-              last={v.log.at(-1)?.cells}
-            />
+            {floor}
           </div>
-        </section>
-
-        <aside className="crnst-panel" aria-label="Players and tray">
-          {/* Scoreboard */}
-          <ul className="crnst-players" aria-label="Players">
-            {v.ids.map((id, i) => {
-              const p = players.find((x) => x.id === id);
-              const stone = v.stones[i]!;
-              const isTurn = !v.over && v.turn === id;
-              const isOut = v.stuck[id];
+        )}
+      >
+        <div className="crnst-tray">
+          <div className="crnst-tabs" role="tablist" aria-label="Piece size">
+            {PAGES.map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={shown === key}
+                onClick={() => setPage(key)}
+              >
+                {label} <small>{left(key)}</small>
+              </button>
+            ))}
+          </div>
+          <div className="crnst-pieces" data-page={shown} role="group" aria-label="Your pieces">
+            {TRAY.map(({ id, name, size }) => {
+              const used = !remaining.has(id);
               return (
-                <li
+                <button
                   key={id}
-                  className={`crnst-player${isTurn ? ' is-turn' : ''}${isOut ? ' is-out' : ''}`}
+                  type="button"
+                  className="crnst-piece"
+                  data-page={pageOf(size)}
+                  data-used={used}
+                  disabled={used || busy || v.over}
+                  aria-pressed={pose?.id === id}
+                  aria-label={`${name} (${size} ${size === 1 ? 'square' : 'squares'})${used ? ', placed' : ''}`}
+                  onPointerDown={(e) => trayDown(e, id)}
+                  onClick={() => {
+                    if (dragged.current) dragged.current = false;
+                    else setPicked(pose?.id === id ? null : poseFor(id));
+                  }}
                 >
-                  {p && <Token avatar={p.avatar} size={22} away={p.online === false} />}
-                  <StoneSwatch stone={stone} />
-                  <span className="crnst-player__name">{nameOf(players, id, me)}</span>
-                  <strong className="crnst-player__score">{standing(v, id)}</strong>
-                </li>
+                  <PieceGlyph pieceId={id} stone={myStone} />
+                </button>
               );
             })}
-          </ul>
-
-          {/* Preview action bar (44px tap targets) */}
-          <div className="crnst-actions" role="group" aria-label="Piece controls">
-            <button
-              type="button"
-              className="crnst-act"
-              disabled={!activePiece || busy}
-              aria-label="Rotate piece"
-              onClick={rotatePiece}
-            >
-              <RotateIcon />
-              <span>Turn</span>
-            </button>
-            <button
-              type="button"
-              className="crnst-act"
-              disabled={!activePiece || busy}
-              aria-label="Flip piece"
-              onClick={flipPiece}
-            >
-              <FlipIcon />
-              <span>Flip</span>
-            </button>
-            <button
-              type="button"
-              className={`crnst-act crnst-act--place${myTurn && check?.legal ? ' is-ready' : ''}`}
-              disabled={!myTurn || !check?.legal || busy}
-              onClick={() => void confirmPlace()}
-            >
-              Place
-            </button>
-            <button
-              type="button"
-              className="crnst-act crnst-act--clear"
-              disabled={!activePiece || busy}
-              aria-label="Clear preview"
-              onClick={() => setPickedId(null)}
-            >
-              Clear
-            </button>
           </div>
-
-          {/* Size-paged tray (zero scrollbars even at 320x600) */}
-          <div className="crnst-tray" aria-label="Your pieces">
-            <div className="crnst-tabs" role="tablist" aria-label="Piece size">
-              {(
-                [
-                  ['1-3', '1 to 3'],
-                  ['4', '4 squares'],
-                  ['5', '5 squares'],
-                ] as const
-              ).map(([key, label]) => {
-                const left = PAGE_PIECES[key].filter((id) => remSet.has(id)).length;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    role="tab"
-                    aria-selected={page === key}
-                    className={`crnst-tab${page === key ? ' is-active' : ''}`}
-                    onClick={() => setPage(key)}
-                  >
-                    {label} <small>({left})</small>
-                  </button>
-                );
-              })}
-            </div>
-            <div
-              className={`crnst-pieces crnst-pieces--${page}`}
-              data-page={page}
-              role="group"
-              aria-label={`Pieces of size ${page}`}
-            >
-              {pageIds.map((pid) => {
-                const used = !remSet.has(pid);
-                const selected = activePiece === pid;
-                return (
-                  <button
-                    key={pid}
-                    type="button"
-                    className={`crnst-piece${selected ? ' is-picked' : ''}${used ? ' is-used' : ''}`}
-                    disabled={used || busy}
-                    aria-pressed={selected}
-                    aria-label={`${PIECE_BY_ID[pid]!.name} (${PIECE_BY_ID[pid]!.size} ${PIECE_BY_ID[pid]!.size === 1 ? 'square' : 'squares'})${used ? ', placed' : ''}`}
-                    onClick={() => selectPiece(pid)}
-                  >
-                    <PieceGlyph pieceId={pid} stone={myStone} />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </aside>
-      </div>
-
+        </div>
+        <div className="crnst-actions" role="group" aria-label="Piece controls">
+          <button type="button" disabled={!pose || busy} aria-label="Rotate piece" onClick={rotate}>
+            <RotateIcon />
+            Turn
+          </button>
+          <button type="button" disabled={!pose || busy} aria-label="Flip piece" onClick={flip}>
+            <FlipIcon />
+            Flip
+          </button>
+          <button
+            type="button"
+            className="is-place"
+            disabled={!myTurn || !check?.legal || busy}
+            onClick={() => void place()}
+          >
+            Place
+          </button>
+        </div>
+      </Room>
       <EndMoment v={v} players={players} me={me} />
     </div>
   );
 };
 
+const lookingAt = (v: Blocks4View, players: ScreenPlayer[]) =>
+  v.over ? 'The floor is finished.' : `${nameOf(players, v.turn)} to place.`;
+
 export const TvScreen: GameUi['TvScreen'] = ({ tableView, ...props }) => {
   const v = tableView as Blocks4View;
   const players = props.players as ScreenPlayer[];
-
+  const look = useTheme();
   return (
-    <div className="crnst crnst-tv">
-      <div className="crnst-tv__board">
-        <MarbleBoard
-          size={v.size}
-          board={v.board}
-          stones={v.stones}
-          starts={v.starts}
-          last={v.log.at(-1)?.cells}
-        />
-      </div>
-      <aside className="crnst-tv__side">
-        <h2>Cornerstones</h2>
-        <p className="crnst-tv__status">
-          {v.over ? 'Floor complete' : `${nameOf(players, v.turn)} to place`}
-        </p>
-        <ul className="crnst-tv__scores">
-          {v.ids.map((id, i) => {
-            const p = players.find((x) => x.id === id);
-            const stone = v.stones[i]!;
-            return (
-              <li
-                key={id}
-                className={`${v.turn === id && !v.over ? 'is-turn' : ''}${v.stuck[id] ? ' is-out' : ''}`}
-              >
-                {p && <Token avatar={p.avatar} size={46} />}
-                <StoneSwatch stone={stone} />
-                <span className="crnst-tv__name">
-                  {nameOf(players, id)}
-                  <small>{stoneInfo(stone).name}</small>
-                </span>
-                <strong>{standing(v, id)}</strong>
-              </li>
-            );
-          })}
-        </ul>
-      </aside>
+    <div className="crnst crnst-tv" data-look={look}>
+      <Room v={v} players={players} size="tv" status={lookingAt(v, players)}>
+        <Laid v={v} players={players} rows={7} />
+      </Room>
       <EndMoment v={v} players={players} tv />
     </div>
   );
@@ -455,37 +391,12 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, ...props }) => {
 export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, players }) => {
   const v = tableView as Blocks4View;
   const ps = players as ScreenPlayer[];
+  const look = useTheme();
   return (
-    <div className="crnst crnst-watch">
-      <header className="crnst-head">
-        <span className="crnst-head__status">
-          {v.over ? 'Floor complete.' : `${nameOf(ps, v.turn)} to place.`}
-        </span>
-      </header>
-      <div className="crnst-stage">
-        <div className="crnst-board-wrap">
-          <MarbleBoard
-            size={v.size}
-            board={v.board}
-            stones={v.stones}
-            starts={v.starts}
-            last={v.log.at(-1)?.cells}
-          />
-        </div>
-      </div>
-      <ul className="crnst-players crnst-players--watch">
-        {v.ids.map((id, i) => {
-          const p = ps.find((x) => x.id === id);
-          return (
-            <li key={id} className={`crnst-player${v.turn === id && !v.over ? ' is-turn' : ''}`}>
-              {p && <Token avatar={p.avatar} size={22} />}
-              <StoneSwatch stone={v.stones[i]!} />
-              <span className="crnst-player__name">{nameOf(ps, id)}</span>
-              <strong className="crnst-player__score">{standing(v, id)}</strong>
-            </li>
-          );
-        })}
-      </ul>
+    <div className="crnst crnst-watch" data-look={look}>
+      <Room v={v} players={ps} status={lookingAt(v, ps)}>
+        <Laid v={v} players={ps} rows={6} />
+      </Room>
     </div>
   );
 };
@@ -499,20 +410,18 @@ function FloorReveal({
   players: ScreenPlayer[];
   tv?: boolean;
 }) {
+  const look = useTheme();
   const order = [...rv.ids].sort((a, b) => (rv.scores[b] ?? 0) - (rv.scores[a] ?? 0));
   return (
-    <div className={`crnst crnst-reveal${tv ? ' crnst-reveal--tv' : ''}`}>
-      <div className="crnst-reveal__board">
-        <MarbleBoard size={rv.size} board={rv.board} stones={rv.stones} />
-      </div>
+    <div className={`crnst crnst-reveal${tv ? ' crnst-reveal--tv' : ''}`} data-look={look}>
+      <StillFloor rv={rv} />
       <ul className="crnst-reveal__list">
         {order.map((id) => {
           const p = players.find((x) => x.id === id);
-          const seat = rv.ids.indexOf(id);
           return (
             <li key={id}>
-              {p && <Token avatar={p.avatar} size={tv ? 42 : 26} />}
-              <StoneSwatch stone={rv.stones[seat]!} />
+              {p && <Token avatar={p.avatar} size={tv ? 56 : 32} />}
+              <StoneSwatch stone={rv.stones[rv.ids.indexOf(id)]!} />
               <b>{p?.name ?? 'Someone'}</b>
               <span>{rv.squaresLeft[id] ?? 0} left</span>
               <strong>{signed(rv.scores[id] ?? 0)}</strong>

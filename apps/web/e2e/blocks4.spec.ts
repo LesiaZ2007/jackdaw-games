@@ -21,10 +21,7 @@ test('Cornerstones: preview, rotate, flip, place, and screen sizes against a bot
   await expect(board).toBeVisible({ timeout: 15_000 });
 
   // Pick a piece, rotate, flip, then place if it's legal.
-  const firstPiece = page
-    .getByRole('group', { name: /^Pieces of size / })
-    .getByRole('button')
-    .first();
+  const firstPiece = page.getByRole('group', { name: 'Your pieces' }).getByRole('button').first();
   await firstPiece.click();
 
   const rotate = page.getByRole('button', { name: 'Rotate piece' });

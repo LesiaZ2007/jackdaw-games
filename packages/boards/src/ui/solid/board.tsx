@@ -34,11 +34,13 @@ export function SolidBoard<I extends StageInput>({
   input,
   spots,
   half = 4,
+  deep = half,
   last,
   from,
   tap,
   loupe,
   onFail,
+  children,
 }: {
   ground: HTMLElement | null;
   /** Builds the scene. Must not change between renders. */
@@ -47,6 +49,8 @@ export function SolidBoard<I extends StageInput>({
   spots: Spot[];
   /** Half the board's width, all of its spots included. */
   half?: number;
+  /** Half its depth, where that's not the same. */
+  deep?: number;
   last?: number;
   from?: number;
   /** A tap, or a drag from one place to another. */
@@ -54,6 +58,8 @@ export function SolidBoard<I extends StageInput>({
   /** What's under a finger held on the board, shown bigger above it. */
   loupe?: (i: number) => ReactNode;
   onFail: () => void;
+  /** Drawn over the board, in a box as big as it is. */
+  children?: ReactNode;
 }) {
   const place = useRef<HTMLDivElement>(null),
     sheet = useRef<HTMLDivElement>(null),
@@ -77,15 +83,18 @@ export function SolidBoard<I extends StageInput>({
       const at = place.current?.getBoundingClientRect(),
         under = ground.getBoundingClientRect();
       if (!mine || !at || !sheet.current) return;
-      const s = mine.flipped ? -half : half;
+      // A small TV shows its whole page shrunk, this box and all.
+      const shrunk = at.width / place.current!.offsetWidth || 1;
+      const s = mine.flipped ? -half : half,
+        d = mine.flipped ? -deep : deep;
       const corners = [
-        [-s, -s],
-        [s, -s],
-        [s, s],
-        [-s, s],
+        [-s, -d],
+        [s, -d],
+        [s, d],
+        [-s, d],
       ].map(([x, z]): [number, number] => {
         const [px, py] = mine!.still.spot([x!, 0, z!]);
-        return [px - at.left + under.left, py - at.top + under.top];
+        return [(px - at.left + under.left) / shrunk, (py - at.top + under.top) / shrunk];
       });
       sheet.current.style.transform = drape(SHEET, corners);
     };
@@ -102,7 +111,7 @@ export function SolidBoard<I extends StageInput>({
       canvas.remove();
       setStage(undefined);
     };
-  }, [ground, open, half]);
+  }, [ground, open, half, deep]);
 
   // Size first, so the first position already has a view to stand in.
   useLayoutEffect(() => {
@@ -199,7 +208,7 @@ export function SolidBoard<I extends StageInput>({
         {order.map((i, k) => {
           const s = spots[i]!,
             side = flip ? -1 : 1,
-            pc = (v: number) => (v / (2 * half)) * 100 + '%';
+            pc = (v: number, all = half) => (v / (2 * all)) * 100 + '%';
           return (
             <button
               key={i}
@@ -207,9 +216,9 @@ export function SolidBoard<I extends StageInput>({
               style={
                 {
                   left: pc(half + s.x * side - s.r),
-                  top: pc(half + s.z * side - s.r),
+                  top: pc(deep + s.z * side - s.r, deep),
                   width: pc(2 * s.r),
-                  height: pc(2 * s.r),
+                  height: pc(2 * s.r, deep),
                 } as CSSProperties
               }
               aria-label={s.label}
@@ -240,6 +249,7 @@ export function SolidBoard<I extends StageInput>({
             />
           );
         })}
+        {children}
       </div>
       {held && loupe && (
         <div className="jdduel-lens solid-lens" style={{ left: held.x, top: held.y }}>

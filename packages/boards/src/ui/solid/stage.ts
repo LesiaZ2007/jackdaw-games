@@ -72,6 +72,13 @@ export interface World {
   floor: string;
   /** The size of the marks texture: a cell of four numbers each. */
   marks: readonly [number, number];
+  /**
+   * No slab and nothing lying on it: only things, before the `table`, which no shadow falls on.
+   * For something that stands upright, seen from in front.
+   */
+  bare?: boolean;
+  /** Where the light comes from, as the first seat sees it. Behind their left shoulder if not given. */
+  sun?: readonly [number, number, number];
   /** Too dull a board to show reflections. */
   dull?: boolean;
   /** A picture that repeats, for the table (`uCloth`). */
@@ -121,7 +128,7 @@ const floorFragment = (floor: string) => `#version 300 es
 precision highp float;precision highp usampler2D;
 in vec2 vAt;in vec4 vShade;out vec4 o;
 uniform sampler2D uGrain,uNames,uCloth;uniform usampler2D uMarks;
-uniform float uTurn,uMirrorOn,uLow,uNarrow;
+uniform float uTurn,uMirrorOn,uLow,uNarrow,uOpen;
 ${LIGHT}
 float edge(float d,float w){return clamp(.5-d/w,0.,1.);}
 float letter(float id,vec2 z){return z.x>0.&&z.y>0.&&z.x<1.&&z.y<1.?textureLod(uNames,vec2((id+z.x)/32.,z.y),0.).a:0.;}
@@ -129,7 +136,7 @@ ${floor}
 void main(){
   vec2 w=fwidth(vAt)*1.1;float ww=max(w.x,w.y),mirror=0.;
   vec3 c=uLow<0.?table(vAt,ww):top(vAt,ww,mirror);
-  c*=uSunColor*uSun.y*shade(vShade)+uSky*.92;
+  c*=uSunColor*uSun.y*(uOpen>.5?1.:shade(vShade))+uSky*.92;
   o=vec4(develop(c),1.-mirror*uMirrorOn);
 }`;
 const shadeVertex = `#version 300 es
@@ -405,8 +412,9 @@ export abstract class Stage<I extends StageInput = StageInput> {
       s = n.flip ? -1 : 1,
       lens = this.swoop ? this.view(this.swoop) : this.still,
       view = lens.matrix;
-    // The sun stands behind the player's left shoulder, whichever side they sit on.
-    const sun = [-0.46 * s, 0.83, 0.32 * s] as const,
+    // The sun keeps its place for whichever side the player sits on.
+    const { bare, sun: from = [-0.46, 0.83, 0.32] } = this.world,
+      sun = [from[0] * s, from[1], from[2] * s] as const,
       sunView = sunlight(sun, 7);
     const things = this.things().filter((t) => t.alpha > 0),
       models = things.map(model),
@@ -432,7 +440,7 @@ export abstract class Stage<I extends StageInput = StageInput> {
     const shade = this.programs.shade.use();
     shade.mat('uView', sunView);
     shade.mat('uModel', still);
-    this.shape(' slab');
+    if (!bare) this.shape(' slab');
     things.forEach((t, i) => {
       if (t.alpha < 0.6) return;
       shade.mat('uModel', models[i]!);
@@ -466,7 +474,7 @@ export abstract class Stage<I extends StageInput = StageInput> {
       for (const k in look) p.set(k, look[k]!);
       return p;
     };
-    const mirrors = this.thrift === 0 && !this.world.dull;
+    const mirrors = this.thrift === 0 && !bare && !this.world.dull;
     if (mirrors) this.solids(lit(this.programs.thing), things, models, look, -1);
     gl.clear(gl.DEPTH_BUFFER_BIT);
 
@@ -474,17 +482,22 @@ export abstract class Stage<I extends StageInput = StageInput> {
     floor.set('uTurn', s);
     floor.set('uNarrow', this.narrow ? 1 : 0);
     floor.set('uMirrorOn', mirrors ? 1 : 0);
+    floor.set('uOpen', bare ? 1 : 0);
     floor.set('uLow', 0);
-    gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    this.shape(' top');
-    gl.disable(gl.BLEND);
+    if (!bare) {
+      gl.enable(gl.BLEND);
+      this.shape(' top');
+      gl.disable(gl.BLEND);
+    }
     floor.set('uLow', -this.world.depth);
     this.shape(' table');
 
-    const solid = lit(this.programs.thing);
-    this.dress(solid, look, thing(' slab', 0, 0, { skin: 0 }), still, 1);
-    this.shape(' slab');
+    if (!bare) {
+      const solid = lit(this.programs.thing);
+      this.dress(solid, look, thing(' slab', 0, 0, { skin: 0 }), still, 1);
+      this.shape(' slab');
+    }
 
     const blob = this.programs.blob.use();
     blob.mat('uView', view);

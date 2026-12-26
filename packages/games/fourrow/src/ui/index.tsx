@@ -2,8 +2,11 @@
 import { helper } from './helper';
 import { useState } from 'react';
 import { Grid, Table, active, screens, type Screen } from '@jackdaw/boards/ui';
-import type { GameUi } from '@jackdaw/ui';
+import { SolidBoard, Switches, useFlat } from '@jackdaw/boards/solid';
+import { coord } from '@jackdaw/boards';
+import { usePrefersReducedMotion, useTheme, type GameUi } from '@jackdaw/ui';
 import { type Rack, landing } from '../rules';
+import { hole, rackStage } from './scene';
 import './pier.css';
 function Token({ v }: { v: number }) {
   return <span className="pierdrop-token" data-side={v} />;
@@ -64,10 +67,14 @@ function Sheet({ p }: { p: Rack }) {
     </svg>
   );
 }
+/** The discs that won, from one end to the other. */
+function won(p: Rack) {
+  const sorted = [...p.line].sort((a, b) => a - b),
+    first = Math.max(0, sorted.indexOf(p.last?.to ?? -1) - p.target + 1);
+  return sorted.slice(first, first + p.target);
+}
 function Bar({ p }: { p: Rack }) {
-  const sorted = [...p.line].sort((a, b) => a - b);
-  const first = Math.max(0, sorted.indexOf(p.last?.to ?? -1) - p.target + 1);
-  const line = sorted.slice(first, first + p.target),
+  const line = won(p),
     at = (i: number) => [(i % p.w) + 0.5, Math.floor(i / p.w) + 0.5];
   if (!line.length) return null;
   const [x1, y1] = at(line[0]!),
@@ -93,6 +100,17 @@ function Game(screen: Screen<Rack>) {
     setSeen(t.ply);
     pick(undefined);
   }
+  // The rack in 3D, unless this device chose the flat one, asked for less, or can't draw it.
+  const calm = usePrefersReducedMotion(),
+    flat = useFlat('fourrow'),
+    dark = useTheme() === 'dark',
+    [fails, failed] = useState(0),
+    [ground, setGround] = useState<HTMLElement | null>(null);
+  const canTurn = !calm && fails < 3,
+    solid = canTurn && flat === false,
+    over = !!t.pauseUntil || !!screen.result;
+  const label = (i: number) => (p.cells[i] === 1 ? 'red' : p.cells[i] ? 'yellow' : 'empty');
+  const spot = mine && col !== undefined ? landing(p, col) : undefined;
   function tap(i: number, from?: number) {
     const x = i % p.w;
     if (landing(p, x) < 0) return;
@@ -111,11 +129,22 @@ function Game(screen: Screen<Rack>) {
         { name: 'Yellow', mark: <Token v={-1} /> },
       ]}
       art={
-        <div className="pierdrop-scene">
-          <River />
-        </div>
+        solid ? (
+          <div className="solid-ground" ref={setGround} aria-hidden="true" />
+        ) : (
+          <div className="pierdrop-scene">
+            <River />
+          </div>
+        )
       }
-      extra={t.pauseUntil ? <p>{p.last && 'Last drop · ' + t.log.at(-1)}</p> : undefined}
+      extra={
+        <>
+          {t.pauseUntil && <p>{p.last && 'Last drop · ' + t.log.at(-1)}</p>}
+          {!screen.result && flat !== null && (
+            <Switches game="fourrow" flat={!solid} canTurn={canTurn} />
+          )}
+        </>
+      }
       status={
         'Line of ' + p.target + (t.bestOf > 1 ? ' · ' + (t.rounds.length + 1) + '/' + t.bestOf : '')
       }
@@ -127,35 +156,77 @@ function Game(screen: Screen<Rack>) {
         )
       }
     >
-      <Grid
-        p={p}
-        revision={t.ply}
-        w={p.w}
-        h={p.h}
-        selected={!mine || col === undefined ? undefined : landing(p, col)}
-        tap={mine ? tap : undefined}
-        dragPiece={() => <Token v={p.turn} />}
-        label={(i) => (p.cells[i] === 1 ? 'red' : p.cells[i] ? 'yellow' : 'empty')}
-        art={
-          <>
-            <Sheet p={p} />
-            <Bar p={p} />
-          </>
-        }
-        paint={({ i, v, selected }) => (
-          <>
-            {v !== 0 && <Token v={v} />}
-            {p.line.length > 0 && i === p.previous && (
-              <i className="pierdrop-previous" aria-label="Previous drop" />
-            )}
-            {selected && (
-              <span className="pierdrop-ghost">
-                <Token v={p.turn} />
-              </span>
-            )}
-          </>
-        )}
-      />
+      {solid ? (
+        <SolidBoard
+          key={p.w + ':' + fails}
+          ground={ground}
+          open={rackStage(p.w, p.h)}
+          deep={(4 * p.h) / p.w}
+          input={{
+            cells: p.cells,
+            turn: p.turn,
+            last: p.last?.to,
+            pick: spot,
+            line: over ? won(p) : [],
+            revision:
+              t.ply +
+              1000 * (t.rounds.length - (over && t.rounds.length ? 1 : 0)) +
+              (over ? 0.5 : 0),
+            over,
+            dark,
+            flip: false,
+          }}
+          spots={p.cells.map((_, i) => ({
+            ...hole(i, p.w, p.h),
+            r: 4 / p.w,
+            label: coord(i, p.w, p.h) + ' ' + label(i),
+          }))}
+          last={p.last?.to}
+          tap={mine ? tap : undefined}
+          onFail={() => failed((n) => n + 1)}
+        >
+          {Array.from({ length: p.w }, (_, x) => (
+            <span
+              key={x}
+              className="pierdrop-letter"
+              style={{ left: ((x + 0.5) / p.w) * 100 + '%' }}
+              aria-hidden="true"
+            >
+              {'ABCDEFGHI'[x]}
+            </span>
+          ))}
+        </SolidBoard>
+      ) : flat === null ? null : (
+        <Grid
+          p={p}
+          revision={t.ply}
+          w={p.w}
+          h={p.h}
+          selected={spot}
+          tap={mine ? tap : undefined}
+          dragPiece={() => <Token v={p.turn} />}
+          label={label}
+          art={
+            <>
+              <Sheet p={p} />
+              <Bar p={p} />
+            </>
+          }
+          paint={({ i, v, selected }) => (
+            <>
+              {v !== 0 && <Token v={v} />}
+              {p.line.length > 0 && i === p.previous && (
+                <i className="pierdrop-previous" aria-label="Previous drop" />
+              )}
+              {selected && (
+                <span className="pierdrop-ghost">
+                  <Token v={p.turn} />
+                </span>
+              )}
+            </>
+          )}
+        />
+      )}
     </Table>
   );
 }
@@ -168,11 +239,11 @@ export const fourrowUi: GameUi = {
     pictures: [
       {
         src: '/games/fourrow/phone.webp',
-        alt: 'Four in a Row on a phone: stamped discs in a rack over the river.',
+        alt: 'Four in a Row on a phone: stamped discs in a standing rack on a pier, with the river behind.',
       },
       {
         src: '/games/fourrow/desktop.webp',
-        alt: 'Four in a Row on a laptop: stamped discs in a rack over the river.',
+        alt: 'Four in a Row on a laptop: stamped discs in a standing rack on a pier, with the river behind.',
         desktop: true,
       },
     ],

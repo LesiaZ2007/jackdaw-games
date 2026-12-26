@@ -926,6 +926,8 @@
 /* An offer to you, laid over the bottom of the island. */
 .ctn-offercard {
   position: absolute;
+  /* Over the magnifier (3): on the smallest phones the two meet. */
+  z-index: 4;
   left: 8px;
   right: 8px;
   bottom: 8px;

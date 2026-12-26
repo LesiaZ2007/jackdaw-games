@@ -189,3 +189,24 @@
 .pierdrop .jdduel-file {
   right: 0.45em;
 }
+
+/* With the rack in 3D the river is drawn behind the whole table. */
+.pierdrop:has(.solid-ground) .jdduel-stage {
+  padding: 0;
+  align-items: stretch;
+}
+@container duel (min-aspect-ratio: 1.1) {
+  .pierdrop:has(.solid-ground) .jdduel-stage {
+    padding: 0.5cqh 0 1cqh 1.5cqw;
+  }
+}
+/* On the bar along the rack's foot. The box it's in is stretched over the rack, so is this. */
+.pierdrop-letter {
+  position: absolute;
+  top: 100.2%;
+  translate: -50% 0;
+  font: 700 23px/1.35 var(--lettering);
+  color: #eef4f2;
+  opacity: 0.85;
+  pointer-events: none;
+}

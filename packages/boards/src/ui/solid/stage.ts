@@ -56,7 +56,7 @@ export interface World {
   /** The board's edge, and how thick it is. `narrow` is a phone, where it runs to the screen's sides. */
   outline: (narrow: boolean) => (readonly [number, number])[];
   depth: number;
-  /** How far from straight above it's seen. */
+  /** How far from straight above it's seen. A square board of flat pieces is biggest at 0. */
   tilt?: number;
   /** How high things stand at the far edge, so they fit in the view. */
   tall: number;
@@ -293,7 +293,7 @@ export abstract class Stage<I extends StageInput = StageInput> {
     return look(
       {
         turn: (flip ? Math.PI : 0) + swoop * 0.5,
-        tilt: tilt - (this.narrow ? 0.14 : 0) + swoop * 0.42,
+        tilt: Math.max(0, tilt - (this.narrow ? 0.14 : 0)) + swoop * 0.42,
         zoom: 1 + swoop * 0.12,
         at: [0, 0, 0],
       },

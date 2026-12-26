@@ -62,6 +62,7 @@ const world: World = {
   },
   outline: (narrow) => rounded(narrow ? 4.12 : 4.42, narrow ? 4.12 : 4.42, narrow ? 0.12 : 0.22),
   depth: 0.5,
+  tilt: 0,
   tall: 0.35,
   letters: 'abcdefgh12345678',
   marks: [8, 8],
@@ -74,7 +75,7 @@ vec3 skin(vec3 own,vec3 n,vec4 g,vec3 body,vec3 vein,inout float gloss){
   float grown=sin((own.x*.8+own.z*.6)*52.+g.g*7.)*.5+.5;
   vec3 c=mix(vein,body*(.93+.07*grown),up);
   c*=1.-.3*smoothstep(.018,.004,abs(r-.31))*step(.5,abs(n.y));
-  gloss=mix(1.5,.7,up);
+  gloss=.7;
   return c;
 }`,
   floor: `

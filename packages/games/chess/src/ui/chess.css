@@ -181,3 +181,108 @@
   font-family: var(--font-body);
   font-variant-numeric: lining-nums tabular-nums;
 }
+/* The board in 3D: one scene behind the whole table, with clear squares laid over its board. */
+.rookery-ground,
+.rookery-ground canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.rookery-ground canvas {
+  animation: rookery-dawn 0.35s ease-out;
+}
+@keyframes rookery-dawn {
+  from {
+    opacity: 0;
+  }
+}
+.rookery-stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+.jdduel-final .rookery-stage {
+  touch-action: auto;
+  cursor: auto;
+}
+.rookery-stage[data-carried='true'] {
+  cursor: grabbing;
+}
+.rookery .rookery-sheet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  grid-template: repeat(8, 1fr) / repeat(8, 1fr);
+  transform-origin: 0 0;
+  background: none;
+  box-shadow: none;
+}
+.rookery .rookery-sheet .jdduel-cell.jdduel-cell {
+  background: none;
+}
+.rookery .rookery-sheet .jdduel-cell::after {
+  content: none;
+}
+.rookery-switches {
+  position: absolute;
+  right: var(--edge);
+  top: 0;
+  display: flex;
+  gap: 6px;
+}
+.rookery-switches button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  font: 700 16px/1 var(--lettering);
+  color: var(--type);
+  background: color-mix(in srgb, var(--ground) 70%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 62%, transparent);
+  cursor: pointer;
+}
+.rookery-switches svg {
+  width: 24px;
+  height: 24px;
+}
+.rookery-switches button:focus-visible {
+  outline: 3px solid var(--type);
+  outline-offset: 2px;
+}
+.rookery .jdduel-mid:has(.rookery-switches) :is(.jdduel-note, .jdduel-latest) {
+  padding-right: 116px;
+}
+@container duel (min-aspect-ratio: 1.1) {
+  .rookery-switches {
+    position: static;
+  }
+  .rookery .jdduel-mid:has(.rookery-switches) :is(.jdduel-note, .jdduel-latest) {
+    padding-right: 0;
+  }
+}
+/* Around the 3D board: limestone plates, and at night the slate of its floor. */
+.rookery:has(.rookery-ground) {
+  --face: #b8b2a2;
+  background-image: none;
+}
+.rookery[data-look='dark']:has(.rookery-ground) {
+  --face: #8f8e8c;
+  --ground: #1a2234;
+}
+.rookery:has(.rookery-ground) .rookery-tray {
+  width: fit-content;
+}
+.jdduel-tv .rookery-switches button {
+  min-width: 64px;
+  height: 64px;
+  font-size: 24px;
+}
+.rookery .jdduel-mark {
+  grid-template: 100% / 100%;
+}

@@ -201,5 +201,9 @@ export function Side({
   );
 }
 
-/** How big a line is set: longer ones smaller. */
-export const lineSize = (text: string) => (text.length <= 24 ? 'a' : text.length <= 42 ? 'b' : 'c');
+/** How big a line is set: longer ones smaller, and so is one with a long word, to keep it whole. */
+export function lineSize(text: string): 'a' | 'b' | 'c' {
+  const word = Math.max(...text.split(/[\s-]+/).map((w) => w.length));
+  if (text.length <= 24 && word <= 10) return 'a';
+  return text.length <= 42 && word <= 12 ? 'b' : 'c';
+}

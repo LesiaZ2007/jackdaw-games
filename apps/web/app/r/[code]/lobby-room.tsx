@@ -364,7 +364,7 @@ export function LobbyRoom({ code }: { code: string }) {
             ? 'lobby-page lobby-page--bleed'
             : fit
               ? `lobby-page lobby-page--fit${folded ? ' lobby-page--folded' : ''}`
-              : `lobby-page${folded ? ' lobby-page--folded' : ''}`
+              : `lobby-page${folded ? ' lobby-page--folded' : ''}${status === 'waiting' ? ' lobby-page--invite' : ''}`
       }
     >
       <LobbyBar

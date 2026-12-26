@@ -21,7 +21,7 @@
 }
 /* No scrollbar on a TV: it would narrow the window under a stage sized to the full width.
    Scrolling snaps from the first screen to the night so far, so each fills the display. */
-html:has(.tv-viewport--scroll) {
+html.has-tv-scroll {
   scrollbar-width: none;
   scroll-snap-type: y mandatory;
 }
@@ -32,7 +32,7 @@ html:has(.tv-viewport--scroll) {
   pointer-events: none;
   scroll-snap-align: start;
 }
-html:has(.tv-viewport--scroll)::-webkit-scrollbar {
+html.has-tv-scroll::-webkit-scrollbar {
   display: none;
 }
 .tv-stage.tv-stage--scroll {

@@ -110,6 +110,7 @@ export function Opponents({
         return (
           <li
             key={id}
+            data-ctn-seat={id}
             className={acting ? 'ctn-opp is-acting' : 'ctn-opp'}
             style={{ '--ctn-own': seatColour(id, t.seats) } as CSSProperties}
           >

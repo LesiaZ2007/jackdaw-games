@@ -19,6 +19,7 @@ export * from './dice';
 export * from './motion';
 export * from './format';
 export * from './util';
+export * from './root-class';
 export * from './option-groups';
 export * from './story';
 export * from './edition';

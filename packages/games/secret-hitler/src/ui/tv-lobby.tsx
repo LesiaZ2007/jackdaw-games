@@ -1,6 +1,6 @@
 'use client';
 
-import type { GameTvLobbyProps } from '@jackdaw/ui';
+import { useRootClass, type GameTvLobbyProps } from '@jackdaw/ui';
 import { meta } from '../meta';
 import Player from './sho/Player';
 import { lookOf } from './sho/adapt';
@@ -12,6 +12,7 @@ import './sho/jackdaw.css';
  * tile. Public facts only.
  */
 export function ShTvLobby({ code, players, hostId, join, status }: GameTvLobbyProps) {
+  useRootClass('has-sho');
   return (
     <div className="sho sho-page sho-tvlobby">
       <div className="App">

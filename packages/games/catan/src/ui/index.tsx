@@ -78,6 +78,7 @@ export const catanUi: GameUi = {
   fit: true,
   upright: true,
   roomy: true,
+  simple: true,
   LobbySeats,
   TvLobby: CatanTvLobby,
   PlayerScreen,

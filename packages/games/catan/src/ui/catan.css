@@ -18,22 +18,51 @@
   --ctn-mountains-ink: #35475f;
   --ctn-desert: #cdc7b2;
   --ctn-desert-ink: #8b8468;
-  --ctn-sea: #a3b9b8;
+  --ctn-sea: #a3bcad;
   --ctn-sea-line: #5f8a89;
   --ctn-shallow: #6d9a96;
   /* number discs, card stock, piers */
   --ctn-stock: #e9ebe1;
   --ctn-stock-ink: #1b2325;
-  --ctn-wood: #7a5a3c;
   --ctn-seam: #1b2a2c;
   --ctn-shade: rgba(29, 29, 28, 0.32);
-  /* the classic piece colors, printed */
-  --ctn-pc-red: var(--gules);
-  --ctn-pc-blue: var(--azure);
-  --ctn-pc-white: #eef0ea;
-  --ctn-pc-orange: #c8702a;
-  --ctn-pc-green: #3f7a48;
-  --ctn-pc-brown: #6a4a30;
+  /* the classic piece colors, printed strong enough to read across a table */
+  --ctn-pc-red: #c01f22;
+  --ctn-pc-blue: #1c50a8;
+  --ctn-pc-white: #fffdf5;
+  --ctn-pc-orange: #f08312;
+  --ctn-pc-green: #0f8a4a;
+  --ctn-pc-brown: #7a4a22;
+  /* The tilted island: paper lands, sand, engraved cliffs and shallows. */
+  --isl-ink: #2b3230;
+  --isl-paper: #f6efdc;
+  --isl-cut: #fff8e6;
+  --isl-red: #b3201f;
+  --isl-forest: #6fa08c;
+  --isl-pasture: #adbf83;
+  --isl-fields: #dcbf7c;
+  --isl-hills: #c98a70;
+  --isl-mountains: #98abc2;
+  --isl-desert: #ddd3bd;
+  --isl-gold: #c9a24a;
+  --isl-nugget: #f7cf4a;
+  --isl-deep: #8dbbb0;
+  --isl-shallow: #b9d6c6;
+  --isl-sounding: #3f716b;
+  --isl-sand: #f0dfb4;
+  --isl-sand-side: #cdb684;
+  --isl-cliff: #c9b184;
+  --isl-cliff-ink: #4c3b26;
+  --isl-top: #f3ebd7;
+  --isl-wall: #f3e3c1;
+  --isl-side: #cfae7c;
+  --isl-slate: #8b8791;
+  --isl-slate-side: #625f6b;
+  --isl-slate-dark: #5d5c66;
+  --isl-dark: #3a2c24;
+  --isl-stone: #d9d3c4;
+  --isl-gleam: #fffbe0;
+  --isl-crown: #ffd95a;
   /* The chart's own furniture: a madder rule inside an ink frame, slate-green trays. */
   --ctn-sand: #8a3834;
   --ctn-sand-2: #1b2a2c;
@@ -68,6 +97,9 @@
     --ctn-sea: #1b3138;
     --ctn-sea-line: #4d7478;
     --ctn-shallow: #3d6968;
+    --isl-deep: #41706f;
+    --isl-shallow: #6b988f;
+    --isl-sounding: #6f9d9a;
     --ctn-sand: #7b2f2c;
     --ctn-ribbon: #24363a;
     --ctn-paint: brightness(0.8);
@@ -92,6 +124,9 @@
   --ctn-sea: #1b3138;
   --ctn-sea-line: #4d7478;
   --ctn-shallow: #3d6968;
+  --isl-deep: #41706f;
+  --isl-shallow: #6b988f;
+  --isl-sounding: #6f9d9a;
   --ctn-sand: #7b2f2c;
   --ctn-ribbon: #24363a;
   --ctn-paint: brightness(0.8);
@@ -145,86 +180,10 @@
   background: var(--ctn-desert);
 }
 
-/* ---------- The board ---------- */
+/* ---------- The board (its layers and art are in island/island.css) ---------- */
 
-.ctn-board {
-  display: block;
-  width: 100%;
-  height: 100%;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.ctn-board text {
-  text-anchor: middle;
-  pointer-events: none;
-}
-/* The sea is the chart behind the board: its color and its rhumb lines. */
-.ctn-sea {
-  fill: none;
-}
-.ctn-shallow {
-  fill: var(--ctn-shallow);
-}
-.ctn-seam {
-  fill: var(--ctn-seam);
-}
 .ctn-shadow {
   fill: var(--ctn-shade);
-}
-
-/* The painting laid over a land's color: enough to see, never enough to hide which land it is. */
-.ctn-paint {
-  opacity: 0.62;
-  filter: var(--ctn-paint);
-}
-.ctn-paint--forest {
-  opacity: 0.5;
-  filter: brightness(0.8);
-}
-.ctn-paint--pasture,
-.ctn-paint--fields {
-  opacity: 0.6;
-}
-.ctn-paint--hills {
-  opacity: 0.4;
-  filter: contrast(1.3);
-}
-.ctn-paint--desert {
-  opacity: 0.85;
-}
-
-/* What a tile gives, on the land's own ink. */
-.ctn-gives {
-  color: var(--ctn-stock);
-  pointer-events: none;
-}
-.ctn-gives__disc {
-  fill: var(--ctn-gives);
-  stroke: var(--ctn-seam);
-  stroke-width: 0.03;
-}
-.ctn-gives__any {
-  font: 800 0.32px var(--font-code);
-  fill: var(--ctn-stock);
-}
-.ctn-gives--forest {
-  --ctn-gives: var(--ctn-forest-ink);
-}
-.ctn-gives--pasture {
-  --ctn-gives: var(--ctn-pasture-ink);
-}
-.ctn-gives--fields {
-  --ctn-gives: var(--ctn-fields-ink);
-}
-.ctn-gives--hills {
-  --ctn-gives: var(--ctn-hills-ink);
-}
-.ctn-gives--mountains {
-  --ctn-gives: var(--ctn-mountains-ink);
-}
-.ctn-gives--gold {
-  --ctn-gives: var(--ctn-seam);
 }
 
 .ctn-motif {
@@ -265,87 +224,6 @@
   fill-opacity: 0.9;
 }
 
-.ctn-pier-ink {
-  stroke: var(--ctn-stock-ink);
-  stroke-width: 0.13;
-  stroke-linecap: round;
-}
-.ctn-pier {
-  stroke: var(--ctn-wood);
-  stroke-width: 0.075;
-  stroke-linecap: round;
-}
-.ctn-plaque {
-  stroke: var(--ctn-stock-ink);
-  stroke-width: 0.035;
-}
-.ctn-plaque--any {
-  fill: var(--ctn-stock);
-}
-.ctn-plaque__art {
-  color: var(--ctn-stock);
-}
-.ctn-plaque__ratio {
-  font: 800 0.2px var(--font-plaque);
-  letter-spacing: 0.01px;
-  fill: var(--ctn-stock-ink);
-}
-.ctn-plaque__ratio--on {
-  font-size: 0.15px;
-  fill: var(--ctn-stock);
-}
-
-.ctn-disc__face {
-  fill: var(--ctn-stock);
-  stroke: var(--ctn-stock-ink);
-  stroke-width: 0.03;
-}
-.ctn-disc__rule {
-  fill: none;
-  stroke: var(--ctn-stock-ink);
-  stroke-width: 0.01;
-  opacity: 0.6;
-}
-.ctn-disc__n {
-  font: 800 0.32px var(--font-code);
-  fill: var(--ctn-stock-ink);
-}
-.ctn-disc__pip {
-  fill: var(--ctn-stock-ink);
-}
-.ctn-disc--red .ctn-disc__n {
-  font-size: 0.36px;
-  fill: var(--gules);
-}
-.ctn-disc--red .ctn-disc__pip {
-  fill: var(--gules);
-}
-
-.ctn-robber path {
-  fill: var(--sable);
-  stroke: var(--ctn-stock);
-  stroke-width: 0.03;
-}
-
-.ctn-road-ink {
-  stroke: var(--ctn-stock-ink);
-  stroke-width: 0.2;
-  stroke-linecap: round;
-}
-.ctn-road {
-  stroke-width: 0.12;
-  stroke-linecap: round;
-}
-.ctn-build {
-  stroke: var(--ctn-stock-ink);
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-}
-.ctn-window {
-  fill: var(--ctn-stock-ink);
-  opacity: 0.55;
-}
-
 /* What can be picked: dashed rings that breathe; the ghost piece waits for "Build here". */
 .ctn-spot {
   fill: color-mix(in srgb, var(--ctn-stock) 72%, transparent);
@@ -353,7 +231,14 @@
   stroke-width: 0.035;
   stroke-dasharray: 0.07 0.05;
   cursor: pointer;
+}
+.ctn .isl-layer--spots,
+.isl-layer--spots {
   animation: ctn-breathe 1.6s var(--ease-out) infinite;
+}
+/* Held still while the keyboard is on a spot, so its ring stays clear. */
+.isl-layer--spots:focus-within {
+  animation: none;
 }
 .ctn-spot:focus {
   outline: none;
@@ -367,79 +252,27 @@
   stroke-width: 0.05;
   stroke-dasharray: 0.12 0.08;
 }
-.ctn-ghost {
-  opacity: 0.8;
-}
 .ctn-ghost__ring {
   fill: none;
   stroke: var(--ctn-stock);
   stroke-width: 0.05;
   animation: ctn-breathe 1.6s var(--ease-out) infinite;
 }
-.ctn-paying {
-  fill: none;
-  stroke: var(--ctn-stock);
-  stroke-width: 0.085;
-  animation: ctn-glow 1.2s var(--ease-out) 3;
-  stroke-opacity: 0.55;
-}
-
-.ctn-flyer__card {
-  animation: ctn-fly 1.5s var(--ease-out) both;
-}
-.ctn-flyer__back {
-  fill: var(--ctn-stock);
-  stroke: var(--ctn-stock-ink);
-  stroke-width: 0.03;
-}
-.ctn-flyer__n {
-  font: 900 0.15px var(--font-plaque);
-}
 
 @keyframes ctn-breathe {
   0%,
   100% {
-    opacity: 0.45;
+    opacity: 0.6;
   }
   50% {
     opacity: 1;
-  }
-}
-@keyframes ctn-glow {
-  0%,
-  100% {
-    stroke-opacity: 0.2;
-  }
-  50% {
-    stroke-opacity: 1;
-  }
-}
-@keyframes ctn-fly {
-  0% {
-    transform: translate(0, 0) scale(0.6);
-    opacity: 0;
-  }
-  20% {
-    transform: translate(0, -0.3px) scale(1);
-    opacity: 1;
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(var(--fx), var(--fy)) scale(0.7);
-    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ctn-spot,
-  .ctn-ghost__ring,
-  .ctn-paying {
+  .isl-layer--spots,
+  .ctn-ghost__ring {
     animation: none;
-  }
-  .ctn-flyer {
-    display: none;
   }
 }
 

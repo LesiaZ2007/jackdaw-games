@@ -34,7 +34,7 @@ import {
   wallSpotsOf,
 } from '../spots';
 import { YIELD, emptyCards, type Cards } from '../types';
-import { CatanBoard } from './board';
+import { CatanBoard, crownOf } from './board';
 import { CitySheet, PickSheet, ProgressSheet } from './cksheets';
 import { namer } from './common';
 import {
@@ -47,6 +47,7 @@ import {
 } from './estate';
 import { Pip } from './glyphs';
 import { Tray } from './hand';
+import { AWARD_MS, Flights, ROB_MS, SoundButton, useAfter, useIslandSound } from './island/flights';
 import { RESOURCE_NAME, seatColour } from './palette';
 import {
   BuildSheet,
@@ -325,13 +326,14 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   // Results you can feel: being robbed or robbing, an award changing hands.
   const [freshRob, dropRob] = useMoment(t.robbery?.seq ?? 0);
+  const robShown = useAfter(freshRob, ROB_MS);
   const [freshAward, dropAward] = useMoment(t.award?.seq ?? 0);
+  const awardShown = useAfter(freshAward, AWARD_MS);
   let moment: { m: Moment; done: () => void } | null = null;
-  if (seated && freshRob) {
-    const m = robberyMoment(t, me);
-    if (m) moment = { m, done: dropRob };
-  }
-  if (!moment && seated && freshAward) {
+  // Someone else's robbery has no banner here, so an award never waits for it.
+  const robbed = seated && freshRob ? robberyMoment(t, me) : null;
+  if (robbed && robShown) moment = { m: robbed, done: dropRob };
+  if (!robbed && seated && awardShown) {
     const m = awardMoment(t, me);
     if (m) moment = { m, done: dropAward };
   }
@@ -341,6 +343,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const meP = players.find((x) => x.id === me);
   // Each roll takes the screen for a moment, then the dice glide into the strip.
   const [rolling, rolled] = useMoment(t.rollSeq);
+  useIslandSound(rolling);
 
   const chosenKnight = p.knight && ck ? ck.knights[p.knight] : null;
 
@@ -836,12 +839,14 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             tiles={tiles}
             ghost={ghost && ghostKind ? { kind: ghostKind, at: ghost } : null}
             ghostColour={myColour}
-            roll={t.dice ? { total: t.dice[0] + t.dice[1], seq: t.rollSeq } : null}
+            roll={
+              t.dice && rolling === null ? { total: t.dice[0] + t.dice[1], seq: t.rollSeq } : null
+            }
             onCorner={onCorner}
             onEdge={onEdge}
             onTile={onTile}
+            crown={crownOf(t)}
             label="The island"
-            pad={0.95}
             ships={sea?.ships}
             pirate={sea?.pirate ?? null}
             knights={ck?.knights}
@@ -854,6 +859,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             tileVerb={p.card ? 'Pick' : 'Move the robber to'}
           />
         </div>
+        <SoundButton />
         <button
           type="button"
           className="ctn-zoom"
@@ -1064,6 +1070,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           />
         </>
       )}
+      <Flights t={t} me={me} stolen={v?.stolen ?? null} hold={rolling !== null} />
       {moment && (
         <VerdictMoment
           key={`${moment.m.kind}-${moment.m.key}`}

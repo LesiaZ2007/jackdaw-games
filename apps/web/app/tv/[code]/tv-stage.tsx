@@ -7,7 +7,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import { ReconnectingStrip } from '@jackdaw/ui';
+import { ReconnectingStrip, useRootClass } from '@jackdaw/ui';
 import './stage.css';
 
 const W = 1920;
@@ -51,6 +51,8 @@ export function TvStage({
   const sw = vw / scale;
   const sh = vh / scale;
   const [measure, stageHeight] = useStageHeight(sh);
+
+  useRootClass('has-tv-scroll', Boolean(below));
 
   if (below) {
     return (

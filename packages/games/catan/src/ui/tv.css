@@ -261,6 +261,7 @@
   gap: var(--space-4);
 }
 .ctn-reveal__board {
+  overflow: hidden;
   aspect-ratio: 1;
   max-height: calc(70 * var(--vh, 1vh));
   display: grid;

@@ -21,7 +21,7 @@ import {
   type DevCard,
   type Terrain,
 } from '../types';
-import { Motif } from './board';
+import { Motif } from './motif';
 import { DEV_NAME } from './common';
 import { Gate } from './estate';
 import { DevGlyph, Pip, ResourceGlyph } from './glyphs';
@@ -184,6 +184,7 @@ function CardPile({
     <span
       className={['ctn-pile', fresh && 'is-fresh', !n && 'is-none'].filter(Boolean).join(' ')}
       style={style}
+      data-ctn-pile={res}
       role="img"
       aria-label={`${n} ${RESOURCE_NAME[res]}`}
     >

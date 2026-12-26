@@ -368,7 +368,7 @@
   font: 800 17px/1 var(--font-code);
 }
 .ctn-pile.is-fresh .ctn-rcard:not(.ctn-rcard--under) {
-  animation: ctn-card-in 700ms var(--ease-out) 1.9s both;
+  animation: ctn-card-in 700ms var(--ease-out) 3.3s both;
 }
 @keyframes ctn-card-in {
   0% {
@@ -1421,6 +1421,24 @@
     height: 23px;
     border-width: 1.5px;
     font-size: 14px;
+  }
+}
+
+/* A phone: smaller crests, so both card counts stay clear of the points, ten cards and all. */
+@container game (max-width: 400px) {
+  .ctn--phone .ctn-opp__tok {
+    zoom: 0.74;
+  }
+  .ctn--phone .ctn-opp {
+    column-gap: 4px;
+    padding-inline: 3px;
+  }
+  .ctn--phone .ctn-opp__meta {
+    gap: 3px;
+  }
+  .ctn--phone .ctn-opp__meta svg {
+    width: 12px;
+    height: 12px;
   }
 }
 

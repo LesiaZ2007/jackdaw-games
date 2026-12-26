@@ -1,0 +1,738 @@
+/* The tilted paper island: its layers, inks and building work. Colors are tokens in catan.css.
+   Nothing but transforms and opacity ever moves, each in a layer of its own over the land. */
+
+.ctn-board {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.isl-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.isl-layer--land,
+.isl-layer--raised {
+  filter: var(--ctn-paint);
+}
+.isl-layer--land {
+  will-change: transform;
+}
+.isl-land,
+.isl-harbour,
+.isl-seat,
+.isl-robber,
+.ctn-board .ctn-spot {
+  pointer-events: auto;
+}
+.ctn-board text {
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+/* ---------- Sea ---------- */
+
+.isl-ship {
+  position: absolute;
+  object-fit: contain;
+  opacity: 0.62;
+  filter: var(--ctn-paint);
+  pointer-events: none;
+  animation: isl-sail 17s ease-in-out infinite alternate;
+}
+.isl-ship--1 {
+  animation-duration: 21s;
+}
+.isl-ship--2 {
+  animation-duration: 19s;
+  animation-delay: -8s;
+}
+.isl-ship--3 {
+  animation-duration: 23s;
+  animation-delay: -12s;
+}
+.isl-ship--rose {
+  animation: none;
+  opacity: 0.8;
+}
+@keyframes isl-sail {
+  from {
+    transform: translate(-3%, 1.5%) rotate(-1.2deg);
+  }
+  to {
+    transform: translate(5%, -1.5%) rotate(1.4deg);
+  }
+}
+.isl-sounding {
+  fill: none;
+  stroke: var(--isl-sounding);
+  stroke-width: 0.014;
+}
+.isl-deep {
+  fill: var(--isl-deep);
+}
+.isl-shallow {
+  fill: var(--isl-shallow);
+}
+
+/* ---------- Coast and cliffs ---------- */
+
+.isl-sand-side,
+.isl-sand,
+.isl-cliff,
+.isl-top {
+  stroke: var(--isl-ink);
+  stroke-width: 0.014;
+  stroke-linejoin: round;
+}
+.isl-sand-side {
+  fill: var(--isl-sand-side);
+}
+.isl-sand {
+  fill: var(--isl-sand);
+}
+.isl-cliff {
+  fill: var(--isl-cliff);
+  stroke-width: 0.03;
+}
+.isl-cliff-shade {
+  fill: var(--isl-cliff-ink);
+  opacity: 0.26;
+}
+.isl-hatch,
+.isl-cliff-edge {
+  fill: none;
+  stroke: var(--isl-cliff-ink);
+  stroke-width: 0.012;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+.isl-cliff-edge {
+  stroke: var(--isl-ink);
+  stroke-width: 0.02;
+  opacity: 1;
+}
+.isl-top {
+  fill: var(--isl-top);
+  stroke-width: 0.022;
+}
+
+/* ---------- Lands ---------- */
+
+.isl-ground--forest,
+.isl-sides--forest {
+  --g: var(--isl-forest);
+}
+.isl-ground--pasture,
+.isl-sides--pasture {
+  --g: var(--isl-pasture);
+}
+.isl-ground--fields,
+.isl-sides--fields {
+  --g: var(--isl-fields);
+}
+.isl-ground--hills,
+.isl-sides--hills {
+  --g: var(--isl-hills);
+}
+.isl-ground--mountains,
+.isl-sides--mountains {
+  --g: var(--isl-mountains);
+}
+.isl-ground--desert,
+.isl-sides--desert {
+  --g: var(--isl-desert);
+}
+.isl-ground--gold,
+.isl-sides--gold {
+  --g: var(--isl-gold);
+}
+.isl-ground {
+  fill: var(--g);
+}
+.isl-paint {
+  opacity: 0.42;
+}
+.isl-paint--pasture {
+  opacity: 0.6;
+}
+.isl-rim {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 0.014;
+  stroke-linejoin: round;
+}
+.isl-sides {
+  fill: color-mix(in srgb, var(--g) 62%, var(--isl-ink));
+  stroke: var(--isl-ink);
+  stroke-width: 0.016;
+  stroke-linejoin: round;
+}
+.isl-shade {
+  fill: var(--isl-ink);
+  opacity: 0.17;
+}
+.isl-nugget-edge {
+  fill: var(--isl-cut);
+  stroke: var(--isl-cut);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+.isl-nugget {
+  fill: var(--isl-nugget);
+  stroke: var(--isl-ink);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+.isl-nugget__shine {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 0.9;
+  opacity: 0.6;
+}
+.isl-any {
+  fill: var(--isl-ink);
+  stroke: var(--isl-cut);
+  stroke-width: 0.03;
+}
+.isl-any__n {
+  font: 800 0.25px var(--font-code);
+  fill: var(--isl-nugget);
+}
+
+/* ---------- Numbers and harbors ---------- */
+
+.isl-disc__face {
+  fill: var(--isl-paper);
+  stroke: var(--isl-ink);
+  stroke-width: 0.05;
+}
+.isl-disc__rule {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 0.07;
+}
+.isl-disc__n {
+  font: 800 1.08px var(--font-code);
+  fill: var(--isl-ink);
+}
+.isl-pip {
+  fill: var(--isl-ink);
+}
+.isl-disc--red .isl-disc__n,
+.isl-disc--red .isl-pip {
+  fill: var(--isl-red);
+}
+.isl-pier,
+.isl-pier__side,
+.isl-post {
+  stroke: var(--isl-ink);
+  stroke-width: 0.014;
+  stroke-linejoin: round;
+}
+.isl-pier {
+  fill: var(--isl-top);
+}
+.isl-pier__side {
+  fill: var(--isl-side);
+}
+.isl-post {
+  fill: var(--isl-ink);
+}
+.isl-plaque {
+  fill: var(--p, var(--isl-slate));
+  stroke: var(--isl-ink);
+  stroke-width: 0.05;
+}
+.isl-plaque--forest {
+  --p: var(--isl-forest);
+}
+.isl-plaque--pasture {
+  --p: var(--isl-pasture);
+}
+.isl-plaque--fields {
+  --p: var(--isl-fields);
+}
+.isl-plaque--hills {
+  --p: var(--isl-hills);
+}
+.isl-plaque--mountains {
+  --p: var(--isl-mountains);
+}
+.isl-plaque__face {
+  fill: var(--isl-paper);
+}
+.isl-plaque__art {
+  color: var(--isl-ink);
+}
+.isl-plaque__n {
+  font: 700 0.72px var(--font-plaque);
+  fill: var(--isl-ink);
+}
+.isl-plaque__n--two {
+  font-size: 0.62px;
+}
+
+/* ---------- Pieces ---------- */
+
+.isl-seat {
+  --w: var(--isl-wall);
+  --s: var(--isl-side);
+  --d: color-mix(in srgb, var(--c) 66%, var(--isl-ink));
+  --l: color-mix(in srgb, var(--c) 58%, var(--isl-cut));
+}
+.isl-seat--white {
+  --w: var(--isl-slate);
+  --s: var(--isl-slate-side);
+  --d: var(--isl-slate-dark);
+}
+.isl-ink {
+  fill: var(--isl-ink);
+  stroke: var(--isl-ink);
+  stroke-width: 10;
+  stroke-linejoin: round;
+}
+.isl-cut {
+  fill: var(--isl-cut);
+  stroke: var(--isl-cut);
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+/* Before the fills: a bare outline has none. */
+.isl-line {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+.isl-c {
+  fill: var(--c);
+}
+.isl-d {
+  fill: var(--d);
+}
+.isl-half {
+  opacity: 0.45;
+}
+.isl-wall {
+  fill: var(--w);
+}
+.isl-side {
+  fill: var(--s);
+}
+.isl-round {
+  fill: var(--isl-dark);
+  opacity: 0.16;
+}
+.isl-stone {
+  fill: var(--isl-stone);
+}
+.isl-dark {
+  fill: var(--isl-dark);
+}
+.isl-tiles {
+  fill: none;
+  stroke: var(--d);
+  stroke-width: 0.75;
+  opacity: 0.6;
+}
+.isl-tiles--stone {
+  stroke: var(--isl-ink);
+}
+.isl-tiles--hull {
+  stroke: var(--isl-ink);
+  stroke-width: 1;
+}
+.isl-ridge {
+  fill: none;
+  stroke: var(--l);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.isl-pole {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 2.4;
+}
+.isl-sail {
+  fill: var(--isl-paper);
+}
+.isl-black {
+  fill: var(--ctn-pirate);
+}
+.isl-bone,
+.isl-chevron {
+  fill: var(--isl-cut);
+}
+.isl-seat--white .isl-chevron {
+  fill: var(--isl-ink);
+}
+.isl-resting {
+  fill: color-mix(in srgb, var(--c) 45%, var(--isl-stone));
+}
+.isl-road-ink {
+  fill: var(--isl-ink);
+  stroke: var(--isl-ink);
+  stroke-width: 0.05;
+  stroke-linejoin: round;
+}
+.isl-lip {
+  fill: var(--isl-cut);
+}
+.isl-joints {
+  fill: none;
+  stroke: var(--d);
+  stroke-width: 0.013;
+  opacity: 0.75;
+}
+.isl-seat--white .isl-lip {
+  fill: var(--isl-slate);
+}
+.isl-ghost {
+  opacity: 0.82;
+}
+
+/* ---------- Building work ---------- */
+
+.isl-part {
+  transform-origin: 0 0;
+}
+/* A house: the footing drops, the walls pop up, the roof lands. */
+.is-new--house .isl-part--foot {
+  animation: isl-drop 0.26s ease-in both;
+}
+.is-new--house .isl-part--walls {
+  animation: isl-pop 0.34s 0.22s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.is-new--house .isl-part--roof {
+  animation: isl-drop 0.3s 0.5s ease-in both;
+}
+/* A city: the old house folds down, towers rise one by one, the banners unroll. */
+.isl-old {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: isl-fold 0.34s ease-in both;
+}
+.is-new--city .isl-part--curtain,
+.is-new--city .isl-part--rampart {
+  animation: isl-pop 0.32s 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.is-new--city .isl-part--hall {
+  animation: isl-pop 0.32s 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.is-new--city .isl-part--tower-1 {
+  animation: isl-pop 0.34s 0.56s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.is-new--city .isl-part--tower-2 {
+  animation: isl-pop 0.36s 0.78s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.is-new--city .isl-part--tower-3 {
+  animation: isl-pop 0.34s 1s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.is-new--city .isl-part--banners {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: isl-unroll 0.3s 1.24s ease-out both;
+}
+.is-new--city .isl-part--metro {
+  animation: isl-pop 0.4s 1.3s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.is-new--knight .isl-part {
+  animation: isl-drop 0.32s ease-in both;
+}
+.is-new--ship .isl-part {
+  animation: isl-float 0.7s ease-out both;
+}
+.isl-course {
+  animation: isl-lay 0.16s calc(var(--n) * 0.13s) ease-in both;
+}
+@keyframes isl-drop {
+  from {
+    transform: translateY(-46px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes isl-pop {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+}
+@keyframes isl-fold {
+  from {
+    transform: none;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: scaleY(0.05);
+    opacity: 0;
+  }
+}
+@keyframes isl-unroll {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes isl-float {
+  from {
+    transform: translate(-26px, 5px) rotate(-7deg);
+    opacity: 0;
+  }
+  60% {
+    transform: translate(3px, 0) rotate(4deg);
+    opacity: 1;
+  }
+}
+@keyframes isl-lay {
+  from {
+    transform: translateY(-0.22px);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.isl-dust circle {
+  fill: var(--isl-sand);
+  stroke: var(--isl-sand-side);
+  stroke-width: 1;
+  opacity: 0;
+  animation: isl-dust 0.6s 0.76s ease-out;
+}
+.isl-dust--city circle {
+  animation-delay: 0.36s;
+}
+@keyframes isl-dust {
+  from {
+    transform: none;
+    opacity: 0.95;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+}
+
+/* The shine that runs along a joined route. */
+.isl-shine path {
+  fill: var(--isl-gleam);
+  opacity: 0;
+  animation: isl-shine 0.55s calc(0.75s + var(--n) * 0.1s) ease-out;
+}
+.isl-shine--crown path {
+  fill: var(--isl-crown);
+  stroke: var(--isl-gleam);
+  stroke-width: 0.06;
+  stroke-linejoin: round;
+  animation: isl-shine 0.9s calc(0.75s + var(--n) * 0.12s) ease-out 2;
+}
+@keyframes isl-shine {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.95;
+  }
+}
+
+/* The robber: three hops, the last one a stomp that shakes the land. */
+.isl-robber.is-hopping {
+  animation: isl-go 0.95s linear both;
+}
+.is-hopping .isl-robber__hop {
+  animation: isl-hop 0.95s both;
+}
+.isl-pirate.is-sailing {
+  animation: isl-go 1.1s ease-in-out both;
+}
+@keyframes isl-go {
+  from {
+    transform: translate(var(--fx), var(--fy));
+  }
+}
+@keyframes isl-hop {
+  0%,
+  31%,
+  62% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  15%,
+  46% {
+    transform: translateY(-0.42px);
+    animation-timing-function: ease-in;
+  }
+  80% {
+    transform: translateY(-0.7px);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: none;
+  }
+}
+.isl-stomped {
+  opacity: 0;
+  animation: isl-stomp 0.42s 0.94s linear;
+}
+@keyframes isl-stomp {
+  0% {
+    opacity: 1;
+    transform: translateY(0.05px);
+  }
+  25% {
+    transform: translate(-0.02px, -0.03px);
+  }
+  50% {
+    transform: translate(0.02px, 0.025px);
+  }
+  75% {
+    transform: translate(-0.01px, -0.012px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A land that pays rises and brightens. */
+.isl-raised__light {
+  fill: var(--isl-gleam);
+  fill-opacity: 0.3;
+  stroke: var(--isl-cut);
+  stroke-width: 0.075;
+  stroke-linejoin: round;
+}
+.is-rising .isl-raised {
+  animation: isl-rise 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.is-rising .isl-raised__light {
+  animation: isl-light 0.7s ease-out both;
+}
+@keyframes isl-rise {
+  from {
+    transform: translateY(var(--drop));
+  }
+}
+@keyframes isl-light {
+  from {
+    opacity: 0;
+  }
+  40% {
+    fill-opacity: 0.75;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isl-ship,
+  .is-rising .isl-raised,
+  .is-rising .isl-raised__light {
+    animation: none;
+  }
+}
+
+/* ---------- Cards in the air ---------- */
+
+.isl-sky {
+  --fly: 38px;
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ctn--tv .isl-sky {
+  --fly: 72px;
+}
+.isl-fly {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--fly);
+  aspect-ratio: 5 / 7;
+  padding: calc(var(--fly) * 0.08);
+  border-radius: calc(var(--fly) * 0.08);
+  background: var(--ctn-stock);
+  border: 1px solid var(--ctn-stock-ink);
+  box-shadow: 0 3px 0 var(--ctn-card-shade);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.isl-fly__face,
+.isl-fly__back {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 1px;
+}
+.isl-fly__face svg {
+  width: 84%;
+  color: var(--ctn-ribbon);
+}
+/* The backs: resource cards in the sea's ink, drawn cards in black. */
+.isl-fly__back {
+  background: repeating-linear-gradient(
+      45deg,
+      var(--ctn-frame-2) 0 2px,
+      transparent 2px calc(var(--fly) * 0.16)
+    )
+    var(--ctn-frame);
+}
+.isl-fly--drawn .isl-fly__back {
+  background: repeating-linear-gradient(
+      -45deg,
+      var(--ctn-stock) 0 1px,
+      transparent 1px calc(var(--fly) * 0.2)
+    )
+    var(--sable);
+}
+.isl-chest {
+  position: absolute;
+  width: calc(var(--fly) * 1.5);
+  line-height: 0;
+  transform: translateY(140%);
+}
+.isl-chest svg {
+  width: 100%;
+}
+.isl-chest__lid {
+  fill: var(--ctn-frame-2);
+}
+.isl-chest__box {
+  fill: var(--ctn-frame);
+}
+.isl-chest__band {
+  stroke: var(--ctn-stock);
+  stroke-width: 4;
+}
+.isl-chest__ink {
+  fill: none;
+  stroke: var(--isl-ink);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.isl-chest__lock {
+  fill: var(--ctn-stock);
+  stroke: var(--isl-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}

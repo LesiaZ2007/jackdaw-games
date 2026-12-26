@@ -44,7 +44,7 @@ function Views({
         return (
           <article key={id} className="tpk-view">
             <Sky hour={hour} hours={t.hours} dark={dark}>
-              <Mountains gone={gone} hour={hour} hours={t.hours} />
+              <Mountains gone={gone} />
               {gone === (1 << 28) - 1 && <SummitSeals small />}
               {dark && (
                 <span className="tpk-reveal-count">{plural(left({ gone }), 'card')} left</span>

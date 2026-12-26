@@ -32,9 +32,10 @@ test('TriPeaks takes cards next in rank, turns the hours, and keeps its place', 
 
   // Takes whatever fits, a few at a time, until at least one card is gone and two hours are too.
   const gone = page.locator('.tpk-slab.is-gone');
-  const past = page.locator('.tpk-hours .is-past');
+  const pack = page.locator('.tpk-turn');
+  const hour = async () => Number(await pack.getAttribute('data-hour'));
   const up = page.locator('.tpk-sun b');
-  for (let i = 0; i < 12 && ((await gone.count()) < 1 || (await past.count()) < 2); i++) {
+  for (let i = 0; i < 12 && ((await gone.count()) < 1 || (await hour()) < 2); i++) {
     const sun = RANKS.indexOf((await up.textContent())!);
     const free = page.locator('.tpk-slab.is-free');
     const cards = await free.allTextContents();
@@ -45,20 +46,20 @@ test('TriPeaks takes cards next in rank, turns the hours, and keeps its place', 
       await expect(gone).toHaveCount(before + 1);
       await expect(up).toHaveText(cards[fit]!);
     } else {
-      const before = await past.count();
+      const before = await hour();
       await page.getByRole('button', { name: /^Next hour/ }).click();
-      await expect(past).toHaveCount(before + 1);
+      await expect(pack).toHaveAttribute('data-hour', String(before + 1));
     }
   }
   expect(await gone.count()).toBeGreaterThan(0);
 
   // Turning an hour sends everything, so a refresh lands in the same place.
-  const hours = await past.count();
+  const hours = await hour();
   await page.getByRole('button', { name: /^Next hour/ }).click();
-  await expect(past).toHaveCount(hours + 1);
+  await expect(pack).toHaveAttribute('data-hour', String(hours + 1));
   const left = await gone.count();
   await page.waitForTimeout(800);
   await page.reload();
   await expect(gone).toHaveCount(left);
-  await expect(past).toHaveCount(hours + 1);
+  await expect(pack).toHaveAttribute('data-hour', String(hours + 1));
 });

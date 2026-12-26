@@ -87,7 +87,8 @@ export function sceneOf(L: Layout, board: Board, wide: boolean): Scene {
     const m = middle(id);
     return project(v, m.x, m.z, Math.min(h(L.edges[id]!.a), h(L.edges[id]!.b)));
   };
-  const berth: Scene['berth'] = (id) => {
+  /** Out from the coast, or in the middle of the edge on the open sea. */
+  const afloat = (id: string) => {
     const m = middle(id);
     const shore = L.edges[id]!.tiles.find(land);
     if (shore === undefined) return project(v, m.x, m.z, 0);
@@ -97,8 +98,11 @@ export function sceneOf(L: Layout, board: Board, wide: boolean): Scene {
     const nz = (m.z - t.y) / l;
     // A ship behind the island stands further out, or the cliffs would hide where it is.
     const out = 0.24 + Math.max(0, -nz) * 0.34;
-    const p = project(v, m.x + nx * out, m.z + nz * out, 0);
-    // It also keeps to one side of the plaque of the harbor next door.
+    return project(v, m.x + nx * out, m.z + nz * out, 0);
+  };
+  const berth: Scene['berth'] = (id) => {
+    const p = afloat(id);
+    // It keeps to one side of the plaque of the harbor next door.
     for (const q of harbours) {
       const off = p.x - q.at.x;
       const clear = BESIDE * q.at.k;

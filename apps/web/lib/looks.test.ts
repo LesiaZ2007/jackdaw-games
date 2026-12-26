@@ -46,6 +46,17 @@ describe('Looks', () => {
     ]);
   });
 
+  it('sends the list again after a new page load, in case the last one was lost', () => {
+    const looks = new Looks(store());
+    looks.again();
+    expect(looks.toSend()).toBeNull();
+    looks.see({ path: '/' }, 0);
+    expect(looks.toSend()).toEqual([{ path: '/', at: 0 }]);
+    looks.again();
+    expect(looks.toSend()).toEqual([{ path: '/', at: 0 }]);
+    expect(looks.toSend()).toBeNull();
+  });
+
   it('stops after twelve sends until the next day’s visit clears it', () => {
     const looks = new Looks(store());
     const sent = Array.from({ length: 15 }, (_, i) => {

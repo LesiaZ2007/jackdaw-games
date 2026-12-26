@@ -127,6 +127,20 @@ describe('the visit log', () => {
     ]);
   });
 
+  it('takes the token from the body, where a beacon has to put it', async () => {
+    const env = setup();
+    await env.http.visit(env.request(WREN, {}));
+    const beacon = (body: object) =>
+      env.http.visit(
+        new Request('http://test/api/visit', { method: 'POST', body: JSON.stringify(body) }),
+      );
+    const pages = [{ path: '/about' }];
+    expect((await beacon({ token: WREN, pages })).status).toBe(204);
+    expect((await env.log())[0]!.pages).toEqual(pages);
+    expect((await beacon({ token: 'short', pages })).status).toBe(401);
+    expect((await beacon({ pages })).status).toBe(401);
+  });
+
   it('never stores an address or a device token', async () => {
     const env = setup();
     const code = await table(env);

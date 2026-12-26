@@ -227,8 +227,10 @@
   font-weight: 800;
 }
 .track__log li span {
+  min-width: 0;
   font-size: 16px;
   color: var(--ink-2);
+  overflow-wrap: anywhere;
 }
 
 /* A name opens that person's history. In a list the whole line can be tapped. */
@@ -301,9 +303,13 @@
   gap: var(--space-3) var(--space-6);
   margin: 0;
 }
+.track-one dl div {
+  min-width: 0;
+}
 .track-one dd {
   margin: 2px 0 0;
   font-size: 18px;
+  overflow-wrap: anywhere;
 }
 .track-one dd::first-letter {
   text-transform: uppercase;

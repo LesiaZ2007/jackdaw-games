@@ -27,6 +27,17 @@ function tell(body: object) {
 }
 
 /**
+ * The same as someone leaves. A fetch goes through the service worker, and the browser can drop
+ * it there with the page, even with keepalive. A beacon gets out, if it's plain text: a Blob is
+ * read later, when the page may be gone.
+ */
+function tellLeaving(body: object) {
+  const token = getDeviceToken();
+  const sent = navigator.sendBeacon?.('/api/visit', JSON.stringify({ ...body, token }));
+  if (!sent) tell(body);
+}
+
+/**
  * Tells the server this device came by, once a day, and what it looked at, for the site's visit
  * log (off unless whoever runs the site turns it on; see packages/server/src/track.ts).
  */
@@ -87,10 +98,11 @@ export function Visit() {
   // the page's own last note above, which is on the document.
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production') return;
+    new Looks(deviceStore()).again();
     const send = () => {
       if (document.visibilityState !== 'hidden') return;
       const pages = new Looks(deviceStore()).toSend();
-      if (pages) tell({ pages });
+      if (pages) tellLeaving({ pages });
     };
     window.addEventListener('visibilitychange', send);
     return () => window.removeEventListener('visibilitychange', send);

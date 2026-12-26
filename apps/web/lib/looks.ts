@@ -114,6 +114,16 @@ export class Looks {
     this.store.setItem(KEY, JSON.stringify({ ...kept, left: now, fresh: true }));
   }
 
+  /**
+   * A new page has loaded. What the last one sent as it closed may not have got out, so the next
+   * send has it all again, even from a lobby. The log keeps only the latest list.
+   */
+  again() {
+    const kept = this.read();
+    if (kept.pages.length === 0 || kept.fresh) return;
+    this.store.setItem(KEY, JSON.stringify({ ...kept, fresh: true }));
+  }
+
   /** The pages to send now, or null when nothing's new or it's been sent often enough. */
   toSend(): TrackLook[] | null {
     const kept = this.read();

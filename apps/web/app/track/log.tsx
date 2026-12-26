@@ -207,7 +207,7 @@ function Log({
                         e.via && viaWords(e.via),
                         e.code && `Lobby ${e.code}`,
                         placeName(e.place),
-                        e.device && e.device[0]!.toUpperCase() + e.device.slice(1),
+                        e.device && capital(e.device),
                       ]
                         .filter(Boolean)
                         .join(' · ')}
@@ -232,6 +232,8 @@ function Log({
     </>
   );
 }
+
+const capital = (word: string) => word[0]!.toUpperCase() + word.slice(1);
 
 /** A visit's pages on one line. */
 const trail = (pages: TrackLook[], gameName: (id: string) => string) =>
@@ -343,7 +345,7 @@ function StepRow({ step: s, gameName }: { step: Step; gameName: (id: string) => 
             s.entry.via && viaWords(s.entry.via),
             s.entry.code && `Lobby ${s.entry.code}`,
             placeName(s.entry.place),
-            s.entry.device,
+            s.entry.device && capital(s.entry.device),
           ],
         ];
   return (

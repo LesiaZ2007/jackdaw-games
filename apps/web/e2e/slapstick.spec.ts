@@ -111,7 +111,8 @@ test('write two lines, vote by tapping a sign, and see one fall', async ({ brows
   await expect(host.locator('.slp-credit')).toHaveCount(0);
   const signs = host.locator('button.slp-sign');
   await expect(signs).toHaveCount(2);
-  await signs.nth(0).click();
+  // Pressed while it's still springing up, so it moves out from under the finger.
+  await signs.nth(0).click({ delay: 700 });
   await expect(signs.nth(0)).toHaveAttribute('aria-pressed', 'true');
   await signs.nth(1).click();
   await expect(signs.nth(1)).toHaveAttribute('aria-pressed', 'true');

@@ -81,11 +81,24 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const own = tapped?.step === v.step ? tapped.ids : null;
   const picked = own ?? v.myVotes;
 
+  // A change of mind while a vote is still on its way goes in right after it.
+  const want = useRef<string | null>(null);
+  const voting = useRef(false);
   const voteOne = async (id: string) => {
-    if (busy) return;
+    if (picked.includes(id)) return;
     setTapped({ step: v.step, ids: [id] });
     sound('vote');
-    if (!(await send({ type: 'vote', ids: [id] }))) setTapped(null);
+    want.current = id;
+    if (voting.current) return;
+    voting.current = true;
+    let sent: string | null = null;
+    let ok = true;
+    while (want.current !== sent) {
+      sent = want.current!;
+      ok = await send({ type: 'vote', ids: [sent] });
+    }
+    voting.current = false;
+    if (!ok) setTapped(null);
   };
   const toggle = (id: string) => {
     sound('vote');

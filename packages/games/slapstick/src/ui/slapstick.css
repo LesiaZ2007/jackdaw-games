@@ -147,6 +147,8 @@
   transform: rotateX(58deg);
   transform-style: preserve-3d;
   background: var(--slp-floor);
+  /* A sign lies behind it before springing up, and can be tapped even then. */
+  pointer-events: none;
   box-shadow:
     0 0 0 calc(7 * var(--u)) var(--slp-card),
     0 calc(9 * var(--u)) 0 calc(7 * var(--u)) var(--slp-edge),
@@ -415,6 +417,9 @@
 .slp-sign.is-picked,
 .slp-side.is-won .slp-sign {
   background: var(--slp-win);
+}
+button.slp-sign {
+  pointer-events: auto;
 }
 @media (hover: hover) {
   button.slp-sign:hover {

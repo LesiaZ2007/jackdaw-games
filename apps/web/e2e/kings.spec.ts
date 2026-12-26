@@ -153,9 +153,15 @@ test('a race: the slider sets the puzzles, a bot races, everyone gets the same b
   await solveBoard(rook, 2);
   // The bot may still be going; ending now saves the race so far.
   const end = host.getByRole('button', { name: 'End game' });
+  // If the bot finishes in the meantime, the game ends by itself and takes these buttons with it.
   if (await end.isVisible()) {
-    await end.click();
-    await host.getByRole('button', { name: 'Save the rounds so far' }).click();
+    try {
+      await end.click({ timeout: 5000 });
+      const save = host.getByRole('button', { name: 'Save the rounds so far' });
+      await save.click({ timeout: 5000 });
+    } catch {
+      await expect(end).toHaveCount(0);
+    }
   }
   const stats = await (await host.request.get(`/api/lobby/${code}/stats`)).json();
   expect(stats.history).toHaveLength(1);

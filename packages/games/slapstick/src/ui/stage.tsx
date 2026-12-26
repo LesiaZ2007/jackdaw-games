@@ -231,7 +231,14 @@ function Sign({
     </>
   );
   return onClick ? (
-    <button type="button" className={cls} aria-pressed={picked} onClick={onClick}>
+    // Taken as soon as it's pressed: a sign still springing up would slip out from under the finger.
+    <button
+      type="button"
+      className={cls}
+      aria-pressed={picked}
+      onPointerDown={(e) => e.button === 0 && onClick()}
+      onClick={onClick}
+    >
       {inside}
     </button>
   ) : (

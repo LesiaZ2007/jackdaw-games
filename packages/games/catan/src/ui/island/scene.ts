@@ -53,6 +53,8 @@ export interface Scene {
 /** How far out a harbor's plaque lies. Those behind the island lie further, clear of the castles. */
 const PLAQUE = 0.86;
 const PLAQUE_BEHIND = 1.24;
+/** How far to the side of a plaque a ship lies. */
+const BESIDE = 0.52;
 
 export function sceneOf(L: Layout, board: Board, wide: boolean): Scene {
   const v = viewOf(L.bounds, wide);
@@ -95,7 +97,15 @@ export function sceneOf(L: Layout, board: Board, wide: boolean): Scene {
     const nz = (m.z - t.y) / l;
     // A ship behind the island stands further out, or the cliffs would hide where it is.
     const out = 0.24 + Math.max(0, -nz) * 0.34;
-    return project(v, m.x + nx * out, m.z + nz * out, 0);
+    const p = project(v, m.x + nx * out, m.z + nz * out, 0);
+    // It also keeps to one side of the plaque of the harbor next door.
+    for (const q of harbours) {
+      const off = p.x - q.at.x;
+      const clear = BESIDE * q.at.k;
+      if (q.edge !== id && Math.abs(off) < clear && Math.abs(p.y - q.at.y) < clear)
+        p.x = q.at.x + (off < 0 ? -clear : clear);
+    }
+    return p;
   };
 
   const at = (pts: Spot2[], up: number) => pts.map((p) => project(v, p.x, p.z, up));

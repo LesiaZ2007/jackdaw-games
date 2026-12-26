@@ -70,22 +70,24 @@ export const TvScreen: GameUi['TvScreen'] = ({
   return (
     <div className="ctn ctn--tv">
       <div className="ctn-tv__board">
-        <CatanBoard
-          board={t.board}
-          buildings={t.buildings}
-          roads={t.roads}
-          robber={t.robber}
-          seats={t.seats}
-          roll={total && rolling === null ? { total, seq: t.rollSeq } : null}
-          crown={crownOf(t)}
-          label="The island"
-          ships={t.sea?.ships}
-          pirate={t.sea?.pirate ?? null}
-          knights={ck?.knights}
-          walls={ck?.walls}
-          metros={ck?.metros}
-          merchant={ck?.merchant ?? null}
-        />
+        <div className="ctn-island">
+          <CatanBoard
+            board={t.board}
+            buildings={t.buildings}
+            roads={t.roads}
+            robber={t.robber}
+            seats={t.seats}
+            roll={total && rolling === null ? { total, seq: t.rollSeq } : null}
+            crown={crownOf(t)}
+            label="The island"
+            ships={t.sea?.ships}
+            pirate={t.sea?.pirate ?? null}
+            knights={ck?.knights}
+            walls={ck?.walls}
+            metros={ck?.metros}
+            merchant={ck?.merchant ?? null}
+          />
+        </div>
         <SoundButton />
       </div>
       <aside className="ctn-tv__side">

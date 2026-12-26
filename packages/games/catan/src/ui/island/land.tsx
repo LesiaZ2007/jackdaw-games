@@ -96,7 +96,7 @@ const SHINE = 'M-11 -9L-2 -6L7 -12M-2 -6L0 0';
 
 /** A gold field: nuggets either side, and a badge, since it pays whatever you like. */
 function Gold({ scene, i, h }: { scene: Scene; i: number; h: number }) {
-  const badge = scene.tile(i, 0, -0.52, h);
+  const badge = scene.tile(i, 0, -0.62, h);
   return (
     <>
       {(

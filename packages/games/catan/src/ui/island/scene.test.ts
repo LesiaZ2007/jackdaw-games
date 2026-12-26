@@ -47,4 +47,14 @@ describe.each(
       }),
     );
   });
+
+  it('berths no ship behind the plaque of the harbor next door', () => {
+    L.edgeIds.forEach((e) => {
+      const p = s.berth(e);
+      s.harbours.forEach((q) => {
+        if (q.edge === e || Math.abs(p.y - q.at.y) >= 0.5 * q.at.k) return;
+        expect(Math.abs(p.x - q.at.x)).toBeGreaterThan(s.v.disc * q.at.k);
+      });
+    });
+  });
 });

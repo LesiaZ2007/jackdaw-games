@@ -65,22 +65,24 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
       <Opponents t={t} me={null} players={players} reactions={reactions} />
       <div className={t.ck ? 'ctn-stage ctn-stage--voyage' : 'ctn-stage'}>
         {t.ck && <BarbarianTrack t={t} />}
-        <CatanBoard
-          board={t.board}
-          buildings={t.buildings}
-          roads={t.roads}
-          robber={t.robber}
-          seats={t.seats}
-          roll={total && rolling === null ? { total, seq: t.rollSeq } : null}
-          crown={crownOf(t)}
-          label="The island"
-          ships={t.sea?.ships}
-          pirate={t.sea?.pirate ?? null}
-          knights={t.ck?.knights}
-          walls={t.ck?.walls}
-          metros={t.ck?.metros}
-          merchant={t.ck?.merchant ?? null}
-        />
+        <div className="ctn-island">
+          <CatanBoard
+            board={t.board}
+            buildings={t.buildings}
+            roads={t.roads}
+            robber={t.robber}
+            seats={t.seats}
+            roll={total && rolling === null ? { total, seq: t.rollSeq } : null}
+            crown={crownOf(t)}
+            label="The island"
+            ships={t.sea?.ships}
+            pirate={t.sea?.pirate ?? null}
+            knights={t.ck?.knights}
+            walls={t.ck?.walls}
+            metros={t.ck?.metros}
+            merchant={t.ck?.merchant ?? null}
+          />
+        </div>
         <SoundButton />
       </div>
       <section className="ctn-watch" aria-live="polite">

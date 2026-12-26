@@ -115,6 +115,8 @@ function Flock({
         ? { x: (r.left + r.width / 2 - box.left) / k, y: (r.top + r.height / 2 - box.top) / k }
         : null;
     };
+    // No card's arc leaves the top of the screen.
+    const top = (48 - box.top) / k;
     const cards = [...sky.querySelectorAll<HTMLElement>('.isl-fly')];
     const flown: Animation[] = [];
     let wait = LANDS;
@@ -132,7 +134,7 @@ function Flock({
       const put = (p: { x: number; y: number }, scale: number, turn: number) =>
         `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -50%) rotate(${turn}deg) scale(${scale})`;
       const lift = Math.min(90, 24 + Math.hypot(b.x - a.x, b.y - a.y) * 0.16);
-      const mid = via ?? { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - lift };
+      const mid = via ?? { x: (a.x + b.x) / 2, y: Math.max(Math.min(a.y, b.y) - lift, top) };
       const ms = via ? AIR * 1.9 : AIR;
       flown.push(
         card.animate(

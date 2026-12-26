@@ -710,6 +710,8 @@ export class Hall {
       p.set('uBody', look['uBody' + side] as number[]);
       p.set('uVein', look['uVein' + side] as number[]);
       p.set('uRim', look['uRim' + side] as number[]);
+      p.set('uSunlit', look['uSunlit' + side] as number);
+      p.set('uEdge', look['uEdge' + side] as number);
       p.set('uFade', a.alpha);
       p.set('uGlow', a.glow);
       p.set('uSeed', (a.v + 7) * 0.137);

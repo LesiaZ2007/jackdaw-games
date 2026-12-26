@@ -6,6 +6,8 @@
 
 - `plan()` in `moves.ts` works out what the pieces do between two positions: glide, hop, topple a captured piece, castle, crown a pawn. A newer move finishes the last one at once, so nothing holds up a fast game or a clock.
 - 64 clear buttons lie exactly over the squares for keys and screen readers (`hall.tsx`).
+- Pieces must stand out from the squares: pale squares stay darker than the white pieces, the window light is faint on the board itself, white pieces get a darkened edge and black ones a light rim (`uEdge`, `uRim`, `uCalm` and `uSunlit` in `paint.ts`).
+- Beside each name: the player's lobby crest with their king in front. Captured pieces sit across from it with a label and no box.
 - Frames are drawn only while something moves. A slow device gives up reflections first, then sharpness.
 - The flat board is one tap away and remembered on the device (`jackdaw:chess:flat`). Reduced motion, the simplified view and a device without WebGL2 always get the flat board.
 - At checkmate or a resignation the loser's king falls, off the board if there's no room on it. Table talk waits for it (`talkLag`).

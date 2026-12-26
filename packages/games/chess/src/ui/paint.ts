@@ -36,7 +36,7 @@ void main(){
 export const pieceFragment = `#version 300 es
 precision highp float;
 in vec3 vAt,vNormal,vOwn;in float vOpen;in vec4 vShade;out vec4 o;
-uniform sampler2D uGrain;uniform vec3 uBody,uVein,uRim;uniform float uGloss,uFade,uGlow,uSeed,uMirror;
+uniform sampler2D uGrain;uniform vec3 uBody,uVein,uRim;uniform float uGloss,uSunlit,uEdge,uFade,uGlow,uSeed,uMirror;
 ${LIGHT}
 void main(){
   if(vAt.y<-.02&&uMirror<0.) discard;
@@ -46,7 +46,7 @@ void main(){
   float vein=smoothstep(.045,.0,abs(g.r-.5))*.7+g.g*.3;
   vec3 body=mix(uBody,uVein,vein*.55);
   float lit=max(dot(n,uSun),0.)*shade(vShade),open=vOpen*vOpen;
-  vec3 c=body*(uSunColor*lit+mix(uFloorGlow,uSky,n.y*.5+.5)*open);
+  vec3 c=body*(uSunColor*lit*uSunlit+mix(uFloorGlow,uSky,n.y*.5+.5)*open);
   // Polished stone: the sun's glint, tall windows, and a pale edge where it turns away.
   vec3 r=reflect(-v,n),h=normalize(v+uSun);
   float f=pow(1.-max(dot(n,v),0.),4.);
@@ -54,6 +54,8 @@ void main(){
   float window=smoothstep(.10,.14,r.y)*smoothstep(.86,.78,r.y)*smoothstep(.02,.05,abs(fract(atan(r.x,r.z)*1.9099+.12)-.5)-.17)*step(0.,dot(r,vec3(uSun.x,0.,uSun.z))+.25);
   c+=(uSunColor*glint+uSky*(window*(.07+f*.5)+.02)*open)*uGloss;
   c+=uRim*f*open;
+  // A drawn edge, so a pale piece never melts into a pale square or its neighbor.
+  c*=1.-uEdge*smoothstep(.45,.95,1.-max(dot(n,v),0.));
   c+=uSunColor*uGlow*(.12+f*.7);
   o=vec4(develop(c*pool(vAt.xz)),uFade);
 }`;
@@ -67,7 +69,7 @@ precision highp float;precision highp usampler2D;
 in vec2 vAt;in vec4 vShade;out vec4 o;
 uniform sampler2D uGrain,uNames;uniform usampler2D uMarks;
 uniform vec3 uPale,uDeep,uPaleVein,uDeepVein,uInlay,uLine,uTile,uTile2,uGrout,uWent,uCame,uHeld,uDot,uAlarm,uGlassA,uGlassB;
-uniform float uTurn,uBeat,uGlass,uMirrorOn,uRimWide;
+uniform float uTurn,uBeat,uGlass,uCalm,uMirrorOn,uRimWide;
 ${LIGHT}
 float edge(float d,float w){return clamp(.5-d/w,0.,1.);}
 // Light through three tall windows, lying across the floor.
@@ -138,7 +140,7 @@ void main(){
   float lit=shade(vShade);
   // The slab's own shadow line against the tiles.
   if(m>=4.+uRimWide)c*=mix(.5,1.,smoothstep(0.,.3,m-4.-uRimWide));
-  vec4 pane=window(p);float on=m<4.+uRimWide?.34:1.;
+  vec4 pane=window(p);float on=m<4.+uRimWide?uCalm:1.;
   vec3 sun=uSunColor*uSun.y*lit;
   sun*=mix(vec3(1.),mix(vec3(.62),pane.rgb*1.32,pane.a),uGlass*on);
   c*=sun+uSky*.92;
@@ -172,8 +174,8 @@ const hall = (h: Record<string, string | number>, over: Hall): Hall => ({
 export const halls: Record<'light' | 'dark', Hall> = {
   light: hall(
     {
-      uPale: '#b8b2a2',
-      uPaleVein: '#8b8678',
+      uPale: '#938d80',
+      uPaleVein: '#787265',
       uDeep: '#8c4636',
       uDeepVein: '#b0745e',
       uInlay: '#231719',
@@ -189,7 +191,12 @@ export const halls: Record<'light' | 'dark', Hall> = {
       uGlassA: '#ffb860',
       uGlassB: '#7f9fe0',
       uGlass: 1,
-      uBody1: '#ead4a8',
+      uCalm: 0.1,
+      uSunlit1: 0.62,
+      uSunlit2: 1,
+      uEdge1: 0.75,
+      uEdge2: 0,
+      uBody1: '#f0dcb4',
       uVein1: '#a98450',
       uBody2: '#1d1b1b',
       uVein2: '#45403c',
@@ -199,13 +206,13 @@ export const halls: Record<'light' | 'dark', Hall> = {
       uSky: [0.42, 0.45, 0.52],
       uFloorGlow: [0.24, 0.16, 0.13],
       uRim1: [0.08, 0.06, 0.04],
-      uRim2: [0.25, 0.25, 0.27],
+      uRim2: [0.95, 0.92, 0.9],
     },
   ),
   dark: hall(
     {
-      uPale: '#8f8e8c',
-      uPaleVein: '#67696f',
+      uPale: '#6f6f70',
+      uPaleVein: '#595b61',
       uDeep: '#34445e',
       uDeepVein: '#5c6c86',
       uInlay: '#0a0c12',
@@ -221,7 +228,12 @@ export const halls: Record<'light' | 'dark', Hall> = {
       uGlassA: '#ffc070',
       uGlassB: '#c86a5c',
       uGlass: 0.7,
-      uBody1: '#e8d4aa',
+      uCalm: 0.1,
+      uSunlit1: 0.7,
+      uSunlit2: 1,
+      uEdge1: 0.75,
+      uEdge2: 0,
+      uBody1: '#f0dcb4',
       uVein1: '#b08a58',
       uBody2: '#1a1a1d',
       uVein2: '#403e42',
@@ -231,7 +243,7 @@ export const halls: Record<'light' | 'dark', Hall> = {
       uSky: [0.32, 0.37, 0.52],
       uFloorGlow: [0.17, 0.17, 0.22],
       uRim1: [0.06, 0.06, 0.08],
-      uRim2: [0.34, 0.37, 0.46],
+      uRim2: [1.1, 1.15, 1.3],
     },
   ),
 };

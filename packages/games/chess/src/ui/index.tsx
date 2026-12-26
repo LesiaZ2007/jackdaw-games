@@ -1,6 +1,12 @@
 'use client';
 import { useState } from 'react';
-import { usePrefersReducedMotion, useTheme, type GameUi } from '@jackdaw/ui';
+import {
+  Token,
+  usePrefersReducedMotion,
+  useTheme,
+  type GameUi,
+  type ScreenPlayer,
+} from '@jackdaw/ui';
 import { Grid, Table, screens, active, type Screen } from '@jackdaw/boards/ui';
 import { legal, type Chess, type Move } from '../position';
 import { helper } from './helper';
@@ -29,10 +35,13 @@ function Tray({ taken, side, turned }: { taken: string; side: number; turned: bo
     .sort()
     .map((c) => (side < 0 ? 0x265a - c : c - 0x2660));
   return (
-    <span className="rookery-tray" role="img" aria-label={pieces.length + ' taken'}>
-      {pieces.map((v, i) => (
-        <Piece key={i} v={v} turned={turned} />
-      ))}
+    <span className="rookery-haul" data-of={side > 0 ? 'black' : 'white'}>
+      {pieces.length > 0 && <small aria-hidden="true">Captured</small>}
+      <span className="rookery-tray" role="img" aria-label={pieces.length + ' captured'}>
+        {pieces.map((v, i) => (
+          <Piece key={i} v={v} turned={turned} />
+        ))}
+      </span>
     </span>
   );
 }
@@ -83,6 +92,18 @@ function Game(screen: Screen<Chess>) {
     return v ? (v > 0 ? 'White ' : 'Black ') + roles[Math.abs(v)] : 'empty';
   };
   const draw = (i: number) => (p.cells[i]! * p.turn > 0 ? <Piece v={p.cells[i]!} /> : null);
+  // Who plays which color: the player's own crest, with their king in front.
+  const mark = (side: 0 | 1) => {
+    const avatar = (screen.players as Partial<ScreenPlayer>[]).find(
+      (x) => x.id === t.ids[side],
+    )?.avatar;
+    return (
+      <>
+        {avatar && <Token avatar={avatar} />}
+        <Piece v={side ? -6 : 6} turned={stone} />
+      </>
+    );
+  };
   return (
     <Table
       screen={screen}
@@ -91,12 +112,12 @@ function Game(screen: Screen<Chess>) {
       sides={[
         {
           name: 'White',
-          mark: <Piece v={6} turned={stone} />,
+          mark: mark(0),
           tray: <Tray taken={p.taken} side={1} turned={stone} />,
         },
         {
           name: 'Black',
-          mark: <Piece v={-6} turned={stone} />,
+          mark: mark(1),
           tray: <Tray taken={p.taken} side={-1} turned={stone} />,
         },
       ]}

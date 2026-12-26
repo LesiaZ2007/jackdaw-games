@@ -9,7 +9,7 @@ async function playTurn(page: Page) {
     const target = page.getByRole('button', { name: /move here|Bear off/ }).first();
     if (!(await target.count())) {
       await page
-        .getByRole('button', { name: /^(Point \d+|The bar)$/ })
+        .getByRole('button', { name: /pick up$/ })
         .first()
         .click();
     }
@@ -41,7 +41,7 @@ test('backgammon against a bot: the opening roll, a turn played by tapping, and 
   await page.getByRole('button', { name: 'Add a computer player' }).first().click();
   await page.getByRole('button', { name: 'Start Backgammon' }).click();
 
-  await expect(page.getByRole('img', { name: /^The board\./ })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Board' })).toBeVisible();
   // Whoever opens, it comes round to Wren: roll, then move.
   const status = page.locator('.bgm-status');
   await expect(status).toHaveText(/^(Move|Roll|Your roll)/, { timeout: 30_000 });
@@ -56,7 +56,7 @@ test('backgammon against a bot: the opening roll, a turn played by tapping, and 
     await browser.newContext({ viewport: { width: 1920, height: 1080 } })
   ).newPage();
   await tv.goto(`/tv/${code}`, { waitUntil: 'domcontentloaded' });
-  await expect(tv.locator('.bgm-tv .bgm-tables')).toBeVisible();
+  await expect(tv.locator('.bgm-tv .bgm-board')).toBeVisible();
   if (SHOTS) {
     await page.screenshot({ path: `${SHOTS}/backgammon-phone-375.png` });
     await tv.screenshot({ path: `${SHOTS}/backgammon-tv-1920.png` });
@@ -64,7 +64,7 @@ test('backgammon against a bot: the opening roll, a turn played by tapping, and 
       await browser.newContext({ viewport: { width: 1440, height: 900 } })
     ).newPage();
     await wide.goto(`/tv/${code}`, { waitUntil: 'domcontentloaded' });
-    await expect(wide.locator('.bgm-tables')).toBeVisible();
+    await expect(wide.locator('.bgm-board')).toBeVisible();
     await wide.screenshot({ path: `${SHOTS}/backgammon-tv-1440.png` });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.screenshot({ path: `${SHOTS}/backgammon-phone-1440.png` });

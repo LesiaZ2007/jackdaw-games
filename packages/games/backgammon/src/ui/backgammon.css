@@ -1,271 +1,223 @@
 /*
- * Backgammon: an inlaid case. Brown wood with bone and teal points, madder and straw lines, and a
- * band of small triangles, after the marquetry boards made around the Mediterranean. The room is a
- * quiet gray-green by day and near black at night. Colors live in this token block and follow the
- * shell's day and dark through data-look. Flat fills only: no gradients, no glows.
+ * Backgammon: a plum leather case with a felt field and points in rose and slate blue, on a pale
+ * striped cloth (`scene.ts`, and `table.tsx` where it's drawn flat). The board is the screen; the
+ * players lie on the cloth beside their own side of it, with no boxes. Colors live here and follow
+ * the shell's day and dark through data-look.
  */
-
 .bgm {
-  --bgm-case: #5b3726;
-  --bgm-string: #d5c79c;
-  --bgm-field: #8f6040;
-  --bgm-tray: #3f261b;
-  --bgm-pt-a: #d9dcd2;
-  --bgm-pt-a-line: #8a3a36;
-  --bgm-pt-b: #2e5a5c;
-  --bgm-pt-b-line: #d5c79c;
-  --bgm-line: #1f1712;
-  --bgm-ivory: #e6e6dc;
-  --bgm-ivory-edge: #16110f;
-  --bgm-ivory-cut: #a09d88;
-  --bgm-ebony: #34262a;
-  --bgm-ebony-edge: #16110f;
-  --bgm-ebony-cut: #846360;
-  --bgm-pip: #6b2b2a;
-  --bgm-mark: #f0cf83;
-  --vert: #2e5a5c;
-  --paper: #dbe2df;
-  --ink: #1c2524;
-  --ink-2: #40504d;
-  --rule: #7d918c;
-  --bgm-ground: #a9b8b4;
+  --bgm-case: #54405c;
+  --bgm-string: #e9d9e6;
+  --bgm-field: #aea0b6;
+  --bgm-tray: #75647f;
+  --bgm-pt-a: #c98d88;
+  --bgm-pt-a-line: #f0d3c6;
+  --bgm-pt-b: #5e7098;
+  --bgm-pt-b-line: #c3cfe3;
+  --bgm-line: #3a2b42;
+  --bgm-ivory: #f6ecd6;
+  --bgm-ivory-edge: #3a2f3a;
+  --bgm-ivory-cut: #b8a37f;
+  --bgm-ebony: #2b2936;
+  --bgm-ebony-edge: #14131a;
+  --bgm-ebony-cut: #8d7a9b;
+  --bgm-pip: #5b2433;
+  --bgm-mark: #f6dc98;
+  --paper: #efe9e8;
+  --ink: #2a2030;
+  --ink-2: #4c3f53;
+  --rule: #9c8fa4;
+  --bgm-ground: #cbc6d0;
   color: var(--ink);
 }
 .bgm[data-look='dark'] {
-  --bgm-case: #432a1e;
-  --bgm-field: #6d4932;
-  --bgm-tray: #2a1912;
-  --bgm-pt-a: #b9bcb3;
-  --bgm-pt-a-line: #7a322f;
-  --bgm-pt-b: #234749;
-  --bgm-pt-b-line: #b3a681;
-  --bgm-string: #b3a681;
-  --bgm-ivory: #d5d5cb;
-  --bgm-ebony: #2b1f23;
-  --vert: #35696b;
-  --paper: #202c2f;
-  --ink: #dfe6e4;
-  --ink-2: #a3b4b0;
-  --rule: #51666a;
-  --bgm-ground: #151f21;
+  --bgm-case: #3a2c43;
+  --bgm-string: #d9c6d8;
+  --bgm-field: #5d526b;
+  --bgm-tray: #3a3145;
+  --bgm-pt-a: #9a625f;
+  --bgm-pt-a-line: #dcb3a6;
+  --bgm-pt-b: #3d4d75;
+  --bgm-pt-b-line: #96a6c8;
+  --bgm-line: #1d1624;
+  --bgm-ivory: #f4ead4;
+  --bgm-ebony: #1f1e28;
+  --bgm-mark: #eccb7e;
+  --paper: #2b2735;
+  --ink: #f2ebee;
+  --ink-2: #cfc4d3;
+  --rule: #6a5f77;
+  --bgm-ground: #2c2937;
 }
 
-/* ── Phone: fits under the bar ─────────────────────────────────────────── */
-.bgm--phone {
+/* ── The room: everything lies on the cloth ────────────────────────────── */
+.bgm--phone,
+.bgm-tv {
+  position: relative;
   flex: 1;
-  min-height: 0;
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3) var(--space-3);
+  height: 100%;
+  min-height: 0;
   box-sizing: border-box;
-  background: var(--bgm-ground);
-  overflow: hidden;
 }
-.bgm-head {
+.bgm-room {
+  --edge: 12px;
+  --type: var(--ink);
+  --ground: var(--bgm-ground);
+  --lettering: var(--font-body);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background: var(--bgm-ground);
+  font-family: var(--font-body);
+}
+.bgm-lay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: 'far' auto 'board' minmax(0, 1fr) 'near' auto 'act' auto / minmax(0, 1fr);
+}
+.bgm-far,
+.bgm-near {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: 12px;
   min-width: 0;
+  padding: 4px var(--edge);
+}
+.bgm-far {
+  grid-area: far;
+  min-height: 48px;
+}
+.bgm-near {
+  grid-area: near;
+}
+.bgm-far .solid-switches {
+  position: static;
+  flex: none;
+}
+.bgm-board {
+  grid-area: board;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.bgm-moves {
+  grid-area: board;
+  display: none;
+}
+.bgm-act {
+  grid-area: act;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Room for the buttons even when there are none, so the board keeps its size. */
+  min-height: 104px;
+  box-sizing: border-box;
+  padding: 4px var(--edge) 12px;
+}
+.bgm--watch .bgm-act {
+  min-height: 0;
+}
+.bgm-say {
+  min-width: 0;
+}
+.bgm-say p {
+  margin: 2px 0 0;
+  font: 600 15px/1.2 var(--font-body);
 }
 .bgm-status {
   margin: 0;
-  min-width: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--step-1);
-  line-height: 1.05;
+  font: 800 20px/1.1 var(--font-body);
+  overflow-wrap: anywhere;
 }
 .bgm-clock {
-  flex: none;
-  font: 800 18px var(--font-plaque);
-  letter-spacing: 0.08em;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--ink-2);
 }
 .bgm-clock.is-low {
   color: var(--danger);
 }
-
-.bgm-main {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.bgm-side {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px var(--space-2);
-}
-.bgm-side .bgm-match {
-  grid-column: 1 / -1;
-}
-.bgm-side .bgm-log {
-  display: none;
-}
-.bgm-board {
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-/* The last move under the board on a phone. */
-.bgm-below {
-  flex: none;
-  overflow: hidden;
-}
-.bgm-below .bgm-log li {
-  border: 0;
-}
-.bgm-tables {
-  display: block;
-  width: 100%;
-  height: 100%;
-  max-height: 100%;
-  touch-action: manipulation;
-  user-select: none;
-}
-
 .bgm-match {
   margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 6px;
-  font: 800 14px var(--font-plaque);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-2);
+  flex: none;
+  font: 600 14px/1.2 var(--font-body);
+  text-align: right;
 }
 .bgm-match__tag {
-  margin-left: 6px;
-  padding: 0 6px;
-  background: var(--sable);
-  color: var(--on-fill);
+  display: block;
 }
 
-/* A name plate: printed card; on their move it takes a brass-tinted fill and a double rule. */
-.bgm-plate {
+.bgm-who {
   min-width: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 9px;
   align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
-  border: 2px solid var(--rule);
-  background: var(--paper);
+  line-height: 1.15;
 }
-.bgm-plate.is-turn {
-  background: color-mix(in srgb, var(--vert) 30%, var(--paper));
-  border-color: var(--ink);
-  outline: 1px solid var(--ink);
-  outline-offset: -5px;
-}
-.bgm-plate__tok {
+.bgm-who__tok {
   position: relative;
-  flex: none;
-  width: 36px;
-  height: 36px;
+  grid-row: 1 / 3;
+  display: grid;
 }
-.bgm-plate__who {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  font: 700 14px/1.15 var(--font-plaque);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.bgm-plate__who b {
-  /* A long name wraps to a second line before it is clipped; the full name is in the title. */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+.bgm-who b {
+  justify-self: start;
+  max-width: 100%;
   overflow: hidden;
-  overflow-wrap: anywhere;
-  font-weight: 800;
-}
-.bgm-plate__who span {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--ink-2);
+  font-size: 16px;
+  font-weight: 800;
+  border-bottom: 2px solid transparent;
 }
-.bgm-plate__score {
-  flex: none;
-  min-width: 34px;
-  padding: 2px 6px;
-  text-align: center;
-  background: var(--ink);
-  color: var(--paper);
-  font: 900 22px/1.1 var(--font-plaque);
+.bgm-who[data-turn='true'] b {
+  border-color: currentColor;
 }
-
-/* Small phones: the plate gives its room to the name and the count. */
-@container game (max-width: 350px) {
-  .bgm-plate:not(.bgm-plate--tv) {
-    gap: 5px;
-    padding: 4px 5px;
-  }
-  .bgm-plate:not(.bgm-plate--tv) .bgm-plate__tok {
-    display: none;
-  }
-  .bgm-plate:not(.bgm-plate--tv) .bgm-plate__score {
-    min-width: 26px;
-    padding: 2px 4px;
-    font-size: 18px;
-  }
-}
-
-/* The dock: Roll, Double, Undo, Done, Take, Drop. */
-.bgm-dock {
-  flex: none;
-  min-height: 52px;
+.bgm-who__count {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-2);
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
 }
-.bgm-dock > .jd-plaque,
-.bgm-dock > button {
-  flex: 1;
-  max-width: 260px;
+.bgm-who__count i {
+  font-style: normal;
 }
-.bgm-dock__line {
+.bgm-who__count i::before {
+  content: '· ';
+}
+
+/* Roll, Double, Undo, Done, Take, Drop. */
+.bgm-dock {
+  display: flex;
+  gap: 8px;
+}
+.bgm-dock > * {
   flex: 1;
-  margin: 0;
-  min-width: 0;
-  font: 700 16px/1.2 var(--font-plaque);
-  letter-spacing: 0.04em;
-  color: var(--ink-2);
+}
+.bgm-dock:empty {
+  display: none;
 }
 .bgm-btn {
-  min-height: 52px;
-  padding: 0 var(--space-3);
-  border: 2px solid var(--ink);
-  outline: 1px solid var(--ink);
-  outline-offset: -6px;
-  background: var(--paper);
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--ink);
+  background: color-mix(in srgb, var(--bgm-ground) 60%, transparent);
   color: var(--ink);
-  font: 800 17px var(--font-plaque);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 750 17px/1.1 var(--font-body);
   cursor: pointer;
 }
 .bgm-btn:disabled {
   opacity: 0.45;
   cursor: default;
-}
-.bgm-btn--cube {
-  background: var(--bgm-ivory);
-  color: var(--bgm-ivory-edge);
-  border-color: var(--bgm-ivory-edge);
-  outline-color: var(--bgm-ivory-edge);
 }
 
 .bgm-log {
@@ -274,16 +226,14 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 7px;
   font: 600 15px/1.25 var(--font-body);
 }
 .bgm-log li {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 6px;
-  padding: 4px 0;
-  border-bottom: 1px solid var(--rule);
+  gap: 7px;
 }
 .bgm-log li:first-child {
   font-weight: 800;
@@ -302,25 +252,73 @@
   display: inline-block;
 }
 
-/* Laptop, or a phone on its side: the board beside the plates. */
-@container game (min-width: 740px) {
-  .bgm-main {
-    flex-direction: row;
+/* Wider than it's tall: the board on the left, everything else down the side it's played to. */
+@container (min-aspect-ratio: 1.15) {
+  .bgm-lay {
+    grid-template:
+      'board far' auto
+      'board moves' minmax(0, 1fr)
+      'board act' auto
+      'board near' auto / minmax(0, 1fr) clamp(200px, 21cqw, 300px);
+    padding: clamp(0px, 1.4cqh, 14px) 0 clamp(4px, 1.4cqh, 14px) clamp(4px, 1cqw, 16px);
   }
-  .bgm-side {
-    width: clamp(220px, 28cqw, 300px);
-    flex: none;
-    display: flex;
+  .bgm-far {
+    align-items: flex-start;
+    flex-wrap: wrap-reverse;
+    justify-content: flex-start;
+  }
+  .bgm-near {
+    align-items: flex-start;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: 6px;
   }
-  .bgm-side .bgm-log {
-    display: flex;
-    margin-top: var(--space-2);
+  .bgm-match {
+    text-align: left;
   }
-  .bgm-below {
+  .bgm-moves {
+    grid-area: moves;
+    display: block;
+    position: relative;
+    z-index: 2;
+    min-height: 0;
+    overflow: hidden;
+    padding: 10px var(--edge);
+  }
+  .bgm-act {
+    min-height: 0;
+    padding-bottom: 14px;
+  }
+  .bgm-status {
+    font-size: clamp(20px, 2cqw, 28px);
+  }
+}
+/* A phone on its side has no room for the moves. */
+@container (min-aspect-ratio: 1.15) and (max-height: 420px) {
+  .bgm-moves > * {
     display: none;
   }
+  .bgm-match {
+    display: none;
+  }
+}
+.bgm-tables {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+  user-select: none;
+}
+/* The clear buttons over the board in 3D. */
+.bgm .solid-spot {
+  position: absolute;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: inherit;
+}
+.bgm .solid-spot:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
 }
 
 /* ── The tables (SVG) ───────────────────────────────────────────────────── */
@@ -359,11 +357,10 @@
   stroke: var(--bgm-line);
   stroke-width: 3;
 }
-.bgm-band__a {
-  fill: var(--bgm-string);
-}
-.bgm-band__b {
-  fill: var(--bgm-pt-b);
+.bgm-seam {
+  stroke: var(--bgm-line);
+  stroke-width: 2;
+  opacity: 0.5;
 }
 .bgm-tray {
   fill: var(--bgm-tray);
@@ -502,79 +499,31 @@
 }
 
 /* ── TV ─────────────────────────────────────────────────────────────────── */
-.bgm-tv {
-  height: 100%;
-  min-height: 0;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 16px;
-  padding: 20px 40px 28px;
-  background: var(--bgm-ground);
-  box-sizing: border-box;
-  overflow: hidden;
+.bgm-tv .bgm-room {
+  --edge: 24px;
 }
-.bgm-tv__head {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
+.bgm-tv .bgm-lay {
+  grid-template-columns: minmax(0, 1fr) clamp(260px, 23cqw, 440px);
+  padding: 20px 0 20px 28px;
 }
-.bgm-tv__line {
-  margin: 0;
-  font: 800 40px var(--font-plaque);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.bgm-tv .bgm-status {
+  font-size: clamp(26px, 2.3cqw, 44px);
 }
-.bgm-tv .bgm-clock {
-  font-size: 36px;
+.bgm-tv .bgm-who {
+  column-gap: 16px;
 }
-.bgm-tv .bgm-board,
-.bgm-tv-end .bgm-board {
-  flex: 1;
-  aspect-ratio: auto;
+.bgm-tv .bgm-who b {
+  font-size: clamp(24px, 1.8cqw, 34px);
 }
-.bgm-tv__body {
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 440px minmax(0, 1fr);
-  gap: 36px;
+.bgm-tv .bgm-who__count {
+  font-size: clamp(18px, 1.3cqw, 25px);
 }
-.bgm-tv__side {
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  overflow: hidden;
-}
-.bgm-tv .bgm-match {
-  font-size: 26px;
-}
-.bgm-plate--tv {
-  gap: 14px;
-  padding: 10px 14px;
-  border-width: 3px;
-}
-.bgm-plate--tv .bgm-plate__tok {
-  width: 72px;
-  height: 72px;
-}
-.bgm-plate--tv .bgm-plate__who {
-  font-size: 26px;
-}
-.bgm-plate--tv .bgm-plate__who b {
-  font-size: 32px;
-}
-.bgm-plate--tv .bgm-plate__score {
-  min-width: 64px;
-  font-size: 48px;
+.bgm-tv .bgm-match,
+.bgm-tv .bgm-log {
+  font-size: clamp(18px, 1.25cqw, 24px);
 }
 .bgm-tv .bgm-log {
-  font-size: 24px;
-  gap: 6px;
-}
-.bgm-tv .bgm-log .bgm-dieicon {
-  width: 30px;
-  height: 30px;
+  gap: 14px;
 }
 
 /* ── After the match ────────────────────────────────────────────────────── */
@@ -583,9 +532,11 @@
   flex-direction: column;
   gap: var(--space-3);
 }
-.bgm-reveal__board {
-  aspect-ratio: 960 / 660;
+.bgm-still {
+  position: relative;
+  overflow: hidden;
   width: 100%;
+  aspect-ratio: 4.82 / 3.42;
 }
 .bgm-tv-end {
   height: 100%;
@@ -593,6 +544,11 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: 20px;
+}
+.bgm-tv-end .bgm-still {
+  height: 100%;
+  width: auto;
+  justify-self: center;
 }
 .bgm-sheet {
   width: 100%;

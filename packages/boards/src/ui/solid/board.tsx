@@ -40,6 +40,7 @@ export function SolidBoard<I extends StageInput>({
   last,
   from,
   tap,
+  live,
   loupe,
   onFail,
   children,
@@ -57,6 +58,8 @@ export function SolidBoard<I extends StageInput>({
   from?: number;
   /** A tap, or a drag from one place to another. */
   tap?: (to: number, from?: number) => void;
+  /** Which places would do something. A tap that just misses one goes to the nearest. */
+  live?: (i: number) => boolean;
   /** What's under a finger held on the board, shown bigger above it. */
   loupe?: (i: number) => ReactNode;
   onFail: () => void;
@@ -150,6 +153,20 @@ export function SolidBoard<I extends StageInput>({
   const at = (e: PointerEvent) => {
     const r = ground!.getBoundingClientRect(),
       [x, z] = stage!.still.under(e.clientX - r.left, e.clientY - r.top);
+    let near = -1,
+      least = Infinity;
+    if (live)
+      spots.forEach((s, i) => {
+        const d = Math.hypot(
+          Math.max(0, Math.abs(x - s.x) - s.r),
+          Math.max(0, Math.abs(z - s.z) - (s.d ?? s.r)),
+        );
+        if (d < least && d < s.r * 1.4 && live(i)) {
+          least = d;
+          near = i;
+        }
+      });
+    if (near >= 0) return near;
     return spots.findIndex((s) => Math.abs(x - s.x) <= s.r && Math.abs(z - s.z) <= (s.d ?? s.r));
   };
   // Beside the finger where there's no room above it.

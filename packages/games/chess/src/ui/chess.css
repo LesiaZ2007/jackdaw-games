@@ -55,24 +55,13 @@
 .rookery {
   --edge-light: color-mix(in srgb, var(--type) 85%, transparent);
 }
-.rookery .jdduel-mark {
-  position: relative;
-  width: 3.2em;
-  height: 2.9em;
-}
-.rookery .jdduel-mark .jd-token {
-  --z: 2.6em;
-  position: absolute;
-  left: 0;
-  top: 0;
-}
 /* A light edge keeps a black piece clear of a dark floor. */
-.rookery .jdduel-mark .rookery-piece {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: auto;
-  height: 2.1em;
+.rookery .jdduel-plays {
+  filter: none !important;
+  width: 1.75em;
+  height: 1.9em;
+}
+.rookery .jdduel-plays .rookery-piece {
   filter: drop-shadow(0 0 1px var(--edge-light)) drop-shadow(0 0 1px var(--edge-light))
     drop-shadow(1px 2px 2px rgb(0 0 0 / 0.55));
 }
@@ -186,9 +175,16 @@
 }
 @container duel (min-aspect-ratio: 1.1) {
   .rookery-haul {
+    grid-template-columns: auto minmax(0, 1fr);
     justify-items: start;
+    align-items: center;
+    gap: 0.6em;
     max-width: 100%;
     width: 100%;
+  }
+  .rookery-tray img {
+    width: 1.8em;
+    height: 2.1em;
   }
   .rookery-tray,
   .rookery-tray:has(:nth-child(9)) {
@@ -197,12 +193,14 @@
     justify-content: start;
   }
   .rookery-tray:has(:nth-child(9)) img {
-    height: 1.55em;
+    height: 1.8em;
   }
   .rookery-book {
     display: block;
     max-height: 4.5em;
     overflow: auto;
+    /* Older moves fade away below rather than being cut through. */
+    mask-image: linear-gradient(#000 45%, transparent);
     scrollbar-width: none;
     font: 700 1.1em/1.5 var(--font-body);
   }

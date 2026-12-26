@@ -128,7 +128,7 @@
   border-radius: 50%;
   box-shadow: 0 0 0 1px #fefbe4;
 }
-.jdduel-mark .pierdrop-token,
+.jdduel-plays .pierdrop-token,
 .jdduel-hand .pierdrop-token {
   position: relative;
   inset: auto;

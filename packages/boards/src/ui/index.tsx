@@ -1,6 +1,12 @@
 'use client';
 import { useEffect, useState, type ComponentType, type ReactNode, type CSSProperties } from 'react';
-import { useTheme, type GameUi, type GameResultsProps } from '@jackdaw/ui';
+import {
+  Token,
+  useTheme,
+  type GameUi,
+  type GameResultsProps,
+  type ScreenPlayer,
+} from '@jackdaw/ui';
 import type { TvScreenProps } from '@jackdaw/engine';
 import { seat, wins, type View, type Board, type Action } from '../index';
 export { Grid } from './grid';
@@ -121,6 +127,9 @@ export function Table<P extends Board>({
   const theme = useTheme();
   const [menu, setMenu] = useState<'options' | 'resign' | null>(null);
   const name = (i: number) => players.find((p) => p.id === t.ids[i])?.name ?? 'Away';
+  // The players' own crests, where the screen knows them.
+  const crest = (i: number) =>
+    (players as Partial<ScreenPlayer>[]).find((p) => p.id === t.ids[i])?.avatar;
   const turn = seat(t.p.turn),
     mine = active(screen),
     offer = t.offer,
@@ -163,7 +172,10 @@ export function Table<P extends Board>({
             data-seal={!!t.pauseUntil && (!win || win === id)}
             data-turn={turn === i && !t.pauseUntil}
           >
-            <span className="jdduel-mark">{sides[i]!.mark}</span>
+            <span className="jdduel-mark" data-crest={!!crest(i)}>
+              {crest(i) && <Token avatar={crest(i)!} />}
+              <span className="jdduel-plays">{sides[i]!.mark}</span>
+            </span>
             <span className="jdduel-who">
               <b>{id === me ? 'You' : name(i)}</b>
               <small>

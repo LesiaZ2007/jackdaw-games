@@ -69,7 +69,6 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
           seats={t.seats}
           roll={total ? { total, seq: t.rollSeq } : null}
           label="The island"
-          pad={0.95}
           ships={t.sea?.ships}
           pirate={t.sea?.pirate ?? null}
           knights={t.ck?.knights}

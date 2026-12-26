@@ -841,7 +841,6 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             onEdge={onEdge}
             onTile={onTile}
             label="The island"
-            pad={0.95}
             ships={sea?.ships}
             pirate={sea?.pirate ?? null}
             knights={ck?.knights}

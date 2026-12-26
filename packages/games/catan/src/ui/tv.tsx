@@ -73,9 +73,7 @@ export const TvScreen: GameUi['TvScreen'] = ({
           robber={t.robber}
           seats={t.seats}
           roll={total ? { total, seq: t.rollSeq } : null}
-          flyers
           label="The island"
-          pad={0.8}
           ships={t.sea?.ships}
           pirate={t.sea?.pirate ?? null}
           knights={ck?.knights}

@@ -21,7 +21,7 @@ import {
   type DevCard,
   type Terrain,
 } from '../types';
-import { Motif } from './board';
+import { Motif } from './motif';
 import { DEV_NAME } from './common';
 import { Gate } from './estate';
 import { DevGlyph, Pip, ResourceGlyph } from './glyphs';

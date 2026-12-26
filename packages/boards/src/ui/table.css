@@ -246,6 +246,10 @@
   height: min(72vh, 620px);
   display: flex;
 }
+/* Nothing moves here any more, so a finger on the board scrolls the page. */
+.jdduel-final .jdduel-grid {
+  touch-action: auto;
+}
 .jdduel-final > .jdduel {
   flex: 1;
   height: auto;

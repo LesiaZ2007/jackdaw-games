@@ -19,7 +19,7 @@ import { cleanLooks, trackFrom } from './track';
  *   POST /api/lobby/:code           message     header x-player-token, body ClientMessage
  *   POST /api/lobby/:code/rejoin    rejoin      header x-player-token, body { rejoinCode }
  *   GET  /api/lobby/:code/stats     stats       full history and lobbyStats, for the Game stats menu
- *   POST /api/visit                 visit       header x-player-token, body VisitBody, for the visit log
+ *   POST /api/visit                 visit       header x-player-token or token in the body, body VisitBody, for the visit log
  *   POST /api/lobby/:code/push      push        header x-player-token, body { subscription | null }
  */
 
@@ -42,8 +42,8 @@ function errorResponse(e: unknown): Response {
   return json(body, status);
 }
 
-function requireToken(req: Request): string {
-  const token = req.headers.get(TOKEN_HEADER);
+function requireToken(req: Request, sent?: unknown): string {
+  const token = req.headers.get(TOKEN_HEADER) ?? sent;
   if (!isValidToken(token))
     throw new RoomError(401, 'UNAUTHORIZED', 'Missing or invalid player token.');
   return token;
@@ -93,6 +93,8 @@ export function clientIp(req: Request, ipHeader?: string): string {
 
 /** What POST /api/visit takes. All of it comes from the browser, so none of it is trusted. */
 interface VisitBody {
+  /** The player token, from a beacon: those can't have headers. */
+  token?: unknown;
   name?: unknown;
   /** With the day's first page: what the browser knows about how it got here (source.ts). */
   arrived?: { from?: unknown; tag?: unknown; at?: unknown; app?: unknown };
@@ -181,8 +183,8 @@ export function createHttpHandlers(runtime: RoomRuntime, opts: { ipHeader?: stri
      */
     async visit(req: Request): Promise<Response> {
       try {
-        const token = requireToken(req);
         const body = (await readJson(req)) as VisitBody | null;
+        const token = requireToken(req, body?.token);
         const name = PlayerName.safeParse(body?.name);
         const via = body?.arrived && sourceOf(body.arrived, req);
         await runtime.visit(

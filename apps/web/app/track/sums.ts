@@ -86,8 +86,18 @@ export interface PageTally extends Tally {
   reached?: string;
 }
 
+/** A visit's stops with each page once, at the furthest they got, so a count is of visitors. */
+function onePerPage(stops: TrackLook[]): TrackLook[] {
+  const by = new Map<string, TrackLook>();
+  for (const s of stops) {
+    const was = by.get(s.path);
+    if (!was || (s.depth ?? -1) > (was.depth ?? -1)) by.set(s.path, s);
+  }
+  return [...by.values()];
+}
+
 function pages(visits: TrackEntry[]): PageTally[] {
-  const looks = visits.flatMap((e) => e.pages ?? []);
+  const looks = visits.flatMap((e) => onePerPage(e.pages ?? []));
   return tally(looks.map((l) => l.path)).map((t) => {
     const here = looks.filter((l) => l.path === t.key);
     const depths = here.flatMap((l) => l.depth ?? []).sort((a, b) => a - b);
@@ -116,29 +126,124 @@ export function howFar({ depth, reached }: Pick<TrackLook, 'depth' | 'reached'>)
   return `${depth === 100 ? 'to the end' : `${depth}% down`}${reached && depth < 100 ? `, to ${reached}` : ''}`;
 }
 
+/** Someone who came: everyone with one name, or one device that never gave a name. */
 export interface Person {
+  key: string;
   name: string;
+  /** False when `name` only says where they were. */
+  named: boolean;
   seen: number;
+  /** Days they came by, on their own or to a lobby. */
+  days: number;
   games: number;
   place: string | null;
 }
 
-/** Everyone who gave a name, most recently seen first. The same name counts as one person. */
-function people(entries: TrackEntry[]): Person[] {
-  const by = new Map<string, Person>();
-  const see = (name: string, e: TrackEntry) => {
-    const id = name.toLowerCase();
-    const p = by.get(id) ?? { name, seen: e.at, games: 0, place: null };
-    p.place ??= placeName(e.place);
-    if (e.kind === 'started') p.games++;
-    by.set(id, p);
+/**
+ * Who each entry is about. A device goes by the last name it gave, so what it did before giving
+ * one counts too, and one name on a phone and a laptop is one person. A visit from before devices
+ * had marks, with no name, stands alone.
+ */
+export function whoIs(entries: TrackEntry[]) {
+  const names = new Map<string, string>();
+  const learn = (who: string | null | undefined, name: string | undefined) => {
+    if (who && name && !names.has(who)) names.set(who, name);
   };
-  // Newest first, so the first sighting is the last time seen.
+  // Newest first, so the first name found is the latest.
   for (const e of entries) {
-    if (e.name) see(e.name, e);
-    for (const name of e.players ?? []) see(name, e);
+    learn(e.who, e.name);
+    e.players?.forEach((name, i) => learn(e.whos?.[i], name));
   }
-  return [...by.values()].sort((a, b) => b.seen - a.seen);
+  const one = (who: string | null | undefined, name: string | undefined, e: TrackEntry) => {
+    const known = (who && names.get(who)) || name;
+    return known
+      ? { key: known.toLowerCase(), name: known }
+      : { key: who ? `device ${who}` : `visit ${e.at}`, name: undefined };
+  };
+  return (e: TrackEntry): { key: string; name?: string }[] =>
+    e.players
+      ? e.players.map((name, i) => one(e.whos?.[i], name, e))
+      : e.who || e.name || e.kind === 'visit'
+        ? [one(e.who, e.name, e)]
+        : [];
+}
+
+const dayOf = (at: number) => new Date(at).toDateString();
+
+/** Everyone who came, most recently seen first. */
+function people(entries: TrackEntry[]): Person[] {
+  const by = new Map<string, Person & { on: Set<string> }>();
+  const who = whoIs(entries);
+  // Newest first, so the first sighting is the last time seen.
+  for (const e of entries)
+    for (const { key, name } of who(e)) {
+      const p = by.get(key) ?? {
+        ...{ key, name: name ?? 'Someone', named: name !== undefined },
+        ...{ seen: e.at, days: 0, games: 0, place: null, on: new Set<string>() },
+      };
+      p.place ??= placeName(e.place);
+      if (e.kind === 'started') p.games++;
+      p.on.add(dayOf(e.at));
+      by.set(key, p);
+    }
+  return [...by.values()]
+    .map(({ on, ...p }) => ({
+      ...p,
+      days: on.size,
+      name: p.named || !p.place ? p.name : `Someone in ${p.place.split(',')[0]}`,
+    }))
+    .sort((a, b) => b.seen - a.seen);
+}
+
+/** One thing a visitor did, for their history. */
+export type Step =
+  | { at: number; kind: 'page'; look: TrackLook }
+  | { at: number; kind: 'entry'; entry: TrackEntry; won?: boolean };
+
+/** Everything one person did, newest first, and what it adds up to. */
+export function historyOf(entries: TrackEntry[], key: string) {
+  const who = whoIs(entries);
+  const steps: Step[] = [];
+  const mine: TrackEntry[] = [];
+  let won = 0;
+  for (const e of entries) {
+    const seat = who(e).findIndex((p) => p.key === key);
+    if (seat < 0) continue;
+    mine.push(e);
+    const name = e.players?.[seat];
+    const win = e.winners && name !== undefined ? e.winners.includes(name) : undefined;
+    if (win) won++;
+    // Pages with a time of their own are stops in the history; older visits keep theirs inside.
+    const timed = (e.pages ?? []).filter((p) => p.at !== undefined);
+    for (const look of timed) steps.push({ at: Math.max(look.at!, e.at), kind: 'page', look });
+    steps.push({
+      at: e.at,
+      kind: 'entry',
+      entry: timed.length > 0 ? { ...e, pages: undefined } : e,
+      ...(win === undefined ? {} : { won: win }),
+    });
+  }
+  // Sorting keeps ties as they are, and a page seen as the visit began came after it.
+  const order = (s: Step) => (s.kind === 'page' ? 1 : 0);
+  steps.sort((a, b) => b.at - a.at || order(b) - order(a));
+  const some = (list: (string | null | undefined)[]) => [...new Set(list.filter((x) => !!x))];
+  return {
+    steps,
+    won,
+    places: some(mine.map((e) => placeName(e.place))) as string[],
+    devices: some(mine.map((e) => e.device)) as string[],
+    /** How they came the first time in the range. */
+    via: mine.filter((e) => e.kind === 'visit').at(-1)?.via,
+    first: mine.at(-1)?.at,
+  };
+}
+
+/** "45 s", "12 min", "1 h 5 min". */
+export function howLong(secs: number): string {
+  if (secs < 60) return `${secs} s`;
+  const min = Math.round(secs / 60);
+  if (min < 60) return `${min} min`;
+  return min % 60 === 0 ? `${min / 60} h` : `${Math.floor(min / 60)} h ${min % 60} min`;
 }
 
 /** Everything the page counts, from a range's entries, newest first. */

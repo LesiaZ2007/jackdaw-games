@@ -1,6 +1,16 @@
 import type { TrackEntry } from '@jackdaw/server';
 import { describe, expect, it } from 'vitest';
-import { frame, howFar, pageName, placeName, rangeStart, sentence, sums } from './sums';
+import {
+  frame,
+  historyOf,
+  howFar,
+  howLong,
+  pageName,
+  placeName,
+  rangeStart,
+  sentence,
+  sums,
+} from './sums';
 
 const at = new Date(2026, 11, 25, 20, 15).getTime();
 const min = 60_000;
@@ -24,9 +34,17 @@ describe('/track sums', () => {
       { key: 'Chicago, IL, United States', count: 1, lat: 41.9, lon: -87.6 },
       { key: 'Somewhere unknown', count: 1 },
     ]);
+    const chicagoIl = 'Chicago, IL, United States';
     expect(s.people).toEqual([
-      { name: 'Wren', seen: at, games: 1, place: 'Chicago, IL, United States' },
-      { name: 'Rook', seen: at - 5 * min, games: 1, place: 'Chicago, IL, United States' },
+      { key: 'wren', name: 'Wren', named: true, seen: at, days: 1, games: 1, place: chicagoIl },
+      {
+        ...{ key: 'rook', name: 'Rook', named: true, seen: at - 5 * min },
+        ...{ days: 1, games: 1, place: chicagoIl },
+      },
+      {
+        ...{ key: `visit ${at - 9 * min}`, name: 'Someone', named: false, seen: at - 9 * min },
+        ...{ days: 1, games: 0, place: null },
+      },
     ]);
   });
 
@@ -57,6 +75,45 @@ describe('/track sums', () => {
       'About',
       'Risk',
     ]);
+  });
+
+  it('follows one device through its days, from before it gave a name', () => {
+    const day = 24 * 60 * min;
+    const log: TrackEntry[] = [
+      {
+        ...{ kind: 'finished', at, code: 'WREN', gameId: 'risk', ms: 9 * min },
+        ...{ players: ['Wren', 'Rook'], whos: ['w1', 'r1'], winners: ['Wren'] },
+      },
+      {
+        ...{ kind: 'started', at: at - 9 * min, code: 'WREN', gameId: 'risk' },
+        ...{ players: ['Wren', 'Rook'], whos: ['w1', 'r1'] },
+      },
+      { kind: 'visit', at: at - 20 * min, who: 'x1', place: chicago },
+      {
+        ...{ kind: 'visit', at: at - day, who: 'w1', via: 'LinkedIn', device: 'phone' },
+        pages: [
+          { path: '/', at: at - day, secs: 40, depth: 50 },
+          { path: '/games/risk', at: at - day + min },
+          { path: '/', at: at - day + 2 * min, depth: 10 },
+        ],
+      },
+    ];
+    const total = sums(log);
+    expect(total.people.map((p) => [p.name, p.days, p.games])).toEqual([
+      ['Wren', 2, 1],
+      ['Rook', 1, 1],
+      ['Someone in Chicago', 1, 0],
+    ]);
+    // Going back to a page doesn't make another visitor of it.
+    expect(total.pages[0]).toEqual({ key: '/', count: 1, depth: 50 });
+    const wren = historyOf(log, 'wren');
+    expect(wren).toMatchObject({ won: 1, via: 'LinkedIn', devices: ['phone'] });
+    expect(wren.steps.map((s) => (s.kind === 'page' ? s.look.path : s.entry.kind))).toEqual([
+      ...['finished', 'started', '/', '/games/risk', '/', 'visit'],
+    ]);
+    expect(historyOf(log, 'rook').steps).toMatchObject([{ won: false }, {}]);
+    expect(historyOf(log, 'device x1').steps).toHaveLength(1);
+    expect([45, 720, 3600, 3900].map(howLong)).toEqual(['45 s', '12 min', '1 h', '1 h 5 min']);
   });
 
   it('frames the map around its dots', () => {

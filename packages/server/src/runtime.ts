@@ -84,6 +84,7 @@ import {
 import type { RoomStorage } from './storage';
 import {
   createTracker,
+  markOf,
   trackChanges,
   type TrackEntry,
   type TrackFrom,
@@ -616,6 +617,7 @@ export function createRoomRuntime(opts: RuntimeOptions) {
             code,
             ...(input.gameId ? { gameId: input.gameId } : {}),
             ...input.from,
+            who: markOf(key),
           },
         ]);
         const presence = await checkIn(code, hostId, {});

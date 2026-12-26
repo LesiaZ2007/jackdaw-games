@@ -85,6 +85,7 @@ describe('the visit log', () => {
       gameId: 'rps',
       place: { city: 'São Paulo', region: 'SP', country: 'BR', lat: -23.5, lon: -46.6 },
       device: 'phone',
+      who: expect.stringMatching(/^[0-9a-f]{12}$/),
     });
     expect(entries.find((e) => e.kind === 'joined')).toMatchObject({
       name: 'Rook',
@@ -92,6 +93,52 @@ describe('the visit log', () => {
       place: { city: 'Oslo' },
       device: 'computer',
     });
+  });
+
+  it('marks everything one device did, whatever the day, without its key', async () => {
+    const env = setup();
+    await env.http.visit(env.request(WREN, {}));
+    const code = await table(env);
+    await env.runtime.post(code, WREN, { type: 'start' });
+    env.advance(DAY);
+    await env.http.visit(env.request(WREN, { name: 'Wren' }));
+    const log = await env.log();
+    const visits = log.filter((e) => e.kind === 'visit').map((e) => e.who);
+    expect(visits).toHaveLength(2);
+    expect(new Set([...visits, log.find((e) => e.kind === 'created')!.who]).size).toBe(1);
+    const rook = log.find((e) => e.kind === 'joined')!.who;
+    expect(rook).not.toBe(visits[0]);
+    expect(log.find((e) => e.kind === 'started')!.whos).toEqual([visits[0], rook]);
+  });
+
+  it('keeps when each page was opened, unless the clock is far off', async () => {
+    const env = setup();
+    await env.http.visit(env.request(WREN, {}));
+    const pages = [
+      { path: '/', at: NOON - 1000, secs: 12.4 },
+      { path: '/about', at: NOON - 9 * DAY, secs: -4 },
+      { path: '/', at: 'noon' },
+    ];
+    await env.http.visit(env.request(WREN, { pages }));
+    expect((await env.log())[0]!.pages).toEqual([
+      { path: '/', at: NOON - 1000, secs: 12 },
+      { path: '/about' },
+      { path: '/' },
+    ]);
+  });
+
+  it('takes the token from the body, where a beacon has to put it', async () => {
+    const env = setup();
+    await env.http.visit(env.request(WREN, {}));
+    const beacon = (body: object) =>
+      env.http.visit(
+        new Request('http://test/api/visit', { method: 'POST', body: JSON.stringify(body) }),
+      );
+    const pages = [{ path: '/about' }];
+    expect((await beacon({ token: WREN, pages })).status).toBe(204);
+    expect((await env.log())[0]!.pages).toEqual(pages);
+    expect((await beacon({ token: 'short', pages })).status).toBe(401);
+    expect((await beacon({ pages })).status).toBe(401);
   });
 
   it('never stores an address or a device token', async () => {
@@ -235,12 +282,13 @@ describe('the visit log', () => {
       ]),
     ).toEqual([
       { path: '/games/risk', depth: 33, reached: `How a round ${'x'.repeat(48)}` },
+      { path: '/games/risk', depth: 90 },
       { path: '/about' },
     ]);
     expect(cleanLooks({ path: '/' })).toEqual([]);
     expect(
-      cleanLooks(Array.from({ length: 40 }, (_, i) => ({ path: `/games/g${i}` }))),
-    ).toHaveLength(12);
+      cleanLooks(Array.from({ length: 60 }, (_, i) => ({ path: `/games/g${i}` }))),
+    ).toHaveLength(40);
   });
 
   it('reads 90 days in one go', async () => {
@@ -302,7 +350,7 @@ describe('the visit log', () => {
     const slots = { status: 'in_game', session: session('s1', 'slots', ['w']) };
     const poker = { status: 'in_game', session: session('s2', 'poker', ['r']) };
     expect(trackChanges(lobby([slots]), lobby([slots, poker]), 5000)).toEqual([
-      { kind: 'started', at: 5000, code: 'WREN', gameId: 'poker', players: ['Rook'] },
+      { kind: 'started', at: 5000, code: 'WREN', gameId: 'poker', players: ['Rook'], whos: [null] },
     ]);
     const record = {
       gameId: 'slots',
@@ -320,6 +368,7 @@ describe('the visit log', () => {
         code: 'WREN',
         gameId: 'slots',
         players: ['Wren'],
+        whos: [null],
         winners: ['Wren'],
         ms: 60_000,
       },

@@ -7,8 +7,8 @@ type Store = ReturnType<typeof deviceStore>;
 
 const KEY = 'jackdaw:looks';
 /** Leaving the page sends what's new, but only this many times a day. */
-const MAX_SENDS = 6;
-const MAX_PAGES = 12;
+const MAX_SENDS = 12;
+const MAX_PAGES = 40;
 
 /** Whether the log keeps a page. The server checks this again. */
 export const isLogged = (path: string) => /^\/(?:about|games(?:\/[a-z0-9-]+)?)?$/.test(path);
@@ -52,7 +52,12 @@ export function measure(): Omit<TrackLook, 'path'> {
   return { depth, ...(reached ? { reached } : {}) };
 }
 
+/** Away from a page for this long, coming back to it is a new stop. */
+const AWAY_MS = 30 * 60_000;
+
 interface Kept {
+  /** When the page was last put away. */
+  left?: number;
   pages: TrackLook[];
   sends: number;
   fresh: boolean;
@@ -76,13 +81,46 @@ export class Looks {
     this.store.removeItem(KEY);
   }
 
-  /** Notes a page, keeping the furthest anyone got down it. */
-  see(look: TrackLook) {
+  /**
+   * Notes the page they're on, keeping the furthest they got down it. Coming back to a page after
+   * another one is a new stop.
+   */
+  see(look: TrackLook, now = Date.now()) {
     const kept = this.read();
-    const was = kept.pages.find((p) => p.path === look.path);
+    const last = kept.pages.at(-1);
+    const was = last?.path === look.path ? last : undefined;
     if (was ? (look.depth ?? -1) <= (was.depth ?? -1) : kept.pages.length >= MAX_PAGES) return;
     if (was) Object.assign(was, look);
-    else kept.pages.push(look);
+    else kept.pages.push({ ...look, at: now });
+    this.store.setItem(KEY, JSON.stringify({ ...kept, fresh: true }));
+  }
+
+  /** The page came to the front, for the first time or again. */
+  back(path: string, now = Date.now()) {
+    const { left, ...kept } = this.read();
+    if (left === undefined) return;
+    const again = now - left > AWAY_MS && kept.pages.length < MAX_PAGES;
+    if (again) kept.pages.push({ path, at: now });
+    this.store.setItem(KEY, JSON.stringify({ ...kept, fresh: again || kept.fresh }));
+  }
+
+  /** The page was put away after `ms` in front of them. */
+  stay(path: string, ms: number, now = Date.now()) {
+    const kept = this.read();
+    const last = kept.pages.at(-1);
+    const secs = Math.round(ms / 1000);
+    if (last?.path !== path || secs < 1) return;
+    last.secs = (last.secs ?? 0) + secs;
+    this.store.setItem(KEY, JSON.stringify({ ...kept, left: now, fresh: true }));
+  }
+
+  /**
+   * A new page has loaded. What the last one sent as it closed may not have got out, so the next
+   * send has it all again, even from a lobby. The log keeps only the latest list.
+   */
+  again() {
+    const kept = this.read();
+    if (kept.pages.length === 0 || kept.fresh) return;
     this.store.setItem(KEY, JSON.stringify({ ...kept, fresh: true }));
   }
 

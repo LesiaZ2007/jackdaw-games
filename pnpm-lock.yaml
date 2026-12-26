@@ -496,6 +496,9 @@ importers:
 
   packages/games/blocks4:
     dependencies:
+      '@jackdaw/boards':
+        specifier: workspace:*
+        version: link:../../boards
       '@jackdaw/engine':
         specifier: workspace:*
         version: link:../../engine

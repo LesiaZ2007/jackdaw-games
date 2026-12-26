@@ -13,15 +13,22 @@ export const blocks4Ui: GameUi = {
     steps: [
       'Two players share a 14×14 floor with starting marks; three or four players share a 20×20 floor with corner marks.',
       'Each player holds all 21 polyomino pieces of 1 to 5 squares, carved from their own stone pattern.',
-      'Pick a piece from the tray to preview it on the floor. Tap or drag to move it; use Turn and Flip to orient it.',
+      'Tap a piece, or drag it onto the floor. Tap or drag to move it, and use Turn and Flip to fit it in.',
       'Every piece after your first must touch your own stone at a diagonal corner and never along a flat edge.',
-      'Small dots mark valid corners. A solid preview is legal; a hatched preview is blocked.',
+      'Small diamonds mark the corners you can build from. A piece that doesn’t fit there turns see-through.',
       'Players with no legal move pass automatically. When nobody can move, the fewest squares left wins.',
     ],
     credit: 'Styled after medieval Cosmati and opus sectile inlaid marble floors.',
     pictures: [
-      { src: '/games/blocks4/phone.webp', alt: 'Cornerstones played on a phone' },
-      { src: '/games/blocks4/desktop.webp', alt: 'Cornerstones played on a laptop', desktop: true },
+      {
+        src: '/games/blocks4/phone.webp',
+        alt: 'Cornerstones on a phone: a pale marble floor as wide as the screen, slabs of red, green, gold and blue stone on it, and your pieces below.',
+      },
+      {
+        src: '/games/blocks4/desktop.webp',
+        alt: 'Cornerstones on a laptop: the marble floor with a piece held over it, and all your pieces beside it.',
+        desktop: true,
+      },
     ],
   },
   helper,

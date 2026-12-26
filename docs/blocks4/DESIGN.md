@@ -12,4 +12,12 @@ A corner-to-corner inlaid marble tile-laying game for two to four players.
 
 ## Art direction
 
-A Cosmati pavement: five roundels joined by bands, drawn faintly in the marble under the grid. Each piece is one solid slab with a dark cut line around its edge only, so shapes read at a glance. Every stone has its own inlay, so color is never the only cue: porphyry has lozenges, serpentine triangles, ochre rings and slate blue stripes. Pale marble by day, deep green marble by night. The board is a single SVG; taps and drags are worked out from the pointer, and arrow keys, R, F and Enter do the same from a keyboard.
+**Look.** A Cosmati pavement: five roundels joined by bands of small triangles, faint in pale marble, lying in a room paved with soft green stone (moonlit in dark mode). Each piece is one slab of stone with its edges cut at a slant. Every stone has its own inlay, so color is never the only cue: porphyry has lozenges, serpentine triangles, ochre rings and slate blue stripes. It's seen from straight above, so the square floor is as big as the screen allows.
+
+**Screens.** On a phone the floor is as wide as the screen, with the pieces below it, a size at a time. Wider screens have the floor on the left and all 21 pieces beside it. Nothing is boxed: players and pieces lie on the ground.
+
+**3D.** `ui/scene.ts` on the shared board engine (`@jackdaw/boards/solid`). One player's pieces never touch along a side, so each patch of a stone on the board is one piece, and the scene works out which from the board alone. The Flat button, reduced motion, or a device without WebGL shows the same floor as an SVG (`ui/parts.tsx`).
+
+**Controls.** Tap a piece and it hangs over somewhere it fits, or drag it out of the tray. Tap the floor to send it there, or drag anywhere on the floor to move it along, so a finger needn't cover it. Turn, Flip and Place do the rest; arrow keys, R, F and Enter do the same from a keyboard. Gold under a piece means it fits. One that doesn't is see-through with crosses under it, and the reason is written out.
+
+**Motion.** A held piece glides, turns round its middle and flips like a page. Yours drops from where it hung; anyone else's is brought in from their own corner. The last one laid has a pale edge. At the end the winner's stones ripple out from their first corner.

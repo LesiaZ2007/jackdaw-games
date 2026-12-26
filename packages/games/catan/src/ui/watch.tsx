@@ -36,8 +36,10 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
   const robShown = useAfter(freshRob, ROB_MS);
   const [freshAward, dropAward] = useMoment(t.award?.seq ?? 0);
   const awardShown = useAfter(freshAward, AWARD_MS);
-  const rob = robShown ? robberyMoment(t, null) : null;
-  const award = !freshRob && awardShown ? awardMoment(t, null) : null;
+  // A robbery that took nothing has no banner, so an award never waits for it.
+  const robbed = freshRob ? robberyMoment(t, null) : null;
+  const rob = robShown ? robbed : null;
+  const award = !robbed && awardShown ? awardMoment(t, null) : null;
   const total = t.dice ? t.dice[0] + t.dice[1] : null;
   const paid = Object.entries(t.produced).filter(([, c]) => CARDS.some((r) => c[r]));
   const offers = t.phase === 'main' ? t.offers.slice(-1) : [];

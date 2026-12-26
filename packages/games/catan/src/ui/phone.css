@@ -1424,8 +1424,8 @@
   }
 }
 
-/* A narrow phone: smaller crests, so both card counts stay clear of the points. */
-@container game (max-width: 352px) {
+/* A phone: smaller crests, so both card counts stay clear of the points, ten cards and all. */
+@container game (max-width: 400px) {
   .ctn--phone .ctn-opp__tok {
     zoom: 0.74;
   }

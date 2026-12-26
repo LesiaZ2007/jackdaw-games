@@ -330,11 +330,10 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const [freshAward, dropAward] = useMoment(t.award?.seq ?? 0);
   const awardShown = useAfter(freshAward, AWARD_MS);
   let moment: { m: Moment; done: () => void } | null = null;
-  if (seated && robShown) {
-    const m = robberyMoment(t, me);
-    if (m) moment = { m, done: dropRob };
-  }
-  if (!freshRob && seated && awardShown) {
+  // Someone else's robbery has no banner here, so an award never waits for it.
+  const robbed = seated && freshRob ? robberyMoment(t, me) : null;
+  if (robbed && robShown) moment = { m: robbed, done: dropRob };
+  if (!robbed && seated && awardShown) {
     const m = awardMoment(t, me);
     if (m) moment = { m, done: dropAward };
   }

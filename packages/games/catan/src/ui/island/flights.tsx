@@ -79,7 +79,8 @@ function Flock({
     const sky = root.current;
     const table = sky?.parentElement;
     if (!sky || !table) return;
-    sound('card', still ? 0 : LANDS / 1000);
+    // The first rustle comes as the first card sets off: the robber's waits until it has got there.
+    sound('card', still ? 0 : (moves[0]?.via === undefined ? LANDS : HOPS) / 1000);
     if (still) {
       onDone();
       return;

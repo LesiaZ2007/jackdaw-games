@@ -292,7 +292,10 @@ export function Pieces({
   const spot = (tile: number, s: 1 | -1) => robberAt(scene, tile, s, !!board.tiles[tile]!.number);
   if (on.robber >= 0) {
     const at = spot(on.robber, side);
-    const from = fresh.robber?.to === on.robber ? spot(fresh.robber.from, 1) : null;
+    const from =
+      fresh.robber?.to === on.robber
+        ? spot(fresh.robber.from, robberSide(scene, fresh.robber.from, taken))
+        : null;
     items.push({
       // While it hops it passes in front of everything.
       y: from ? Infinity : at.y,

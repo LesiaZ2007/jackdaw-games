@@ -236,6 +236,10 @@
 .isl-layer--spots {
   animation: ctn-breathe 1.6s var(--ease-out) infinite;
 }
+/* Held still while the keyboard is on a spot, so its ring stays clear. */
+.isl-layer--spots:focus-within {
+  animation: none;
+}
 .ctn-spot:focus {
   outline: none;
 }

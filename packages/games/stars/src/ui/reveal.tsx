@@ -2,7 +2,7 @@
 
 import { Token, useTheme, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import type { StarsReveal } from '../rules';
-import { StarBoard } from './star-board';
+import { Star } from './star';
 import { StoneBadge } from './stones';
 import './stars.css';
 
@@ -21,21 +21,7 @@ function Summary({ rv, players, tv }: { rv: StarsReveal; players: ScreenPlayer[]
   return (
     <div className={`strmq strmq-reveal${tv ? ' is-tv' : ''}`} data-look={look}>
       <div className="strmq-reveal__board">
-        <StarBoard
-          board={rv.board}
-          homePoints={rv.homePoints}
-          targetPoints={rv.targetPoints}
-          winners={rv.winners}
-          players={rv.players}
-          names={names}
-          mySeat={-1}
-          interactive={false}
-          selected={null}
-          staged={null}
-          lastMove={rv.lastMove}
-          replay
-          label="Final star position"
-        />
+        <Star t={rv} players={players} size={tv ? 'tv' : 'hand'} replay />
       </div>
 
       <div className="strmq-reveal__list">
@@ -57,7 +43,7 @@ function Summary({ rv, players, tv }: { rv: StarsReveal; players: ScreenPlayer[]
                     {home} of 10 home · {out} still out · best chain {rv.longestHop[id] ?? 0}
                   </span>
                 </div>
-                <StoneBadge seat={seat} size={tv ? 34 : 24} active={rv.winners.includes(id)} />
+                <StoneBadge seat={seat} size={tv ? 34 : 24} />
               </li>
             );
           })}

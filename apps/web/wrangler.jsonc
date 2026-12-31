@@ -27,10 +27,17 @@
   },
   // Live (Contact) Pac-Man: one Durable Object per lobby session (docs/maze/LIVE.md).
   // SQLite-backed classes are the ones the free plan allows.
+  // The lobby bell: one per lobby, tells its screens to look now (docs/LIVE-BELL.md).
   "durable_objects": {
-    "bindings": [{ "name": "LIVE_ROOM", "class_name": "LiveRoom" }],
+    "bindings": [
+      { "name": "LIVE_ROOM", "class_name": "LiveRoom" },
+      { "name": "LOBBY_BELL", "class_name": "LobbyBell" },
+    ],
   },
-  "migrations": [{ "tag": "live-room-1", "new_sqlite_classes": ["LiveRoom"] }],
+  "migrations": [
+    { "tag": "live-room-1", "new_sqlite_classes": ["LiveRoom"] },
+    { "tag": "lobby-bell-1", "new_sqlite_classes": ["LobbyBell"] },
+  ],
   "observability": { "enabled": true },
   // Secrets (set with `npx wrangler secret put NAME`): KV_REST_API_URL, KV_REST_API_TOKEN,
   // JACKDAW_LINK_SECRET, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT. Live Pac-Man signs

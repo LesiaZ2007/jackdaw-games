@@ -16,7 +16,7 @@ import {
   SHIPS,
   shipOf,
   span,
-  touchesFleet,
+  blocked,
   type Dir,
   type Placement,
   type ShipId,
@@ -84,7 +84,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const laid = placing ? draftShips(draft) : v.ships;
   const grip = placing ? held : null;
   const over = grip
-    ? aimSquares(grip.at, grip.dir, shipOf(grip.id).len, takenExcept(draft, grip.id))
+    ? aimSquares(grip.at, grip.dir, shipOf(grip.id).len, takenExcept(draft, grip.id), v.touching)
     : null;
 
   const lay = (id: ShipId, way: Dir, at: number) => {
@@ -94,8 +94,8 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       setNote(`${spec.name} hangs off the chart.`);
       return;
     }
-    if (cells.some((square) => touchesFleet(square, takenExcept(draft, id)))) {
-      setNote('Leave a water square between ships.');
+    if (cells.some((square) => blocked(square, takenExcept(draft, id), v.touching))) {
+      setNote(v.touching ? 'Ships can’t share a square.' : 'Leave a water square between ships.');
       return;
     }
     const next = { ...draft, [id]: { dir: way, at } };

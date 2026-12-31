@@ -17,8 +17,9 @@ Each player hides a fleet on a 10Ã—10 chart the other cannot see. Columns are Aâ
 | Submarine  | 3       |
 | Destroyer  | 2       |
 
-Ships lie horizontal or vertical. They may not touch, not along an edge and not at a
-corner. At least one water square stays between any two ships. They may not overlap or
+Ships lie horizontal or vertical. By default they may not touch, not along an edge and
+not at a corner: at least one water square stays between any two ships. With Ships set to "Can
+touch" they may lie side by side. They may not overlap or
 leave the chart. A placement that would touch is refused. Both fleets are placed in
 secret. When the second fleet locks, one player is drawn to fire first.
 
@@ -37,6 +38,7 @@ named and drawn only on the shot that sinks it, and then it lies under the water
 | Key         | Label      | Choices                     | Default  |
 | ----------- | ---------- | --------------------------- | -------- |
 | `firing`    | Firing     | One shot, Salvo             | One shot |
+| `spacing`   | Ships      | Apart, Can touch            | Apart    |
 | `turnTimer` | Turn timer | Off, 30 seconds, 60 seconds | Off      |
 
 One shot fires a single square. A hit lets you fire again. A miss passes the turn.

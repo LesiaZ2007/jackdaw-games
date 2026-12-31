@@ -18,7 +18,7 @@ export const backgammonUi: GameUi = {
       'Each of you rolls one die. The higher roll moves first, using both numbers.',
       'Move by each die. Two or more enemy checkers close a point, and a lone one is hit and sent to the bar.',
       'A checker on the bar must re-enter before you move anything else. Doubles are played four times.',
-      'Before you roll, you may double. Your opponent takes it, or drops and loses the game.',
+      'With the doubling cube on, you may double before you roll. Your opponent takes it, or drops and loses the game.',
       'Bear off all fifteen checkers first to win. Win before they bear off any and it counts double.',
     ],
     credit:

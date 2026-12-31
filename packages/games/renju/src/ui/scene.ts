@@ -102,9 +102,9 @@ const world: World = {
     ),
     flame: flame(),
     wide: rail(4.36, 4.76, 0.26),
-    slim: rail(4.03, 4.14, 0.1),
+    slim: rail(4.32, 4.43, 0.1),
   },
-  outline: (narrow) => rounded(narrow ? 4.13 : 4.75, narrow ? 4.13 : 4.75, 0.01),
+  outline: (narrow) => rounded(narrow ? 4.42 : 4.75, narrow ? 4.42 : 4.75, 0.01),
   depth: 0.45,
   tilt: 0,
   tall: 0.3,
@@ -156,7 +156,7 @@ vec3 top(vec2 p,float ww,inout float mirror){
       c=mix(c,uFace*.75,edge(d-.34,wide)*.7);
       c=mix(c,uFoul,edge(max(min(x.x,x.y)-.045,max(x.x,x.y)-.22),wide));
     }
-  }else if(uNarrow<.5){
+  }else{
     c=mix(c,uLine,edge(abs(m-4.03)-.012,ww)*.8);
     vec2 u=p+4.;float ink=0.,z=.26,cell=8./N;
     if(u.y>8.&&u.x>0.&&u.x<8.)ink=letter(floor(q.x),vec2((u.x-(floor(q.x)+.5)*cell)/z+.5,(u.y-8.06)/z));

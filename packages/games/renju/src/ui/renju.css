@@ -423,10 +423,11 @@
 /* Coordinates along the outer edge of the lacquer board face. */
 .rnj .jdduel-rank {
   top: 50%;
-  left: 4%;
+  left: 2%;
   transform: translateY(-50%);
   color: var(--grid);
-  font-size: max(9px, calc(24cqw / var(--cols)));
+  font: 700 max(8px, calc(22cqw / var(--cols))) / 1 var(--font-body);
+  letter-spacing: -0.04em;
 }
 
 .rnj .jdduel-file {
@@ -434,15 +435,7 @@
   bottom: 3%;
   transform: translateX(50%);
   color: var(--grid);
-  font-size: max(9px, calc(24cqw / var(--cols)));
-}
-
-/* Keep the 15x15 phone view tidy without tiny clipped coordinates. */
-@container duel (max-width: 480px) {
-  .rnj .jdduel-rank,
-  .rnj .jdduel-file {
-    display: none;
-  }
+  font: 700 max(8px, calc(22cqw / var(--cols))) / 1 var(--font-body);
 }
 
 /* Magnifier loupe matching Go's two-tap precision on phones. */

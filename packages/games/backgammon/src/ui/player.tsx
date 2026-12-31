@@ -14,6 +14,7 @@ import {
   useGameEnd,
   type Name,
 } from './parts';
+import { DieIcon } from './table';
 import { flightsFor, locOf, undoing, type Flight, type LocKey } from './places';
 import { Room } from './room';
 import './backgammon.css';
@@ -42,6 +43,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const [picked, setPicked] = useState<number | null>(null);
   const [slide, setSlide] = useState<{ n: number; flights: Flight[] }>({ n: 0, flights: [] });
   const [busy, setBusy] = useState(false);
+  const [rolling, setRolling] = useState(false);
   // A new roll, a new turn or a new game drops whatever was half played.
   const turnKey = `${v.game}:${v.last?.seq ?? 0}:${v.phase}:${v.toAct ?? ''}`;
   const [tracked, setTracked] = useState(turnKey);
@@ -104,9 +106,16 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   const send = async (action: BackgammonAction) => {
     setBusy(true);
-    await sendAction(action);
-    setBusy(false);
+    // The dice shake in the hand from the tap until the throw comes back.
+    setRolling(action.type === 'roll');
+    try {
+      await sendAction(action);
+    } finally {
+      setBusy(false);
+      setRolling(false);
+    }
   };
+  const myRoll = v.phase === 'roll' && v.toAct === v.me;
 
   const flights = useFlights(v, moving ? me : v.side);
   const [ended, dismissEnd] = useGameEnd(v);
@@ -125,20 +134,41 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     } else shown = pool(dice);
   }
 
-  const status = (() => {
+  // What to do, and a line under it for what it's about.
+  const foeName = name(v.players[foe]);
+  const passed = v.last?.kind === 'blocked' && v.last.game === v.game ? v.last : null;
+  const [status, detail] = ((): [string, string] => {
     if (moving) {
-      if (complete) return 'Done?';
-      if (options.length === 0) return 'No move';
-      return draft.length
-        ? `Move ${diceWords(dice)}: ${diceLeft(dice!, draft).join(' ')} left`
-        : `Move ${diceWords(dice)}`;
+      const left = diceLeft(dice!, draft);
+      const toPlay = draft.length
+        ? `${left.join(' and ')} left to play`
+        : `${diceWords(dice)} to play`;
+      if (complete) return ['Tap Done', 'Or take a move back with Undo.'];
+      if (options.length === 0) return ['No move', diceWords(dice)];
+      if (from === null) return ['Tap a ringed checker', toPlay];
+      if (from === 25) return ['Bring your checker back in', `Tap a gold point. ${toPlay}`];
+      return targets.size === 1 && targets.has('off')
+        ? ['Tap the tray to take it off', toPlay]
+        : ['Tap a gold point', toPlay];
     }
-    if (v.phase === 'roll' && v.toAct === v.me)
-      return v.canDouble ? 'Roll, or double' : 'Your roll';
+    if (myRoll)
+      return [
+        'Your turn: roll',
+        passed && passed.by !== v.me
+          ? `${foeName} rolled ${diceWords(passed.dice!)} and couldn’t move.`
+          : v.canDouble
+            ? 'Or offer to double the stakes first.'
+            : lastLine(v.last, name),
+      ];
+    if (passed?.by === v.me)
+      return ['No move for you', `${diceWords(passed.dice!)} can’t be played. ${foeName}’s turn.`];
     if (v.phase === 'double' && v.toAct === v.me)
-      return `${name(v.players[foe])} doubles to ${v.cube * 2}`;
-    if (v.phase === 'double') return `Doubled to ${v.cube * 2}`;
-    return tableStatus(v, name);
+      return [`${foeName} doubles to ${v.cube * 2}`, ''];
+    if (v.phase === 'double') return [`Doubled to ${v.cube * 2}`, ''];
+    return [
+      tableStatus(v, name),
+      v.phase === 'between' && v.lastEnd ? endLine(v.lastEnd) : lastLine(v.last, name),
+    ];
   })();
 
   const endOutcome = ended
@@ -175,17 +205,31 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
               }
             : undefined
         }
-        label={`The board. ${v.pips[me]} pips for you, ${v.pips[foe]} for ${name(v.players[foe])}.`}
+        guide={v.side !== null}
+        prompt={
+          myRoll ? (
+            <button
+              type="button"
+              className="bgm-throw"
+              data-rolling={rolling}
+              disabled={busy}
+              onClick={() => void send({ type: 'roll' })}
+            >
+              <span aria-hidden="true">
+                <DieIcon value={5} side={me} size={40} />
+                <DieIcon value={3} side={me} size={40} />
+              </span>
+              Tap to roll
+            </button>
+          ) : undefined
+        }
+        label={`The board. ${v.pips[me]} to go for you, ${v.pips[foe]} for ${name(v.players[foe])}.`}
       >
         <div className="bgm-say">
           <h2 className="bgm-status">
             {status} <Clock at={v.actBy} now={now} />
           </h2>
-          {!(v.toAct === v.me) && (
-            <p role="status">
-              {v.phase === 'between' && v.lastEnd ? endLine(v.lastEnd) : lastLine(v.last, name)}
-            </p>
-          )}
+          <p role="status">{detail ? detail[0]!.toUpperCase() + detail.slice(1) : null}</p>
         </div>
         <div className="bgm-dock">
           {moving ? (

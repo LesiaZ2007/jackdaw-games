@@ -60,7 +60,7 @@ const world: World = {
       [0, THICK],
     ]),
   },
-  outline: (narrow) => rounded(narrow ? 4.12 : 4.42, narrow ? 4.12 : 4.42, narrow ? 0.12 : 0.22),
+  outline: (narrow) => rounded(narrow ? 4.34 : 4.42, narrow ? 4.34 : 4.42, narrow ? 0.12 : 0.22),
   depth: 0.5,
   tilt: 0,
   tall: 0.35,
@@ -83,11 +83,10 @@ uniform vec3 uFace,uFaceDeep,uLine,uGold,uLacquer,uHint,uTableA,uTableB;uniform 
 vec3 top(vec2 p,float ww,inout float mirror){
   float m=max(abs(p.x),abs(p.y));
   if(m>4.){
-    float wide=uNarrow>.5?.12:.42;
     vec3 c=uLacquer;
     c=mix(c,uGold,edge(abs(m-4.03)-.022,ww));
-    if(uNarrow<.5){
-      c=mix(c,uGold,edge(abs(m-4.36)-.012,ww)*.7);
+    {
+      if(uNarrow<.5)c=mix(c,uGold,edge(abs(m-4.36)-.012,ww)*.7);
       vec2 u=p*uTurn+4.;float ink=0.;
       if(u.x<0.&&u.y>0.&&u.y<8.)ink=letter(uTurn>0.?15.-floor(u.y):8.+floor(u.y),vec2((u.x+.34)/.28,(fract(u.y)-.36)/.28));
       if(u.y>8.&&u.x>0.&&u.x<8.)ink=letter(uTurn>0.?floor(u.x):7.-floor(u.x),vec2((fract(u.x)-.36)/.28,(u.y-8.07)/.28));

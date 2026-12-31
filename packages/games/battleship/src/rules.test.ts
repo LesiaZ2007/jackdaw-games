@@ -124,6 +124,26 @@ describe('placing', () => {
     expect(() => act(setup(), 'wren', { type: 'place', ships: edge })).toThrow(GameError);
   });
 
+  it('takes ships side by side when they can touch, but never on top of each other', () => {
+    const open = {
+      ...game.setup({
+        playerIds: ['wren', 'rook'],
+        options: { ...game.defaultOptions(2), spacing: 'Can touch' },
+        rng: createRng(1),
+        now: 0,
+      }),
+    };
+    expect(game.getTableView(open).touching).toBe(true);
+    const edge = WREN.map((ship) => (ship.id === 'battleship' ? { ...ship, at: 10 } : ship));
+    expect(act(open, 'wren', { type: 'place', ships: edge }).fleets.wren!.ready).toBe(true);
+    const over = WREN.map((ship) => (ship.id === 'battleship' ? { ...ship, at: 0 } : ship));
+    expect(() => act(open, 'wren', { type: 'place', ships: over })).toThrow(/share a square/);
+    // The dealt fleets are legal, and some of them really do touch.
+    const dealt = Array.from({ length: 40 }, (_, seed) => dealFleet(createRng(seed), true));
+    expect(dealt.every((ships) => fleetError(ships, true) === null)).toBe(true);
+    expect(dealt.some((ships) => fleetError(ships) !== null)).toBe(true);
+  });
+
   it('refuses a corner touch', () => {
     // Destroyer at F2 meets the carrier's stern on the diagonal only.
     const corner = WREN.map((ship) =>

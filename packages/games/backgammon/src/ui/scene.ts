@@ -38,6 +38,8 @@ export interface TablesInput extends StageInput {
   targets: readonly LocKey[];
   /** Where the last turn's checkers ended up. */
   trail: readonly LocKey[];
+  /** Point the way round for the one playing, and tint their home. */
+  guide: boolean;
 }
 
 /** One point's width, a checker's half width and thickness. */
@@ -57,6 +59,8 @@ export const HALF = END + 0.22,
   DEEP = INNER + 0.22;
 const BAR_X = (BAR + RIGHT) / 2,
   TRAY_X = (TRAY + END) / 2;
+/** The middle of the viewer's home, across. */
+export const HOME_X = RIGHT + 3 * W;
 const DIE = 0.27,
   CUBE = 0.255;
 
@@ -153,8 +157,8 @@ const world: World = {
     ),
     halo: lathe(
       [
-        [R * 1.17, 0],
-        [R * 1.17, 0.02],
+        [R * 1.28, 0],
+        [R * 1.28, 0.02],
         [R * 1.03, 0.02],
         [R * 1.03, 0],
       ],
@@ -248,6 +252,13 @@ vec3 top(vec2 p,float ww,inout float mirror){
   }
   float x=p.x<BAR?(p.x-LEFT)/W:p.x>RIGHT?6.+(p.x-RIGHT)/W:-1.;
   if(x<0.||x>=12.) return c;
+  if(texelFetch(uMarks,ivec2(25,0),0).g==1u){
+    // Your home is the near right quarter.
+    if(p.y>0.&&x>6.) c=mix(c,uGold,.2);
+    // Which way you go: left along the far side, back along the near one.
+    float w=max(ww,.004),lane=abs(p.y)-.16,on=fract((p.y<0.?-p.x:p.x)*1.55+abs(lane)*1.55)-.5;
+    c=mix(c,uRoseLine,.62*edge(abs(on)/1.55-.034,w)*edge(abs(lane)-.1,w));
+  }
   float k=floor(x),across=abs(fract(x)-.5)*W;
   bool far=p.y<0.;
   int pt=int(far?12.+k:11.-k);
@@ -739,6 +750,7 @@ class TablesStage extends Stage<TablesInput> {
       (key === 'bar' ? 24 : key === 'off' ? 25 : pipOf(next.viewer, Number(key.slice(1))) - 1) * 4;
     next.trail.forEach((k) => (m[at(k)] = 2));
     next.targets.forEach((k) => (m[at(k)] = 1));
+    if (next.guide) m[25 * 4 + 1] = 1;
   }
 }
 export const openTables = (canvas: HTMLCanvasElement, onView: () => void) =>

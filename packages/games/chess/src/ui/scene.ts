@@ -230,14 +230,14 @@ export class Hall {
     return this.box.width < 600 && this.size.w < 900;
   }
   private get rim() {
-    return this.narrow ? 0.14 : 0.42;
+    return this.narrow ? 0.36 : 0.42;
   }
 
   private view(swoop: number, zoom: number): Lens {
     const flip = this.now?.flip,
       narrow = this.narrow,
       s = flip ? -1 : 1,
-      side = 4 + (narrow ? 0.03 : this.rim + 0.08);
+      side = 4 + this.rim + (narrow ? 0 : 0.08);
     const points: Point[] = [
       [-side, 0, -side],
       [side, 0, -side],

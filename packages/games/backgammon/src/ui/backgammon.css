@@ -308,6 +308,105 @@
   touch-action: manipulation;
   user-select: none;
 }
+/* Your home's name and the dice waiting to be thrown lie on the board. A board turned on end turns
+   them back the right way up. */
+.bgm-home,
+.bgm-prompt {
+  position: absolute;
+  z-index: 2;
+  translate: -50% -50%;
+}
+.bgm-home {
+  pointer-events: none;
+}
+.bgm-home i {
+  display: block;
+  font: 800 19px/1 var(--font-body);
+  white-space: nowrap;
+  color: #fff;
+  opacity: 0.9;
+}
+[data-turned='true'] > :is(.bgm-prompt, .bgm-home) {
+  rotate: -90deg;
+}
+[data-turned='true'] > .bgm-home {
+  margin-top: 5.5%;
+}
+[data-turned='true'] > .bgm-home i {
+  font-size: 27px;
+}
+[data-turned='true'] .bgm-throw {
+  min-height: 92px;
+  font-size: 32px;
+}
+.bgm-prompt.is-flat {
+  position: static;
+  translate: none;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.bgm-throw {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 0 18px 0 12px;
+  border: 2px solid var(--bgm-line);
+  background: #f3ece6;
+  color: #2a2030;
+  font: 800 21px/1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.is-flat .bgm-throw {
+  min-height: 84px;
+  font-size: 32px;
+}
+.bgm-throw > span {
+  display: flex;
+  gap: 5px;
+}
+.bgm-throw[data-rolling='true'] .bgm-dieicon {
+  animation: bgm-shake 0.26s linear infinite;
+}
+.bgm-throw[data-rolling='true'] .bgm-dieicon:last-child {
+  animation-delay: -0.11s;
+}
+@keyframes bgm-shake {
+  25% {
+    transform: translate(3px, -9px) rotate(80deg);
+  }
+  50% {
+    transform: translate(-3px, -2px) rotate(180deg);
+  }
+  75% {
+    transform: translate(2px, -7px) rotate(265deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bgm-throw[data-rolling='true'] .bgm-dieicon {
+    animation: none;
+  }
+}
+.bgm-homefield {
+  fill: var(--bgm-mark);
+  opacity: 0.2;
+}
+.bgm-way path {
+  fill: none;
+  stroke: var(--bgm-pt-a-line);
+  stroke-width: 5;
+  opacity: 0.65;
+}
+.bgm-way text {
+  fill: #fff;
+  font: 800 28px/1 var(--font-body);
+  text-anchor: middle;
+}
 /* The clear buttons over the board in 3D. */
 .bgm .solid-spot {
   position: absolute;

@@ -44,12 +44,18 @@ test('backgammon against a bot: the opening roll, a turn played by tapping, and 
   await expect(page.getByRole('group', { name: 'Board' })).toBeVisible();
   // Whoever opens, it comes round to Wren: roll, then move.
   const status = page.locator('.bgm-status');
-  await expect(status).toHaveText(/^(Move|Roll|Your roll)/, { timeout: 30_000 });
-  if ((await status.textContent())?.startsWith('Move') !== true) {
-    await page.getByRole('button', { name: 'Roll', exact: true }).click();
-    await expect(status).toHaveText(/^(Move|.* to roll)/);
+  const toMove = /^(Tap a ringed checker|Bring your checker)/;
+  await expect(status).toHaveText(/^(Tap a ringed checker|Bring your checker|Your turn: roll)/, {
+    timeout: 30_000,
+  });
+  if ((await status.textContent())?.startsWith('Your turn: roll')) {
+    await page.getByRole('button', { name: 'Tap to roll' }).click();
+    // A roll that can't be played says so and passes the turn.
+    await expect(status).toHaveText(
+      /^(Tap a ringed checker|Bring your checker|No move|.* to roll)/,
+    );
   }
-  if ((await status.textContent())?.startsWith('Move')) await playTurn(page);
+  if (toMove.test((await status.textContent()) ?? '')) await playTurn(page);
   await expect(page.locator('.bgm-log li').first()).toBeAttached();
 
   const tv = await (

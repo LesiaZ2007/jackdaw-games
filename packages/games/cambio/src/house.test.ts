@@ -29,6 +29,9 @@ const c = (rank: number, suit: Suit = 'S', second = false) =>
   SUITS.indexOf(suit) * 13 + (rank - 1) + (second ? 52 : 0);
 const opts = (o: Partial<CambioOptions> = {}): CambioOptions => ({
   ...game.defaultOptions(3),
+  powers: 'Only a drawn card',
+  match: 'Off',
+  swapLook: 'Blind',
   ...o,
 });
 const deal = (o: Partial<CambioOptions> = {}, players = ids, seed = 1) =>
@@ -92,7 +95,7 @@ function endOfRound(
 
 describe('house rules: the defaults are the traditional game', () => {
   it('resolve to DEFAULT_HOUSE and ride on both views', () => {
-    const s = deal();
+    const s = deal(game.defaultOptions(3));
     expect(s.house).toEqual(DEFAULT_HOUSE);
     expect(houseOf(game.defaultOptions(3))).toEqual(DEFAULT_HOUSE);
     expect(game.getTableView(s).house).toEqual(DEFAULT_HOUSE);

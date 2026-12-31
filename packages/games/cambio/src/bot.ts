@@ -1,5 +1,5 @@
 import { botSlips, type BotContext, type BotLevel } from '@jackdaw/engine';
-import { houseValue, type House } from './cards';
+import { houseValue, sameRank, type House } from './cards';
 import type { CambioAction, CambioPlayerView, CambioTableView } from './rules';
 
 /**
@@ -10,8 +10,9 @@ import type { CambioAction, CambioPlayerView, CambioTableView } from './rules';
  * table only. It keeps a drawn card when it beats a known high card of its own, or is low and
  * there is a card it hasn't seen; uses 7 and 8 to learn an unknown card of its own, 9 and 10 to
  * spy on one it doesn't know, and Jacks, Queens and Kings to trade a known high card for an
- * opponent's known low card or an unseen one. It takes the discard when it is 3 or lower and
- * beats a known card, and calls Cambio once all four of its cards are known and add up to
+ * opponent's known low card or an unseen one. It throws a card it knows matches the pile when its
+ * turn comes. It takes the discard when it is 3 or lower and
+ * beats a known card, and calls Cambio once all of its cards are known and add up to
  * at most 4 (Easy), 6 (Normal) or 9 (Hard). After a very long round it calls regardless, so a
  * round can never drag on forever.
  *
@@ -30,7 +31,10 @@ export function cambioBot(ctx: BotContext<CambioPlayerView, CambioTableView>): C
   if (v.phase !== 'play' || v.toAct !== me) return null;
 
   const mine = v.grid[me] ?? [];
-  const slots = mine.map((_, i) => i);
+  const slots = mine.flatMap((_, i) => (v.filled[me]?.[i] ? [i] : []));
+  /** Another player's places that still hold a card, seen or not. */
+  const theirs = (p: string) =>
+    (v.grid[p] ?? []).flatMap((c, slot) => (v.filled[p]?.[slot] ? [{ player: p, slot, c }] : []));
   const unknown = slots.filter((i) => mine[i] === null);
   const known = slots.filter((i) => mine[i] !== null);
   const worthOf = (c: number) => houseValue(c, v.house);
@@ -42,6 +46,12 @@ export function cambioBot(ctx: BotContext<CambioPlayerView, CambioTableView>): C
 
   if (v.step === 'start') {
     const n = v.players.length;
+    // A card it knows matches the pile: throw it. Others get the first go, since it waits its turn.
+    if (v.house.match && v.top !== null && !slip) {
+      const top = v.top;
+      const same = known.find((i) => sameRank(mine[i]!, top) && worth(i) > 0);
+      if (same !== undefined) return { type: 'match', slot: same, top };
+    }
     if (v.turns > 0 && !v.caller) {
       const sure =
         unknown.length === 0 && known.reduce((t, i) => t + worth(i), 0) <= callAt(level, v.house);
@@ -59,10 +69,11 @@ export function cambioBot(ctx: BotContext<CambioPlayerView, CambioTableView>): C
     if (card === null) return null;
     const value = worthOf(card);
     const fromPile = v.holding?.from === 'discard';
+    if (!slots.length) return { type: 'discard' };
     if (slip) return place(rng.pick(slots));
     if (high !== null && value < worth(high)) return place(high);
     if (unknown.length && (fromPile || value < 5)) return place(rng.pick(unknown));
-    if (fromPile) return place(high ?? 0);
+    if (fromPile) return place(high ?? slots[0]!);
     return { type: 'discard' };
   }
 
@@ -73,41 +84,41 @@ export function cambioBot(ctx: BotContext<CambioPlayerView, CambioTableView>): C
           ? { type: 'peekOwn', slot: rng.pick(unknown) }
           : { type: 'skipPower' };
       case 'spy': {
-        const options = rivals.flatMap((p) =>
-          (v.grid[p] ?? []).flatMap((c, slot) => (c === null ? [{ player: p, slot }] : [])),
-        );
-        return options.length ? { type: 'spy', ...rng.pick(options) } : { type: 'skipPower' };
+        const options = rivals.flatMap(theirs).filter((x) => x.c === null);
+        if (!options.length) return { type: 'skipPower' };
+        const { player, slot } = rng.pick(options);
+        return { type: 'spy', player, slot };
       }
       case 'swap': {
         if (slip || high === null || worth(high) < 7) return { type: 'skipPower' };
-        const lows = rivals.flatMap((p) =>
-          (v.grid[p] ?? []).flatMap((c, slot) =>
-            c !== null && worthOf(c) <= 3 ? [{ player: p, slot, value: worthOf(c) }] : [],
-          ),
+        const all = rivals.flatMap(theirs);
+        const lows = all.flatMap(({ player, slot, c }) =>
+          c !== null && worthOf(c) <= 3 ? [{ player, slot, value: worthOf(c) }] : [],
         );
-        const blind = rivals.flatMap((p) =>
-          (v.grid[p] ?? []).flatMap((c, slot) => (c === null ? [{ player: p, slot }] : [])),
-        );
+        const blind = all.filter((x) => x.c === null);
         const pick = lows.length
           ? lows.reduce((a, b) => (b.value < a.value ? b : a))
           : blind.length
             ? rng.pick(blind)
             : null;
+        if (pick && v.house.lookFirst)
+          return { type: 'swapLook', player: pick.player, slot: pick.slot };
         return pick
           ? { type: 'swap', mySlot: high, player: pick.player, slot: pick.slot }
           : { type: 'skipPower' };
       }
       case 'king': {
-        if (!rivals.length) return { type: 'skipPower' };
-        const mySlot = high ?? (unknown.length ? rng.pick(unknown) : 0);
-        const player = rng.pick(rivals);
-        const theirs = (v.grid[player] ?? []).map((_, i) => i);
-        const hidden = theirs.filter((i) => v.grid[player]![i] === null);
+        const others = rivals.filter((p) => theirs(p).length);
+        if (!others.length || !slots.length) return { type: 'skipPower' };
+        const mySlot = high ?? rng.pick(unknown);
+        const player = rng.pick(others);
+        const cards = theirs(player);
+        const hidden = cards.filter((x) => x.c === null);
         return {
           type: 'kingLook',
           mySlot,
           player,
-          slot: rng.pick(hidden.length ? hidden : theirs),
+          slot: rng.pick(hidden.length ? hidden : cards).slot,
         };
       }
     }
@@ -115,10 +126,13 @@ export function cambioBot(ctx: BotContext<CambioPlayerView, CambioTableView>): C
 
   if (v.step === 'king') {
     const l = v.look;
-    const mineNow = l ? v.grid[me]?.[l.mySlot] : null;
-    const theirs = l ? v.grid[l.player]?.[l.slot] : null;
-    if (mineNow == null || theirs == null) return { type: 'skipPower' };
-    return worthOf(theirs) < worthOf(mineNow) ? { type: 'kingSwap' } : { type: 'kingKeep' };
+    const mySlot = l ? (l.mySlot ?? high) : null;
+    const mineNow = mySlot !== null ? mine[mySlot] : null;
+    const seen = l ? v.grid[l.player]?.[l.slot] : null;
+    if (mySlot === null || mineNow == null || seen == null) return { type: 'kingKeep' };
+    return worthOf(seen) < worthOf(mineNow)
+      ? { type: 'kingSwap', ...(l!.mySlot === null ? { mySlot } : {}) }
+      : { type: 'kingKeep' };
   }
   return null;
 }

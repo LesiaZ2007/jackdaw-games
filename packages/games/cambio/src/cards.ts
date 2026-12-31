@@ -75,6 +75,12 @@ export interface House {
   /** With a 100 goal, landing on exactly 100 drops a player to 50. */
   exactly100: boolean;
   jokers: boolean;
+  /** Any card thrown on the pile gives its power, not only one just drawn. */
+  anyThrow?: boolean;
+  /** Anyone may throw a card of the same rank as the pile's top card, at any moment. */
+  match?: boolean;
+  /** Jacks and Queens look at another player's card before the swap, which is then a choice. */
+  lookFirst?: boolean;
 }
 
 export const DEFAULT_HOUSE: House = {
@@ -88,6 +94,9 @@ export const DEFAULT_HOUSE: House = {
   peekSlots: [2, 3],
   exactly100: false,
   jokers: false,
+  anyThrow: true,
+  match: true,
+  lookFirst: true,
 };
 
 /** The card's rank (1 Ace to 13 King) and suit. */
@@ -111,16 +120,19 @@ export function houseValue(id: number, house: House): number {
   return rank;
 }
 
-/** A power a card gives when it is drawn from the stock and discarded. */
+/** A power a card gives when it is thrown on the pile. */
 export type PowerKind = 'peek' | 'spy' | 'swap' | 'king';
 export const POWER_NAME: Record<PowerKind, string> = {
   peek: 'Look at one of your own cards',
   spy: 'Look at one card of another player',
-  swap: 'Swap one of your cards with another player’s, unseen',
+  swap: 'Swap one of your cards with another player’s',
   king: 'Look at one of yours and one of theirs, then swap or not',
 };
 
-/** By default 7 and 8 peek, 9 and 10 spy, Jack and Queen swap blind, black Kings look and swap. */
+/** Two cards of the same rank match (a joker matches a joker). */
+export const sameRank = (a: number, b: number) => cardOf(a).rank === cardOf(b).rank;
+
+/** By default 7 and 8 peek, 9 and 10 spy, Jack and Queen swap, black Kings look and swap. */
 export function housePower(id: number, house: House): PowerKind | null {
   const { rank } = cardOf(id);
   if (rank === 0) return null;

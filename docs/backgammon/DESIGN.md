@@ -24,3 +24,9 @@ are carried through the open middle, touching down at each stop. A hit checker i
 over twice and lands on the bar. A stack of more than five goes on top of the first five, with its
 count on it. The cube turns over in the air when it's offered, and lies in front of whoever has to
 answer.
+
+**What to do next.** The board says it in one place, on the board: "Tap to roll" with dice that shake
+from the moment of the tap, then "Tap a ringed checker", "Tap a gold point" and "Tap Done". A roll with
+no legal move says so and shows the dice that couldn't be played. "Your home" and the chevrons in the
+felt show which way your checkers go, and each side reads how many steps it still has to go.
+The doubling cube is off unless the table turns it on.

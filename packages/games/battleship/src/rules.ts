@@ -32,7 +32,8 @@ import { battleshipBot } from './bot';
 /**
  * Battleship for two. Each player hides the classic fleet (carrier 5, battleship 4, cruiser 3,
  * submarine 3, destroyer 2) on a 10×10 chart. Ships lie horizontal or vertical. A ship may
- * not touch another, even at a corner: one water square stays between them. Both fleets are
+ * not touch another, even at a corner: one water square stays between them, unless the host lets
+ * ships touch. Both fleets are
  * placed in secret. Then the players take turns firing until
  * one fleet is sunk.
  *
@@ -46,6 +47,7 @@ import { battleshipBot } from './bot';
  */
 
 const FIRING = ['One shot', 'Salvo'] as const;
+const SPACING = ['Apart', 'Can touch'] as const;
 const CLOCKS = ['Off', '30 seconds', '60 seconds'] as const;
 
 /** How long the winning shot stays on the table before the results screen, so it can land. */
@@ -53,6 +55,7 @@ export const SHOW_MS = 6_500;
 
 export const optionsSchema = z.object({
   firing: z.enum(FIRING).describe('Firing'),
+  spacing: z.enum(SPACING).describe('Ships'),
   turnTimer: z.enum(CLOCKS).describe('Turn timer'),
 });
 export type BattleshipOptions = z.infer<typeof optionsSchema>;
@@ -134,6 +137,8 @@ export interface BattleshipState {
   players: string[];
   /** 'one' or 'salvo'. */
   firing: 'one' | 'salvo';
+  /** Ships may lie side by side (missing in games from before the option). */
+  touching?: boolean;
   turnSecs: number;
   phase: Phase;
   /** Secret: each fleet, empty until that player locks it in. */
@@ -178,6 +183,8 @@ export interface BattleshipTableView {
   players: string[];
   phase: Phase;
   firing: 'one' | 'salvo';
+  /** Ships may lie side by side. */
+  touching: boolean;
   toAct: string | null;
   first: string | null;
   boards: Record<string, BoardView>;
@@ -272,6 +279,7 @@ function table(s: BattleshipState): BattleshipTableView {
     players: s.players.slice(),
     phase: s.phase,
     firing: s.firing,
+    touching: s.touching ?? false,
     toAct: s.toAct,
     first: s.first,
     boards: Object.fromEntries(s.players.map((id) => [id, boardOf(s, id)])),
@@ -321,7 +329,7 @@ function begin(s: BattleshipState, rng: Rng, now: number): BattleshipState {
 }
 
 function placeFleet(s: BattleshipState, id: string, ships: readonly Placement[]): BattleshipState {
-  const problem = fleetError(ships);
+  const problem = fleetError(ships, s.touching);
   if (problem) throw new GameError('BAD_FLEET', problem);
   return {
     ...s,
@@ -814,7 +822,7 @@ export const battleship: GameModule<
   actionSchema,
 
   defaultOptions() {
-    return { firing: 'One shot', turnTimer: 'Off' };
+    return { firing: 'One shot', spacing: 'Apart', turnTimer: 'Off' };
   },
 
   validateOptions(_options, playerCount) {
@@ -826,6 +834,7 @@ export const battleship: GameModule<
     return {
       players: playerIds.slice(),
       firing: options.firing === 'Salvo' ? 'salvo' : 'one',
+      touching: options.spacing === 'Can touch',
       turnSecs,
       phase: 'place',
       fleets: fresh(playerIds, () => ({ ships: [], ready: false })),
@@ -936,7 +945,7 @@ export const battleship: GameModule<
       let next = s;
       for (const player of s.players) {
         if (next.fleets[player]?.ready) continue;
-        next = placeFleet(next, player, dealFleet(rng));
+        next = placeFleet(next, player, dealFleet(rng, s.touching));
       }
       return begin(next, rng, now);
     }

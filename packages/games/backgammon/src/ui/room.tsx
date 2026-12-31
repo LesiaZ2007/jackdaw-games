@@ -8,7 +8,7 @@ import type { Position, Side } from '../board';
 import type { BackgammonTableView } from '../rules';
 import { Log, MatchLine, Who, type Name } from './parts';
 import { count, flightsOf, type Flight, type LocKey } from './places';
-import { DEEP, HALF, openTables, places, type TablesInput } from './scene';
+import { DEEP, HALF, HOME_X, openTables, places, type TablesInput } from './scene';
 import { Tables } from './table';
 
 /** What the viewer may do on the board, on their own turn. */
@@ -34,6 +34,10 @@ export interface BoardProps {
   flightKey?: string | number;
   hand?: Hand;
   numbers?: boolean;
+  /** Show the one playing which way they go, and their home. */
+  guide?: boolean;
+  /** Lies on the board where the viewer's dice land. */
+  prompt?: ReactNode;
   label: string;
 }
 
@@ -54,6 +58,8 @@ function Board({
   if (!solid)
     return (
       <Tables
+        guide={b.guide}
+        prompt={b.prompt}
         pos={pos}
         viewer={viewer}
         dice={dice}
@@ -99,7 +105,8 @@ function Board({
     game: t?.game ?? 0,
     dice: dice ?? lying,
     diceSide: old ? old.side : dice ? (t?.turn ?? null) : null,
-    spent: old ? 4 : spent,
+    // One that couldn't be played stays clear to see.
+    spent: old ? (old.kind === 'blocked' ? 0 : 4) : spent,
     rolled: !!dice,
     cube: showCube
       ? { value: offered === null ? (t.cube === 1 && owner === null ? 64 : t.cube) : t.cube * 2, owner, to: offered } // prettier-ignore
@@ -110,6 +117,7 @@ function Board({
     targets: [...(hand?.targets ?? [])],
     trail: last?.kind === 'move' ? flightsOf(last).flatMap((f) => (f.hit ? [] : [f.to])) : [],
     revision: (t?.last?.seq ?? 0) * 1000 + (dice ? 500 : 0) + (step % 500),
+    guide: !!b.guide,
     dark: look === 'dark',
     flip: false,
   };
@@ -128,9 +136,25 @@ function Board({
           hand.onLoc(places[i]!.key, from === undefined ? undefined : places[from]!.key))
       }
       onFail={onFail}
-    />
+    >
+      {b.guide && (
+        <span className="bgm-home" style={onBoard(HOME_X, 0.62)} aria-hidden="true">
+          <i>Your home</i>
+        </span>
+      )}
+      {b.prompt && (
+        <div className="bgm-prompt" style={onBoard(HOME_X, 0)}>
+          {b.prompt}
+        </div>
+      )}
+    </SolidBoard>
   );
 }
+
+const onBoard = (x: number, z: number) => ({
+  left: `${50 + (x / HALF) * 50}%`,
+  top: `${50 + (z / DEEP) * 50}%`,
+});
 
 /** Whether to show it in 3D, and what to draw that on. */
 function useSolid() {

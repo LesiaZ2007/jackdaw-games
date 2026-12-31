@@ -24,7 +24,7 @@
 .orbitdisc .jdduel-stage,
 .orbitdisc .jdduel-example {
   background: #102e37 url('/games/go/brocade.webp') center / 340px auto;
-  padding: min(3.4cqw, 3.4cqh);
+  padding: min(5cqw, 5cqh);
 }
 .orbitdisc .jdduel-grid {
   background: var(--face);
@@ -36,9 +36,21 @@
   border: max(1px, 0.18cqw) solid var(--line);
   perspective: 25cqw;
 }
+/* On the rim, each in line with the middle of its row or column. */
 .orbitdisc .jdduel-rank,
 .orbitdisc .jdduel-file {
-  opacity: 0.8;
+  color: #d9c08c;
+  font-size: max(10px, calc(24cqw / var(--cols)));
+}
+.orbitdisc .jdduel-rank {
+  left: -9%;
+  top: 50%;
+  translate: -100% -50%;
+}
+.orbitdisc .jdduel-file {
+  right: 50%;
+  bottom: -8%;
+  translate: 50% 100%;
 }
 .orbitdisc .jdduel-cell[data-trace]::after {
   inset: 42%;

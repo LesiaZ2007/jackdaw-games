@@ -6,7 +6,12 @@ import { legalTurns } from './board';
 it('guides each active player and stays quiet for the others', () => {
   const playerIds = ['a', 'b'];
   const rng = createRng(7);
-  let s = game.setup({ playerIds, rng, now: 1000, options: game.defaultOptions(playerIds.length) });
+  let s = game.setup({
+    playerIds,
+    rng,
+    now: 1000,
+    options: { ...game.defaultOptions(playerIds.length), cube: 'On' },
+  });
   function check(active: string[] = game.waitingOn!(s)) {
     for (const id of playerIds) {
       const line = helper.now!(game.getPlayerView(s, id), id, game.getTableView(s));

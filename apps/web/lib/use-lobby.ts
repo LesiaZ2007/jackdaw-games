@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ClientMessage, LobbySnapshot } from '@jackdaw/engine';
 import type { GameUi } from '@jackdaw/ui';
+import { bellFor } from './bell';
 import { gameUis } from './catalog';
 import { getDeviceToken, getDisplayId } from './identity';
 import { PollingTransport, TransportError } from './transport';
@@ -51,7 +52,9 @@ export function useLobby(code: string, role: 'player' | 'display'): LobbyState {
 
   useEffect(() => {
     const t = new PollingTransport(
-      role === 'player' ? { code, token: getDeviceToken() } : { code, displayId: getDisplayId() },
+      role === 'player'
+        ? { code, token: getDeviceToken(), bell: bellFor(code) }
+        : { code, displayId: getDisplayId(), bell: bellFor(code) },
     );
     transport.current = t;
     const stop = t.subscribe(

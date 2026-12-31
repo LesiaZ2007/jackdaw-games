@@ -147,8 +147,12 @@ export function createHttpHandlers(runtime: RoomRuntime, opts: { ipHeader?: stri
         const code = parseCode(rawCode);
         const token = req.headers.get(TOKEN_HEADER);
         const displayId = req.headers.get(DISPLAY_HEADER);
-        const v = new URL(req.url).searchParams.get('v');
-        const since = v !== null && /^\d+$/.test(v) ? Number(v) : null;
+        const query = new URL(req.url).searchParams;
+        const whole = (key: string) => {
+          const v = query.get(key);
+          return v !== null && /^\d{1,12}$/.test(v) ? Number(v) : null;
+        };
+        const since = whole('v');
         return json(
           await runtime.poll(
             code,
@@ -158,6 +162,7 @@ export function createHttpHandlers(runtime: RoomRuntime, opts: { ipHeader?: stri
               ip,
             },
             since,
+            whole('want') ?? 0,
           ),
         );
       });

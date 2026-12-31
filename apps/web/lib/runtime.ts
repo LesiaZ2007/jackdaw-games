@@ -13,7 +13,11 @@ import { getStorage } from './storage';
 
 // One runtime per server instance, so its short read cache and rate limits are shared
 // between requests (and survive dev hot reloads).
-const g = globalThis as typeof globalThis & { __jackdawRuntime?: RoomRuntime };
+const g = globalThis as typeof globalThis & {
+  __jackdawRuntime?: RoomRuntime;
+  /** Set by worker/index.ts on Cloudflare: rings the lobby's bell (docs/LIVE-BELL.md). */
+  __jackdawRing?: (code: string, version: number) => Promise<void>;
+};
 
 /**
  * Games played in another app (docs/avalon/LINK.md). Each needs its app's URL and the shared
@@ -63,6 +67,10 @@ export function getRuntime(): RoomRuntime {
     push: vapid ? { vapid } : undefined,
     // Notifications go out after the reply, so a move isn't slowed down by them.
     defer: (work) => after(work),
+    onSaved: (code, version) => {
+      const rung = g.__jackdawRing?.(code, version);
+      if (rung) after(rung);
+    },
     // The visit log is only kept where /track can be opened to read it.
     track: Boolean(process.env.JACKDAW_TRACK_PASSWORD),
   });

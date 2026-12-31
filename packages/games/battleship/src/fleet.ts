@@ -55,10 +55,15 @@ export function touchesFleet(cell: number, taken: ReadonlySet<number>): boolean 
   return false;
 }
 
+/** True when a ship may not lie on `cell`: on another ship, or against one unless they may touch. */
+export function blocked(cell: number, taken: ReadonlySet<number>, touching: boolean): boolean {
+  return touching ? taken.has(cell) : touchesFleet(cell, taken);
+}
+
 /**
  * Squares a hover would cover, bow at `at`. A ship that hangs off keeps the squares that
  * still lie on the chart, and `illegal` is set. Overlap is illegal, and so is sitting
- * against another ship, even at a corner. This is a placement preview only. It is not a
+ * against another ship, even at a corner, unless ships may touch. This is a placement preview only. It is not a
  * fleet and it is not sent anywhere.
  */
 export function aimSquares(
@@ -66,6 +71,7 @@ export function aimSquares(
   dir: Dir,
   len: number,
   taken: ReadonlySet<number>,
+  touching = false,
 ): { cells: number[]; illegal: boolean } | null {
   if (!Number.isInteger(at) || at < 0 || at >= CELLS) return null;
   const row = Math.floor(at / GRID);
@@ -82,7 +88,7 @@ export function aimSquares(
     cells.push(r * GRID + c);
   }
   if (cells.length === 0) return null;
-  return { cells, illegal: hung || cells.some((cell) => touchesFleet(cell, taken)) };
+  return { cells, illegal: hung || cells.some((cell) => blocked(cell, taken, touching)) };
 }
 
 /** The cells a ship covers, or null if it would leave the chart. */
@@ -100,8 +106,11 @@ export function span(at: number, dir: Dir, len: number): number[] | null {
   return cells;
 }
 
-/** Why this fleet can't be laid, or null when it is the classic five, with water between ships. */
-export function fleetError(ships: readonly Placement[]): string | null {
+/**
+ * Why this fleet can't be laid, or null when it is the classic five, with water between ships
+ * (or, when they may touch, just none on top of another).
+ */
+export function fleetError(ships: readonly Placement[], touching = false): string | null {
   if (ships.length !== SHIPS.length) return 'Place all five ships.';
   const seen = new Set<ShipId>();
   const taken = new Set<number>();
@@ -111,20 +120,26 @@ export function fleetError(ships: readonly Placement[]): string | null {
     const cells = span(ship.at, ship.dir, shipOf(ship.id).len);
     if (!cells) return `${shipOf(ship.id).name} hangs off the chart.`;
     if (cells.some((c) => taken.has(c))) return "Ships can't share a square.";
-    if (cells.some((c) => touchesFleet(c, taken))) return 'Leave a water square between ships.';
+    if (cells.some((c) => blocked(c, taken, touching)))
+      return 'Leave a water square between ships.';
     for (const c of cells) taken.add(c);
   }
   if (seen.size !== SHIPS.length) return 'Place all five ships.';
   return null;
 }
 
-/** Every square a ship of this length could occupy without touching `taken`. */
-function openings(id: ShipId, len: number, taken: ReadonlySet<number>): Placement[] {
+/** Everywhere a ship of this length could lie among the ones on `taken`. */
+function openings(
+  id: ShipId,
+  len: number,
+  taken: ReadonlySet<number>,
+  touching: boolean,
+): Placement[] {
   const options: Placement[] = [];
   for (let at = 0; at < CELLS; at++) {
     for (const dir of ['h', 'v'] as const) {
       const cells = span(at, dir, len);
-      if (cells && cells.every((c) => !touchesFleet(c, taken))) options.push({ id, dir, at });
+      if (cells && cells.every((c) => !blocked(c, taken, touching))) options.push({ id, dir, at });
     }
   }
   return options;
@@ -132,15 +147,15 @@ function openings(id: ShipId, len: number, taken: ReadonlySet<number>): Placemen
 
 /**
  * A legal fleet, ships in the printed order. Each ship keeps a water square around it,
- * including the corners. A dead-end layout is unwound and another bow is tried.
+ * including the corners, unless ships may touch. A dead-end layout is unwound and another bow is tried.
  */
-export function dealFleet(rng: Rng): Placement[] {
+export function dealFleet(rng: Rng, touching = false): Placement[] {
   const taken = new Set<number>();
   const out: Placement[] = [];
   const lay = (index: number): boolean => {
     if (index === SHIPS.length) return true;
     const spec = SHIPS[index]!;
-    for (const pick of rng.shuffle(openings(spec.id, spec.len, taken))) {
+    for (const pick of rng.shuffle(openings(spec.id, spec.len, taken, touching))) {
       const cells = span(pick.at, pick.dir, spec.len);
       if (!cells) continue;
       for (const c of cells) taken.add(c);

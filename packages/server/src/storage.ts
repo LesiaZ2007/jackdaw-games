@@ -15,8 +15,19 @@ export interface RoomStorage {
   /** Delete only if the key still holds `value` (used to release locks safely). */
   delIfEquals(key: string, value: string): Promise<void>;
   /**
+   * `setIfAbsent(lockKey)` and `get(key)` in one round trip: whether the lock was taken, and the
+   * document read straight after it.
+   */
+  lockAndGet(
+    lockKey: string,
+    owner: string,
+    ttlSeconds: number,
+    key: string,
+  ): Promise<{ locked: boolean; value: string | null }>;
+  /**
    * Set `key` only while `guardKey` still holds `guardValue` (a save under a lock that may have
-   * expired). Returns false, writing nothing, when the guard has gone or changed.
+   * expired), then drop the guard, so saving and unlocking take one round trip. Returns false,
+   * writing nothing, when the guard has gone or changed.
    */
   setIfHeld(
     guardKey: string,
@@ -77,7 +88,12 @@ export class MemoryStorage implements RoomStorage {
   ) {
     if (this.live(this.strings, guardKey)?.value !== guardValue) return false;
     await this.set(key, value, ttlSeconds);
+    this.strings.delete(guardKey);
     return true;
+  }
+  async lockAndGet(lockKey: string, owner: string, ttlSeconds: number, key: string) {
+    const locked = await this.setIfAbsent(lockKey, owner, ttlSeconds);
+    return { locked, value: locked ? await this.get(key) : null };
   }
   async hset(key: string, field: string, value: string, ttlSeconds: number) {
     const entry = this.live(this.hashes, key) ?? { fields: new Map(), expiresAt: 0 };
@@ -168,7 +184,7 @@ export class UpstashStorage implements RoomStorage {
   ) {
     const done = await this.command<number>([
       'EVAL',
-      "if redis.call('GET', KEYS[1]) == ARGV[1] then redis.call('SET', KEYS[2], ARGV[2], 'EX', ARGV[3]) return 1 else return 0 end",
+      "if redis.call('GET', KEYS[1]) == ARGV[1] then redis.call('SET', KEYS[2], ARGV[2], 'EX', ARGV[3]) redis.call('DEL', KEYS[1]) return 1 else return 0 end",
       2,
       guardKey,
       key,
@@ -177,6 +193,15 @@ export class UpstashStorage implements RoomStorage {
       ttlSeconds,
     ]);
     return done === 1;
+  }
+  async lockAndGet(lockKey: string, owner: string, ttlSeconds: number, key: string) {
+    // Commands in a pipeline run in order, so a read after winning the lock sees the last save.
+    const [won, value] = await this.pipeline<string | null>([
+      ['SET', lockKey, owner, 'EX', ttlSeconds, 'NX'],
+      ['GET', key],
+    ]);
+    const locked = won === 'OK';
+    return { locked, value: locked ? (value ?? null) : null };
   }
   async hset(key: string, field: string, value: string, ttlSeconds: number) {
     await this.pipeline([

@@ -691,7 +691,7 @@ export const backgammon: GameModule<
   actionSchema,
 
   defaultOptions() {
-    return { matchTo: '3 points', cube: 'On', turnTimer: 'Off' };
+    return { matchTo: '3 points', cube: 'Off', turnTimer: 'Off' };
   },
 
   validateOptions(_options, playerCount) {

@@ -17,7 +17,7 @@ const ID = [IVORY, EBONY] as const;
 function setup(seed = 1, options: Partial<BackgammonOptions> = {}, now = 1_000) {
   return game.setup({
     playerIds: [IVORY, EBONY],
-    options: { ...game.defaultOptions(2), ...options },
+    options: { ...game.defaultOptions(2), cube: 'On', ...options },
     rng: createRng(seed),
     now,
   });

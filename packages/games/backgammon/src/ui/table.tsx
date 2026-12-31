@@ -196,6 +196,10 @@ export interface TablesProps {
   flightKey?: string | number;
   /** Point numbers on the frame, in the viewer's count (TV). */
   numbers?: boolean;
+  /** Show the one playing which way they go, and their home. */
+  guide?: boolean;
+  /** Lies on the board where the viewer's dice land. */
+  prompt?: ReactNode;
   label: string;
   className?: string;
 }
@@ -217,6 +221,8 @@ export function Tables({
   flights = [],
   flightKey,
   numbers,
+  guide,
+  prompt,
   label,
   className,
 }: TablesProps) {
@@ -413,7 +419,23 @@ export function Tables({
       {/* The field, each half */}
       <rect className="bgm-field" x={F} y={F} width={6 * W} height={H - 2 * F} />
       <rect className="bgm-field" x={RIGHT0} y={F} width={6 * W} height={H - 2 * F} />
+      {guide && (
+        <rect className="bgm-homefield" x={RIGHT0} y={MID} width={6 * W} height={MID - F} />
+      )}
       <g clipPath={`url(#${uid}-field)`}>{points}</g>
+      {guide && (
+        <g className="bgm-way" aria-hidden="true">
+          {Array.from({ length: 12 }, (_, i) => {
+            const x = (i < 6 ? F : RIGHT0 - 6 * W) + (i + 0.5) * W;
+            return (
+              <path key={i} d={`M${x + 5} ${MID - 26}l-9 9 9 9M${x - 5} ${MID + 8}l9 9 -9 9`} />
+            );
+          })}
+          <text x={RIGHT0 + 3 * W} y={MID + 66}>
+            Your home
+          </text>
+        </g>
+      )}
       <rect className="bgm-edge" x={F} y={F} width={6 * W} height={H - 2 * F} />
       <rect className="bgm-edge" x={RIGHT0} y={F} width={6 * W} height={H - 2 * F} />
       {labels}
@@ -456,6 +478,11 @@ export function Tables({
           i={i}
         />
       ))}
+      {prompt && (
+        <foreignObject x={RIGHT0} y={MID - 60} width={6 * W} height={120}>
+          <div className="bgm-prompt is-flat">{prompt}</div>
+        </foreignObject>
+      )}
       {hits}
       {onLoc && movable?.has('bar') && (
         <HitArea

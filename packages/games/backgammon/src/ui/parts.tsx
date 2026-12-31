@@ -42,7 +42,7 @@ export function Who({
       <b title={name(id)}>{you ? 'You' : name(id)}</b>
       <span className="bgm-who__count">
         <CheckerIcon side={side} size={tv ? 30 : 18} />
-        {t.pips[side]} pips
+        {t.pips[side]} to go
         {t.matchTo > 1 && <i>{won === 1 ? '1 point' : `${won} points`}</i>}
       </span>
     </div>

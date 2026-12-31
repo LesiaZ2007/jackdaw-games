@@ -185,9 +185,12 @@
   }
 }
 
-/* Column letters keep clear of the rack's edge. */
+/* Column letters on the rack's foot, under the middle of each column. */
 .pierdrop .jdduel-file {
-  right: 0.45em;
+  right: 50%;
+  bottom: -0.15em;
+  translate: 50% 0;
+  text-shadow: 0 0 3px #142839;
 }
 
 /* With the rack in 3D the river is drawn behind the whole table. */

@@ -45,7 +45,7 @@ const world = (n: number): World => ({
       20,
     ),
   },
-  outline: (narrow) => rounded(narrow ? 4.03 : 4.36, narrow ? 4.03 : 4.36, narrow ? 0.02 : 0.07),
+  outline: (narrow) => rounded(4.36, 4.36, narrow ? 0.02 : 0.07),
   depth: 0.7,
   tilt: 0,
   tall: 0.3,
@@ -86,7 +86,7 @@ vec3 top(vec2 p,float ww,inout float mirror){
       c=mix(c,uLine,edge(d-.225,wide)*.8);
       c=mix(c,k.r==1u?uBlack:uWhite,edge(d-.19,wide));
     }
-  }else if(uNarrow<.5){
+  }else{
     float cell=8./N;vec2 u=p+4.;float ink=0.,z=min(.3,cell*.62);
     if(u.y>8.&&u.x>0.&&u.x<8.)ink=letter(floor(q.x),vec2((u.x-(floor(q.x)+.5)*cell)/z+.5,(u.y-8.04)/z));
     if(u.x<0.&&u.y>0.&&u.y<8.){

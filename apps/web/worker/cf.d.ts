@@ -30,6 +30,17 @@ interface CfDurableObjectNamespace {
   get(id: CfDurableObjectId): CfDurableObjectStub;
 }
 
+/** The parts of a Durable Object's state the lobby bell uses (hibernating sockets). */
+interface CfDurableObjectState {
+  acceptWebSocket(ws: CfWebSocket): void;
+  getWebSockets(): CfWebSocket[];
+  setWebSocketAutoResponse(pair: WebSocketRequestResponsePair): void;
+}
+
+declare class WebSocketRequestResponsePair {
+  constructor(request: string, response: string);
+}
+
 interface CfExecutionContext {
   waitUntil(p: Promise<unknown>): void;
   passThroughOnException(): void;

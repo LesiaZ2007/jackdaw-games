@@ -65,7 +65,7 @@ vec4 window(vec2 p){
   float pick=fract(sin(dot(floor(vec2(pane.x+.5,pane.y+.5)),vec2(12.99,78.2))+id)*437.5);
   return vec4(mix(vec3(1.),pick<.3?uGlassA:pick<.55?uGlassB:vec3(1.),.75),inside*mix(.55,1.,bars));
 }
-float name(float id,vec2 z){return z.x>0.&&z.y>0.&&z.x<1.&&z.y<1.?textureLod(uNames,vec2((id+z.x)/16.,z.y),0.).a:0.;}
+float name(float id,vec2 z){return z.x>0.&&z.y>0.&&z.x<1.&&z.y<1.?textureLod(uNames,vec2((id+z.x)/32.,z.y),0.).a:0.;}
 void main(){
   vec2 p=vAt;vec2 w=fwidth(p)*1.1;float ww=max(w.x,w.y);
   vec2 a=abs(p);float m=max(a.x,a.y);
@@ -88,21 +88,14 @@ void main(){
     if(k.g==2u)c=mix(c,uDot,edge(abs(d-.43)-.035,ww)*.95);
     if(k.b>0u)c=mix(c,uAlarm,(.62+.38*uBeat)*smoothstep(.95,.25,d));
     c*=mix(1.,.55,edge(rim-.008,ww));
-    if(uRimWide<.3){
-      // Letters and numbers in the near corners, the right way up for whoever is looking.
-      vec2 u=uTurn>0.?q:8.-q;ivec2 t=ivec2(floor(u));vec2 i=fract(u);float ink=0.;
-      if(t.x==0)ink=name(float(uTurn>0.?7-t.y:t.y),(i-vec2(.02,.7))/.28);
-      if(t.y==7)ink=max(ink,name(8.+float(uTurn>0.?t.x:7-t.x),(i-vec2(.71,.7))/.28));
-      c=mix(c,(dark&&k.r==0u)?uPale*1.1:uInlay,ink*.92);
-    }
     mirror=dark?.2:.13;gloss=1.;
   }else if(m<4.+uRimWide){
     c=mix(uInlay,uInlay*1.9,g2.g*.35);
-    c=mix(c,uLine,edge(abs(m-4.-uRimWide*(uRimWide>.3?.1:.5))-uRimWide*(uRimWide>.3?.035:.09),ww));
-    if(uRimWide>.3){
+    c=mix(c,uLine,edge(abs(m-4.-uRimWide*.1)-uRimWide*.035,ww));
+    {
       vec2 u=p*uTurn+4.;float ink=0.;
-      if(u.x<0.&&u.y>0.&&u.y<8.)ink=name(uTurn>0.?7.-floor(u.y):floor(u.y),vec2((u.x+.37)/.3,(fract(u.y)-.35)/.3));
-      if(u.y>8.&&u.x>0.&&u.x<8.)ink=name(8.+(uTurn>0.?floor(u.x):7.-floor(u.x)),vec2((fract(u.x)-.35)/.3,(u.y-8.08)/.3));
+      if(u.x<0.&&u.y>0.&&u.y<8.)ink=name(uTurn>0.?7.-floor(u.y):floor(u.y),vec2((u.x+.34)/.3,(fract(u.y)-.35)/.3));
+      if(u.y>8.&&u.x>0.&&u.x<8.)ink=name(8.+(uTurn>0.?floor(u.x):7.-floor(u.x)),vec2((fract(u.x)-.35)/.3,(u.y-8.05)/.3));
       c=mix(c,uLine*1.5,ink);
     }
     mirror=.16;gloss=1.;

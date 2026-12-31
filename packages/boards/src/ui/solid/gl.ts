@@ -141,7 +141,7 @@ export function grain(gl: WebGL2RenderingContext) {
   return t;
 }
 
-/** Sixteen small letters side by side. */
+/** Up to 32 small letters side by side, each 1/32 of the strip. */
 export function names(gl: WebGL2RenderingContext, letters: string) {
   const c = document.createElement('canvas');
   c.width = 2048;

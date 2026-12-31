@@ -162,6 +162,11 @@ export interface RuntimeOptions {
   defer?: (work: Promise<unknown>) => void;
   /** Keep the visit log behind /track (track.ts). Off unless the site's owner sets it up. */
   track?: boolean;
+  /**
+   * Told right after a lobby is saved, with its new version, so a host with sockets can tell the
+   * other screens to look now (docs/LIVE-BELL.md). Only a nudge: nothing depends on it arriving.
+   */
+  onSaved?: (code: string, version: number) => void;
 }
 
 /** Where a message came from: this site's own address, and the client's address. */
@@ -364,7 +369,10 @@ export function createRoomRuntime(opts: RuntimeOptions) {
   // ── Storage helpers ─────────────────────────────────────────────────────────────────────
   /** The stored lobby, or null when there is none or the document isn't a lobby. */
   async function load(code: string): Promise<Lobby | null> {
-    const raw = await storage.get(lobbyKey(code));
+    return parseLobby(code, await storage.get(lobbyKey(code)));
+  }
+
+  function parseLobby(code: string, raw: string | null): Lobby | null {
     if (!raw) return null;
     let doc: unknown;
     try {
@@ -393,11 +401,23 @@ export function createRoomRuntime(opts: RuntimeOptions) {
     readCache.set(code, { at: t, value });
   }
 
-  /** A read shared between polls on this instance for under a second. Treat as read-only. */
-  function loadShared(code: string): Promise<Lobby | null> {
+  /**
+   * A read shared between polls on this instance for under a second. Treat as read-only. A screen
+   * that was told about version `atLeast` never gets an older copy from the cache.
+   */
+  async function loadShared(code: string, atLeast = 0): Promise<Lobby | null> {
     if (readCacheMs <= 0) return load(code);
     const hit = readCache.get(code);
-    if (hit && now() - hit.at < readCacheMs) return hit.value;
+    if (hit && now() - hit.at < readCacheMs) {
+      const lobby = await hit.value;
+      if (!lobby || lobby.version >= atLeast) return lobby;
+      // Someone else on this instance may have started the fresh read meanwhile.
+      const newer = readCache.get(code);
+      if (newer && newer !== hit) {
+        const read = await newer.value;
+        if (!read || read.version >= atLeast) return read;
+      }
+    }
     const value = load(code);
     cacheRead(code, value);
     value.catch(() => readCache.delete(code));
@@ -418,6 +438,7 @@ export function createRoomRuntime(opts: RuntimeOptions) {
     );
     if (!saved) throw new RoomError(503, 'BUSY', 'The lobby is busy. Try again in a moment.');
     if (readCacheMs > 0) cacheRead(lobby.code, Promise.resolve(lobby));
+    opts.onSaved?.(lobby.code, lobby.version);
   }
 
   async function loadPresence(code: string): Promise<Presence> {
@@ -501,11 +522,16 @@ export function createRoomRuntime(opts: RuntimeOptions) {
     else await work;
   }
 
-  async function lock(code: string): Promise<{ owner: string; release: () => Promise<void> }> {
+  /** Takes the lobby's lock and reads the lobby with it, in one trip to the storage. */
+  async function lock(
+    code: string,
+  ): Promise<{ owner: string; lobby: Lobby | null; release: () => Promise<void> }> {
     const owner = randomString(12, ID_ALPHABET);
     for (let attempt = 0; attempt < LOCK_ATTEMPTS; attempt++) {
-      if (await storage.setIfAbsent(lockKey(code), owner, LOCK_TTL_SECONDS)) {
-        return { owner, release: () => storage.delIfEquals(lockKey(code), owner).catch(() => {}) };
+      const got = await storage.lockAndGet(lockKey(code), owner, LOCK_TTL_SECONDS, lobbyKey(code));
+      if (got.locked) {
+        const release = () => storage.delIfEquals(lockKey(code), owner).catch(() => {});
+        return { owner, lobby: parseLobby(code, got.value), release };
       }
       await sleep(40 + Math.random() * 40);
     }
@@ -522,19 +548,21 @@ export function createRoomRuntime(opts: RuntimeOptions) {
     mutate: (lobby: Lobby) => { lobby: Lobby; result: T },
     joiner?: TrackFrom,
   ) {
-    const { owner, release } = await lock(code);
+    const { owner, lobby, release } = await lock(code);
+    let saved = false;
     let changes: TrackEntry[] = [];
     let out: { lobby: Lobby; result: T };
     try {
-      const lobby = await load(code);
       if (!lobby) throw notFound();
       out = mutate(lobby);
       if (out.lobby !== lobby) {
         await save(out.lobby, owner);
+        saved = true;
         if (tracker) changes = trackChanges(lobby, out.lobby, now(), joiner);
       }
     } finally {
-      await release();
+      // A save drops the lock itself.
+      if (!saved) await release();
     }
     await track(changes);
     return out;
@@ -697,6 +725,9 @@ export function createRoomRuntime(opts: RuntimeOptions) {
 
     // Membership first, from the cheap shared read, so a stranger never takes the lobby's lock.
     // A device that looks unseated gets one fresh read (the shared one may be a second old).
+    // Who's here is read alongside it, so a move waits for one trip rather than two.
+    const presenceRead = loadPresence(code);
+    presenceRead.catch(() => {});
     let known = await loadShared(code);
     if (!known) throw notFound();
     let seated = playerIdForToken(known, key) !== null;
@@ -711,7 +742,7 @@ export function createRoomRuntime(opts: RuntimeOptions) {
       throw new GameError('NOT_A_PLAYER', 'You are not in this lobby. Join it first.');
     }
 
-    const presence = await loadPresence(code);
+    const presence = await presenceRead;
     const linked =
       msg.type === 'start' || msg.type === 'playAgain'
         ? await prepareLink(code, key, msg, info)
@@ -915,12 +946,16 @@ export function createRoomRuntime(opts: RuntimeOptions) {
       internal?: boolean;
     },
     sinceVersion?: number | null,
+    /** The version this screen was told about, if it was (see `onSaved`). */
+    atLeast = 0,
   ): Promise<LobbySnapshot | UnchangedSnapshot> {
     rateLimit(`poll:${who.token ?? who.displayId ?? code}`, limits.polls);
     limitAddress(who.ip, 'polls');
-    let lobby = await loadShared(code);
+    const presenceRead = loadPresenceShared(code);
+    presenceRead.catch(() => {});
+    let lobby = await loadShared(code, atLeast);
     if (!lobby) throw notFound();
-    let presence = await loadPresenceShared(code);
+    let presence = await presenceRead;
 
     const me = who.token ? playerIdForToken(lobby, await tokenKey(who.token)) : null;
     if (me) presence = await checkIn(code, me, presence);

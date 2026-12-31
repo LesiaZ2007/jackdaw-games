@@ -7,7 +7,7 @@ export const helper: GameHelper = {
   goal: 'Sink all five enemy ships before you lose your own.',
   steps: [
     {
-      text: 'Tap or drag to set your ships on your sea, across or down. Leave water between them, even at the corners.',
+      text: 'Tap or drag to set your ships on your sea, across or down. Unless the host lets ships touch, leave water between them, even at the corners.',
       at: '.bs-ships',
     },
     {
@@ -20,7 +20,9 @@ export const helper: GameHelper = {
   ],
   now(v: View, me: string) {
     if (v.phase === 'place' && !v.ready)
-      return 'Place all five ships and confirm. Check that no corners touch.';
+      return v.touching
+        ? 'Place all five ships and confirm. They can lie side by side.'
+        : 'Place all five ships and confirm. Check that no corners touch.';
     if (v.phase !== 'fire' || v.toAct !== me) return null;
     return v.salvo > 1
       ? `Choose ${v.salvo} targets. Try nearby squares to finish a damaged ship.`

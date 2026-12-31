@@ -14,7 +14,7 @@ export const battleshipUi: GameUi = {
     description:
       'Each of you hides a fleet on a chart the other can’t see. Then you take turns calling squares. Hits and misses are marked, and a ship is named only once it goes down. Sink the whole fleet first to win.',
     steps: [
-      'Place your carrier, battleship, cruiser, submarine and destroyer, with water between the ships.',
+      'Place your carrier, battleship, cruiser, submarine and destroyer. Leave water between them, unless the host lets ships touch.',
       'Once both fleets are placed, one of you is picked to fire first.',
       'Call a square. A hit lets you fire again, and a miss ends your turn.',
       'A ship shows on the chart only once it sinks. Until then, the squares you haven’t fired at stay blank.',
@@ -39,6 +39,10 @@ export const battleshipUi: GameUi = {
       'One shot':
         'You fire one square. A hit lets you fire again. A miss ends your turn. The last ship ends the battle.',
       Salvo: 'You fire once for each ship you still have afloat, all in one turn.',
+    },
+    spacing: {
+      Apart: 'Every ship keeps a square of water around it, corners too.',
+      'Can touch': 'Ships can lie right beside each other. They still can’t overlap.',
     },
     turnTimer:
       'Out of time, a shot is fired for you. While the fleets are still being placed, yours is laid out for you.',

@@ -32,3 +32,13 @@ it('guides the shooter through every game and stays quiet for the others', () =>
     }
   }
 });
+
+it('allows any ball during practice', () => {
+  const s = game.setup({
+    playerIds: ['a'],
+    options: game.defaultOptions(1),
+    rng: createRng(7),
+    now: 0,
+  });
+  expect(helper.now!({ ...s, hand: 'none', rackShot: 1 }, 'a', s)).toMatch(/any ball/);
+});

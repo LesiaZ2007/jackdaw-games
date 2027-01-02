@@ -1,6 +1,6 @@
 # Billiards: a royal table of about 1690
 
-Pocket billiards (pool): eight-ball, nine-ball and cutthroat, for two to six.
+Pocket billiards (pool): eight-ball, nine-ball and cutthroat, for one to six.
 
 ## Look
 
@@ -33,6 +33,20 @@ Pocket billiards (pool): eight-ball, nine-ball and cutthroat, for two to six.
 - Eight-ball: the first ball sunk after the break decides the sets. Partners take turns in two
   teams. Nine-ball: lowest ball first, the 9 wins. Cutthroat: exactly three, five balls each.
 - Any foul gives the next player the cue ball in hand.
+
+## Solo practice
+
+One player gets one untimed rack. Nine-ball sets up nine balls in a diamond.
+The other choices set up the usual 15-ball triangle. The aim line still follows
+the lobby setting. Break from behind the line, then clear every numbered ball
+in any order. The 8 and 9 have no special role.
+
+Every stroke counts, including the break. Hit a ball and, after the break,
+sink something or reach a cushion. Missing all balls or sinking the cue ball
+is also a foul. Place the cue ball anywhere after a foul. Numbered balls stay
+down even on a scratch, including the last ball. Misses and fouls end a run.
+The result shows shots, fouls, balls sunk and the longest clean run.
+Fewer shots is better. There is no extra stroke penalty.
 
 ## Requests
 

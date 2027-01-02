@@ -735,3 +735,15 @@
     animation: none;
   }
 }
+
+.blr .blr-sides.blr-practice {
+  grid-template-columns: minmax(0, 1fr);
+}
+.blr .blr-practice .blr-side {
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  padding: 9px;
+}
+.blr-tv .blr-practice {
+  font-size: 32px;
+}

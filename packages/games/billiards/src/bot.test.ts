@@ -75,6 +75,22 @@ describe('bots', () => {
     30_000,
   );
 
+  it.each(['Eight-ball', 'Nine-ball'] as const)(
+    'clears a solo %s table from the break through results',
+    (mode) => {
+      const { s, r } = run(mode, 1, 'normal', 12, '3');
+      const stats = s.stats[s.ids[0]!]!;
+      expect(s.racks).toBe(1);
+      expect(s.balls.slice(1).every((p) => p === null)).toBe(true);
+      expect(stats.shots).toBe(s.shot);
+      expect(stats.pots).toBe(mode === 'Nine-ball' ? 9 : 15);
+      expect(r.summary).toContain(`${s.shot} shots, ${stats.fouls} foul`);
+      expect(r.stats?.rows[0]?.values).toEqual([s.shot, stats.fouls, stats.pots, stats.best]);
+      expect(r.winners).toEqual(s.ids);
+      expect(billiards.waitingOn!(s)).toEqual([]);
+    },
+  );
+
   it('get better with their level', () => {
     const rate = (level: BotLevel) =>
       [1, 2, 3, 4].reduce((a, seed) => a + run('Eight-ball', 2, level, seed).rate, 0) / 4;

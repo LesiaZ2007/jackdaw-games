@@ -17,7 +17,7 @@ export const helper: GameHelper = {
       at: '.blr-key--spin',
     },
     {
-      text: 'Balls still to sink are shown beside each name. Whoever is lit has the table.',
+      text: 'Check what’s left here. In practice, clear the table in as few shots as you can.',
       at: '.blr-sides',
     },
   ],
@@ -25,6 +25,7 @@ export const helper: GameHelper = {
     if (v.phase !== 'play' || shooterOf(v) !== me) return null;
     if (v.rackShot === 0) return 'Break: aim at the front ball and hit it hard.';
     if (v.hand !== 'none') return 'Drag the cue ball to any clear spot, then aim and shoot.';
+    if (v.ids.length === 1) return 'Sink any ball. Clear the table in as few shots as you can.';
     const on = legalTargets(v);
     if (v.mode === 'Nine-ball')
       return `Hit the ${on[0]} first. Anything that drops after that counts.`;

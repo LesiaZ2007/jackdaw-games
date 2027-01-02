@@ -58,6 +58,10 @@ of the same rank, in or out of turn, unless they called. The first one in counts
 place, which counts nothing. A wrong card is turned up for
 everyone for a moment, then goes back, and its owner gets one extra face-down card, up to six places.
 
+**Running out.** Whoever throws their last card wins the round, which ends at once, even after a call
+and in the middle of someone's turn. They score what a winning caller would (0 by default). Everyone
+else scores their total, and someone who had called pays the penalty unless they also total 0 or less.
+
 If the stock runs out, the discard pile (except its top card) is shuffled into a new stock.
 
 ## Scoring

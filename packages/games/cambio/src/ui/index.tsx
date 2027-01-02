@@ -18,7 +18,7 @@ export const cambioUi: GameUi = {
     steps: [
       'Everyone gets four cards face down in a square and peeks at the nearest ones once, then play begins.',
       'On your turn draw from the stock, take the top discard into your grid, or call Cambio.',
-      'Have the same number or face card as the top of the pile? Throw it at any time, even out of turn, and you have one card fewer. Get it wrong and you get an extra card.',
+      'Have the same number or face card as the top of the pile? Throw it at any time, even out of turn, and you have one card fewer. Get rid of them all and the round ends and you win it. Get it wrong and you get an extra card.',
       'A drawn card can replace one of yours or be thrown on the pile. Some cards do something when you throw them: 7 and 8 look at one of yours, 9 and 10 at someone else’s, Jack and Queen look and swap, and a black King looks at two. The host can change which.',
       'After Cambio is called everyone else plays one last turn, then every hand is turned face up and counted, with Kings and face cards worth what the table says.',
       'The caller scores nothing with the lowest hand and takes a penalty if not, everyone else scores their total, and the lowest score wins.',
@@ -57,7 +57,7 @@ export const cambioUi: GameUi = {
       'Only a drawn card': 'A card only works when you draw it and throw it straight away.',
     },
     match: {
-      On: 'Anyone can throw a card of the same rank as the pile’s top card, at any time. It’s gone for good. A wrong one comes back with an extra card.',
+      On: 'Anyone can throw a card of the same rank as the pile’s top card, at any time. It’s gone for good, and throwing your last card wins the round. A wrong one comes back with an extra card.',
       Off: 'No throwing out of turn. Everyone keeps four cards.',
     },
     swapLook: {

@@ -11,7 +11,7 @@ export const minigolfUi: GameUi = {
       'Play together on the lawn, out on the pier and up in the snow. Everyone putts at once. Other balls pass right through yours. The fewest strokes wins.',
     steps: [
       'Choose 3, 6, 9 or 18 holes. Mixed visits all three places. A named course continues to the next place after six holes.',
-      'Drag back anywhere to aim and set power. The faint line shows the first bounce. Release to putt or slide back to cancel.',
+      'Drag back anywhere to aim and set power. More dots means a harder putt. Release to putt or slide back to cancel.',
       'You can also tap the arrows, set power and press Putt. On a keyboard, use left and right to aim, up and down for power and Space to putt.',
       'Flowers slow you down. Ice carries you farther. Follow the gold arrows for a boost. Enter a pipe at the arrow inside the ring.',
       'Time the gates and paddles. Water costs one extra stroke and sends you back to your last spot.',
@@ -21,11 +21,11 @@ export const minigolfUi: GameUi = {
     pictures: [
       {
         src: '/games/minigolf/phone.webp',
-        alt: 'Mini Golf on a phone: a lawn with two ponds, a flower bed and a moving gate, and the flag at the far end.',
+        alt: 'Mini Golf on a phone: a lawn with two bushes and two flower beds, dots leading from the ball, and the flag at the far end.',
       },
       {
         src: '/games/minigolf/desktop.webp',
-        alt: 'Mini Golf on a laptop: the hole turned sideways, a line showing the first bounce, and everyone’s score beside it.',
+        alt: 'Mini Golf on a laptop: the hole turned sideways, dots showing the way the putt will go, and everyone’s score beside it.',
         desktop: true,
       },
     ],

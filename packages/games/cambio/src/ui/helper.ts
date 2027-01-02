@@ -17,7 +17,7 @@ export const helper: GameHelper = {
       text: 'You can keep a card you drew or throw it away. Some cards let you look at or swap cards when you throw them away.',
     },
     {
-      text: 'Have a card that matches the top of the pile? Tap it and throw it, even when it isn’t your turn. That leaves you one card fewer.',
+      text: 'Have a match for the top of the pile? Tap it to throw it, even out of turn. Get rid of all your cards and you win the round.',
     },
     {
       text: 'Call Cambio when you think your cards add up to the least. Everyone else gets one more turn.',

@@ -90,6 +90,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
                 hands={t.last.hands}
                 players={players}
                 caller={t.last.caller}
+                out={t.last.out}
                 size="tv"
               />
               <BetweenRounds t={t} now={now} />

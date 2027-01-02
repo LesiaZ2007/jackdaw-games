@@ -5,7 +5,7 @@ export const helper: GameHelper = {
   goal: 'Sink the ball at each flag. The fewest strokes wins.',
   steps: [
     {
-      text: 'Drag back anywhere to aim and set power. The faint line shows the first bounce. Let go to putt or slide back to cancel.',
+      text: 'Drag back anywhere to aim and set power. More dots means a harder putt. Let go to putt or slide back to cancel.',
       at: '.mgolf-board',
     },
     {

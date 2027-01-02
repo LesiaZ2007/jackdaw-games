@@ -94,7 +94,6 @@ function useCountdown(deadline: number | null, nowFn: () => number): number | nu
 
 const TICK_MS = 1000 / TICKS_PER_SEC;
 /** How long a ball takes to drop into the cup, or under the water. */
-const SWING_MS = 100;
 const DROP_MS = 380;
 /** A TV runs this far behind, so a putt has arrived by the time its obstacles come round to it. */
 const TV_LAG_MS = 1800;
@@ -352,7 +351,6 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const [sending, setSending] = useState(false);
   const [animFrame, setAnimFrame] = useState<BallPose | null>(null);
   const [waterFlash, setWaterFlash] = useState(false);
-  const [swing, setSwing] = useState<number>();
   // Where our putt came to rest, until the server has it: on a slow connection the ball stays put.
   const [landed, setLanded] = useState<BallPose | null>(null);
 
@@ -403,7 +401,6 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     setLanded(null);
     setLocalAnim(null);
     setAnimFrame(null);
-    setSwing(undefined);
     setWaterFlash(false);
     setPower(50);
     const b = v.balls[me];
@@ -421,7 +418,6 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     let raf = 0;
     const step = () => {
       const now = performance.now();
-      setSwing(now < localAnim.startMs ? (localAnim.startMs - now) / SWING_MS : undefined);
       const s = sampleAnim(localAnim, now);
       setAnimFrame(s.pose);
       if (s.done) {
@@ -463,8 +459,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
     // 1. Start local deterministic animation right away (zero wait).
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const delay = reduced ? 0 : SWING_MS;
-    const tick = clockTick(clock() + delay);
+    const tick = clockTick(clock());
     const anim = makeAnim(
       holeIdx,
       {
@@ -474,7 +469,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         power: p,
         tick,
       },
-      performance.now() + delay,
+      performance.now(),
     );
     setAngle(a);
     setPower(p);
@@ -485,7 +480,6 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         window.setTimeout(() => setWaterFlash(false), 700);
       }
     } else {
-      setSwing(1);
       setLocalAnim(anim);
       setAnimFrame({ x: myState.x, y: myState.y });
     }
@@ -506,7 +500,6 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         setSending(false);
         if (saved === false) {
           setLanded(null);
-          setSwing(undefined);
           setLocalAnim(null);
           setAnimFrame(null);
         }
@@ -611,12 +604,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     landed && lie && (sending || Math.hypot(landed.x - lie.x, landed.y - lie.y) < 2) ? landed : lie;
   const shownBall = animFrame ?? settled;
 
-  const aim: AimState | null =
-    swing !== undefined
-      ? { angle, power, active: true, swing }
-      : canPutt && pull !== 'none'
-        ? { angle, power, active: pull === 'aimed' }
-        : null;
+  const aim: AimState | null = canPutt && pull !== 'none' ? { angle, power } : null;
   const limit = strokeLimit(hole);
   const statusText = v.over
     ? 'Round complete.'

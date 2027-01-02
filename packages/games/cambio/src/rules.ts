@@ -215,7 +215,10 @@ export interface Move {
 /** How a round ended, public once it's over. */
 export interface RoundResult {
   round: number;
+  /** Who called, or, when nobody had, the player who ran out of cards. */
   caller: string;
+  /** The player who threw their last card, which ended the round at once and won it. */
+  out?: string;
   /** Every player's cards added up. */
   totals: Record<string, number>;
   /** What each player scored this round (the caller's 0 or total + 10 included). */
@@ -566,17 +569,22 @@ export function callerScore(total: number, won: boolean, house: House): number {
   return total + house.penalty;
 }
 
-/** All cards turn face up, and everyone is scored. */
-function finishRound(s: CambioState): CambioState {
-  const caller = s.caller!;
+/** All cards turn face up, and everyone is scored. `out` threw their last card and wins the round. */
+function finishRound(s: CambioState, out?: string): CambioState {
+  const caller = s.caller ?? out!;
   const house = s.house;
   const totals = Object.fromEntries(s.players.map((id) => [id, total(s.hands[id]!, house)]));
   const others = s.players.filter((id) => id !== caller);
-  const callerWon = totals[caller]! <= Math.min(...others.map((id) => totals[id]!));
+  const callerWon =
+    caller === out || totals[caller]! <= Math.min(...others.map((id) => totals[id]!));
   const scored = Object.fromEntries(
     s.players.map((id) => [
       id,
-      id !== caller ? totals[id]! : callerScore(totals[id]!, callerWon, house),
+      id === out
+        ? callerScore(totals[id]!, true, house)
+        : id !== caller
+          ? totals[id]!
+          : callerScore(totals[id]!, callerWon, house),
     ]),
   );
   const scores = Object.fromEntries(s.players.map((id) => [id, s.scores[id]! + scored[id]!]));
@@ -594,6 +602,7 @@ function finishRound(s: CambioState): CambioState {
   const result: RoundResult = {
     round: s.round,
     caller,
+    ...(out ? { out } : {}),
     totals,
     scored,
     callerWon,
@@ -601,11 +610,13 @@ function finishRound(s: CambioState): CambioState {
     ...(dropped.length ? { dropped } : {}),
   };
   const beaten = others.filter((id) => totals[id]! < totals[caller]!);
-  const text = callerWon
-    ? `Round ${s.round}: {${caller}} called Cambio with ${totals[caller]} and had the lowest hand.`
-    : `Round ${s.round}: {${caller}} called Cambio with ${totals[caller]}, but {${
-        beaten.sort((a, b) => totals[a]! - totals[b]!)[0]
-      }} had ${Math.min(...beaten.map((id) => totals[id]!))}.`;
+  const text = out
+    ? `Round ${s.round}: {${out}} got rid of every card and won the round.`
+    : callerWon
+      ? `Round ${s.round}: {${caller}} called Cambio with ${totals[caller]} and had the lowest hand.`
+      : `Round ${s.round}: {${caller}} called Cambio with ${totals[caller]}, but {${
+          beaten.sort((a, b) => totals[a]! - totals[b]!)[0]
+        }} had ${Math.min(...beaten.map((id) => totals[id]!))}.`;
   const ended: CambioState = {
     ...s,
     phase: 'scoring',
@@ -624,13 +635,17 @@ function finishRound(s: CambioState): CambioState {
     nextReady: [],
   };
   return note(ended, {
-    actor: caller,
+    actor: out ?? caller,
     text,
     secret: s.players
       .map((id) => `{${id}}: ${hands[id]!.map(cardShort).join(' ')} = ${totals[id]}`)
       .join('; '),
-    tag: callerWon ? String(scored[caller]) : `+${scored[caller]! - totals[caller]!}`,
-    tone: callerWon ? 'good' : 'bad',
+    tag: out
+      ? 'Out of cards!'
+      : callerWon
+        ? String(scored[caller])
+        : `+${scored[caller]! - totals[caller]!}`,
+    tone: out || callerWon ? 'good' : 'bad',
     key: true,
     data: { totals, scored, scores, hands },
   });
@@ -690,7 +705,8 @@ function afterThrow(s: CambioState, me: string, card: number): CambioState {
 /**
  * A card thrown as a match, by anyone and at any moment of the round. The right rank leaves the
  * grid for good. A wrong one is seen by everyone, goes back, and costs a face-down penalty card.
- * Nobody's turn moves on, and a match gives no power.
+ * Nobody's turn moves on, and a match gives no power. Throwing your last card ends the round at
+ * once, and you win it.
  */
 function throwMatch(s: CambioState, me: string, slot: number, seen: number, rng: Rng): CambioState {
   if (!s.house.match) throw new GameError('no_match', 'Throwing a match is off in this game.');
@@ -708,10 +724,14 @@ function throwMatch(s: CambioState, me: string, slot: number, seen: number, rng:
   if (sameRank(card, top)) {
     const hands = { ...s.hands, [me]: hand.map((c, i) => (i === slot ? GONE : c)) };
     const known = s.players.reduce((k, v) => mark(k, v, me, slot, false), s.known);
-    return log(
+    const n = log(
       { ...s, hands, known, discard: [...s.discard, card] },
       { player: me, kind: 'match', slot, card },
     );
+    if (left(hands[me]!).length) return n;
+    // A card still in the mover's hand goes under the pile's top card, so none is lost.
+    const discard = s.holding ? [...s.discard, s.holding.card, card] : n.discard;
+    return finishRound({ ...n, discard }, me);
   }
   const space = hand.indexOf(GONE);
   const to = space >= 0 ? space : hand.length;
@@ -1032,7 +1052,7 @@ function view(s: CambioState): CambioTableView {
 
 /** Per-player numbers for the end screen, in this order. */
 function recapStats(s: CambioState, order: string[]): RecapStats {
-  const calls = (id: string) => s.history.filter((r) => r.caller === id);
+  const calls = (id: string) => s.history.filter((r) => r.caller === id && r.out !== id);
   return {
     columns: ['Points', 'Best hand', 'Cambios', 'Cambios won'],
     rows: order.map((id) => ({
@@ -1099,7 +1119,7 @@ function cambioStory(s: CambioState, winners: string[]): GameStory | undefined {
 
   // Cambio calls that worked and ones that backfired.
   const calls = ids.map((id) => {
-    const mine = history.filter((r) => r.caller === id);
+    const mine = history.filter((r) => r.caller === id && r.out !== id);
     return { id, n: mine.length, won: mine.filter((r) => r.callerWon).length };
   });
   const cool = [...calls].sort((a, b) => b.won - a.won)[0]!;
@@ -1412,9 +1432,11 @@ export const cambio: GameModule<
     if (next.last && next.last !== prev?.last) {
       const r = next.last;
       lines.push(
-        r.callerWon
-          ? `Round ${r.round}: {${r.caller}} had the lowest hand, ${r.totals[r.caller]}.`
-          : `Round ${r.round}: {${r.caller}} called too soon and scores ${r.scored[r.caller]}.`,
+        r.out
+          ? `Round ${r.round}: {${r.out}} ran out of cards and wins the round.`
+          : r.callerWon
+            ? `Round ${r.round}: {${r.caller}} had the lowest hand, ${r.totals[r.caller]}.`
+            : `Round ${r.round}: {${r.caller}} called too soon and scores ${r.scored[r.caller]}.`,
       );
     }
     return lines;

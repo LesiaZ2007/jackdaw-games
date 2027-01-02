@@ -215,6 +215,7 @@ export function HandsList({
   players,
   me,
   caller,
+  out,
   size,
 }: {
   order: string[];
@@ -222,6 +223,8 @@ export function HandsList({
   players: ScreenPlayer[];
   me?: string | null;
   caller?: string | null;
+  /** The player who threw their last card. */
+  out?: string;
   size: 'phone' | 'tv' | 'reveal';
 }) {
   const byId = new Map(players.map((p) => [p.id, p]));
@@ -247,7 +250,7 @@ export function HandsList({
             {p && <Token avatar={p.avatar} away={!p.online} />}
             <span className="cmb-hand__name" title={p?.name}>
               {nm}
-              {id === caller && <small>Called</small>}
+              {id === out ? <small>No cards left</small> : id === caller && <small>Called</small>}
             </span>
             <span className="cmb-hand__cards">
               {hand.map((c, slot) => (

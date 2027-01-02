@@ -76,7 +76,13 @@ function ScorePad({
                 <td
                   key={r.round}
                   className={r.caller === id ? 'is-call' : undefined}
-                  title={r.caller === id ? 'Called Cambio' : undefined}
+                  title={
+                    r.out === id
+                      ? 'Ran out of cards'
+                      : r.caller === id
+                        ? 'Called Cambio'
+                        : undefined
+                  }
                 >
                   {num(r.scored[id] ?? 0)}
                 </td>
@@ -113,7 +119,8 @@ export const Reveal: NonNullable<GameUi['Reveal']> = ({ result, players, me }) =
         <section aria-label="Score pad" hidden={hands}>
           <ScorePad rv={rv} players={players} me={me} />
           <p className="cmb-reveal__note">
-            A boxed score is a Cambio call. The gap is measured from the lowest total.
+            A boxed score is a Cambio call, or a player who ran out of cards. The gap is measured
+            from the lowest total.
           </p>
         </section>
         {last && (
@@ -127,6 +134,7 @@ export const Reveal: NonNullable<GameUi['Reveal']> = ({ result, players, me }) =
               players={players}
               me={me}
               caller={last.caller}
+              out={last.out}
               size="reveal"
             />
           </section>

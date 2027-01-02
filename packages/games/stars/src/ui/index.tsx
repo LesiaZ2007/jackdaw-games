@@ -5,7 +5,7 @@ import type { GameUi } from '@jackdaw/ui';
 import { Reveal, TvReveal } from './reveal';
 import { PlayerScreen, TvScreen } from './screens';
 
-/** Chinese Checkers: a marble star on a tiled floor, and six kinds of polished stone. */
+/** Chinese Checkers: a marble star set in a six-sided board on a tiled floor, and six kinds of polished stone. */
 export const starsUi: GameUi = {
   helper,
   art: { band: 'vert', field: 'lozengy', glyph: 'star' },
@@ -15,7 +15,7 @@ export const starsUi: GameUi = {
     pictures: [
       {
         src: '/games/stars/phone.webp',
-        alt: 'Chinese Checkers on a phone: a marble star as wide as the screen, with red, blue, yellow and teal stones.',
+        alt: 'Chinese Checkers on a phone: a marble star set in a six-sided board with moons and stars, and red, blue and yellow stones.',
       },
       {
         src: '/games/stars/desktop.webp',

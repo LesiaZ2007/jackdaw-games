@@ -21,11 +21,11 @@ export const minigolfUi: GameUi = {
     pictures: [
       {
         src: '/games/minigolf/phone.webp',
-        alt: 'Mini Golf on a phone with the tee below the flag.',
+        alt: 'Mini Golf on a phone: a lawn with two ponds, a flower bed and a moving gate, and the flag at the far end.',
       },
       {
         src: '/games/minigolf/desktop.webp',
-        alt: 'Mini Golf on a laptop with the hole turned sideways and scores alongside.',
+        alt: 'Mini Golf on a laptop: the hole turned sideways, a line showing the first bounce, and everyone’s score beside it.',
         desktop: true,
       },
     ],

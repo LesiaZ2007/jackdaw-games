@@ -663,16 +663,31 @@ button.cmb-pile__btn:focus-visible {
 .cmb--play:has(.cmb-others[data-k='1']) {
   --other: min(17cqw, 8.7cqh, 96px);
 }
+.cmb--play:has(.cmb-others[data-k='3']) {
+  --other: min(11.8cqw, 7.8cqh, 84px);
+}
 .cmb--play:has(.cmb-others[data-k='4']) {
-  --other: min(9.8cqw, 7.6cqh, 72px);
+  --other: min(8.9cqw, 7.6cqh, 72px);
 }
-.cmb--play:has(.cmb-others[data-k='5']) {
-  --other: min(7.6cqw, 7.6cqh, 72px);
-}
-.cmb--play:has(.cmb-others:is([data-k='6'], [data-k='7'])) {
+.cmb--play:has(.cmb-others:is([data-k='5'], [data-k='6'], [data-k='7'])) {
   --mine: clamp(48px, min(19cqw, 9.4cqh), 92px);
   --other: min(7.6cqw, 4.5cqh, 60px);
   --pile: min(16cqw, 8.2cqh, 100px);
+}
+/* The smallest phones: everything a size down, so the piles never touch anyone's cards. */
+@container game (max-width: 619px) and (max-height: 560px) {
+  .cmb--play.cmb--play.cmb--play {
+    --gap: 4px;
+    --mine: 44px;
+    --pile: 44px;
+  }
+  .cmb--play.cmb--play:has(.cmb-others:is([data-k='1'], [data-k='2'])) {
+    --other: 40px;
+  }
+  .cmb--play.cmb--play.cmb--play:has(.cmb-others:is([data-k='5'], [data-k='6'], [data-k='7'])) {
+    --other: 20px;
+    --pile: 38px;
+  }
 }
 .cmb--play > .cmb__head {
   display: flex;
@@ -710,7 +725,7 @@ button.cmb-pile__btn:focus-visible {
   justify-content: center;
   gap: 8px min(4cqw, 64px);
 }
-.cmb-others:is([data-k='5'], [data-k='6'], [data-k='7']) {
+.cmb-others:is([data-k='4'], [data-k='5'], [data-k='6'], [data-k='7']) {
   column-gap: min(2cqw, 40px);
 }
 .cmb-other {
@@ -741,13 +756,13 @@ button.cmb-pile__btn:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  font: 700 15px/1.1 var(--ff-body);
+  font: 700 14px/1.1 var(--ff-body);
 }
 .cmb-plate .jd-token {
-  --z: 22px;
+  --z: 20px;
   flex: none;
 }
-.cmb-others:is([data-k='5'], [data-k='6'], [data-k='7']) .jd-token {
+.cmb-others:is([data-k='4'], [data-k='5'], [data-k='6'], [data-k='7']) .jd-token {
   display: none;
 }
 .cmb-plate__name {
@@ -760,6 +775,10 @@ button.cmb-pile__btn:focus-visible {
 .cmb-hand-row__score b {
   font: 800 1em/1 var(--font-body);
   font-variant-numeric: lining-nums tabular-nums;
+}
+.cmb-plate b {
+  flex: none;
+  white-space: nowrap;
 }
 .cmb-plate b::before {
   content: '· ';
@@ -926,6 +945,9 @@ button.cmb-pile__btn:focus-visible {
   }
   .cmb--play:has(.cmb-others[data-k='1']) {
     --other: min(12.6cqh, 112px);
+  }
+  .cmb--play:has(.cmb-others[data-k='3']) {
+    --other: min(12cqh, 9cqw, 104px);
   }
   .cmb--play:has(.cmb-others:is([data-k='4'], [data-k='5'])) {
     --other: min(12cqh, 7cqw, 92px);

@@ -16,53 +16,6 @@ export type Bucket = 3 | 5 | 7;
 /** Opponents are sized in three steps: up to 3, 4 or 5, and 6 or 7. */
 export const bucketOf = (k: number): Bucket => (k <= 3 ? 3 : k <= 5 ? 5 : 7);
 
-/** Opponents' seats on the phone felt: x in percent of the ring, y from 0 (rail) to 1. */
-export const RECT: Record<number, [number, number][]> = {
-  1: [[50, 0]],
-  2: [
-    [27, 0],
-    [73, 0],
-  ],
-  3: [
-    [12, 0.5],
-    [50, 0],
-    [88, 0.5],
-  ],
-  4: [
-    [12, 0.62],
-    [36, 0],
-    [64, 0],
-    [88, 0.62],
-  ],
-  5: [
-    [11, 0.62],
-    [28, 0],
-    [50, 0],
-    [72, 0],
-    [89, 0.62],
-  ],
-  6: [
-    [10, 0.85],
-    [10, 0.15],
-    [36, 0],
-    [64, 0],
-    [90, 0.15],
-    [90, 0.85],
-  ],
-  7: [
-    [10, 0.85],
-    [10, 0.15],
-    [30, 0],
-    [50, 0],
-    [70, 0],
-    [90, 0.15],
-    [90, 0.85],
-  ],
-};
-
-/** The x (percent) of the side seats, which the middle must stay clear of. */
-export const SIDE_X: Record<number, number> = { 3: 12, 4: 12, 5: 11, 6: 10, 7: 10 };
-
 /**
  * Round the whole table (the TV, a watcher): `n` seats spaced evenly along the rectangle their
  * centers can travel (`wc` by `hc`), the first at the bottom middle, the next to their left, going
@@ -151,9 +104,9 @@ export function phoneMetrics(bucket: Bucket, W: number): Metrics {
 
 /** Sizes on the TV felt (stage pixels). */
 export function tvMetrics(bucket: Bucket): Metrics {
-  const mc = bucket === 3 ? 56 : bucket === 5 ? 52 : 46;
-  const tagH = 34;
-  const plateH = 64;
+  const mc = bucket === 7 ? 54 : 68;
+  const tagH = 30;
+  const plateH = 50;
   const gridGap = 6;
   const rowGap = 8;
   return {
@@ -171,16 +124,6 @@ export function tvMetrics(bucket: Bucket): Metrics {
     gridGap,
     rowGap,
   };
-}
-
-/** The seat blocks on the phone felt, in the ring's coordinates (its top left is 0, 0). */
-export function rectSeats(k: number, ringW: number, ringH: number, m: Metrics): Box[] {
-  return RECT[Math.min(Math.max(k, 1), 7)]!.map(([x, y]) => ({
-    x: (x / 100) * ringW - m.seatW / 2,
-    y: y * (ringH - m.seatH),
-    w: m.seatW,
-    h: m.seatH,
-  }));
 }
 
 /** The seat blocks round an oval (the TV, a watcher). */
@@ -206,14 +149,6 @@ export function middleContent(
   if (who !== 'mine') return { w: row, h: pileH };
   const held = m.hold + 6 + m.plateW;
   return { w: Math.max(row, held), h: pileH + 8 + m.hold * 1.4 };
-}
-
-/** The middle zone on the phone felt: under the top row, between the side seats. */
-export function rectMiddle(k: number, ringW: number, ringH: number, m: Metrics): Box {
-  const side = SIDE_X[Math.min(Math.max(k, 1), 7)];
-  const inset = side === undefined ? 0 : (side / 100) * ringW + m.seatW / 2 + 8;
-  const top = m.seatH + m.band;
-  return { x: inset, y: top, w: ringW - 2 * inset, h: ringH - top };
 }
 
 /** The middle block centered in the ring (round tables): where `content` would sit. */

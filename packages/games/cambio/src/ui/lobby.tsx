@@ -6,7 +6,7 @@ import { GameCard, numbered } from './pieces';
 import './cambio.css';
 
 /**
- * The Cambio lobby's seats: the wool table with everyone round it in seat order (you
+ * The Cambio lobby's seats: the beach with everyone round it in seat order (you
  * at the bottom, as you'll sit) and the empty places waiting. The middle shows the stock and the
  * game length. The host gets a "+" on each empty seat to seat a computer player.
  */

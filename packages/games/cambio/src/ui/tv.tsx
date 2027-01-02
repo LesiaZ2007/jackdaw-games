@@ -8,8 +8,9 @@ import {
   type GameUi,
   type ScreenPlayer,
 } from '@jackdaw/ui';
-import { lastRoundPlayed, type CambioTableView } from '../rules';
-import { useAfter, useShowScores, useSwapFlight } from './hooks';
+import { GONE, lastRoundPlayed, type CambioTableView } from '../rules';
+import { useMiss } from './beach';
+import { useAfter, useShowScores, useFlights } from './hooks';
 import { dropLine, rankRound, roundLine, roundMoment, ruleLine, statusLine } from './logic';
 import { HouseContext, numbered } from './pieces';
 import {
@@ -17,6 +18,7 @@ import {
   CambioTable,
   HandsList,
   HouseRules,
+  EMPTY,
   HIDDEN,
   PlayByPlay,
   Scores,
@@ -27,10 +29,12 @@ import './cambio.css';
 
 /** The public table only: a face shows once the round is over and every grid is turned up. */
 export const publicSlots =
-  (t: CambioTableView): SlotFn =>
+  (t: CambioTableView, miss?: { key: string; card: number } | null): SlotFn =>
   (owner, slot) => {
     const c = t.hands?.[owner]?.[slot];
-    return c === undefined ? HIDDEN : { id: c, up: true, note: null };
+    if (c === GONE || (c === undefined && !t.filled[owner]?.[slot])) return EMPTY;
+    if (c !== undefined) return { id: c, up: true, note: null };
+    return miss?.key === `${owner}:${slot}` ? { id: miss.card, up: true, note: null } : HIDDEN;
   };
 
 /** After a round, the countdown to the next deal. */
@@ -46,8 +50,8 @@ export function BetweenRounds({ t, now }: { t: CambioTableView; now: () => numbe
 }
 
 /**
- * Cambio on the TV, read from the sofa: the felt fills the stage with everyone's token, name and
- * four cards in front of them, the stock and discard large in the middle, a rubber stamp across
+ * Cambio on the TV, read from the sofa: the sand fills the stage with everyone's token, name and
+ * cards in front of them, the stock and discard large in the middle, a rubber stamp across
  * the table for each power and a printed band when Cambio is called. The ranked scores and the
  * play by play run down the right. No card is ever shown face up until a round is scored.
  */
@@ -57,7 +61,8 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
   const byId = new Map(players.map((p) => [p.id, p]));
   const name = (id: string) => byId.get(id)?.name ?? 'Someone';
   const root = useRef<HTMLDivElement>(null);
-  useSwapFlight(root, t.moves);
+  useFlights(root, t.moves);
+  const miss = useMiss(t);
   const [fresh, dismiss] = useMoment(t.last?.round ?? 0);
   const settled = useAfter(fresh !== null, 1600);
   const moment = fresh !== null && settled ? roundMoment(t, null, name) : null;
@@ -82,7 +87,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
               <HandsList
                 key={t.round}
                 order={rankRound(t.last)}
-                hands={t.hands ?? t.last.hands}
+                hands={t.last.hands}
                 players={players}
                 caller={t.last.caller}
                 size="tv"
@@ -93,9 +98,8 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
             <CambioTable
               t={t}
               players={players}
-              slots={publicSlots(t)}
+              slots={publicSlots(t, miss)}
               reactions={reactions}
-              oval
               tv
             />
           )}

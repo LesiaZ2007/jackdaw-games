@@ -98,49 +98,73 @@ export function useAfter(on: boolean, ms: number): boolean {
   return on && ready;
 }
 
+const LAND = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
 /**
- * A blind swap (or a King's) flies: the two cards cross the table in about half a second. They
- * are the real cards, drawn in their new places and slid in from the old ones. Only moves that
- * happen after the screen opened fly, and reduced motion lets them simply change places.
+ * Cards travel: a draw lifts off the stock, a thrown card lands on the pile from where it lay, and
+ * a swap crosses the table. They are the real cards, drawn in their new places and slid in from
+ * the old ones. Only moves made after the screen opened fly, and with reduced motion none do.
  */
-export function useSwapFlight(root: RefObject<HTMLElement | null>, moves: Move[]) {
-  const [base] = useState(() => moves[moves.length - 1]?.seq ?? 0);
-  const m = moves[moves.length - 1];
-  const key =
-    m &&
-    (m.kind === 'swap' || m.kind === 'kingSwap') &&
-    m.seq > base &&
-    m.slot !== undefined &&
-    m.target &&
-    m.targetSlot !== undefined
-      ? `${m.seq}|${m.player}:${m.slot}|${m.target}:${m.targetSlot}`
-      : '';
+export function useFlights(root: RefObject<HTMLElement | null>, moves: Move[]) {
+  const last = moves[moves.length - 1];
+  const seen = useRef(last?.seq ?? 0);
+  const was = useRef(new Map<string, DOMRect>());
   useLayoutEffect(() => {
     const el = root.current;
-    if (!key || !el || prefersReducedMotion()) return;
-    const [, a, b] = key.split('|');
-    const pick = (k: string) => el.querySelector<HTMLElement>(`[data-cmb-slot="${k}"]`);
-    const A = pick(a!);
-    const B = pick(b!);
-    if (!A || !B || !A.animate) return;
-    const ra = A.getBoundingClientRect();
-    const rb = B.getBoundingClientRect();
-    const dx = rb.left - ra.left;
-    const dy = rb.top - ra.top;
-    const fly = (e: HTMLElement, x: number, y: number) => {
-      const prev = e.style.zIndex;
-      e.style.zIndex = '6';
-      const run = e.animate(
-        [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'translate(0, 0)' }],
-        { duration: 560, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    if (!el) return;
+    const find = (k: string) =>
+      el.querySelector<HTMLElement>(
+        k.includes(':')
+          ? `[data-cmb-slot="${k}"]`
+          : `[data-cmb-pile="${k}"] .cmb-pile__btn > :last-child`,
       );
-      run.onfinish = () => {
-        e.style.zIndex = prev;
+    const fly = (to: string, from: string, turn = 0) => {
+      const e = find(to);
+      const a = was.current.get(from) ?? find(from)?.getBoundingClientRect();
+      if (!e?.animate || !a) return;
+      const b = e.getBoundingClientRect();
+      if (!b.width) return;
+      e.style.zIndex = '6';
+      e.animate(
+        [
+          {
+            transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.width / b.width}) rotate(${turn}deg)`,
+          },
+          { transform: 'none' },
+        ],
+        { duration: 520, easing: LAND },
+      ).onfinish = () => {
+        e.style.zIndex = '';
       };
     };
-    fly(A, dx, dy);
-    fly(B, -dx, -dy);
-  }, [key, root]);
+    const fresh = moves.filter((m) => m.seq > seen.current).slice(-2);
+    if (!prefersReducedMotion())
+      for (const m of fresh) {
+        const own = `${m.player}:${m.slot}`;
+        const held = was.current.has('held') ? 'held' : 'stock';
+        if (m.kind === 'draw') fly('held', 'stock');
+        else if (m.kind === 'take') fly('held', 'discard');
+        else if (m.kind === 'discard') fly('discard', held, 14);
+        else if (m.kind === 'match') fly('discard', own, 200);
+        else if (m.kind === 'keep') {
+          fly('discard', own, -14);
+          fly(own, held);
+        } else if ((m.kind === 'swap' || m.kind === 'kingSwap') && m.target) {
+          fly(own, `${m.target}:${m.targetSlot}`);
+          fly(`${m.target}:${m.targetSlot}`, own);
+        } else if (m.kind === 'miss')
+          find(own)?.animate?.(
+            [0, -7, 7, -5, 5, 0].map((x) => ({ transform: `translateX(${x}px)` })),
+            { duration: 420 },
+          );
+      }
+    if (last) seen.current = last.seq;
+    was.current.clear();
+    for (const k of ['stock', 'discard', 'held']) {
+      const r = find(k)?.getBoundingClientRect();
+      if (r) was.current.set(k, r);
+    }
+  }, [moves, last, root]);
 }
 
 /** Keep the same slots mounted for the turn, then gather the hands on the score pad. */

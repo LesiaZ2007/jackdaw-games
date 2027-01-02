@@ -3,7 +3,8 @@
 import { useRef } from 'react';
 import { useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import type { CambioTableView } from '../rules';
-import { useAfter, useShowScores, useSwapFlight } from './hooks';
+import { useMiss } from './beach';
+import { useAfter, useShowScores, useFlights } from './hooks';
 import { rankRound, roundLine, roundMoment, ruleLine, statusLine } from './logic';
 import { HouseContext, numbered } from './pieces';
 import {
@@ -19,7 +20,7 @@ import { BetweenRounds, publicSlots } from './tv';
 import './cambio.css';
 
 /**
- * Cambio for someone watching on a phone: the table without a hand, everyone round the felt with
+ * Cambio for someone watching on a phone: the table without a hand, everyone round the sand with
  * their cards face down, and the last few moves where a hand would be. No card is ever shown
  * until a round is scored.
  */
@@ -34,7 +35,8 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
   const byId = new Map(players.map((p) => [p.id, p]));
   const name = (id: string) => byId.get(id)?.name ?? 'Someone';
   const root = useRef<HTMLDivElement>(null);
-  useSwapFlight(root, t.moves);
+  useFlights(root, t.moves);
+  const miss = useMiss(t);
   const [fresh, dismiss] = useMoment(t.last?.round ?? 0);
   const settled = useAfter(fresh !== null, 1500);
   const moment = fresh !== null && settled ? roundMoment(t, null, name) : null;
@@ -56,7 +58,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
             <HandsList
               key={t.round}
               order={rankRound(t.last)}
-              hands={t.hands ?? t.last.hands}
+              hands={t.last.hands}
               players={players}
               caller={t.last.caller}
               size="phone"
@@ -67,9 +69,8 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
             <CambioTable
               t={t}
               players={players}
-              slots={publicSlots(t)}
+              slots={publicSlots(t, miss)}
               reactions={reactions}
-              oval
             />
           </div>
         )}

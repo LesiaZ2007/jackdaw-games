@@ -8,7 +8,7 @@ import { Reveal, TvReveal } from './reveal';
 import { TvScreen } from './tv';
 import { WatchScreen } from './watch';
 
-/** Cambio: catalog art, detail page and screens. It sits round a wool table in the back room. */
+/** Cambio: catalog art, detail page and screens. It is played on the beach. */
 export const cambioUi: GameUi = {
   helper,
   art: { band: 'azure', field: 'wavy', glyph: 'peek' },
@@ -18,20 +18,21 @@ export const cambioUi: GameUi = {
     steps: [
       'Everyone gets four cards face down in a square and peeks at the nearest ones once, then play begins.',
       'On your turn draw from the stock, take the top discard into your grid, or call Cambio.',
-      'A drawn card can replace one of yours or be discarded, and some discarded cards let you peek, spy or swap blind, or look at two and maybe swap; the host can change which.',
+      'Have the same number or face card as the top of the pile? Throw it at any time, even out of turn, and you have one card fewer. Get it wrong and you get an extra card.',
+      'A drawn card can replace one of yours or be thrown on the pile. Some cards do something when you throw them: 7 and 8 look at one of yours, 9 and 10 at someone else’s, Jack and Queen look and swap, and a black King looks at two. The host can change which.',
       'After Cambio is called everyone else plays one last turn, then every hand is turned face up and counted, with Kings and face cards worth what the table says.',
       'The caller scores nothing with the lowest hand and takes a penalty if not, everyone else scores their total, and the lowest score wins.',
     ],
     credit:
-      'Cambio is a traditional card game, also played as Cactus or Pablo, with many house rules. Played here with a standard deck (two from six players), and cards and table drawn for Jackdaw.',
+      'Cambio is a traditional card game, also played as Cactus or Pablo, with many house rules. Played here with a standard deck (two from six players), and cards drawn for Jackdaw. The sand is a photograph from Poly Haven (CC0).',
     pictures: [
       {
         src: '/games/cambio/phone.webp',
-        alt: 'Cambio on a phone: three other players around damask cloth, each with four cards face down, the stock and the discard pile in the middle, and your own four cards below.',
+        alt: 'Cambio on a phone: three other players across the top of a sandy beach, each with four cards face down, the stock and the discard pile in the middle, and your own four cards below.',
       },
       {
         src: '/games/cambio/desktop.webp',
-        alt: 'Cambio on a laptop: damask cloth with everyone’s cards and the piles, and your four cards, the scores and the play by play beside it.',
+        alt: 'Cambio on a laptop: everyone’s cards across the sand, with the piles, your own cards and your buttons along the bottom.',
         desktop: true,
       },
     ],
@@ -50,13 +51,25 @@ export const cambioUi: GameUi = {
       'Keep notes':
         'The cards you know carry a small note on their backs, yours and other players’, so you can’t forget.',
     },
-    peekCards: 'A drawn card of these ranks, discarded, lets you look at one of your own cards.',
-    spyCards:
-      'A drawn card of these ranks, discarded, lets you look at one card of another player.',
+    powers: {
+      'Any card you throw':
+        'A card works when it lands on the pile, whether you just drew it or traded it out of your grid.',
+      'Only a drawn card': 'A card only works when you draw it and throw it straight away.',
+    },
+    match: {
+      On: 'Anyone can throw a card of the same rank as the pile’s top card, at any time. It’s gone for good. A wrong one comes back with an extra card.',
+      Off: 'No throwing out of turn. Everyone keeps four cards.',
+    },
+    swapLook: {
+      'Look first': 'A Jack or Queen shows you their card, then you choose whether to swap.',
+      Blind: 'A Jack or Queen swaps two cards, and nobody looks.',
+    },
+    peekCards: 'Throwing one of these lets you look at one of your own cards.',
+    spyCards: 'Throwing one of these lets you look at one card of another player.',
     swapCards:
-      'A drawn card of these ranks, discarded, swaps one of your cards with another player’s, unseen. Two powers can’t share the same cards.',
+      'Throwing one of these lets you swap one of your cards with another player’s. Two powers can’t share the same cards.',
     kingPower:
-      'A drawn King, discarded, lets you look at one of yours and one of theirs, then swap or not. Black Kings only, every King, or none.',
+      'Throwing a King lets you look at one of yours and one of theirs, then swap or not. Black Kings only, every King, or none.',
     redKings: 'What a red King counts. Black Kings are always 13.',
     callerPenalty:
       'A caller who doesn’t have the lowest hand adds this to their total. Double doubles it, and leaves a total of 0 or less alone.',

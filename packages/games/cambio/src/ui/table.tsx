@@ -1,11 +1,12 @@
 'use client';
 
-import { useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useContext, useEffect, useState, type CSSProperties } from 'react';
 import type { Reaction } from '@jackdaw/engine';
 import {
   Plaque,
   PlayerReaction,
   Sheet,
+  Shuffle,
   Tally,
   Token,
   useCountdown,
@@ -15,17 +16,21 @@ import {
 import { cardName, houseValue, type House } from '../cards';
 import type { CambioTableView, Move } from '../rules';
 import { GameCard, HouseContext } from './pieces';
-import { RECT, bucketOf, ovalPlan } from './layout';
-import { SLOT_NAME, STAMP, around, delta, eyesOf, houseRules, moveLine, num } from './logic';
+import { Grid } from './beach';
+import { bucketOf, ovalPlan } from './layout';
+import { SLOT_NAME, STAMP, around, delta, houseRules, moveLine, num } from './logic';
 
 /** What to draw for one slot of one grid. */
 export interface SlotShow {
   id: number | null;
   up: boolean;
   note: number | null;
+  /** An empty place: its card was thrown as a match. */
+  gone?: boolean;
 }
 export type SlotFn = (owner: string, slot: number) => SlotShow;
 export const HIDDEN: SlotShow = { id: null, up: false, note: null };
+export const EMPTY: SlotShow = { id: null, up: false, note: null, gone: true };
 
 /** Everything the table needs to be played from (a phone) as well as looked at. */
 export interface Ctl {
@@ -39,9 +44,10 @@ export interface Ctl {
   onTake?: () => void;
   /** The card you hold, face up to you. */
   held?: number | null;
-  discard?: { label: string; onClick: () => void } | null;
-  /** A King's look: the two cards, yours and theirs. */
-  look?: { mine: number | null; theirs: number | null; who: string } | null;
+  /** What you looked at: their card, and yours too with a King. */
+  look?: { both: boolean; mine: number | null; theirs: number | null; who: string } | null;
+  /** Taps only lift a card, so nothing needs to be ringed as a target. */
+  quiet?: boolean;
 }
 
 export function TurnClock({ t, now }: { t: CambioTableView; now: () => number }) {
@@ -266,93 +272,40 @@ export function HandsList({
 interface TableProps {
   t: CambioTableView;
   players: ScreenPlayer[];
-  /** Whose seat is at the bottom, off the felt (their grid is drawn apart). */
-  me?: string;
   slots: SlotFn;
-  ctl?: Ctl;
   reactions?: Reaction[];
-  /** Everyone round an oval (the TV, a watcher) instead of opponents across the top. */
-  oval?: boolean;
   tv?: boolean;
-  children?: ReactNode;
 }
 
 /**
- * The back room: a wool table edged with a double rule. The other
- * players sit round it with their four cards in front of them, the stock and the discard pile
- * (and any card held) in the middle, and a rubber stamp across it while a power is used.
+ * The whole table, for the TV and for someone watching: everyone round the sand with their cards
+ * in front of them, and the stock, the discard pile and any card held in the middle.
  */
-export function CambioTable({
-  t,
-  players,
-  me,
-  slots,
-  ctl,
-  reactions,
-  oval,
-  tv,
-  children,
-}: TableProps) {
+export function CambioTable({ t, players, slots, reactions, tv }: TableProps) {
   const byId = new Map(players.map((p) => [p.id, p]));
   const name = (id: string) => byId.get(id)?.name ?? 'Someone';
-  const seats = oval ? around(t.players) : around(t.players, me).filter((id) => id !== me);
+  const seats = around(t.players);
   const k = seats.length;
-  const eyes = eyesOf(t);
   const holder = t.holding ? t.toAct : null;
-  const heldFace = holder === me ? (ctl?.held ?? null) : (t.holding?.card ?? null);
+  const heldFace = t.holding?.card ?? null;
   const kind = t.phase === 'play' ? t.power?.kind : undefined;
-  const zoomed = ctl?.zoom && seats.includes(ctl.zoom) ? ctl.zoom : null;
-  const plan = oval ? ovalPlan(k, !!tv) : null;
-  // Someone else's held card is a small card beside the piles; yours rises under them.
-  const otherHeld = t.holding && holder !== me ? holder : null;
-
+  const plan = ovalPlan(k, !!tv);
   return (
-    <div
-      className={`cmb-felt${oval ? ' cmb-felt--oval' : ''}${tv ? ' cmb-felt--tv' : ''}`}
-      data-count={bucketOf(k)}
-      data-n={oval ? 8 : k}
-    >
+    <div className={`cmb-felt cmb-felt--oval${tv ? ' cmb-felt--tv' : ''}`} data-count={bucketOf(k)}>
       <div className="cmb-ring">
         {seats.map((id, i) => {
-          const pos = oval
-            ? ({ '--px': plan!.at[i]![0], '--py': plan!.at[i]![1] } as CSSProperties)
-            : ({
-                '--x': `${RECT[Math.min(Math.max(k, 1), 7)]![i]![0]}%`,
-                '--y': RECT[Math.min(Math.max(k, 1), 7)]![i]![1],
-              } as CSSProperties);
+          const pos = { '--px': plan.at[i]![0], '--py': plan.at[i]![1] } as CSSProperties;
           const p = byId.get(id);
           const called = t.caller === id;
           const turn = t.phase === 'play' && t.toAct === id;
           const lastTurn = !!t.caller && !called && t.turnsLeft.includes(id);
           const nm = name(id);
-          const open = ctl && [0, 1, 2, 3].some((s) => ctl.legal(id, s));
-          const grid = (
-            <span className="cmb-seat__grid">
-              {[0, 1, 2, 3].map((slot) => {
-                const s = slots(id, slot);
-                const eye = eyes.get(`${id}:${slot}`);
-                return (
-                  <GameCard
-                    key={slot}
-                    id={s.id}
-                    up={s.up}
-                    note={s.note}
-                    lock={called && !t.hands}
-                    eye={eye ? `${name(eye)} looked at this card` : undefined}
-                    picked={ctl?.picked(id, slot)}
-                    slotKey={`${id}:${slot}`}
-                  />
-                );
-              })}
-              {called && !t.hands && <span className="cmb-ribbon">Cambio</span>}
-            </span>
-          );
           return (
             <div
               key={id}
               role="group"
               aria-label={`${nm}${called ? ', called Cambio' : ''}${lastTurn ? ', last turn' : ''}${turn ? ', to play' : ''}`}
-              className={['cmb-seat', turn && 'is-turn', called && 'is-called', open && 'is-target']
+              className={['cmb-seat', turn && 'is-turn', called && 'is-called']
                 .filter(Boolean)
                 .join(' ')}
               style={pos}
@@ -365,18 +318,7 @@ export function CambioTable({
                   </span>
                 )}
               </span>
-              {open ? (
-                <button
-                  type="button"
-                  className="cmb-seat__open"
-                  aria-label={`Choose one of ${nm}’s cards`}
-                  onClick={() => ctl.setZoom(id)}
-                >
-                  {grid}
-                </button>
-              ) : (
-                grid
-              )}
+              <Grid t={t} id={id} nm={`${nm}’s`} slots={slots} className="cmb-seat__grid" />
               <span className="cmb-seat__plate">
                 {p && <Token avatar={p.avatar} away={!p.online} />}
                 <span className="cmb-seat__name" title={nm}>
@@ -390,83 +332,51 @@ export function CambioTable({
 
         <div className="cmb-mid">
           <div className="cmb-piles">
-            {(() => {
-              const n = t.stockCount;
-              const canDraw = !!ctl?.onDraw;
-              const stack = (
-                <>
-                  <GameCard className="cmb-pile__under cmb-pile__under--2" />
-                  <GameCard className="cmb-pile__under cmb-pile__under--1" />
-                  <GameCard />
-                  <span className="cmb-chit cmb-chit--stock" aria-hidden="true">
-                    {n}
-                  </span>
-                </>
-              );
-              return (
-                <div className="cmb-pile cmb-pile--stock">
-                  {canDraw ? (
-                    <button
-                      type="button"
-                      className="cmb-pile__btn is-live"
-                      onClick={ctl.onDraw}
-                      aria-label="Draw from the stock"
-                    >
-                      {stack}
-                    </button>
-                  ) : (
-                    <span className="cmb-pile__btn" role="img" aria-label={`The stock, ${n} cards`}>
-                      {stack}
-                    </span>
-                  )}
-                  <span className="cmb-pile__cap">{canDraw ? 'Draw' : 'Stock'}</span>
-                </div>
-              );
-            })()}
-
-            <div className="cmb-pile cmb-pile--discard">
-              {(() => {
-                const top = t.top;
-                if (top === null)
-                  return (
-                    <span
-                      className="cmb-pile__btn cmb-pile__empty"
-                      aria-label="Discard pile, empty"
-                      role="img"
-                    />
-                  );
-                const face = <GameCard id={top} up className="cmb-pile__top" />;
-                return ctl?.onTake ? (
-                  <button
-                    type="button"
-                    className="cmb-pile__btn is-live"
-                    onClick={ctl.onTake}
-                    aria-label={`Take the ${cardName(top)}`}
-                  >
-                    {face}
-                  </button>
-                ) : (
-                  <span
-                    className="cmb-pile__btn"
-                    role="img"
-                    aria-label={`On the discard pile: the ${cardName(top)}`}
-                  >
-                    {face}
-                  </span>
-                );
-              })()}
-              <span className="cmb-pile__cap">{ctl?.onTake ? 'Take' : 'Discard'}</span>
+            <div className="cmb-pile cmb-pile--stock" data-cmb-pile="stock">
+              <span
+                className="cmb-pile__btn"
+                role="img"
+                aria-label={`The stock, ${t.stockCount} cards`}
+              >
+                <GameCard className="cmb-pile__under cmb-pile__under--2" />
+                <GameCard className="cmb-pile__under cmb-pile__under--1" />
+                <GameCard />
+              </span>
+              <Shuffle
+                key={t.round}
+                on={t.moves.length === 0 || t.phase === 'peek'}
+                card={<GameCard />}
+              />
+              <span className="cmb-pile__cap">{t.stockCount} left</span>
             </div>
-            {otherHeld && (
-              <div className="cmb-pile cmb-pile--held">
+            <div className="cmb-pile cmb-pile--discard" data-cmb-pile="discard">
+              {t.top === null ? (
+                <span
+                  className="cmb-pile__btn cmb-pile__empty"
+                  aria-label="Discard pile, empty"
+                  role="img"
+                />
+              ) : (
+                <span
+                  className="cmb-pile__btn"
+                  role="img"
+                  aria-label={`On the discard pile: the ${cardName(t.top)}`}
+                >
+                  <GameCard id={t.top} up className="cmb-pile__top" />
+                </span>
+              )}
+              <span className="cmb-pile__cap">Discard</span>
+            </div>
+            {holder && (
+              <div className="cmb-pile cmb-pile--held" data-cmb-pile="held">
                 <span className="cmb-pile__btn">
                   <GameCard
                     id={heldFace}
                     up={heldFace !== null}
                     label={
                       heldFace !== null
-                        ? `${name(otherHeld)} holds the ${cardName(heldFace)}`
-                        : `${name(otherHeld)} holds a face-down card`
+                        ? `${name(holder)} holds the ${cardName(heldFace)}`
+                        : `${name(holder)} holds a face-down card`
                     }
                   />
                 </span>
@@ -474,85 +384,13 @@ export function CambioTable({
               </div>
             )}
           </div>
-          {ctl?.look && (
-            <div className="cmb-look" role="group" aria-label="The two cards you looked at">
-              <span>
-                <GameCard
-                  id={ctl.look.mine}
-                  up
-                  label={`Yours: ${ctl.look.mine !== null ? cardName(ctl.look.mine) : 'unknown'}`}
-                />
-                <small>Yours</small>
-              </span>
-              <span>
-                <GameCard
-                  id={ctl.look.theirs}
-                  up
-                  label={`${ctl.look.who}’s: ${ctl.look.theirs !== null ? cardName(ctl.look.theirs) : 'unknown'}`}
-                />
-                <small>{ctl.look.who}</small>
-              </span>
-            </div>
-          )}
-          {!ctl?.look && t.holding && holder === me && (
-            <div className="cmb-held">
-              <GameCard
-                id={heldFace}
-                up={heldFace !== null}
-                className="cmb-held__card"
-                label={
-                  heldFace !== null
-                    ? `You hold the ${cardName(heldFace)}`
-                    : 'You hold a face-down card'
-                }
-              />
-              {ctl?.discard && (
-                <Plaque go className="cmb-held__discard" onClick={ctl.discard.onClick}>
-                  {ctl.discard.label}
-                </Plaque>
-              )}
-            </div>
-          )}
-          {kind && !ctl?.look && (
+          {kind && (
             <span className="cmb-stamp" key={`${t.turns}-${kind}`} aria-hidden="true">
               {STAMP[kind]}
             </span>
           )}
-          {children}
         </div>
       </div>
-
-      {zoomed && ctl && (
-        <div className="cmb-zoom" role="dialog" aria-label={`${name(zoomed)}’s cards`}>
-          <p>{name(zoomed)}’s cards</p>
-          <span className="cmb-zoom__grid">
-            {[0, 1, 2, 3].map((slot) => {
-              const s = slots(zoomed, slot);
-              const ok = ctl.legal(zoomed, slot);
-              const label = `${name(zoomed)}’s card, ${SLOT_NAME[slot]}: ${s.id !== null && s.up ? cardName(s.id) : 'face down'}`;
-              return (
-                <GameCard
-                  key={slot}
-                  id={s.id}
-                  up={s.up}
-                  note={s.note}
-                  can={ok}
-                  picked={ctl.picked(zoomed, slot)}
-                  disabled={!ok}
-                  onClick={() => {
-                    ctl.pick(zoomed, slot);
-                    ctl.setZoom(null);
-                  }}
-                  label={label}
-                />
-              );
-            })}
-          </span>
-          <Plaque small onClick={() => ctl.setZoom(null)}>
-            Close
-          </Plaque>
-        </div>
-      )}
     </div>
   );
 }

@@ -291,7 +291,11 @@ export function CambioTable({ t, players, slots, reactions, tv }: TableProps) {
   const kind = t.phase === 'play' ? t.power?.kind : undefined;
   const plan = ovalPlan(k, !!tv);
   return (
-    <div className={`cmb-felt cmb-felt--oval${tv ? ' cmb-felt--tv' : ''}`} data-count={bucketOf(k)}>
+    <div
+      className={`cmb-felt cmb-felt--oval${tv ? ' cmb-felt--tv' : ''}`}
+      data-count={bucketOf(k)}
+      data-seats={k}
+    >
       <div className="cmb-ring">
         {seats.map((id, i) => {
           const pos = { '--px': plan.at[i]![0], '--py': plan.at[i]![1] } as CSSProperties;

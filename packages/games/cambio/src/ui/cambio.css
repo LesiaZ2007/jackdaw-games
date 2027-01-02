@@ -483,7 +483,7 @@ button.cmb-card:focus-visible {
 .cmb-felt--oval .cmb-mid {
   left: 50%;
   right: auto;
-  top: 52%;
+  top: calc(52% - var(--lift, 0px));
   bottom: auto;
   translate: -50% -50%;
 }
@@ -1874,6 +1874,12 @@ button.cmb-pile__btn:focus-visible {
   --mc: 54px;
   --hold: 120px;
   --seat-w: 230px;
+}
+/* Three: nobody sits across the top, so the piles move up and everything is bigger. */
+.cmb-felt--tv[data-seats='3'] {
+  --mc: 92px;
+  --pile: 120px;
+  --lift: 98px;
 }
 .cmb-felt--tv .cmb-seat__plate {
   padding-right: 10px;

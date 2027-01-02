@@ -6,6 +6,7 @@ import {
   ovalSeats,
   overlaps,
   phoneMetrics,
+  tvLift,
   tvMetrics,
   type Box,
 } from './layout';
@@ -39,9 +40,10 @@ describe('the TV felt keeps seats and the middle apart', () => {
   const ringH = 876 - 28 - 48;
   for (let n = 2; n <= 8; n++)
     it(`${n} players`, () => {
-      const m = tvMetrics(bucketOf(n));
+      const m = tvMetrics(bucketOf(n), n);
       const seats = ovalSeats(n, ringW, ringH, m);
       const mid = ovalMiddle(ringW, ringH, middleContent(m, 'other'));
+      mid.y -= tvLift(n);
       seats.forEach((s, i) => {
         expect(inside(s, ringW, ringH), `seat ${i} inside`).toBe(true);
         expect(overlaps(s, mid, m.band), `seat ${i} clear of the middle`).toBe(false);

@@ -46,7 +46,7 @@ export function perimeter(n: number, wc: number, hc: number): [number, number][]
 
 /** The ring a round table is laid out for, so its seat fractions can be worked out. */
 export function ovalPlan(n: number, tv: boolean) {
-  const m = tv ? tvMetrics(bucketOf(n)) : phoneMetrics(bucketOf(n), 344);
+  const m = tv ? tvMetrics(bucketOf(n), n) : phoneMetrics(bucketOf(n), 344);
   const ringW = tv ? 1238 : 318;
   const ringH = tv ? 800 : 440;
   return { m, ringW, ringH, at: perimeter(n, ringW - m.seatW, ringH - m.seatH) };
@@ -103,8 +103,11 @@ export function phoneMetrics(bucket: Bucket, W: number): Metrics {
 }
 
 /** Sizes on the TV felt (stage pixels). */
-export function tvMetrics(bucket: Bucket): Metrics {
-  const mc = bucket === 7 ? 54 : 68;
+/** With three there's nobody across the top, so the piles move up and everything is bigger. */
+export const tvLift = (n: number) => (n === 3 ? 82 : 0);
+
+export function tvMetrics(bucket: Bucket, n = 0): Metrics {
+  const mc = n === 3 ? 92 : bucket === 7 ? 54 : 68;
   const tagH = 30;
   const plateH = 50;
   const gridGap = 6;
@@ -115,7 +118,7 @@ export function tvMetrics(bucket: Bucket): Metrics {
     plateH,
     seatW: 230,
     seatH: tagH + plateH + 2.8 * mc + gridGap + 2 * rowGap,
-    pile: 104,
+    pile: n === 3 ? 120 : 104,
     hold: 104,
     capH: 34,
     pileGap: 40,

@@ -1016,7 +1016,8 @@ button.mjong-tile:disabled {
   top: 0;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 22px;
+  font-size: 27px;
+  white-space: nowrap;
   padding-inline: 16px;
 }
 .mjong-tv .mjong-wild .mjong-tile {

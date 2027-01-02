@@ -188,9 +188,17 @@
 /* Column letters on the rack's foot, under the middle of each column. */
 .pierdrop .jdduel-file {
   right: 50%;
-  bottom: -0.15em;
-  translate: 50% 0;
-  text-shadow: 0 0 3px #142839;
+  bottom: -5px;
+  translate: 50% 100%;
+}
+/* The flat rack stands on a foot deep enough for them. */
+.pierdrop:not(:has(.solid-ground)) .jdduel-frame {
+  box-shadow: 0 20px 0 #142839;
+  margin-bottom: 20px;
+}
+.pierdrop:not(:has(.solid-ground)) .jdduel-grid {
+  overflow: visible;
+  clip-path: inset(0 0 -20px);
 }
 
 /* With the rack in 3D the river is drawn behind the whole table. */

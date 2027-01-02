@@ -13,6 +13,9 @@ async function playATurn(page: Page) {
   await expect(page.getByRole('heading', { name: 'Your turn' })).toHaveCount(0, {
     timeout: 20_000,
   });
+  // The card that left the hand may have a power. Pass on it, so the turn ends either way.
+  const skip = page.getByRole('button', { name: /^(Skip|Don’t swap)$/ });
+  await skip.click({ timeout: 2_500 }).catch(() => {});
 }
 
 test('cambio: the host seats bots, peeks, plays turns, and ends the game from the bar', async ({

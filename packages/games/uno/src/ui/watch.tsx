@@ -11,7 +11,7 @@ import {
 import { lastRoundPlayed, type UnoTableView } from '../rules';
 import { roundLine, roundMoment, statusLine, TurnClock } from './player';
 import { GameCard } from './pieces';
-import { Cloth, UnoTable } from './table';
+import { Ground, UnoTable } from './table';
 import { feedLine } from './tv';
 import './uno.css';
 
@@ -39,7 +39,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
       className="uno uno--phone uno--watch"
       style={{ '--uno-now': `var(--uno-${t.colour})` } as CSSProperties}
     >
-      <Cloth colour={t.colour} />
+      <Ground colour={t.colour} />
       <header className="uno__head uno-watch__head">
         <h2 className="jd-display">
           {done

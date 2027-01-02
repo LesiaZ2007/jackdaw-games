@@ -1,8 +1,9 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import {
   PlayerReaction,
+  Shuffle,
   Tally,
   Token,
   useMoment,
@@ -13,8 +14,9 @@ import {
 import { COLOUR_NAME, cardName, cardOf } from '../cards';
 import type { Move, UnoTableView } from '../rules';
 import { roundLine, roundMoment, statusLine, TurnClock } from './player';
+import { cardRectAt, flipFrom, flyFrom } from './fly';
 import { GameCard } from './pieces';
-import { Cloth, flashOf, seatTags } from './table';
+import { Ground, Oval, flashOf, seatTags, takerOf } from './table';
 import './uno.css';
 
 /** Most card backs fanned behind a seat; the chit says the real count. */
@@ -60,6 +62,29 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
   const lastPlay = plays[plays.length - 1];
   const lastMove = t.moves[t.moves.length - 1];
   const flash = !done && lastMove?.kind === 'play' ? flashOf(lastMove) : null;
+  const oval = useRef<HTMLDivElement>(null);
+  const shown = useRef(lastMove?.seq ?? 0);
+  const taker = done ? null : takerOf(lastMove);
+  const ghosts = taker ? Math.min(taker.count, 4) : 0;
+  useLayoutEffect(() => {
+    const seq = lastMove?.seq ?? 0;
+    const el = oval.current;
+    if (!el || seq <= shown.current) return;
+    shown.current = seq;
+    const seat = el.querySelector(`[data-seat="${CSS.escape(lastMove!.player)}"] .uno-tv__tok`);
+    if (lastMove!.kind === 'play') {
+      const top = el.querySelector<HTMLElement>('.uno-tv__top');
+      const from = seat?.getBoundingClientRect();
+      if (flipFrom(top, from && cardRectAt(seat, from.width * 0.6), { duration: 760 }))
+        top?.classList.remove('uno-tv__slap');
+    }
+    const deck = el
+      .querySelector('.uno-tv__deck > .uno-card:not([class*="under"])')
+      ?.getBoundingClientRect();
+    el.querySelectorAll('.uno-tv__ghosts > *').forEach((g, k) =>
+      flyFrom(g, deck, { delay: k * 120, duration: 560 }),
+    );
+  });
   // The cards under the top one: the plays before it this round, newest last.
   const under = plays.slice(-4, -1);
 
@@ -68,7 +93,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
       className={`uno uno-tv uno-tv--${t.colour}`}
       style={{ '--uno-now': `var(--uno-${t.colour})` } as CSSProperties}
     >
-      <Cloth colour={t.colour} />
+      <Ground colour={t.colour} />
       <header className="uno-tv__head">
         <h2 className="jd-display">
           {done
@@ -80,21 +105,23 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
           <span className="uno-tv__colour">
             <span className={`uno-swatch uno-swatch--${t.colour}`} aria-hidden="true" />
             {COLOUR_NAME[t.colour]}
-            <span className="uno-tv__dir">{t.dir === 1 ? 'clockwise' : 'counterclockwise'}</span>
           </span>
         )}
         <p>{roundLine(t)}</p>
       </header>
 
       <div className="uno-tv__table">
-        <div className="uno-tv__oval" data-count={n}>
-          <div className="uno-tv__felt" aria-hidden="true" />
+        <div ref={oval} className="uno-tv__oval" data-count={n}>
+          <div className="uno-tv__felt" aria-hidden="true">
+            <Oval dir={t.dir} />
+          </div>
 
           <div className="uno-tv__middle">
             <div className="uno-tv__deck" aria-label={`${t.deckCount} cards to draw`} role="img">
               <GameCard down className="uno-tv__under2" />
               <GameCard down className="uno-tv__under1" />
               <GameCard down />
+              <Shuffle key={t.round} on={!done && t.moves.length === 0} card={<GameCard down />} />
               <span className="uno-tv__deckn">{t.deckCount}</span>
             </div>
             <div className="uno-tv__pile" aria-live="polite">
@@ -141,6 +168,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
             return (
               <div
                 key={id}
+                data-seat={id}
                 className={classes}
                 style={{ left: `${x}%`, top: `${y}%` }}
                 aria-label={`${name(id)}, ${count} ${count === 1 ? 'card' : 'cards'}${turn ? ', to play' : ''}`}
@@ -163,11 +191,22 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, now, ...pro
                     {count}
                   </span>
                 </span>
+                {ghosts > 0 && taker!.id === id && (
+                  <span
+                    key={`ghosts-${lastMove!.seq}`}
+                    className="uno-tv__ghosts"
+                    aria-hidden="true"
+                  >
+                    {Array.from({ length: ghosts }, (_, g) => (
+                      <GameCard key={g} down />
+                    ))}
+                  </span>
+                )}
                 <span className="uno-tv__name" title={name(id)}>
                   {name(id)}
-                  {t.target > 0 && (
-                    <span className="uno-tv__score" aria-label={`${t.scores[id] ?? 0} points`}>
-                      <Tally value={t.scores[id] ?? 0} />
+                  {t.target > 0 && Object.values(t.scores).some((v) => v > 0) && (
+                    <span className="uno-tv__score">
+                      <Tally value={t.scores[id] ?? 0} /> pts
                     </span>
                   )}
                 </span>

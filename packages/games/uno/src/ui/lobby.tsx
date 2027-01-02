@@ -3,10 +3,11 @@
 import type { CSSProperties } from 'react';
 import { AddSeat, PlayerReaction, Token, seatTransition, type GameUi } from '@jackdaw/ui';
 import { GameCard } from './pieces';
+import { Oval } from './table';
 import './uno.css';
 
 /**
- * The UNO lobby's seats: the same play mat as the game, with everyone round it in seat order (you
+ * The UNO lobby's seats: the card-shaped table from the game, with everyone round it in seat order (you
  * at the bottom, as you'll sit) and the empty places waiting. The middle shows the game length.
  */
 export const LobbySeats: NonNullable<GameUi['LobbySeats']> = ({
@@ -30,7 +31,9 @@ export const LobbySeats: NonNullable<GameUi['LobbySeats']> = ({
       style={{ '--uno-now': 'var(--uno-r)' } as CSSProperties}
       aria-label={`${seats.length} of ${max} seats taken`}
     >
-      <div className="uno-mat" aria-hidden="true" />
+      <div className="uno-mat" aria-hidden="true">
+        <Oval dir={1} />
+      </div>
       <div className="uno-middle">
         <div className="uno-piles" aria-hidden="true">
           <GameCard down />

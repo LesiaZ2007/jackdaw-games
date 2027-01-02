@@ -75,7 +75,7 @@ describe('the deck', () => {
     expect(faces.filter((f) => f.face === 'wild')).toHaveLength(4);
     expect(faces.filter((f) => f.face === 'wild4')).toHaveLength(4);
     expect(cardName(c('b', 'skip'))).toBe('Blue Skip');
-    expect(cardName(c('y', 9, true))).toBe('Gold 9');
+    expect(cardName(c('y', 9, true))).toBe('Yellow 9');
     expect(cardName(104)).toBe('Wild Draw Four');
   });
   it('scores numbers at face value, actions at 20 and wilds at 50', () => {

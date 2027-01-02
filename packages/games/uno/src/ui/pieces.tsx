@@ -42,9 +42,9 @@ function Index({ face }: { face: Face }) {
 }
 
 /**
- * A card cut from dyed cloth in its color, edged in white, with the number or mark in a tilted
- * oval in the middle and small in the corners. A wild is black with an oval pieced from all four
- * cloths. Face down it shows the black cloth and the game's name. `w` is its width.
+ * A printed card: white border, its color, and the number or mark in a tilted white oval and
+ * small in the corners. A wild is black with an oval in all four colors. Face down it shows the
+ * game's name on a red oval. `w` is its width.
  */
 export function GameCard({
   id,
@@ -80,6 +80,7 @@ export function GameCard({
         aria-label={label ?? 'A face-down card'}
       >
         <span className="uno-card__field">
+          <span className="uno-card__oval" aria-hidden="true" />
           <span className="uno-card__name" aria-hidden="true">
             UNO
           </span>

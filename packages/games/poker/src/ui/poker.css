@@ -283,6 +283,7 @@
   filter: brightness(var(--pk-lamp));
 }
 .pk-felt {
+  --shuffle: calc(var(--pk-board-card) * 1.25);
   position: absolute;
   /* A little low, clear of the top seat's stack. */
   inset: 7% 0 0;

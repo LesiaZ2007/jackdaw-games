@@ -207,7 +207,7 @@ function Screen({
       <div className="octo8-platform-wrap">
         <div className="octo8-platform">
           <button aria-label="Draw from stock" onClick={draw} disabled={!v?.draw}>
-            <Pile count={t.stock} />
+            <Pile count={t.stock} fresh={t.by || t.paused ? undefined : `${t.completed}`} />
             <b>{t.stock} left</b>
           </button>
           <div>

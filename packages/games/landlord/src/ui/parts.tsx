@@ -4,7 +4,7 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import { Pip } from '@jackdaw/cards/ui';
 import { marks, suit, type Code } from '@jackdaw/cards';
 import type { Reaction } from '@jackdaw/engine';
-import { Icon, PlayerReaction, Token, type ScreenPlayer } from '@jackdaw/ui';
+import { Icon, PlayerReaction, Shuffle, Token, type ScreenPlayer } from '@jackdaw/ui';
 import { BIG_JOKER, cardAria, cardRank, rankCompact, SMALL_JOKER, type CardCode } from '../cards';
 import { describeCombo, type Combo } from '../combos';
 import type { LandlordTableView } from '../rules';
@@ -270,6 +270,13 @@ export function KittyStrip({
       </span>
     </div>
   );
+}
+
+/** The pack riffles mid-table at every new deal. */
+export function Riffle({ v }: { v: LandlordTableView }) {
+  return v.phase === 'bid' && v.bids.length === 0 ? (
+    <Shuffle key={`${v.handNumber}:${v.redeals}`} on middle card={<CardBack />} />
+  ) : null;
 }
 
 /** Example rows for the "What can I play?" guide sheet. */

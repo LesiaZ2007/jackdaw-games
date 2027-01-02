@@ -212,6 +212,7 @@ function Screen({
       me={me}
       players={players}
       revision={JSON.stringify([t.completed, t.trick, t.turn, t.seen.length])}
+      fresh={t.trick.length || t.seen.length || t.done ? undefined : `${t.completed}`}
       collect={!t.trick.length ? t.turn || t.taker : undefined}
       header={
         <>

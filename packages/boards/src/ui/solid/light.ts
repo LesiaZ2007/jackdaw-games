@@ -31,7 +31,7 @@ void main(){float d=length(vAt);o=vec4(0.,0.,0.,uSpot.w*smoothstep(1.,.45,d));}`
 
 const hex = (s: string) =>
   [1, 3, 5].map((i) => (parseInt(s.slice(i, i + 2), 16) / 255) ** 2.2) as [number, number, number];
-export type Hall = Record<string, [number, number, number] | number>;
+export type Hall = Record<string, readonly number[] | number>;
 /** Colors as hex, kept as the light they are; the rest as given. */
 export const hall = (h: Record<string, string | number>, over: Hall): Hall => ({
   ...Object.fromEntries(Object.entries(h).map(([k, v]) => [k, typeof v === 'string' ? hex(v) : v])),

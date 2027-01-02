@@ -285,6 +285,8 @@
 
 /* ── Center table area ──────────────────────────────────────────────── */
 .lndrd-center {
+  position: relative;
+  --shuffle: 76px;
   grid-row: 2;
   min-height: 0;
   display: grid;
@@ -473,6 +475,9 @@
 .lndrd-card--kitty,
 .lndrd-back--kitty {
   --c: 32px;
+}
+.jd-shuffle .lndrd-back {
+  --c: var(--shuffle);
 }
 .lndrd-card--mini {
   --c: 26px;
@@ -850,6 +855,8 @@
   font-size: calc(2.25 * var(--u));
 }
 .lndrd-tv__center {
+  position: relative;
+  --shuffle: calc(15 * var(--u));
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   justify-items: center;

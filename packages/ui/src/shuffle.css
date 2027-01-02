@@ -13,6 +13,24 @@
   align-items: start;
   animation: jd-riffle 1150ms calc(var(--i) * 14ms) both cubic-bezier(0.45, 0, 0.25, 1);
 }
+/* As wide as the game says a card is (--shuffle). */
+.jd-shuffle--middle {
+  inset: 50% auto auto 50%;
+  width: var(--shuffle, 84px);
+  aspect-ratio: 5 / 7;
+  translate: -50% -50%;
+  animation: jd-pack 1310ms both;
+}
+@keyframes jd-pack {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  90% {
+    opacity: 1;
+  }
+}
 @keyframes jd-riffle {
   0% {
     transform: translateY(calc(var(--i) * -0.6px));

@@ -11,6 +11,7 @@ import {
   screenName,
   sentence,
   shapeOf,
+  strangers,
   sums,
 } from './sums';
 
@@ -29,6 +30,15 @@ const entries: TrackEntry[] = [
 ];
 
 describe('/track sums', () => {
+  it('offers only visits by people who gave no name and played nothing', () => {
+    const marked: TrackEntry[] = [
+      { kind: 'visit', at, who: 'aaaaaaaaaaaa' },
+      { kind: 'joined', at, name: 'Wren', code: 'WREN', who: 'bbbbbbbbbbbb' },
+      { kind: 'visit', at: at - min, who: 'bbbbbbbbbbbb' },
+    ];
+    expect(strangers([...entries, ...marked])).toEqual([entries[5], marked[0]]);
+  });
+
   it('counts games, places and people', () => {
     const s = sums(entries);
     expect(s.games).toEqual([{ key: 'risk', count: 1 }]);

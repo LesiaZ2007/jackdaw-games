@@ -37,6 +37,7 @@ export interface RoomStorage {
     ttlSeconds: number,
   ): Promise<boolean>;
   hset(key: string, field: string, value: string, ttlSeconds: number): Promise<void>;
+  hdel(key: string, fields: string[]): Promise<void>;
   hgetall(key: string): Promise<Record<string, string>>;
   /** Several hashes in one round trip, in the order asked. */
   hgetallMany(keys: string[]): Promise<Record<string, string>[]>;
@@ -100,6 +101,10 @@ export class MemoryStorage implements RoomStorage {
     entry.fields.set(field, value);
     entry.expiresAt = this.now() + ttlSeconds * 1000;
     this.hashes.set(key, entry);
+  }
+  async hdel(key: string, fields: string[]) {
+    const entry = this.live(this.hashes, key);
+    for (const field of fields) entry?.fields.delete(field);
   }
   async hgetall(key: string) {
     return Object.fromEntries(this.live(this.hashes, key)?.fields ?? []);
@@ -208,6 +213,9 @@ export class UpstashStorage implements RoomStorage {
       ['HSET', key, field, value],
       ['EXPIRE', key, ttlSeconds],
     ]);
+  }
+  async hdel(key: string, fields: string[]) {
+    if (fields.length > 0) await this.command(['HDEL', key, ...fields]);
   }
   async hgetall(key: string) {
     return unflatten(await this.command<string[] | null>(['HGETALL', key]));

@@ -92,6 +92,11 @@ export interface TrackEntry extends TrackFrom {
   pages?: TrackLook[];
 }
 
+/** An entry as the log gives it back. `id` is what `remove` takes. */
+export type LoggedEntry = TrackEntry & { id: string };
+
+const LOGGED_ID = /^(\d{4}-\d{2}-\d{2})_([0-9a-f-]{36})$/;
+
 const dayOf = (at: number) => new Date(at).toISOString().slice(0, 10);
 const dayKey = (day: string) => `jackdaw:track:${day}`;
 /** A device's mark in the log, from its hashed token. */
@@ -362,13 +367,12 @@ export function createTracker({
   }
 
   /** The last `days` UTC days and today so far, newest first. */
-  async function list(days: number): Promise<TrackEntry[]> {
+  async function list(days: number): Promise<LoggedEntry[]> {
     const today = now();
     const count = Math.min(Math.max(Math.floor(days), 0), TRACK_DAYS) + 1;
     // One round trip however long the range: Cloudflare caps the requests a page may make.
-    const logs = await storage.hgetallMany(
-      Array.from({ length: count }, (_, i) => dayKey(dayOf(today - i * DAY_MS))),
-    );
+    const on = Array.from({ length: count }, (_, i) => dayOf(today - i * DAY_MS));
+    const logs = await storage.hgetallMany(on.map(dayKey));
     const read = <T>(raw: string | undefined): T | undefined => {
       try {
         return raw === undefined ? undefined : (JSON.parse(raw) as T);
@@ -377,16 +381,27 @@ export function createTracker({
       }
     };
     return logs
-      .flatMap((log) =>
+      .flatMap((log, i) =>
         Object.entries(log).flatMap(([id, raw]) => {
           const entry = id.endsWith('+') ? undefined : read<TrackEntry>(raw);
           if (!entry) return [];
           const pages = read<TrackLook[]>(log[`${id}+`]);
-          return [pages ? { ...entry, pages } : entry];
+          return [{ ...entry, ...(pages ? { pages } : {}), id: `${on[i]}_${id}` }];
         }),
       )
       .sort((a, b) => b.at - a.at);
   }
 
-  return { add, visit, looked, list };
+  /** Takes entries out of the log for good, by the ids `list` gave. */
+  async function remove(ids: string[]): Promise<void> {
+    const byDay = new Map<string, string[]>();
+    for (const id of ids) {
+      const [, day, field] = LOGGED_ID.exec(id) ?? [];
+      // A visit's pages are in a field of their own.
+      if (day && field) byDay.set(day, [...(byDay.get(day) ?? []), field, `${field}+`]);
+    }
+    await Promise.all([...byDay].map(([day, fields]) => storage.hdel(dayKey(day), fields)));
+  }
+
+  return { add, visit, looked, list, remove };
 }

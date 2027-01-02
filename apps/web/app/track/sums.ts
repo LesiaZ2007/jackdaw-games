@@ -15,6 +15,14 @@ export function rangeStart(now: number, days: number): number {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() - (days - 1)).getTime();
 }
 
+const dayName = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' });
+
+export function dayLabel(at: number, now: number): string {
+  if (at >= rangeStart(now, 1)) return 'Today';
+  if (at >= rangeStart(now, 2)) return 'Yesterday';
+  return dayName.format(at);
+}
+
 /** "Chicago, IL, United States", or null when the host didn't say. */
 export function placeName(place: TrackPlace | undefined): string | null {
   if (!place) return null;
@@ -216,6 +224,18 @@ export function whoIs(entries: TrackEntry[]) {
       : e.who || e.name || e.kind === 'visit'
         ? [one(e.who, e.name, e)]
         : [];
+}
+
+/** Visits by someone who gave no name and played nothing: the only ones the page offers to remove. */
+export function strangers<T extends TrackEntry>(entries: T[]): T[] {
+  const who = whoIs(entries);
+  const known = new Set(
+    entries.filter((e) => e.kind !== 'visit').flatMap((e) => who(e).map((p) => p.key)),
+  );
+  return entries.filter((e) => {
+    const [p] = who(e);
+    return e.kind === 'visit' && !!p && p.name === undefined && !known.has(p.key);
+  });
 }
 
 const dayOf = (at: number) => new Date(at).toDateString();

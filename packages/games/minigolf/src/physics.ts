@@ -12,10 +12,9 @@
 import {
   BALL_R,
   CUP_R,
-  PLAY_MAX_X,
-  PLAY_MAX_Y,
-  PLAY_MIN_X,
-  PLAY_MIN_Y,
+  PIPE_R,
+  inside,
+  type Rect,
   type HoleDef,
   type Mover,
   type Point,
@@ -46,37 +45,14 @@ export const POWER_MAX = 100;
 
 const BALL_RI = BALL_R * U;
 const CUP_RI = CUP_R * U;
-const MIN_XI = PLAY_MIN_X * U + BALL_RI;
-const MAX_XI = PLAY_MAX_X * U - BALL_RI;
-const MIN_YI = PLAY_MIN_Y * U + BALL_RI;
-const MAX_YI = PLAY_MAX_Y * U - BALL_RI;
+const HZ = TICKS_PER_SEC * SUBSTEPS;
+const MAX_SPEED = 2000 * U; // At most 4.17 units per substep against a 24-unit contact radius.
+const launchSpeed = (power: number) => 30000 + 14500 * power + 30 * power * power;
 
-/** Rolling to a stop: a steady drag plus one that grows with speed, so the ball eases out. */
-const GREEN_DRAG = (140 * U) / (TICKS_PER_SEC * SUBSTEPS);
-const ROUGH_DRAG = (560 * U) / (TICKS_PER_SEC * SUBSTEPS);
-const SPEED_DRAG = 0.72 / (TICKS_PER_SEC * SUBSTEPS);
-const ROUGH_SPEED_DRAG = 2.2 / (TICKS_PER_SEC * SUBSTEPS);
-const RESTITUTION_PCT = 72;
-const BUMPER_RESTITUTION_PCT = 80;
-/** What a glancing knock keeps of its speed along the wall. */
-const SLIDE_PCT = 96;
-
-/** The cup takes a slow ball anywhere and a quicker one only near the middle. */
-const SINK_SPEED = 400 * U;
-const SINK_SPEED_MIDDLE = 700 * U;
-/** Its edge pulls: a fast ball bends or spins out, one dying on the lip tips in. */
-const CUP_PULL = (3400 * U) / (TICKS_PER_SEC * SUBSTEPS);
-const LIP_PULL = (420 * U) / (TICKS_PER_SEC * SUBSTEPS);
-const LIP_RI = CUP_RI + 7 * U;
-const LIP_SPEED = 260 * U;
-
-/** Launch speed in micro-units/s: gentle at the low end, where short putts need the finesse. */
-const launchSpeed = (power: number) => Math.round((80 + 4.6 * power + 0.066 * power * power) * U);
-
-/** How far a putt rolls on open green, in course units. */
-export function rollDistance(power: number): number {
+/** Integral of speed under turf drag (180 + 0.46v). Only used to choose shots. */
+export function rollDistance(power: number) {
   const v = launchSpeed(power) / U;
-  return v / 0.72 - (140 / 0.72 ** 2) * Math.log(1 + (0.72 * v) / 140);
+  return v / 0.46 - (180 / 0.46 ** 2) * Math.log(1 + (0.46 * v) / 180);
 }
 
 /** Precomputed integer cos/sin table for 0..3599 tenths of a degree. */
@@ -177,234 +153,226 @@ interface Body {
   vy: number;
 }
 
-/**
- * Push the ball out along the normal (dx, dy) and bounce it. The bounce is taken against the
- * surface's own speed (wx, wy), so a moving gate knocks the ball on and a retreating one gives.
- */
-function bounce(
-  s: Body,
-  dx: number,
-  dy: number,
-  minDist: number,
-  restPct: number,
-  wx = 0,
-  wy = 0,
-): void {
-  const distSq = dx * dx + dy * dy;
-  if (distSq >= minDist * minDist) return;
-  const dist = isqrt(distSq);
-  const nx = dist ? dx / dist : 0;
-  const ny = dist ? dy / dist : 1;
-  s.x += Math.round(nx * (minDist - dist));
-  s.y += Math.round(ny * (minDist - dist));
-  const rx = s.vx - wx;
-  const ry = s.vy - wy;
-  const vn = rx * nx + ry * ny;
-  if (vn >= 0) return;
-  const tx = rx - vn * nx;
-  const ty = ry - vn * ny;
-  s.vx = Math.round(wx + (tx * SLIDE_PCT) / 100 - (vn * nx * restPct) / 100);
-  s.vy = Math.round(wy + (ty * SLIDE_PCT) / 100 - (vn * ny * restPct) / 100);
-}
-
-/** Against a capsule: a segment with round ends. `was` is where a moving one stood a tick ago. */
-function collideBar(s: Body, w: Bar, restPct: number, was?: Bar): void {
-  const sdx = w.x2 - w.x1;
-  const sdy = w.y2 - w.y1;
-  const lenSq = sdx * sdx + sdy * sdy;
-  const dot = (s.x - w.x1) * sdx + (s.y - w.y1) * sdy;
-  const t = lenSq === 0 || dot <= 0 ? 0 : dot >= lenSq ? 1 : dot / lenSq;
-  const dx = s.x - (w.x1 + sdx * t);
-  const dy = s.y - (w.y1 + sdy * t);
-  let wx = 0;
-  let wy = 0;
-  if (was) {
-    wx = ((w.x1 - was.x1) * (1 - t) + (w.x2 - was.x2) * t) * TICKS_PER_SEC;
-    wy = ((w.y1 - was.y1) * (1 - t) + (w.y2 - was.y2) * t) * TICKS_PER_SEC;
+const speedOf = (s: Body) => isqrt(s.vx * s.vx + s.vy * s.vy);
+function scaleTo(s: Body, speed: number, target: number) {
+  if (speed <= 0 || target <= 0) {
+    s.vx = s.vy = 0;
+    return;
   }
-  bounce(s, dx, dy, BALL_RI + w.thick, restPct, wx, wy);
+  s.vx = Math.round((s.vx * target) / speed);
+  s.vy = Math.round((s.vy * target) / speed);
 }
 
-/**
- * Run one deterministic putt simulation on `hole`.
- * Returns exact integer-rounded resting coordinates (in course units), whether it
- * sank or splashed into water, and a sampled trajectory path for animation.
- */
-export function simulatePutt(hole: HoleDef, input: PuttInput, recordPath = true): PuttResult {
-  const angle = normalizeAngle(input.angle);
-  const power = Math.max(POWER_MIN, Math.min(POWER_MAX, Math.round(input.power)));
-  const startSpeed = launchSpeed(power);
+/** Reflect in the surface frame. Damping both axes equally preserves the bank angle. */
+function bounce(s: Body, dx: number, dy: number, r: number, kick = false, wx = 0, wy = 0) {
+  const d2 = dx * dx + dy * dy;
+  if (d2 >= r * r) return false;
+  const d = isqrt(d2);
+  if (!d) {
+    dx = 0;
+    dy = 1;
+  }
+  const len = d || 1;
+  s.x += Math.round((dx * (r - d + 1)) / len);
+  s.y += Math.round((dy * (r - d + 1)) / len);
+  const vx = s.vx - wx,
+    vy = s.vy - wy;
+  const normal = Math.round((vx * dx + vy * dy) / len);
+  if (normal >= 0) return false;
+  const impulse = 2 * normal - (kick ? 260 * U : 0);
+  s.vx = wx + Math.round(((vx - Math.round((impulse * dx) / len)) * 89) / 100);
+  s.vy = wy + Math.round(((vy - Math.round((impulse * dy) / len)) * 89) / 100);
+  return true;
+}
 
-  const state = {
+function collide(s: Body, w: Bar, was?: Bar) {
+  const r = BALL_RI + w.thick;
+  if (
+    s.x < Math.min(w.x1, w.x2) - r ||
+    s.x > Math.max(w.x1, w.x2) + r ||
+    s.y < Math.min(w.y1, w.y2) - r ||
+    s.y > Math.max(w.y1, w.y2) + r
+  )
+    return false;
+  const dx = w.x2 - w.x1,
+    dy = w.y2 - w.y1;
+  const len2 = dx * dx + dy * dy;
+  const dot = (s.x - w.x1) * dx + (s.y - w.y1) * dy;
+  // Quantize the projection before multiplying by a long segment.
+  const t = dot <= 0 ? 0 : dot >= len2 ? 1000000 : Math.round((dot / len2) * 1000000);
+  const along = (delta: number) => Math.round((delta * t) / 1000000);
+  const wx = was ? (w.x1 - was.x1 + along(dx - was.x2 + was.x1)) * TICKS_PER_SEC : 0;
+  const wy = was ? (w.y1 - was.y1 + along(dy - was.y2 + was.y1)) * TICKS_PER_SEC : 0;
+  return bounce(s, s.x - w.x1 - along(dx), s.y - w.y1 - along(dy), r, false, wx, wy);
+}
+const covers = (area: Rect, x: number, y: number) =>
+  x >= area.x * U && x <= (area.x + area.w) * U && y >= area.y * U && y <= (area.y + area.h) * U;
+function wet(h: HoleDef, x: number, y: number) {
+  for (const a of h.water) if (covers(a, x, y)) return true;
+  for (const c of h.waterCircles)
+    if ((x - c.x * U) ** 2 + (y - c.y * U) ** 2 <= (c.r * U) ** 2) return true;
+  return false;
+}
+
+/** Old rounds keep their score and order. Reject lies in newly solid scenery as well. */
+export function safeLie(h: HoleDef, p: Point) {
+  const { x, y } = p;
+  if (!inside(h, x, y) || wet(h, x * U, y * U)) return false;
+  for (const b of h.bumpers)
+    if ((x - b.x) ** 2 + (y - b.y) ** 2 < (b.r + BALL_R - 1) ** 2) return false;
+  for (const w of h.walls) {
+    const dx = w.x2 - w.x1,
+      dy = w.y2 - w.y1;
+    const t = Math.max(0, Math.min(1, ((x - w.x1) * dx + (y - w.y1) * dy) / (dx * dx + dy * dy)));
+    if ((x - w.x1 - t * dx) ** 2 + (y - w.y1 - t * dy) ** 2 < (w.thick + BALL_R - 1) ** 2)
+      return false;
+  }
+  return true;
+}
+
+// A passive slope steers and changes rolling resistance. Even downhill it cannot add energy.
+function roll(s: Body, h: HoleDef, dx: number, dy: number, d: number) {
+  const before = speedOf(s);
+  let powered = false;
+  let drag = 375 + Math.round((before * 46) / (100 * HZ));
+  for (const patch of h.ice) if (covers(patch, s.x, s.y)) drag = Math.round(drag / 5);
+  for (const bed of h.rough) if (covers(bed, s.x, s.y)) drag *= 4;
+  for (const a of h.slopes) {
+    if (!covers(a, s.x, s.y)) continue;
+    if (a.boost) {
+      if (s.vx * a.ax + s.vy * a.ay <= 0) continue;
+      powered = true;
+    }
+    s.vx += Math.round((a.ax * U) / HZ);
+    s.vy += Math.round((a.ay * U) / HZ);
+  }
+  if (d > 0 && ((h.bowl && d <= h.bowl * U) || d <= CUP_RI)) {
+    const pull = d <= CUP_RI ? 6400 : 1100;
+    s.vx += Math.round((dx * pull) / d);
+    s.vy += Math.round((dy * pull) / d);
+  }
+  const speed = speedOf(s);
+  const limit = powered ? MAX_SPEED : before - Math.round(drag / 5);
+  scaleTo(s, speed, Math.min(limit, speed - drag, MAX_SPEED));
+  return powered;
+}
+
+/** Optional substep diagnostics use the same integer state as the live simulation. */
+type Observe = (
+  x: number,
+  y: number,
+  vx: number,
+  vy: number,
+  powered: boolean,
+  pipe: boolean,
+) => void;
+export function simulatePutt(
+  hole: HoleDef,
+  input: PuttInput,
+  recordPath = true,
+  observe?: Observe,
+): PuttResult {
+  const angle = normalizeAngle(input.angle);
+  const speed = launchSpeed(Math.max(POWER_MIN, Math.min(POWER_MAX, Math.round(input.power))));
+  const s: Body = {
     x: Math.round(input.fromX * U),
     y: Math.round(input.fromY * U),
-    vx: Math.round((startSpeed * COS_Q[angle]!) / TRIG),
-    vy: Math.round((startSpeed * SIN_Q[angle]!) / TRIG),
+    vx: Math.round((speed * COS_Q[angle]!) / TRIG),
+    vy: Math.round((speed * SIN_Q[angle]!) / TRIG),
   };
-
-  // Pre-scale hole geometry once for speed.
   const walls = hole.walls.map((w) => ({
     x1: w.x1 * U,
     y1: w.y1 * U,
     x2: w.x2 * U,
     y2: w.y2 * U,
-    thick: (w.thick ?? 8) * U,
+    thick: w.thick * U,
   }));
-  const bumpers = hole.bumpers.map((b) => ({ x: b.x * U, y: b.y * U, r: b.r * U }));
-  const waters = hole.water.map((w) => ({
-    x1: w.x * U,
-    y1: w.y * U,
-    x2: (w.x + w.w) * U,
-    y2: (w.y + w.h) * U,
-  }));
-  const waterCircles = hole.waterCircles.map((c) => ({
-    x: c.x * U,
-    y: c.y * U,
-    rSq: c.r * U * (c.r * U),
-  }));
-  const roughs = hole.rough.map((r) => ({
-    x1: r.x * U,
-    y1: r.y * U,
-    x2: (r.x + r.w) * U,
-    y2: (r.y + r.h) * U,
-  }));
-  const slopes = hole.slopes.map((s) => ({
-    x1: s.x * U,
-    y1: s.y * U,
-    x2: (s.x + s.w) * U,
-    y2: (s.y + s.h) * U,
-    axSub: Math.round((s.ax * U) / (TICKS_PER_SEC * SUBSTEPS)),
-    aySub: Math.round((s.ay * U) / (TICKS_PER_SEC * SUBSTEPS)),
-  }));
-
-  const cupX = hole.cup.x * U;
-  const cupY = hole.cup.y * U;
-  const subDenom = TICKS_PER_SEC * SUBSTEPS;
-
-  const here = (): Point => ({
-    x: Math.round(state.x / 100) / 10,
-    y: Math.round(state.y / 100) / 10,
-  });
-  const path: Point[] = recordPath ? [here()] : [];
-  const movers = hole.movers ?? [];
+  const path: Point[] = [];
+  const sample = () => {
+    if (recordPath) path.push({ x: Math.round(s.x / 100) / 10, y: Math.round(s.y / 100) / 10 });
+  };
+  sample();
+  observe?.(s.x, s.y, s.vx, s.vy, false, false);
   const struck = input.tick ?? 0;
-  let bars = movers.map((m) => barsInt(m, struck));
-  // Where the ball was a quarter second ago: a ball going nowhere is at rest, even on a slope.
-  let [restX, restY] = [state.x, state.y];
-
-  let sunk = false;
-  let water = false;
-  let finalTick = 0;
-
+  const { movers, pipe, cup } = hole;
+  let bars = movers.flatMap((m) => barsInt(m, struck));
+  let water = false,
+    sunk = false,
+    ticks = 0;
   for (let tick = 1; tick <= MAX_TICKS; tick++) {
-    finalTick = tick;
-    const before = bars;
-    bars = movers.map((m) => barsInt(m, struck + tick));
-
-    for (let sub = 0; sub < SUBSTEPS; sub++) {
-      // 1. Advance position.
-      state.x += Math.round(state.vx / subDenom);
-      state.y += Math.round(state.vy / subDenom);
-
-      // 2. Walls, trees and stones, then whatever is moving.
-      for (const w of walls) collideBar(state, w, RESTITUTION_PCT);
-      for (const b of bumpers) {
-        bounce(state, state.x - b.x, state.y - b.y, BALL_RI + b.r, BUMPER_RESTITUTION_PCT);
+    ticks = tick;
+    const previous = bars;
+    if (movers.length) bars = movers.flatMap((m) => barsInt(m, struck + tick));
+    for (let i = 0; i < SUBSTEPS; i++) {
+      s.x += Math.round(s.vx / HZ);
+      s.y += Math.round(s.vy / HZ);
+      let powered = false;
+      for (let j = 0; j < bars.length; j++) if (collide(s, bars[j]!, previous[j])) powered = true;
+      for (const b of hole.bumpers) {
+        const kick = hole.place === 'Pier';
+        if (bounce(s, s.x - b.x * U, s.y - b.y * U, (b.r + BALL_R) * U, kick) && kick)
+          powered = true;
       }
-      bars.forEach((set, i) =>
-        set.forEach((bar, j) => collideBar(state, bar, RESTITUTION_PCT, before[i]![j])),
-      );
-
-      // 4. Outer carpet border clamp + bounce (guarantees ball never escapes).
-      if (state.x < MIN_XI) {
-        state.x = MIN_XI;
-        if (state.vx < 0) state.vx = Math.round((-state.vx * RESTITUTION_PCT) / 100);
-      } else if (state.x > MAX_XI) {
-        state.x = MAX_XI;
-        if (state.vx > 0) state.vx = Math.round((-state.vx * RESTITUTION_PCT) / 100);
+      // Solve both faces of a corner before advancing again.
+      for (let pass = 0; pass < 3; pass++) {
+        let hit = false;
+        for (const w of walls) if (collide(s, w)) hit = true;
+        if (!hit) break;
       }
-      if (state.y < MIN_YI) {
-        state.y = MIN_YI;
-        if (state.vy < 0) state.vy = Math.round((-state.vy * RESTITUTION_PCT) / 100);
-      } else if (state.y > MAX_YI) {
-        state.y = MAX_YI;
-        if (state.vy > 0) state.vy = Math.round((-state.vy * RESTITUTION_PCT) / 100);
+      const transit =
+        !!pipe &&
+        (s.x - pipe.entry.x * U) ** 2 + (s.y - pipe.entry.y * U) ** 2 <= (PIPE_R * U) ** 2;
+      if (pipe && transit) {
+        s.x = pipe.exit.x * U;
+        s.y = pipe.exit.y * U;
+        s.vy = -Math.round((speedOf(s) * 72) / 100);
+        s.vx = 0;
       }
-
-      // 5. Slopes (terrace acceleration).
-      for (const s of slopes) {
-        if (state.x >= s.x1 && state.x <= s.x2 && state.y >= s.y1 && state.y <= s.y2) {
-          state.vx += s.axSub;
-          state.vy += s.aySub;
-        }
+      const dx = cup.x * U - s.x,
+        dy = cup.y * U - s.y;
+      const d = isqrt(dx * dx + dy * dy);
+      powered = roll(s, hole, dx, dy, d) || powered;
+      observe?.(s.x, s.y, s.vx, s.vy, powered, transit);
+      if (wet(hole, s.x, s.y)) {
+        water = true;
+        break;
       }
-
-      // 6. Friction (flower bed rough vs woven green).
-      let inRough = false;
-      for (const r of roughs) {
-        if (state.x >= r.x1 && state.x <= r.x2 && state.y >= r.y1 && state.y <= r.y2) {
-          inRough = true;
-          break;
-        }
-      }
-      const speed = isqrt(state.vx * state.vx + state.vy * state.vy);
-      const decel = inRough
-        ? ROUGH_DRAG + speed * ROUGH_SPEED_DRAG
-        : GREEN_DRAG + speed * SPEED_DRAG;
-      const keep = speed <= decel ? 0 : (speed - decel) / speed;
-      state.vx = Math.round(state.vx * keep);
-      state.vy = Math.round(state.vy * keep);
-
-      // 7. Water hazard check (ball center inside channel/pool).
-      for (const w of waters) {
-        if (state.x >= w.x1 && state.x <= w.x2 && state.y >= w.y1 && state.y <= w.y2) {
-          water = true;
-          break;
-        }
-      }
-      if (!water) {
-        for (const c of waterCircles) {
-          const dx = state.x - c.x;
-          const dy = state.y - c.y;
-          if (dx * dx + dy * dy <= c.rSq) {
-            water = true;
-            break;
-          }
-        }
-      }
-      if (water) break;
-
-      // 8. The cup: in, or tugged at by its edge.
-      const cdx = cupX - state.x;
-      const cdy = cupY - state.y;
-      const away = isqrt(cdx * cdx + cdy * cdy);
-      if (away <= CUP_RI) {
-        if (speed <= SINK_SPEED || (away <= CUP_RI * 0.45 && speed <= SINK_SPEED_MIDDLE)) {
+      if (d <= CUP_RI + 6 * U) {
+        const v = speedOf(s);
+        if (v < 100 * U || (d <= CUP_RI && v <= 440 * U) || (d <= 12 * U && v <= 765 * U)) {
           sunk = true;
-          state.x = cupX;
-          state.y = cupY;
+          s.x = cup.x * U;
+          s.y = cup.y * U;
           break;
         }
-        state.vx += Math.round((cdx * CUP_PULL) / Math.max(1, away));
-        state.vy += Math.round((cdy * CUP_PULL) / Math.max(1, away));
-      } else if (away <= LIP_RI && speed <= LIP_SPEED) {
-        state.vx += Math.round((cdx * LIP_PULL) / away);
-        state.vy += Math.round((cdy * LIP_PULL) / away);
       }
     }
-
-    if (recordPath) path.push(here());
-    if (water || sunk) break;
-    if (state.vx === 0 && state.vy === 0) break;
-    if (tick % 30 === 0) {
-      if (Math.abs(state.x - restX) < U && Math.abs(state.y - restY) < U) break;
-      [restX, restY] = [state.x, state.y];
-    }
+    sample();
+    if (water || sunk || (!s.vx && !s.vy)) break;
   }
-
-  // Water: +1 penalty stroke and back to where you putted from.
-  const endX = water ? Math.round(input.fromX) : Math.round(state.x / U);
-  const endY = water ? Math.round(input.fromY) : Math.round(state.y / U);
-
-  return { endX, endY, sunk, water, ticks: finalTick, path };
+  // Never round a dry resting position into water on the next turn.
+  let endX = Math.round(s.x / U),
+    endY = Math.round(s.y / U);
+  if (!water && wet(hole, endX * U, endY * U)) {
+    let nearest = Infinity;
+    const x0 = endX,
+      y0 = endY;
+    for (let x = x0 - 1; x <= x0 + 1; x++)
+      for (let y = y0 - 1; y <= y0 + 1; y++) {
+        const dist = (x * U - s.x) ** 2 + (y * U - s.y) ** 2;
+        if (dist < nearest && safeLie(hole, { x, y })) {
+          nearest = dist;
+          endX = x;
+          endY = y;
+        }
+      }
+  }
+  return {
+    endX: water ? input.fromX : endX,
+    endY: water ? input.fromY : endY,
+    sunk,
+    water,
+    ticks,
+    path,
+  };
 }

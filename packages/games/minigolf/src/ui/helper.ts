@@ -1,28 +1,32 @@
 import type { GameHelper } from '@jackdaw/ui';
+import { HOLES, strokeLimit } from '../courses';
 import type { MiniGolfView } from '../rules';
-
 export const helper: GameHelper = {
-  goal: 'Sink your ball in as few strokes as you can. The lowest total after the last hole wins.',
+  goal: 'Sink the ball at each flag. The fewest strokes wins.',
   steps: [
     {
-      text: 'Drag back from anywhere on the carpet to aim and set power, then let go to putt.',
-      at: '.mgolf-carpet',
+      text: 'Drag back anywhere to aim and set power. The faint line shows the first bounce. Let go to putt or slide back to cancel.',
+      at: '.mgolf-board',
     },
     {
-      text: 'Use the nudge arrows and the Putt button if you prefer tapping or a keyboard.',
+      text: 'Or tap the arrows, set power and press Putt. Arrow keys and Space work too.',
       at: '.mgolf-controls',
     },
     {
-      text: 'Gates and paddles never stop moving, so wait for your moment. Other players’ balls never bump yours.',
+      text: 'Flowers slow you down. Ice slides farther. Gold arrows give a boost. Time the gates and paddles.',
     },
-    { text: 'Water adds one penalty stroke and sends your ball back to where you putted from.' },
-    { text: 'Each hole ends at 7 strokes, when everyone sinks, or 60 seconds after the first.' },
+    {
+      text: 'Aim for the arrow inside a pipe to take a shortcut. Water adds a stroke and returns you to your last spot.',
+    },
+    {
+      text: 'The limit is seven strokes, or eight on par 5. After a person finishes, others have 60 seconds.',
+    },
   ],
   now(view: MiniGolfView, me: string) {
-    if (view.over) return null;
     const ball = view.balls[me];
-    if (!ball || ball.done) return null;
-    if (ball.strokes === 0) return 'Drag back to aim at the star cup, then let go to putt.';
-    return `Stroke ${ball.strokes + 1} of 7. Aim toward the star cup and tap or release to putt.`;
+    if (view.over || !ball || ball.done) return null;
+    const h = HOLES[view.holeOrder[view.hole] ?? 0]!;
+    if (!ball.strokes) return 'Drag back to aim. Release to putt or slide back to cancel.';
+    return `Stroke ${ball.strokes + 1} of ${strokeLimit(h)}. Aim for the flag.`;
   },
 };

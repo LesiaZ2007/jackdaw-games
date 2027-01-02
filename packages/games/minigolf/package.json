@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Mini Golf: simultaneous putting across Persian garden carpet courses",
+  "description": "Mini Golf: simultaneous putting across 18 holes on grass, piers and snow",
   "exports": {
     ".": "./src/index.ts",
     "./meta": "./src/meta.ts",

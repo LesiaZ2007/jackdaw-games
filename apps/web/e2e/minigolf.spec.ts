@@ -15,11 +15,11 @@ test('Mini Golf: putt against a bot, on every size of screen', async ({ browser 
   await page.getByRole('button', { name: 'Add a computer player' }).first().click();
   await page.getByRole('button', { name: 'Start Mini Golf', exact: true }).click();
 
-  await expect(page.getByRole('img', { name: /Straight Walk/ })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('img', { name: /, par \d$/ })).toBeVisible({ timeout: 15_000 });
   const putt = page.getByRole('button', { name: 'Putt', exact: true });
   await expect(putt).toBeEnabled();
   await putt.click();
-  await expect(page.getByText(/Putts 1 of 7|In the cup/).first()).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('.mgolf-count')).toHaveText(/(Strokes|Sunk)\s*1/, { timeout: 15_000 });
 
   for (const [width, height] of [
     [320, 600],
@@ -27,7 +27,7 @@ test('Mini Golf: putt against a bot, on every size of screen', async ({ browser 
     [1440, 900],
   ] as const) {
     await page.setViewportSize({ width, height });
-    await expect(page.getByRole('img', { name: /Straight Walk/ })).toBeInViewport({ ratio: 0.9 });
+    await expect(page.getByRole('img', { name: /, par \d$/ })).toBeInViewport({ ratio: 0.9 });
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     ).toBeLessThanOrEqual(0);

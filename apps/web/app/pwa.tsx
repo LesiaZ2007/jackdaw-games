@@ -51,7 +51,7 @@ export function Visit() {
     store.setItem('jackdaw:visit', today);
     new Looks(store).clear();
     const visit = { name: rememberedName(store) ?? undefined, arrived: arrival(installed()) };
-    void screenOf().then((screen) => tell({ ...visit, screen }));
+    void screenOf().then((screen) => tell({ ...visit, screen, driver: navigator.webdriver }));
   }, []);
 
   useEffect(() => {

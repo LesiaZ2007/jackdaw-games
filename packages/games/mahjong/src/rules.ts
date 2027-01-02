@@ -23,6 +23,7 @@ import {
   tileName,
   TOTAL_TILES,
   WIND_NAMES,
+  wildKind,
   type MeldData,
   type TileId,
   type TileKind,
@@ -44,9 +45,10 @@ import { meta } from './meta';
 export const optionsSchema = z.object({
   length: z.enum(['one', 'east']).describe('Length'),
   claimSeconds: z.enum(['8', '15', '0']).describe('Claim time'),
+  wildTile: z.enum(['off', 'on']).default('off').describe('Wild tile'),
   westernNumbers: z.enum(['on', 'off']).describe('Western numbers on tiles'),
 });
-export type MahjongOptions = z.infer<typeof optionsSchema>;
+export type MahjongOptions = z.input<typeof optionsSchema>;
 
 export const actionSchema = z.discriminatedUnion('type', [
   z.object({
@@ -132,6 +134,7 @@ interface ServerClaimWindow {
 }
 
 export interface HandResultSummary {
+  indicator?: TileId;
   handNumber: number;
   roundWind: WindIndex;
   dealer: string;
@@ -164,6 +167,7 @@ export interface LastDiscardInfo {
 export interface MahjongState {
   ids: string[];
   options: MahjongOptions;
+  indicator?: TileId;
   phase: 'play' | 'claim' | 'handEnd' | 'over';
   handNumber: number;
   dealerSeat: number;
@@ -211,6 +215,7 @@ export interface PublicClaimWindow {
 export interface MahjongTableView {
   ids: string[];
   options: MahjongOptions;
+  indicator?: TileId;
   phase: 'play' | 'claim' | 'handEnd' | 'over';
   handNumber: number;
   dealerSeat: number;
@@ -326,7 +331,8 @@ function dealNewHand(
     seq,
     wall,
     drawIndex: idx,
-    tailIndex: TOTAL_TILES - 1,
+    tailIndex: TOTAL_TILES - 1 - Number(options.wildTile === 'on'),
+    ...(options.wildTile === 'on' ? { indicator: wall[TOTAL_TILES - 1]! } : {}),
     hands,
     melds,
     discards,
@@ -351,12 +357,16 @@ function dealNewHand(
 }
 
 /** Find concealed kong tile kinds currently available in `hand`. */
-export function availableConcealedKongs(hand: readonly TileId[], canDraw: boolean): TileKind[] {
+export function availableConcealedKongs(
+  hand: readonly TileId[],
+  canDraw: boolean,
+  wild?: TileKind,
+): TileKind[] {
   if (!canDraw) return [];
   const counts = countsFromTiles(hand);
   const out: TileKind[] = [];
   for (let k = 0; k < NUM_KINDS; k++) {
-    if (counts[k]! === 4) out.push(k);
+    if (k !== wild && counts[k]! === 4) out.push(k);
   }
   return out;
 }
@@ -366,6 +376,7 @@ export function availableAddedKongs(
   hand: readonly TileId[],
   melds: readonly MeldData[],
   canDraw: boolean,
+  wild?: TileKind,
 ): TileKind[] {
   if (!canDraw) return [];
   const counts = countsFromTiles(hand);
@@ -373,7 +384,7 @@ export function availableAddedKongs(
   for (const m of melds) {
     if (m.kind === 'pung' && m.kinds.length === 3) {
       const k = m.kinds[0]!;
-      if (counts[k]! >= 1 && !out.includes(k)) out.push(k);
+      if (k !== wild && counts[k]! >= 1 && !out.includes(k)) out.push(k);
     }
   }
   return out;
@@ -388,6 +399,9 @@ function computeEligibleClaims(
 ): Record<string, ClaimOption[]> {
   const k = tileKind(tile);
   const eligible: Record<string, ClaimOption[]> = {};
+  const wild = wildKind(s.indicator);
+  // A discarded wild is dead. Only natural tiles can be added to a kong.
+  if (k === wild) return eligible;
   const canDrawForKong = wallRemaining(s) > 0;
   const chowSeat = nextSeat(fromSeat);
 
@@ -402,7 +416,7 @@ function computeEligibleClaims(
     // Win check (allowed for both discard and robbing the kong)
     const testCounts = [...counts];
     testCounts[k]! += 1;
-    if (isWinningHand(testCounts, melds.length)) {
+    if (isWinningHand(testCounts, melds.length, wild)) {
       options.push({ kind: 'win' });
     }
 
@@ -419,6 +433,7 @@ function computeEligibleClaims(
       if (seat === chowSeat) {
         const chows = possibleChows(counts, k);
         for (const seq of chows) {
+          if (wild !== undefined && seq.includes(wild)) continue;
           options.push({ kind: 'chow', chowKinds: [seq[0]!, seq[1]!, seq[2]!] });
         }
       }
@@ -444,6 +459,7 @@ function finishHandWithOutcome(
   }
   const fullSummary: HandResultSummary = {
     ...summary,
+    ...(s.indicator === undefined ? {} : { indicator: s.indicator }),
     scoresAfter: { ...scores },
     dealerStayed,
   };
@@ -613,6 +629,7 @@ function completeWin(
 
   const breakdown = scoreWinningHand({
     concealedTiles: winnerConcealed,
+    wild: wildKind(s.indicator),
     exposedMelds: winnerMelds,
     seatWind: seatWindOf(winnerSeat, s.dealerSeat),
     roundWind: s.roundWind,
@@ -989,6 +1006,7 @@ function getTableView(s: MahjongState): MahjongTableView {
     turn: s.ids[s.turnSeat]!,
     seq: s.seq,
     wallLeft: wallRemaining(s),
+    ...(s.indicator === undefined ? {} : { indicator: s.indicator }),
     wallFrontDrawn: s.drawIndex,
     wallTailDrawn: TOTAL_TILES - 1 - s.tailIndex,
     handCounts,
@@ -1028,9 +1046,10 @@ function getPlayerView(s: MahjongState, playerId: string): MahjongPlayerView {
   let canAddedKongs: TileKind[] = [];
   if (isMyTurn) {
     const counts = countsFromTiles(myHand);
-    canSelfWin = s.justDrawn !== null && isWinningHand(counts, myMelds.length);
-    canConcealedKongs = availableConcealedKongs(myHand, canDraw);
-    canAddedKongs = availableAddedKongs(myHand, myMelds, canDraw);
+    canSelfWin =
+      s.justDrawn !== null && isWinningHand(counts, myMelds.length, wildKind(s.indicator));
+    canConcealedKongs = availableConcealedKongs(myHand, canDraw, wildKind(s.indicator));
+    canAddedKongs = availableAddedKongs(myHand, myMelds, canDraw, wildKind(s.indicator));
   }
 
   let myClaims: ClaimOption[] = [];
@@ -1092,6 +1111,7 @@ export const mahjong: GameModule<
   defaultOptions: () => ({
     length: 'one',
     claimSeconds: '15',
+    wildTile: 'off',
     westernNumbers: 'on',
   }),
 
@@ -1193,7 +1213,10 @@ export const mahjong: GameModule<
     if (action.type === 'selfWin') {
       // A set just taken from a discard isn't a self-drawn win: that win was a claim.
       const counts = countsFromTiles(hand);
-      if (s.justDrawn === null || !isWinningHand(counts, s.melds[playerId]!.length)) {
+      if (
+        s.justDrawn === null ||
+        !isWinningHand(counts, s.melds[playerId]!.length, wildKind(s.indicator))
+      ) {
         throw new GameError('NOT_A_WIN', 'Your hand is not a winning hand yet.');
       }
       const winTile = s.justDrawn;
@@ -1206,7 +1229,7 @@ export const mahjong: GameModule<
 
     if (action.type === 'concealedKong') {
       const canDraw = wallRemaining(s) > 0;
-      const allowed = availableConcealedKongs(hand, canDraw);
+      const allowed = availableConcealedKongs(hand, canDraw, wildKind(s.indicator));
       if (!allowed.includes(action.kind)) {
         throw new GameError('ILLEGAL_KONG', 'You cannot declare that hidden four of a kind.');
       }
@@ -1236,7 +1259,7 @@ export const mahjong: GameModule<
 
     if (action.type === 'addedKong') {
       const canDraw = wallRemaining(s) > 0;
-      const allowed = availableAddedKongs(hand, s.melds[playerId]!, canDraw);
+      const allowed = availableAddedKongs(hand, s.melds[playerId]!, canDraw, wildKind(s.indicator));
       if (!allowed.includes(action.kind)) {
         throw new GameError('ILLEGAL_KONG', 'You cannot add to that three of a kind.');
       }

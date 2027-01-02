@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Token, useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import {
-  countVisibleFromPublic,
+  visibleToPlayer,
   evaluateClaim,
   groupHandForDisplay,
   suggestDiscardTile,
@@ -17,8 +17,8 @@ import type {
   MahjongTableView,
 } from '../rules';
 import { pointsText, wonPoints } from '../scoring';
-import { tileKind, tileName, WIND_NAMES, WIND_SHORT } from '../tiles';
-import { HandSummaryPanel, MeldRow, MjTile, nameOf, signed } from './parts';
+import { wildKind, tileKind, tileName, WIND_NAMES, WIND_SHORT } from '../tiles';
+import { HandSummaryPanel, MeldRow, MjTile, WildGuide, nameOf, signed } from './parts';
 import { useHandMotion } from './hand-motion';
 import { Table } from './table';
 import './mahjong.css';
@@ -63,8 +63,8 @@ function HandMoment({
 type Group = ReturnType<typeof groupHandForDisplay>[number] & { bare?: boolean };
 
 /** The hand in two rows of at most seven, keeping each set together wherever it fits. */
-function handRows(tiles: readonly number[]): [Group[], Group[]] {
-  const units: Group[] = groupHandForDisplay(tiles).flatMap((g): Group[] =>
+function handRows(tiles: readonly number[], wild?: number): [Group[], Group[]] {
+  const units: Group[] = groupHandForDisplay(tiles, wild).flatMap((g): Group[] =>
     g.kind === 'loose' ? g.tiles.map((t, i) => ({ ...g, tiles: [t], bare: i > 0 })) : [g],
   );
   const rows: [Group[], Group[]] = [[], []];
@@ -109,10 +109,11 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
   const [suggestOn, setSuggestOn] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const visible = countVisibleFromPublic(v.discards, v.melds);
+  const wild = wildKind(v.indicator);
+  const visible = visibleToPlayer(v);
   const handKinds = v.hand.map(tileKind);
   const bestDiscard =
-    isMyTurn && !v.canSelfWin ? suggestDiscardTile(v.hand, v.myMelds.length, visible) : null;
+    isMyTurn && !v.canSelfWin ? suggestDiscardTile(v.hand, v.myMelds.length, visible, wild) : null;
 
   // Keep selection valid as hand changes.
   const activeSelected =
@@ -139,7 +140,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
   };
 
   const hand = useHandMotion(v);
-  const [row1, row2] = handRows(v.hand);
+  const [row1, row2] = handRows(v.hand, wild);
 
   // Opponent seats in counter-clockwise order after me.
   const opponents = [1, 2, 3].map((offset) => (mySeat + offset) % 4);
@@ -158,6 +159,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
               chowKinds: opt.chowKinds,
             },
             visible,
+            wild,
           ),
         }))
       : [];
@@ -182,9 +184,10 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
                   size="hand"
                   selected={isSel}
                   suggested={isSuggested}
+                  wild={k === wild}
                   justDrawn={isNew}
                   disabled={!isMyTurn || busy}
-                  ariaLabel={`${tileName(k)}${isNew ? ', just drawn' : ''}${isSel ? ', tap again to throw it away' : ''}${isSuggested ? ', suggested' : ''}`}
+                  ariaLabel={`${tileName(k)}${k === wild ? ', wild' : ''}${isNew ? ', just drawn' : ''}${isSel ? ', tap again to throw it away' : ''}${isSuggested ? ', suggested' : ''}`}
                   onClick={() => handleTileTap(tile)}
                 />
               );
@@ -311,11 +314,15 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
                 disabled={busy}
                 onClick={() => void send({ type: 'discard', seq: v.seq, tile: activeSelected })}
               >
-                Throw away {tileName(tileKind(activeSelected))}
+                Throw away {tileKind(activeSelected) === wild ? 'wild ' : ''}
+                {tileName(tileKind(activeSelected))}
               </button>
             ) : (
               <p className="mjong-actions__line">
-                {bestDiscard
+                {bestDiscard &&
+                (wild === undefined ||
+                  bestDiscard.shantenAfter > 0 ||
+                  bestDiscard.useful.length > 0)
                   ? `${tilesAwayPhrase(bestDiscard.shantenAfter)} Tap a tile to throw away.`
                   : 'Tap a tile to pick it.'}
               </p>
@@ -358,6 +365,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({ view, me, sendAction, ...
       </header>
 
       <div className="mjong-stage">
+        <WildGuide indicator={v.indicator} showCorner={showCorner} />
         <div className="mjong-table-wrap">
           <Table v={v} players={players} bottom={mySeat} own />
         </div>
@@ -461,6 +469,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, ...props }) => {
   return (
     <div className="mjong mjong-tv">
       <div className="mjong-tv__side">{[2, 3].map(card)}</div>
+      <WildGuide indicator={v.indicator} showCorner={showCorner} />
       <Table v={v} players={players} bottom={0} />
       <div className="mjong-tv__side">{[1, 0].map(card)}</div>
       <HandMoment v={v} players={players} tv />
@@ -495,6 +504,7 @@ export const WatchScreen: GameUi['WatchScreen'] = ({ tableView, ...props }) => {
         })}
       </div>
       <div className="mjong-watch__board">
+        <WildGuide indicator={v.indicator} showCorner={v.options.westernNumbers !== 'off'} />
         <Table v={v} players={players} bottom={0} />
       </div>
     </div>

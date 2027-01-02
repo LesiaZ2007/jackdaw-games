@@ -1,3 +1,5 @@
+import type { MahjongPlayerView } from './rules';
+import { wildReadings } from './wild';
 import {
   countsFromKinds,
   countsFromTiles,
@@ -132,6 +134,7 @@ export function isThirteenOrphans(counts: readonly number[], meldCount: number):
 export function findWinDecompositions(
   concealedCounts: readonly number[],
   exposedMelds: readonly MeldData[],
+  wild?: TileKind,
 ): WinDecomposition[] {
   const out: WinDecomposition[] = [];
   const meldCount = exposedMelds.length;
@@ -145,6 +148,12 @@ export function findWinDecompositions(
   for (let k = 0; k < NUM_KINDS; k++) tileSum += concealedCounts[k]!;
 
   if (tileSum === (4 - meldCount) * 3 + 2) {
+    if (wild !== undefined && concealedCounts[wild]) {
+      return wildReadings(concealedCounts, meldCount, wild, false).map((d) => ({
+        ...d,
+        sets: [...fixedSets, ...d.sets],
+      }));
+    }
     if (isThirteenOrphans(concealedCounts, meldCount)) {
       out.push({ form: 'thirteen-orphans', sets: [], pair: null });
     }
@@ -165,10 +174,16 @@ export function findWinDecompositions(
   return out;
 }
 
-export function isWinningHand(concealedCounts: readonly number[], meldCount: number): boolean {
+export function isWinningHand(
+  concealedCounts: readonly number[],
+  meldCount: number,
+  wild?: TileKind,
+): boolean {
   let tileSum = 0;
   for (let k = 0; k < NUM_KINDS; k++) tileSum += concealedCounts[k]!;
   if (tileSum !== (4 - meldCount) * 3 + 2) return false;
+  if (wild !== undefined && concealedCounts[wild])
+    return wildReadings(concealedCounts, meldCount, wild, true).length > 0;
   if (isThirteenOrphans(concealedCounts, meldCount)) return true;
   if (isSevenPairs(concealedCounts, meldCount)) return true;
   return findStandardDecompositions(concealedCounts, 4 - meldCount).length > 0;
@@ -389,7 +404,26 @@ export function thirteenOrphansShanten(counts: readonly number[], meldCount: num
  * Overall shanten for a hand (minimum of standard, seven pairs, thirteen orphans).
  * -1 = winning hand, 0 = ready (waiting on 1 tile to win), 1+ = tiles away from ready.
  */
-export function shanten(concealedCounts: readonly number[], meldCount: number): number {
+export function shanten(
+  concealedCounts: readonly number[],
+  meldCount: number,
+  wild?: TileKind,
+): number {
+  if (wild !== undefined && concealedCounts[wild]) {
+    // Each wild fills one missing slot. Never report a win from distance
+    // alone, particularly when the hand is still one draw short.
+    const natural = [...concealedCounts];
+    const free = natural[wild]!;
+    natural[wild] = 0;
+    const distance =
+      Math.min(
+        standardShanten(natural, meldCount),
+        sevenPairsShanten(natural, meldCount),
+        thirteenOrphansShanten(natural, meldCount),
+      ) - free;
+    if (distance > 0) return distance;
+    return isWinningHand(concealedCounts, meldCount, wild) ? -1 : 0;
+  }
   if (isWinningHand(concealedCounts, meldCount)) return -1;
   const std = standardShanten(concealedCounts, meldCount);
   if (meldCount !== 0) return std;
@@ -422,8 +456,9 @@ export function usefulTiles(
   concealedCounts: readonly number[],
   meldCount: number,
   visibleCounts?: readonly number[],
+  wild?: TileKind,
 ): UsefulTile[] {
-  const cur = shanten(concealedCounts, meldCount);
+  const cur = shanten(concealedCounts, meldCount, wild);
   const c = [...concealedCounts];
   const out: UsefulTile[] = [];
   for (let k = 0; k < NUM_KINDS; k++) {
@@ -433,7 +468,7 @@ export function usefulTiles(
     const remaining = Math.max(0, 4 - held - seen);
     if (remaining <= 0) continue;
     c[k] = held + 1;
-    const next = shanten(c, meldCount);
+    const next = shanten(c, meldCount, wild);
     c[k] = held;
     if (next < cur) {
       out.push({ kind: k, remaining });
@@ -501,17 +536,29 @@ export function analyzeDiscards(
   handKinds: readonly TileKind[],
   meldCount: number,
   visibleCounts?: readonly number[],
+  wild?: TileKind,
 ): DiscardOption[] {
   const counts = countsFromKinds(handKinds);
   const options: DiscardOption[] = [];
+  const seen = visibleCounts ? [...visibleCounts] : new Array<number>(NUM_KINDS).fill(0);
 
   for (let k = 0; k < NUM_KINDS; k++) {
-    if (counts[k]! <= 0) continue;
+    if (counts[k]! <= 0 || k === wild) continue;
     counts[k]! -= 1;
-    const sh = shanten(counts, meldCount);
-    const useful = usefulTiles(counts, meldCount, visibleCounts);
+    const sh = shanten(counts, meldCount, wild);
+    // For wild advice, exclude the copy about to be thrown away from possible draws.
+    if (wild !== undefined) seen[k]!++;
+    const useful = usefulTiles(counts, meldCount, seen, wild);
+    if (wild !== undefined) seen[k]!--;
     const usefulCount = useful.reduce((sum, u) => sum + u.remaining, 0);
-    const reason = explainDiscard(k, counts, useful, sh);
+    const reason =
+      wild === undefined
+        ? explainDiscard(k, counts, useful, sh)
+        : sh === 0 && useful.length
+          ? `a draw of ${tileName(useful[0]!.kind)} wins`
+          : counts[wild]
+            ? 'keep your wilds for missing tiles'
+            : 'it leaves your best chance to improve';
     counts[k]! += 1;
     options.push({ kind: k, shantenAfter: sh, useful, usefulCount, reason });
   }
@@ -547,6 +594,7 @@ export function evaluateClaim(
   meldCount: number,
   claim: { kind: 'win' | 'kong' | 'pung' | 'chow'; tileKind: TileKind; chowKinds?: TileKind[] },
   visibleCounts?: readonly number[],
+  wild?: TileKind,
 ): ClaimAdvice {
   const tileLabel = tileName(claim.tileKind);
 
@@ -559,12 +607,12 @@ export function evaluateClaim(
   }
 
   const beforeCounts = countsFromKinds(handKinds);
-  const beforeSh = shanten(beforeCounts, meldCount);
+  const beforeSh = shanten(beforeCounts, meldCount, wild);
 
   if (claim.kind === 'kong') {
     const afterCounts = [...beforeCounts];
     afterCounts[claim.tileKind] = Math.max(0, afterCounts[claim.tileKind]! - 3);
-    const afterSh = shanten(afterCounts, meldCount + 1);
+    const afterSh = shanten(afterCounts, meldCount + 1, wild);
     const worthIt = afterSh <= beforeSh;
     return {
       worthIt,
@@ -578,7 +626,7 @@ export function evaluateClaim(
   if (claim.kind === 'pung') {
     const afterCounts = [...beforeCounts];
     afterCounts[claim.tileKind] = Math.max(0, afterCounts[claim.tileKind]! - 2);
-    const bestAfter = findBestAfterClaim(afterCounts, meldCount + 1, visibleCounts);
+    const bestAfter = findBestAfterClaim(afterCounts, meldCount + 1, visibleCounts, wild);
     const worthIt = bestAfter < beforeSh;
     return {
       worthIt,
@@ -595,7 +643,7 @@ export function evaluateClaim(
   for (const k of seq) {
     if (k !== claim.tileKind && afterCounts[k]! > 0) afterCounts[k]! -= 1;
   }
-  const bestAfter = findBestAfterClaim(afterCounts, meldCount + 1, visibleCounts);
+  const bestAfter = findBestAfterClaim(afterCounts, meldCount + 1, visibleCounts, wild);
   const worthIt = bestAfter < beforeSh;
   return {
     worthIt,
@@ -610,13 +658,14 @@ function findBestAfterClaim(
   afterCounts: readonly number[],
   nextMeldCount: number,
   visibleCounts?: readonly number[],
+  wild?: TileKind,
 ): number {
   let best = 8;
   const c = [...afterCounts];
   for (let k = 0; k < NUM_KINDS; k++) {
-    if (c[k]! <= 0) continue;
+    if (c[k]! <= 0 || k === wild) continue;
     c[k]! -= 1;
-    const s = shanten(c, nextMeldCount);
+    const s = shanten(c, nextMeldCount, wild);
     c[k]! += 1;
     if (s < best) best = s;
   }
@@ -626,7 +675,7 @@ function findBestAfterClaim(
 }
 
 export interface HandGroupDisplay {
-  kind: 'sets' | 'almost' | 'loose';
+  kind: 'sets' | 'almost' | 'loose' | 'wild';
   label: string;
   tiles: TileId[];
 }
@@ -636,9 +685,10 @@ export interface HandGroupDisplay {
  * finished sets, almost-sets (pairs or 2-tile runs), and loose tiles.
  * Every physical tile appears exactly once.
  */
-export function groupHandForDisplay(tiles: readonly TileId[]): HandGroupDisplay[] {
+export function groupHandForDisplay(tiles: readonly TileId[], wild?: TileKind): HandGroupDisplay[] {
   const sorted = sortTiles(tiles);
-  const pool = [...sorted];
+  const pool = sorted.filter((t) => tileKind(t) !== wild);
+  const wilds = sorted.filter((t) => tileKind(t) === wild);
 
   const takeByKinds = (kinds: TileKind[]): TileId[] | null => {
     const pickedIdx: number[] = [];
@@ -711,6 +761,7 @@ export function groupHandForDisplay(tiles: readonly TileId[]): HandGroupDisplay[
 
   // 5. Remaining loose tiles
   if (pool.length > 0) groups.push({ kind: 'loose', label: 'Loose', tiles: sortTiles(pool) });
+  if (wilds.length) groups.push({ kind: 'wild', label: 'Wild', tiles: wilds });
   return groups;
 }
 
@@ -728,6 +779,13 @@ export function countVisibleFromPublic(
       for (const k of m.kinds) counts[k]!++;
     }
   }
+  return counts;
+}
+
+export function visibleToPlayer(view: MahjongPlayerView): number[] {
+  if (view.indicator === undefined) return countVisibleFromPublic(view.discards, view.melds);
+  const counts = countVisibleFromPublic(view.discards, { ...view.melds, [view.me]: view.myMelds });
+  counts[tileKind(view.indicator)]!++;
   return counts;
 }
 
@@ -760,10 +818,11 @@ export function suggestDiscardTile(
   hand: readonly TileId[],
   meldCount: number,
   visibleCounts?: readonly number[],
+  wild?: TileKind,
 ): DiscardOption | null {
   const kinds = hand.map(tileKind);
   const counts = countsFromTiles(hand);
-  if (isWinningHand(counts, meldCount)) return null;
-  const opts = analyzeDiscards(kinds, meldCount, visibleCounts);
+  if (isWinningHand(counts, meldCount, wild)) return null;
+  const opts = analyzeDiscards(kinds, meldCount, visibleCounts, wild);
   return opts[0] ?? null;
 }

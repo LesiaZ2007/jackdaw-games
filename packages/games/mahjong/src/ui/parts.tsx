@@ -11,6 +11,7 @@ import {
   tileKind,
   tileName,
   tileSpriteCell,
+  wildKind,
   type MeldData,
   type TileKind,
 } from '../tiles';
@@ -39,6 +40,7 @@ export function MjTile({
   size = 'hand',
   selected,
   suggested,
+  wild,
   fresh,
   justDrawn,
   dim,
@@ -54,6 +56,7 @@ export function MjTile({
   size?: TileSize;
   selected?: boolean;
   suggested?: boolean;
+  wild?: boolean;
   fresh?: boolean;
   justDrawn?: boolean;
   dim?: boolean;
@@ -106,6 +109,11 @@ export function MjTile({
           <span className={`mjong-tile__corner ${cornerTone}`}>{corner}</span>
         )}
       </span>
+      {wild && (
+        <span className="mjong-tile__wild" aria-hidden="true">
+          Wild
+        </span>
+      )}
       {suggested && (
         <span className="mjong-tile__mark" aria-hidden="true">
           Try
@@ -134,6 +142,21 @@ export function MjTile({
     <span className={cls} role="img" aria-label={ariaLabel ?? tileName(kind)}>
       {inner}
     </span>
+  );
+}
+
+export function WildGuide({ indicator, showCorner }: { indicator?: number; showCorner: boolean }) {
+  const wild = wildKind(indicator);
+  if (indicator === undefined || wild === undefined) return null;
+  return (
+    <div className="mjong-wild">
+      <span>Turned</span>
+      <MjTile size="xs" kind={tileKind(indicator)} showCorner={showCorner} />
+      <span aria-hidden="true">→</span>
+      <strong>Wild</strong>
+      <MjTile size="xs" kind={wild} showCorner={showCorner} />
+      <span>Fills a hidden set or pair.</span>
+    </div>
   );
 }
 
@@ -232,6 +255,7 @@ export function HandSummaryPanel({
         <span className="mjong-summary__sub">{hand.reason}</span>
       </div>
 
+      <WildGuide indicator={hand.indicator} showCorner={showCorner} />
       {!hand.draw && hand.winner && hand.decomposition && (
         <div className="mjong-summary__hand" aria-label="Winning hand laid out in sets">
           {hand.decomposition.form === 'thirteen-orphans' ? (

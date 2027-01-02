@@ -36,6 +36,36 @@ Tabletops: The Metropolitan Museum of Art, public domain. "Tray with Design of G
   - Length: One hand (default) or East round (until all four seats have lost the deal once).
   - Claim time: 8 s, 15 s (default), or No limit.
   - Western numbers on tiles: On (default) or Off.
+  - Wild tile defaults to Off. Saved hands without an indicator play as before.
+
+## Wild tile
+
+This is a house rule for the simplified Hong Kong game. The
+[Wuhan rules](https://mahjongpros.com/blogs/how-to-play/beginners-guide-to-wuhan-mahjong)
+describe turning up an indicator after the deal and advancing one rank, wrapping 9 to 1.
+The [Fuzhou rules](https://mahjongpros.com/blogs/how-to-play/beginners-guide-to-fuzhou-mahjong)
+describe substituting a wild in a winning hand and excluding it from calls.
+Our honor cycles and scoring follow the rules below.
+
+- Set aside the last wall tile face up after dealing. It cannot be drawn or
+  claimed. That leaves 82 draws. Each new hand gets its own indicator.
+- The next rank in the same suit is wild, with 1 after 9. Winds cycle East,
+  South, West, North, East. Dragons cycle red, green, white, red.
+  Bonus tiles are never wild. This game has no flowers or seasons.
+- All four copies can stand for any ordinary face in the concealed hand,
+  including the pair, seven pairs and thirteen orphans. Two wilds can make
+  a pair and three can make a set. Substitutions can repeat a face even
+  when all four physical copies are accounted for.
+- A discarded wild stays in the discard row. Nobody can take it, even to win.
+  Wilds cannot enter a claimed run or three, or any declared four, even as
+  their printed face. A natural added kong can still be robbed. A held wild
+  can help win on that tile or on a regular discard.
+- For a win, try the groups containing the first ordinary tile and spend
+  wilds on missing faces. Stop at the first match for eligibility. For scoring,
+  compare readings by uncapped steps using the represented faces, then cap
+  the best one as usual. The result shows those faces in the winning sets.
+- The table shows the indicator and the wild face. Only the owner sees marks
+  on held wilds. Suggestions keep wilds and count the indicator as seen.
 
 ## Scoring Table (Zero-Sum, Cap 6 Steps)
 
@@ -79,7 +109,7 @@ Pure functions in `src/coach.ts`:
 - `groupHandForDisplay` (each Three, Run, Pair and Almost on its own, then Loose)
 - `findWinDecompositions`, `isWinningHand`
 
-The platform renders `helper` (goal, 5-step tour with `at` selectors, and `now(view, me)`). Claim buttons, grouped hand labels, the large "Mahjong! You win" button, and the end-of-hand set-by-set points breakdown are always visible; a compact **Suggest** button toggles marking the recommended discard tile on request.
+The platform renders `helper` (goal, guided tour with `at` selectors, and `now(view, me)`). Claim buttons, grouped hand labels, the large "Mahjong! You win" button, and the end-of-hand set-by-set points breakdown are always visible; a compact **Suggest** button toggles marking the recommended discard tile on request.
 
 ## The table
 

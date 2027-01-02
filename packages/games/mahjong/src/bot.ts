@@ -1,12 +1,7 @@
 import type { BotLevel, Rng } from '@jackdaw/engine';
-import {
-  analyzeDiscards,
-  countVisibleFromPublic,
-  discardDangerScore,
-  evaluateClaim,
-} from './coach';
+import { analyzeDiscards, visibleToPlayer, discardDangerScore, evaluateClaim } from './coach';
 import type { MahjongAction, MahjongPlayerView } from './rules';
-import { tileKind } from './tiles';
+import { wildKind, tileKind } from './tiles';
 
 /**
  * Mahjong bot using ONLY the player's own view and public table info — never peeks.
@@ -32,7 +27,7 @@ export function chooseMove(
     }
 
     const handKinds = view.hand.map(tileKind);
-    const visible = countVisibleFromPublic(view.discards, view.melds);
+    const visible = visibleToPlayer(view);
     const discardKind = tileKind(view.claim.tile);
 
     // Check kong/pung/chow in priority order.
@@ -47,6 +42,7 @@ export function chooseMove(
           chowKinds: opt.chowKinds,
         },
         visible,
+        wildKind(view.indicator),
       );
       if (advice.worthIt || (level === 'easy' && rng.next() < 0.35)) {
         bestClaim =
@@ -78,8 +74,13 @@ export function chooseMove(
 
   // 3. Pick a discard using coach analysis (with defense on hard).
   const handKinds = view.hand.map(tileKind);
-  const visible = countVisibleFromPublic(view.discards, view.melds);
-  const options = analyzeDiscards(handKinds, view.myMelds.length, visible);
+  const visible = visibleToPlayer(view);
+  const options = analyzeDiscards(
+    handKinds,
+    view.myMelds.length,
+    visible,
+    wildKind(view.indicator),
+  );
   if (options.length === 0) return null;
 
   let chosenKind = options[0]!.kind;

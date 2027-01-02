@@ -49,7 +49,9 @@ export function cambioBot(ctx: BotContext<CambioPlayerView, CambioTableView>): C
     // A card it knows matches the pile: throw it. Others get the first go, since it waits its turn.
     if (v.house.match && v.top !== null && !slip) {
       const top = v.top;
-      const same = known.find((i) => sameRank(mine[i]!, top) && worth(i) > 0);
+      const same = known.find(
+        (i) => sameRank(mine[i]!, top) && (worth(i) > 0 || slots.length === 1),
+      );
       if (same !== undefined) return { type: 'match', slot: same, top };
     }
     if (v.turns > 0 && !v.caller) {

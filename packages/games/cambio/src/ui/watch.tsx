@@ -61,6 +61,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
               hands={t.last.hands}
               players={players}
               caller={t.last.caller}
+              out={t.last.out}
               size="phone"
             />
           </div>

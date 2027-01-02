@@ -3,7 +3,6 @@ import { useEffect, useState, type PointerEventHandler } from 'react';
 import type { HoleDef, Point } from '../courses';
 import { clockTick } from '../physics';
 import { Ground } from './ground';
-import { sight } from './sight';
 import { Ball, Flag, Movers, type BallPose } from './solids';
 
 export interface GhostBall extends BallPose {
@@ -16,8 +15,6 @@ export interface GhostBall extends BallPose {
 export interface AimState {
   angle: number;
   power: number;
-  active: boolean;
-  swing?: number;
 }
 type Pointer = PointerEventHandler<SVGSVGElement>;
 interface BoardProps {
@@ -39,88 +36,23 @@ export function clientToCourse(svg: SVGSVGElement, x: number, y: number, land: b
   const scale = svg.getScreenCTM()?.a || 1;
   return land ? { x: y / scale, y: -x / scale } : { x: x / scale, y: y / scale };
 }
-function Guide({
-  hole,
-  ball,
-  aim,
-  tick,
-}: {
-  hole: HoleDef;
-  ball: Point;
-  aim: AimState;
-  tick: number;
-}) {
-  const { to, bank } = sight(hole, ball, aim.angle, tick);
-  const back = 14 + (7 + aim.power * 0.58) * (aim.swing ?? 1);
+/** Only which way and how hard, never where it ends up: more dots, and bigger, with power. */
+function Dots({ ball, aim }: { ball: Point; aim: AimState }) {
+  const rad = (aim.angle * Math.PI) / 1800;
   return (
-    <>
-      {aim.swing === undefined && (
-        <g strokeLinecap="round" fill="none" opacity={0.48 + aim.power * 0.0052}>
-          <line
-            x1={ball.x}
-            y1={ball.y}
-            x2={to.x}
-            y2={to.y}
-            stroke="#103841"
-            strokeWidth="7"
-            opacity=".5"
+    <g aria-hidden="true" fill="#fffde2" stroke="#103841" strokeWidth="2">
+      {Array.from({ length: 3 + Math.round(aim.power / 20) }, (_, i) => {
+        const far = 36 + i * (19 + aim.power * 0.08);
+        return (
+          <circle
+            key={i}
+            cx={ball.x + Math.cos(rad) * far}
+            cy={ball.y + Math.sin(rad) * far}
+            r={(4.5 + aim.power * 0.04) * (1 - i * 0.055)}
           />
-          <line
-            x1={ball.x}
-            y1={ball.y}
-            x2={to.x}
-            y2={to.y}
-            stroke="#fffde2"
-            strokeWidth={3 + aim.power * 0.023}
-          />
-          {bank && (
-            <>
-              <circle cx={to.x} cy={to.y} r="13" stroke="#fffde2" strokeWidth="3" />
-              <line
-                x1={to.x}
-                y1={to.y}
-                x2={bank.x}
-                y2={bank.y}
-                stroke="#fff"
-                strokeWidth="5"
-                strokeDasharray="9 11"
-                opacity=".72"
-              />
-            </>
-          )}
-        </g>
-      )}
-      <g
-        transform={
-          'translate(' +
-          ball.x +
-          ' ' +
-          ball.y +
-          ') rotate(' +
-          aim.angle / 10 +
-          ') translate(' +
-          -back +
-          ' 0)'
-        }
-        opacity={aim.active ? 1 : 0.9}
-      >
-        <path d="M-8 -17L-83 -69" stroke="#162634" strokeWidth="10" strokeLinecap="round" />
-        <path d="M-8 -18L-83 -70" stroke="#c0d9dc" strokeWidth="5" strokeLinecap="round" />
-        <path d="M-58 -53L-83 -70" stroke="#ef6a45" strokeWidth="9" strokeLinecap="round" />
-        <rect
-          x="-16"
-          y="-30"
-          width="16"
-          height="60"
-          rx="6"
-          fill="#243953"
-          stroke="#102334"
-          strokeWidth="3"
-        />
-        <path d="M-3 -26V26" stroke="#f4bf4a" strokeWidth="5" />
-        <path d="M-14 0h9" stroke="white" strokeWidth="4" />
-      </g>
-    </>
+        );
+      })}
+    </g>
   );
 }
 function Life({ hole }: { hole: HoleDef }) {
@@ -224,7 +156,7 @@ export function Board({
           )}
           {myBall && !myBallSunk && (
             <>
-              {aim && <Guide hole={hole} ball={myBall} aim={aim} tick={tick} />}
+              {aim && <Dots ball={myBall} aim={aim} />}
               <Ball pose={myBall} landscape={landscape} />
             </>
           )}

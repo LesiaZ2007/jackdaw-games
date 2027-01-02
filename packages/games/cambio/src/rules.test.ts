@@ -1268,6 +1268,36 @@ describe('the friendly rules, on by default', () => {
     fails(off, 'rook', { type: 'match', slot: 1, top: c(7, 'C') }, 'no_match');
   });
 
+  it('throwing your last card ends the round at once and wins it', () => {
+    const one = [GONE, c(7), GONE, GONE];
+    const s = table({ wren: W, rook: one, magpie: M }, { discard: [c(7, 'C')] }, on);
+    const held = act(s, 'wren', { type: 'draw' });
+    const size = (x: CambioState) =>
+      [
+        ...Object.values(x.hands)
+          .flat()
+          .filter((k) => k !== GONE),
+        ...x.stock,
+        ...x.discard,
+      ].length;
+    const n = act(held, 'rook', { type: 'match', slot: 1, top: c(7, 'C') });
+    expect(n.phase).toBe('scoring');
+    expect(n.last).toMatchObject({ out: 'rook', caller: 'rook', callerWon: true });
+    expect(n.last!.scored.rook).toBe(0);
+    expect(n.last!.scored.wren).toBe(n.last!.totals.wren);
+    expect(n.discard[n.discard.length - 1]).toBe(c(7));
+    expect(size(n)).toBe(size(s));
+    expect([n.toAct, n.holding]).toEqual([null, null]);
+    // After a call too, and the caller pays for it.
+    const called = act({ ...s, caller: 'magpie' }, 'rook', {
+      type: 'match',
+      slot: 1,
+      top: c(7, 'C'),
+    });
+    expect(called.last).toMatchObject({ out: 'rook', caller: 'magpie', callerWon: false });
+    expect(called.last!.scored.magpie).toBe(called.last!.totals.magpie! + 10);
+  });
+
   it('counts only the cards left, and a player with none can still draw and throw', () => {
     const none = [GONE, GONE, GONE, GONE];
     const s = friendly({}, none);

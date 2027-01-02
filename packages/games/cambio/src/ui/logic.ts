@@ -160,6 +160,7 @@ export function ruleLine(
   me?: string | null,
   house: House = DEFAULT_HOUSE,
 ): string {
+  if (r.out) return `${r.out === me ? 'You' : name(r.out)} got rid of every card and won the round`;
   const caller = r.caller === me ? 'You' : name(r.caller);
   const mine = r.totals[r.caller]!;
   const got = r.scored[r.caller]!;
@@ -220,7 +221,9 @@ export function houseRules(h: House): string[] {
 
 /** Everyone's score for the round, lowest first. */
 export function rankRound(r: RoundResult): string[] {
-  return Object.keys(r.scored).sort((a, b) => r.scored[a]! - r.scored[b]!);
+  return Object.keys(r.scored).sort(
+    (a, b) => Number(b === r.out) - Number(a === r.out) || r.scored[a]! - r.scored[b]!,
+  );
 }
 
 /** Your result for the round just scored, from public numbers only. */
@@ -234,6 +237,15 @@ export function roundMoment(
   const low = Math.min(...Object.values(r.scored));
   const best = Object.keys(r.scored).filter((id) => r.scored[id] === low);
   const names = best.map(name).join(' and ');
+  if (r.out) {
+    const got = (id: string) => `${num(r.scored[id]!)} ${r.scored[id] === 1 ? 'point' : 'points'}`;
+    if (r.out === me)
+      return { outcome: 'win', title: 'You ran out of cards!', detail: `${got(me)} this round` };
+    const title = `${name(r.out)} ran out of cards`;
+    return me && t.players.includes(me)
+      ? { outcome: 'loss', title, detail: `You scored ${num(r.scored[me]!)} this round.` }
+      : { outcome: 'reveal', title, detail: `${got(r.out)} this round` };
+  }
   if (!me || !t.players.includes(me)) {
     return {
       outcome: 'reveal',
@@ -321,10 +333,11 @@ export function dockLine(v: CambioPlayerView, name: Name, sel: Sel, lift: number
   const top = v.top !== null ? rankWord(v.top) : '';
   if (lift !== null && top)
     return `Is it ${/^(8|Ace)/.test(top) ? 'an' : 'a'} ${top}? If not, it comes back with an extra card.`;
+  const ends = v.filled[v.me]?.filter(Boolean).length === 1 ? ' and win the round' : '';
   const last = v.caller && v.turnsLeft.includes(v.me) ? 'Last turn. ' : '';
   const match =
     top && v.filled[v.me]?.some((_, s) => canMatch(v, s))
-      ? `Have ${/^(8|Ace)/.test(top) ? 'an' : 'a'} ${top}? Tap it to throw it.`
+      ? `Have ${/^(8|Ace)/.test(top) ? 'an' : 'a'} ${top}? Tap it to throw it${ends}.`
       : '';
   if (v.toAct !== v.me) return match || (v.toAct ? `Waiting for ${name(v.toAct)}.` : '');
   const kind = v.power?.kind;

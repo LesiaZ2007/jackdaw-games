@@ -212,6 +212,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                 players={players}
                 me={v.me}
                 caller={v.last!.caller}
+                out={v.last!.out}
                 size="phone"
               />
             </div>

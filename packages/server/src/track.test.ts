@@ -93,6 +93,7 @@ describe('the visit log', () => {
       place: { city: 'São Paulo', region: 'SP', country: 'BR', lat: -23.5, lon: -46.6 },
       device: 'phone',
       who: expect.stringMatching(/^[0-9a-f]{12}$/),
+      id: expect.any(String),
     });
     expect(entries.find((e) => e.kind === 'joined')).toMatchObject({
       name: 'Rook',
@@ -100,6 +101,20 @@ describe('the visit log', () => {
       place: { city: 'Oslo' },
       device: 'computer',
     });
+  });
+
+  it('takes out only the entries asked for, with their pages', async () => {
+    const env = setup();
+    await env.http.visit(env.request(WREN, {}));
+    await env.http.visit(env.request(WREN, { pages: [{ path: '/about' }] }));
+    env.advance(DAY);
+    await env.http.visit(env.request(ROOK, {}));
+    const tracker = createTracker({ storage: env.storage, now: () => NOON + DAY });
+    const [rook, wren] = await tracker.list(90);
+    expect(wren!.pages).toHaveLength(1);
+    await tracker.remove([wren!.id, 'nonsense', '2026-12-25_*']);
+    expect(await tracker.list(90)).toEqual([rook]);
+    expect(await env.storage.hgetall('jackdaw:track:2026-12-25')).toEqual({});
   });
 
   it('marks everything one device did, whatever the day, without its key', async () => {

@@ -318,3 +318,41 @@
   width: 100%;
   margin-top: var(--space-3);
 }
+
+/* Picking visits to remove: the whole line is the checkbox's. */
+.track-rm__bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  background: var(--table);
+}
+.track-rm li {
+  display: block;
+  padding: 0;
+}
+.track-rm label {
+  display: grid;
+  grid-template-columns: 24px 76px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  min-height: var(--tap);
+  padding-block: 9px;
+  cursor: pointer;
+}
+.track-rm input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.track-rm small {
+  display: block;
+  font-size: 16px;
+}
+.track-rm small::first-letter {
+  text-transform: uppercase;
+}

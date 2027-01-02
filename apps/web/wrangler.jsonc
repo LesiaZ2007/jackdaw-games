@@ -5,7 +5,7 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "workers_dev": true,
+  "workers_dev": false,
   "routes": [{ "pattern": "jackdaw.lastivka.dev", "custom_domain": true }],
   "preview_urls": false,
   "assets": {
@@ -17,6 +17,12 @@
       // Self-reference binding used by the OpenNext adapter.
       "binding": "WORKER_SELF_REFERENCE",
       "service": "jackdaw",
+    },
+    {
+      // Says which visitors are scripts (lib/gatekeeper.ts).
+      "binding": "GATE",
+      "service": "lastivka",
+      "entrypoint": "Gate",
     },
   ],
   "vars": {

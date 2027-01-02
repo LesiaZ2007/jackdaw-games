@@ -3,12 +3,14 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useMemo, useState, useSyncExternalStore } from 'react';
-import type { TrackEntry, TrackLook } from '@jackdaw/server';
+import type { LoggedEntry, TrackLook } from '@jackdaw/server';
 import { DIRECT, INSTALLED, LOBBY_LINK } from '@jackdaw/server/source';
 import { Ruled } from '../parts';
 import { ThemeButton } from '../theme-toggle';
 import { PlaceMap } from './map';
+import { Removing } from './removing';
 import {
+  dayLabel,
   historyOf,
   howFar,
   howLong,
@@ -30,14 +32,7 @@ const TOP = 10;
 const never = () => () => {};
 
 const clock = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' });
-const dayName = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' });
 const shortDay = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' });
-
-function dayLabel(at: number, now: number): string {
-  if (at >= rangeStart(now, 1)) return 'Today';
-  if (at >= rangeStart(now, 2)) return 'Yesterday';
-  return dayName.format(at);
-}
 
 /** Opens one person's history, or everyone's again. The back button undoes it. */
 function show(who: string | null) {
@@ -51,7 +46,7 @@ function show(who: string | null) {
 /** The log itself. Times are the reader's own, so it's drawn once the page is in the browser. */
 export function TrackLog(props: {
   days: number;
-  entries: TrackEntry[];
+  entries: LoggedEntry[];
   games: Record<string, string>;
 }) {
   const here = useSyncExternalStore(
@@ -98,11 +93,12 @@ function Log({
 }: {
   who: string | null;
   days: number;
-  entries: TrackEntry[];
+  entries: LoggedEntry[];
   games: Record<string, string>;
 }) {
   const [now] = useState(() => Date.now());
   const [shown, setShown] = useState(PAGE);
+  const [removing, setRemoving] = useState(false);
   const { entries, total, about } = useMemo(() => {
     const entries = all.filter((e) => e.at >= rangeStart(now, days));
     return { entries, total: sums(entries), about: whoIs(entries) };
@@ -126,7 +122,10 @@ function Log({
       </p>
     );
 
-  const byDay: { day: string; entries: TrackEntry[] }[] = [];
+  if (removing)
+    return <Removing {...{ entries, days, now, gameName }} onDone={() => setRemoving(false)} />;
+
+  const byDay: { day: string; entries: LoggedEntry[] }[] = [];
   for (const e of entries.slice(0, shown)) {
     const day = dayLabel(e.at, now);
     const last = byDay.at(-1);
@@ -199,6 +198,16 @@ function Log({
         <Ruled>
           <h2 id="log">Everything</h2>
         </Ruled>
+        <button
+          type="button"
+          className="jd-plaque jd-plaque--small"
+          onClick={() => {
+            setRemoving(true);
+            window.scrollTo(0, 0);
+          }}
+        >
+          Remove visits
+        </button>
         {byDay.map((d) => (
           <section key={d.day} aria-label={d.day}>
             <h3 className="jd-label">{d.day}</h3>
@@ -250,7 +259,7 @@ const plain = (rows: Tally[]) => rows.map((r) => ({ key: r.key, name: r.key, sid
 const capital = (word: string) => word[0]!.toUpperCase() + word.slice(1);
 
 /** A visit's pages on one line. */
-const trail = (pages: TrackLook[], gameName: (id: string) => string) =>
+export const trail = (pages: TrackLook[], gameName: (id: string) => string) =>
   pages
     .map((p) => {
       const far = howFar(p);
@@ -269,7 +278,7 @@ function History({
 }: {
   who: string;
   person: Person | undefined;
-  entries: TrackEntry[];
+  entries: LoggedEntry[];
   days: number;
   now: number;
   gameName: (id: string) => string;

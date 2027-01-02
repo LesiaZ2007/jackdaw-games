@@ -2,13 +2,13 @@
 
 ## Visual Direction
 
-Renju ("connected pearls") is styled as a shallow mother-of-pearl lacquer tray resting on a silk tapestry cloth.
+Renju ("connected pearls") is a red lacquer board and a handful of pearls.
 
 - **Day:** a red lacquer board `#a8412d` with gold inlaid lines `#edcf98`, on celadon `#ced6d0`.
 - **Night:** oxblood lacquer `#5a1f1f` with old gold `#c39a5e`, on indigo `#141923`.
 - **Pearls:** flat print, each with two bands of nacre along its shaded side and one light. Three tints, so no two neighbors look quite alike. The last one played has a gold ring.
-- **Art:** the tray rail is cut from _The Peach Blossom Spring_, a 14th-century lacquer screen with mother-of-pearl (Cleveland Museum of Art 1978.2, CC0), and the cloth is _Dragons Chasing Flaming Pearls_, silk tapestry (1988.33, CC0). Files: `/games/renju/tray.webp`, `/games/renju/cloth.webp`, and `/games/renju/cloth-dark.webp`. Every layer declares a flat background color fallback so the board remains readable without textures.
-- **Dragon:** `/games/renju/dragon.webp` is the blue dragon of that same tapestry, cut from its ground and brightened.
+- **Board:** a low slab with a thin gold rim, flat on a plain plaster table and seen from straight above. Nothing round it competes with the pearls.
+- **Dragon:** `/games/renju/dragon.webp` is the blue dragon of _Dragons Chasing Flaming Pearls_, silk tapestry (Cleveland Museum of Art 1988.33, CC0), cut from its ground and brightened.
 - **Motion:** a pearl drops, knocks twice on the lacquer and rings it, and the pearls around it are nudged and roll back (620 ms). Four in a row are strung on a gold cord that runs behind them, each hopping in turn. At a win the cord strings the five, the others stand back, and the dragon flies down the line, its body following its head, lighting each pearl with a flame as it passes; it is gone in under 4 of the 5.2 seconds before the results. The board lies flat, so its lines stay true. Reduced motion keeps the cord and flames and leaves out the rest.
 
 ## Rules

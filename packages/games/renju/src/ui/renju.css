@@ -1,7 +1,7 @@
 .rnj {
   --lettering: var(--ff-shippori, 'Shippori Mincho'), Georgia, serif;
   --ground: #ced6d0;
-  --cloth: #27484c;
+  --wall: #c9d0c7;
   --board: #a8412d;
   --grid: #edcf98;
   --rim: #3f3a34;
@@ -22,12 +22,12 @@
   --button: #8c3b32;
   --button-ink: #f3ede2;
   --shadow: #172122;
-  --tray-edge: #241d1a;
+  --tray-edge: #7d2f24;
 }
 
 .rnj[data-look='dark'] {
   --ground: #141923;
-  --cloth: #0d1824;
+  --wall: #1d2632;
   --board: #5a1f1f;
   --grid: #c39a5e;
   --rim: #d8d1c4;
@@ -48,20 +48,12 @@
   --button: #d48f6e;
   --button-ink: #141923;
   --shadow: #090d14;
-  --tray-edge: #0f131a;
+  --tray-edge: #481a18;
 }
 
 .rnj .jdduel-stage {
-  background-color: var(--cloth);
-  background-image: url('/games/renju/cloth.webp');
-  background-position: center;
-  background-size: cover;
+  background-color: var(--wall);
   padding: min(2.4cqw, 2.4cqh);
-}
-
-.rnj[data-look='dark'] .jdduel-stage {
-  background-color: var(--cloth);
-  background-image: url('/games/renju/cloth-dark.webp');
 }
 
 /* The tray, and room over it for the dragon. */
@@ -76,15 +68,13 @@
 }
 
 .rnj .jdduel-frame {
-  --rail: clamp(12px, 5cqmin, 46px);
+  --rail: clamp(6px, 1.4cqmin, 14px);
   position: relative;
   width: min(100cqw, 100cqh);
   aspect-ratio: 1 / 1;
-  /* The rail of a 14th-century screen: red lacquer round a lattice of mother-of-pearl. */
   border: var(--rail) solid var(--tray-edge);
-  border-image: url('/games/renju/tray.webp') 152 / var(--rail) round;
   background: var(--tray-edge);
-  box-shadow: 0 6px 0 var(--shadow);
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.3);
 }
 
 .rnj .jdduel-grid {

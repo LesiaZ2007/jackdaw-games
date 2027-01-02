@@ -346,15 +346,15 @@ export const renjuUi: GameUi = {
   art: { band: 'vert', field: 'semee', glyph: 'pearls' },
   about: {
     description:
-      'Connect five pearls on a red lacquer tray, and the dragon comes for them. Black moves first under the three forbidden rules, while White plays freely.',
+      'Connect five pearls on a red lacquer board, and the dragon comes for them. Black moves first under the three forbidden rules, while White plays freely.',
     pictures: [
       {
         src: '/games/renju/phone.webp',
-        alt: 'Renju on a phone: black and white pearls on a red lacquer tray, laid on dragon silk.',
+        alt: 'Renju on a phone: black and white pearls on a red lacquer board.',
       },
       {
         src: '/games/renju/desktop.webp',
-        alt: 'Renju on a laptop: black and white pearls on a red lacquer tray, laid on dragon silk.',
+        alt: 'Renju on a laptop: black and white pearls on a red lacquer board.',
         desktop: true,
       },
     ],
@@ -365,7 +365,7 @@ export const renjuUi: GameUi = {
       'Choose Free, Pro, or Swap2 openings in the lobby. Pass twice in a row or fill the board to end in a draw.',
     ],
     credit:
-      'Traditional Renju rules. The tray is cut from The Peach Blossom Spring, a 14th-century lacquer screen inlaid with mother-of-pearl. The cloth, and the dragon that flies off it, are from Dragons Chasing Flaming Pearls, a silk tapestry from the 13th century or earlier. Both are in the Cleveland Museum of Art, CC0.',
+      'Traditional Renju rules. The dragon is from Dragons Chasing Flaming Pearls, a silk tapestry from the 13th century or earlier, in the Cleveland Museum of Art, CC0.',
   },
   optionHelp: {
     opening: {

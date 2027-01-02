@@ -66,7 +66,6 @@ const world: World = {
   tall: 0.35,
   letters: 'abcdefgh12345678',
   marks: [8, 8],
-  cloth: '/games/go/brocade.webp',
   skin: `
 vec3 skin(vec3 own,vec3 n,vec4 g,vec3 body,vec3 vein,inout float gloss){
   if(gloss<.2) return body*(.85+g.g*.3);
@@ -79,7 +78,8 @@ vec3 skin(vec3 own,vec3 n,vec4 g,vec3 body,vec3 vein,inout float gloss){
   return c;
 }`,
   floor: `
-uniform vec3 uFace,uFaceDeep,uLine,uGold,uLacquer,uHint,uTableA,uTableB;uniform float uFar;
+uniform vec3 uFace,uFaceDeep,uLine,uGold,uLacquer,uHint,uWater,uDeep,uGlint,uKoiA,uKoiB,uKoiC;
+uniform vec4 uKoi0,uKoi1,uKoi2,uKoi3,uKoi4,uKoi5,uPond;
 vec3 top(vec2 p,float ww,inout float mirror){
   float m=max(abs(p.x),abs(p.y));
   if(m>4.){
@@ -113,10 +113,55 @@ vec3 top(vec2 p,float ww,inout float mirror){
   mirror=.17;
   return c;
 }
+// How far inside a koi this is: nose at +.5, tail at -.5 and fins past it.
+float fish(vec2 l,out float fin){
+  float t=clamp((l.x+.46)/.96,0.,1.);
+  float body=.29*pow(t,.62)*pow(1.-t,.42)-abs(l.y);
+  float back=-.36-l.x,y=abs(l.y);
+  float tail=min(min(back*.62+.03-y,y-(back-.2)*.75),.34-back);
+  vec2 s=vec2(l.x-.17,y-.17),q=vec2(s.x*.5+s.y*.86,s.x*.86-s.y*.5);
+  float side=.5-length(q/vec2(.11,.055))*.5;
+  fin=max(tail,side*.1);
+  return body;
+}
+void koi(vec2 p,vec4 k,float size,float kind,inout vec3 c){
+  vec2 d=p-k.xy;
+  if(dot(d,d)>size*size*1.2) return;
+  vec2 way=vec2(cos(k.z),sin(k.z));
+  vec2 l=vec2(dot(d,way),dot(d,vec2(-way.y,way.x)))/size;
+  vec2 under=d-vec2(.16,-.1);
+  vec2 m=vec2(dot(under,way),dot(under,vec2(-way.y,way.x)))/size;
+  float sway=.075*sin(l.x*5.5+k.w)*smoothstep(.45,-.7,l.x);
+  float fin,dim;
+  c*=1.-.28*smoothstep(-.03,.05,max(fish(vec2(m.x,m.y-sway),dim),dim));
+  l.y-=sway;
+  float body=fish(l,fin),w=fwidth(l.x)+.006;
+  vec4 g=texture(uGrain,l*.42+kind*.23);
+  float patchy=smoothstep(.5,.56,g.g+.1*sin(l.x*9.+kind*2.));
+  vec3 skin=kind<1.5?mix(uKoiB,uKoiA,patchy):kind<2.5?uKoiA:kind<3.5?mix(uKoiB,mix(uKoiA,uKoiC,step(.56,g.r)),patchy):kind<4.5?mix(uKoiB,uKoiC,patchy*.9):mix(uKoiA,uKoiB,patchy*.8);
+  vec3 web=mix(skin,c,.45)*(.9+.2*sin((l.y/(abs(l.x)+.2))*40.));
+  c=mix(c,web,smoothstep(-w,w,fin)*.85);
+  float round_=smoothstep(0.,.11,body);
+  skin*=.74+.34*round_;
+  skin+=.1*smoothstep(.02,0.,abs(l.y))*step(l.x,.25);
+  skin*=1.-.8*smoothstep(.022,.014,distance(vec2(l.x,abs(l.y)),vec2(.38,.075)));
+  c=mix(c,mix(skin,uWater,.16),smoothstep(-w,w,body));
+}
+// A pond: clouded green water with koi under it, and a ring that runs out as a disc comes down.
 vec3 table(vec2 p,float ww){
-  float weave=dot(texture(uCloth,p*uTurn*.22).rgb,vec3(.3,.6,.1));
-  float far=length(p);
-  return mix(uTableA,uTableB,smoothstep(.05,.75,weave))*mix(1.,uFar,smoothstep(4.,13.,far));
+  float time=uPond.x;
+  vec4 g=texture(uGrain,p*.045+time*.002),h=texture(uGrain,p*.11-time*.004+g.rg*.1);
+  vec3 c=mix(uWater,uDeep,smoothstep(.15,.85,g.g));
+  koi(p,uKoi0,2.1,1.,c);koi(p,uKoi1,1.8,2.,c);koi(p,uKoi2,2.3,3.,c);
+  koi(p,uKoi3,1.6,4.,c);koi(p,uKoi4,1.9,5.,c);koi(p,uKoi5,1.5,1.3,c);
+  c=mix(c,uGlint,.2*smoothstep(.05,0.,abs(h.r-.5)));
+  vec2 q=abs(p)-4.2;
+  float off=length(max(q,0.))+min(max(q.x,q.y),0.);
+  for(int i=0;i<2;i++){
+    float at=uPond.y*4.5-float(i)*.55;
+    c=mix(c,uGlint,uPond.z*step(0.,at)*smoothstep(.07+ww,.0,abs(off-at))*(.8-.35*float(i)));
+  }
+  return c;
 }`,
   looks: {
     light: hall(
@@ -127,14 +172,17 @@ vec3 table(vec2 p,float ww){
         uGold: '#a98a54',
         uLacquer: '#18232a',
         uHint: '#264c45',
-        uTableA: '#8fa8a2',
-        uTableB: '#bccbc0',
+        uWater: '#a9cdbf',
+        uDeep: '#84b3a8',
+        uGlint: '#dcefe2',
+        uKoiA: '#e07a3f',
+        uKoiB: '#f7efe0',
+        uKoiC: '#3a3d46',
         uBody0: '#1b272e',
         uBody1: '#efe6d2',
         uVein1: '#15191f',
         uSunlit1: 0.72,
         uEdge1: 0.4,
-        uFar: 0.92,
         uGloss0: 0.1,
       },
       {
@@ -152,14 +200,17 @@ vec3 table(vec2 p,float ww){
         uGold: '#a5854c',
         uLacquer: '#0b1218',
         uHint: '#152f2c',
-        uTableA: '#0c1a24',
-        uTableB: '#2a4350',
+        uWater: '#17414a',
+        uDeep: '#0f2f3a',
+        uGlint: '#3f7377',
+        uKoiA: '#c9622f',
+        uKoiB: '#d8cfbf',
+        uKoiC: '#14181f',
         uBody0: '#0e161c',
         uBody1: '#e8dfca',
         uVein1: '#0f1217',
         uSunlit1: 0.72,
         uEdge1: 0.4,
-        uFar: 0.62,
         uGloss0: 0.1,
       },
       {
@@ -184,12 +235,67 @@ const set = (v: number, cell: number): Disc => ({
   cell,
 });
 
+/** Where each koi starts on its round, how often it goes across and along, and how fast. */
+const KOI = [
+  { at: 0.4, x: 2, z: 3, off: 0.9, speed: 0.95 },
+  { at: 2.1, x: 3, z: 2, off: 2.2, speed: 1.15 },
+  { at: 3.3, x: 1, z: 2, off: 0.3, speed: 0.8 },
+  { at: 4.4, x: 2, z: 1, off: 1.4, speed: 1.25 },
+  { at: 5.2, x: 3, z: 4, off: 2.8, speed: 1 },
+  { at: 1.2, x: 1, z: 3, off: 3.9, speed: 1.35 },
+];
+/** They swim on for this long after each move, slowing at the end. */
+const SWIM = 9000;
+
 export class DiscStage extends Stage<DiscInput> {
   private discs: Disc[] = [];
   private ghost?: Disc;
+  private koi = KOI.map((k) => ({ ...k, beat: k.at * 3 }));
+  private swim = SWIM;
+  private time = 0;
+  /** How long ago the last disc came down. */
+  private ring = Infinity;
 
   constructor(canvas: HTMLCanvasElement, onView: () => void) {
     super(canvas, world, onView);
+  }
+
+  protected override drift(ms: number) {
+    this.swim = Math.max(0, this.swim - ms);
+    this.ring += ms / 1000;
+    const pace = ease(Math.min(1, this.swim / 2500)),
+      go = (ms / 1000) * pace;
+    this.time += go;
+    for (const k of this.koi) {
+      const { dx, dz } = this.course(k);
+      k.at += (go * k.speed) / Math.max(1.5, Math.hypot(dx, dz));
+      k.beat += go * k.speed * 5;
+    }
+    return this.swim > 0;
+  }
+  /** Round the whole pond, under the board and out again. */
+  private course(k: { at: number; x: number; z: number; off: number }) {
+    const { left, right, top, bottom } = this.room,
+      wide = (right - left) / 2,
+      deep = (bottom - top) / 2,
+      a = k.at * k.x,
+      b = k.at * k.z + k.off;
+    return {
+      x: (left + right) / 2 + wide * 0.94 * Math.sin(a),
+      z: (top + bottom) / 2 + deep * 0.94 * Math.sin(b),
+      dx: wide * k.x * Math.cos(a),
+      dz: deep * k.z * Math.cos(b),
+    };
+  }
+  protected override live() {
+    const all: Record<string, readonly number[]> = {
+      uPond: [this.time, this.ring, Math.max(0, 1 - this.ring / 1.6), 0],
+    };
+    this.koi.forEach((k, i) => {
+      const { x, z, dx, dz } = this.course(k);
+      all['uKoi' + i] = [x, z, Math.atan2(dz, dx), -k.beat];
+    });
+    return all;
   }
 
   protected things() {
@@ -201,6 +307,7 @@ export class DiscStage extends Stage<DiscInput> {
   }
 
   protected play(before: DiscInput, next: DiscInput) {
+    this.swim = SWIM;
     const to = next.last?.to,
       changed = next.cells.flatMap((v, i) => (v !== before.cells[i] ? [i] : []));
     // Only one new disc at a time is a move; anything else is a new board.
@@ -262,7 +369,10 @@ export class DiscStage extends Stage<DiscInput> {
       d.y = THICK + bounce(u, 0.7) * high;
       d.alpha = Math.min(1, u * 5);
     });
-    this.act(wait + 231, 0, () => sound('set'));
+    this.act(wait + 231, 0, () => {
+      sound('set');
+      this.ring = 0;
+    });
   }
 
   protected override settle(next: DiscInput, before?: DiscInput) {

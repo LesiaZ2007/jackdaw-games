@@ -1,7 +1,8 @@
 # Chinese Checkers
 
-**Look.** A star of pale marble (slate in dark mode) lying on a floor of three-sided sage tiles, seen
-from straight above so it's as big as the screen allows. Each point is inlaid in the color of whoever
+**Look.** A star of pale marble (slate in dark mode) set in a six-sided board, each side folded down its
+middle and inlaid with stars and moons. It lies on a tile floor, seen from straight above so it's as
+big as the screen allows. Each point is inlaid in the color of whoever
 is on the way there. The six stones are told apart by color and by marking: banded carnelian, flecked
 lapis, streaked amber, veined turquoise, chevroned amethyst and ringed chalcedony. Your own point is
 always nearest you (`ui/turn.ts`), and names lie in the gaps beside the points. No boxes.

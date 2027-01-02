@@ -5,7 +5,17 @@ import { useRef, useState, type MouseEvent } from 'react';
 import { HOLES } from '../board';
 import type { StarsMove } from '../rules';
 import { Flight } from './flight';
+import { LONG, WIDE } from './scene';
 import { stoneOf } from './stones';
+
+const at = (r: number, deg: number) => {
+  const a = (deg * Math.PI) / 180;
+  return `${(r * Math.cos(a)).toFixed(3)},${(r * Math.sin(a)).toFixed(3)}`;
+};
+/** The board round the star: six sides, each folded down its middle. */
+const FACETS = Array.from({ length: 12 }, (_, i) =>
+  ['0,0', at(i % 2 ? WIDE : LONG, i * 30 - 90), at(i % 2 ? LONG : WIDE, i * 30 - 60)].join(' '),
+);
 
 /** Star silhouette polygon points (its very tips cut off). */
 function starOutline(): string {
@@ -102,11 +112,14 @@ export function StarBoard({
       <svg
         ref={svgRef}
         className="strmq-flat"
-        viewBox="-6.47 -7.47 12.94 14.94"
+        viewBox={`${-WIDE} ${-LONG} ${WIDE * 2} ${LONG * 2}`}
         role="group"
         aria-label="Board"
         onClick={tapNearest}
       >
+        {FACETS.map((points, i) => (
+          <polygon key={i} className="strmq-facet" data-lit={i >= 5 && i <= 10} points={points} />
+        ))}
         <polygon className="strmq-marble" points={OUTLINE} />
         {POINT_POLYS.map(
           (poly, i) =>

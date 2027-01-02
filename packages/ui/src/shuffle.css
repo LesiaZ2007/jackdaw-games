@@ -1,0 +1,58 @@
+/* A riffle: the pack splits in two, the halves fall together card by card, and it squares up. */
+.jd-shuffle {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+.jd-shuffle > * {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  animation: jd-riffle 1150ms calc(var(--i) * 14ms) both cubic-bezier(0.45, 0, 0.25, 1);
+}
+/* As wide as the game says a card is (--shuffle). */
+.jd-shuffle--middle {
+  inset: 50% auto auto 50%;
+  width: var(--shuffle, 84px);
+  aspect-ratio: 5 / 7;
+  translate: -50% -50%;
+  animation: jd-pack 1310ms both;
+}
+@keyframes jd-pack {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  90% {
+    opacity: 1;
+  }
+}
+@keyframes jd-riffle {
+  0% {
+    transform: translateY(calc(var(--i) * -0.6px));
+  }
+  22%,
+  34% {
+    transform: translate(calc(var(--s) * 62%), calc(var(--i) * -1.2px))
+      rotate(calc(var(--s) * 7deg));
+  }
+  62% {
+    transform: translate(calc(var(--s) * 20%), calc(var(--i) * -2.4px - 6%))
+      rotate(calc(var(--s) * 3deg));
+  }
+  82% {
+    transform: translateY(calc(var(--i) * -2px - 4%));
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jd-shuffle {
+    display: none;
+  }
+}

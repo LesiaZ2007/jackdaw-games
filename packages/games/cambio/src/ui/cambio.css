@@ -1,24 +1,23 @@
 .cmb {
-  --cmb-weave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath stroke='%23200d21' opacity='.11' d='M0 .5h3m-1 2h3m-6 2h2m3 0h2'/%3E%3Cpath stroke='%23fff0de' opacity='.1' d='M.5 1v3m2-1v3m2-6v2m0 3v1'/%3E%3C/svg%3E");
-  --cmb-damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='80' viewBox='0 0 64 80'%3E%3Cg fill='none' stroke='%23fce9e0' opacity='.13'%3E%3Cpath d='M32 0C32 17 0 20 0 40S32 63 32 80M32 0C32 17 64 20 64 40S32 63 32 80M32 56C22 51 17 39 29 33l-2-6 5 3 5-3-2 6c12 6 7 18-3 23ZM32 56V35m0 17q-15 1-17-13 6 2 8 6m9 7q15 1 17-13-6 2-8 6'/%3E%3Cpath stroke-width='2' stroke-dasharray='2 2' d='M28 38v10m8-10v10M32 11Q10 30 8 38m24-27q22 19 24 27'/%3E%3C/g%3E%3C/svg%3E");
-  --cmb-ground: light-dark(#e1d8de, #291d2b);
-  --ink: light-dark(#392335, #f1e6ea);
+  --cmb-sand: url(/games/cambio/sand.webp);
+  --cmb-ground: light-dark(#eadabf, #33384a);
+  --ink: light-dark(#26373f, #f0eadf);
   --ink-2: var(--ink);
   font-variant-numeric: lining-nums tabular-nums;
-  --cmb-felt: light-dark(#c9c0c8, #443143);
-  --cmb-mark: light-dark(#392337, #f6ede7);
-  --cmb-accent: light-dark(#85374f, #e5a1ad);
-  --paper: light-dark(#f4edf0, #382737);
+  --cmb-felt: light-dark(#eadabf, #33384a);
+  --cmb-mark: light-dark(#26373f, #f0eadf);
+  --cmb-accent: light-dark(#a63f32, #ee9c86);
+  --paper: light-dark(#fbf4e6, #262b3a);
   --rule: color-mix(in srgb, var(--ink) 42%, transparent);
-  --cmb-ink: #342638;
-  --cmb-stock: #f8f1ea;
-  --cmb-red: #85374f;
+  --cmb-ink: #26373f;
+  --cmb-stock: #fbf6ea;
+  --cmb-red: #a63f32;
   --gules: var(--cmb-accent);
-  --cmb-rail: light-dark(#4c3548, #211623);
+  --cmb-rail: light-dark(#1d5560, #1a2130);
   --cmb-plate: var(--paper);
   --cmb-plate-ink: var(--ink);
-  --cmb-ok: #38554c;
-  background: var(--cmb-ground);
+  --cmb-ok: #1d5f63;
+  background: var(--cmb-sand) center / 720px var(--cmb-ground);
   /* Text sizes on the felt: the TV overrides them (nothing under 24px there). */
   --f-s: 12px;
   --f-m: 15px;
@@ -28,6 +27,18 @@
   margin-inline: auto;
   color: var(--ink);
   font-family: var(--font-body);
+}
+
+@media (prefers-color-scheme: dark) {
+  .cmb {
+    --cmb-sand: url(/games/cambio/sand-dark.webp);
+  }
+}
+:root[data-theme='light'] .cmb {
+  --cmb-sand: url(/games/cambio/sand.webp);
+}
+:root[data-theme='dark'] .cmb {
+  --cmb-sand: url(/games/cambio/sand-dark.webp);
 }
 
 /* ── Phone: heading, play by play, the felt, your cards and the dock ──── */
@@ -186,14 +197,16 @@ button.cmb-card:focus-visible {
   backface-visibility: hidden;
   border: max(1px, calc(var(--w) * 0.03)) solid var(--cmb-ink);
   border-radius: calc(var(--w) * 0.065);
-  box-shadow: 0 calc(var(--w) * 0.04) 0 var(--shadow);
+  box-shadow: 0 calc(var(--w) * 0.05) calc(var(--w) * 0.06) #3b2a1a55;
 }
+/* The back is a plain print of waves in a cream margin. */
 .cmb-card__back {
-  background: #672b40 url(/games/cambio/pomegranate.webp) center/100% 100% no-repeat;
-  border-color: #efe5d8;
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' viewBox='0 0 40 20'%3E%3Crect width='40' height='20' fill='%231f6a72'/%3E%3Cg fill='%231f6a72' stroke='%23d9e6da' stroke-width='1.7'%3E%3Ccircle cx='0' cy='20' r='19'/%3E%3Ccircle cx='0' cy='20' r='13'/%3E%3Ccircle cx='0' cy='20' r='7'/%3E%3Ccircle cx='40' cy='20' r='19'/%3E%3Ccircle cx='40' cy='20' r='13'/%3E%3Ccircle cx='40' cy='20' r='7'/%3E%3Ccircle cx='20' cy='30' r='19'/%3E%3Ccircle cx='20' cy='30' r='13'/%3E%3C/g%3E%3C/svg%3E");
+  background: var(--wave) center / 34% auto;
+  border: calc(var(--w) * 0.07) solid var(--cmb-stock);
   box-shadow:
-    0 0 0 1px #563344,
-    0 2px 0 #39233542;
+    0 0 0 1px #26373f55,
+    0 calc(var(--w) * 0.05) calc(var(--w) * 0.06) #3b2a1a55;
 }
 .cmb-card__face {
   background: var(--cmb-stock);
@@ -331,24 +344,6 @@ button.cmb-card:focus-visible {
   width: 100%;
   height: 100%;
   min-height: 340px;
-  background:
-    var(--cmb-weave),
-    var(--cmb-damask) var(--cmb-felt);
-  border: 1px solid var(--cmb-mark);
-  outline: 1px solid var(--rule);
-  outline-offset: -5px;
-  border-radius: 3px;
-}
-/* The woven selvedge repeats a strip of the same pomegranate silk as the stock. */
-.cmb-felt::before,
-.cmb-lobby__felt::before {
-  content: '';
-  position: absolute;
-  inset: 1px;
-  pointer-events: none;
-  border: clamp(7px, 1.8cqw, 16px) solid transparent;
-  border-image: url('/games/cambio/pomegranate.webp') 70 round;
-  opacity: 0.64;
 }
 .cmb-felt[data-count='5'] {
   --mc: min(52px, 6.8cqw);
@@ -357,18 +352,6 @@ button.cmb-card:focus-visible {
   --mc: min(44px, 5.8cqw);
   --hold: min(80px, 14cqw);
   --seat-w: max(calc(var(--mc) * 2 + 8px), 56px);
-}
-/* Side seats at these x positions: the middle keeps clear of them. */
-.cmb-felt[data-n='3'],
-.cmb-felt[data-n='4'] {
-  --mid-l: calc(12% + var(--seat-w) / 2 + 8px);
-}
-.cmb-felt[data-n='5'] {
-  --mid-l: calc(11% + var(--seat-w) / 2 + 8px);
-}
-.cmb-felt[data-n='6'],
-.cmb-felt[data-n='7'] {
-  --mid-l: calc(10% + var(--seat-w) / 2 + 8px);
 }
 .cmb-ring {
   position: absolute;
@@ -397,37 +380,19 @@ button.cmb-card:focus-visible {
   display: grid;
   place-items: center;
 }
-.cmb-seat__grid {
+/* On the TV "Looking" sits on the cards it's about, clear of the piles above the near seat. */
+.cmb-felt--tv .cmb-seat__tag {
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, var(--mc));
-  gap: var(--grid-gap);
-  justify-content: center;
+  z-index: 2;
+  translate: 0 calc(100% + 24px);
+}
+.cmb-seat__grid {
+  --c2: var(--mc);
+  --c: var(--mc);
   align-self: start;
-}
-.cmb-seat .cmb-card {
-  --w: var(--mc);
-  display: block;
-}
-.cmb-seat__open {
-  display: block;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.cmb-seat__open:focus-visible {
-  outline: 3px solid var(--cmb-stock);
-  outline-offset: 3px;
 }
 .cmb-seat.is-turn .cmb-seat__grid {
   outline: 3px solid var(--cmb-accent);
-  outline-offset: 3px;
-}
-.cmb-seat.is-target .cmb-seat__grid {
-  outline: 3px solid var(--cmb-mark);
   outline-offset: 3px;
 }
 .cmb-seat__plate {
@@ -518,7 +483,7 @@ button.cmb-card:focus-visible {
 .cmb-felt--oval .cmb-mid {
   left: 50%;
   right: auto;
-  top: 52%;
+  top: calc(52% - var(--lift, 0px));
   bottom: auto;
   translate: -50% -50%;
 }
@@ -619,54 +584,6 @@ button.cmb-pile__btn:focus-visible {
   z-index: 2;
   place-self: start end;
 }
-/* Your held card, under the piles, with its plaque beside it. */
-.cmb-held {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.cmb-held__card {
-  --w: var(--hold);
-  animation: cmb-rise 340ms var(--ease-out) both;
-}
-@keyframes cmb-rise {
-  from {
-    opacity: 0;
-    translate: 0 40px;
-    scale: 0.6;
-  }
-}
-.jd-plaque.cmb-held__discard {
-  width: 90px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 2px 6px;
-  font-size: 14px;
-  line-height: 1.05;
-  white-space: normal;
-}
-.cmb-look {
-  display: flex;
-  gap: 8px;
-}
-.cmb-look > span {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-}
-.cmb-look .cmb-card {
-  --w: calc(var(--hold) * 0.8);
-}
-.cmb-look small {
-  max-width: 7em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--cmb-mark);
-  font: 800 var(--f-s) / 1 var(--font-plaque);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
 /* A rubber stamp names the power across the table. */
 .cmb-stamp {
   padding: 0 0.3em;
@@ -683,139 +600,401 @@ button.cmb-pile__btn:focus-visible {
   pointer-events: none;
   animation: cmb-stamp 480ms var(--ease-out) both;
 }
-/* Choosing one of an opponent's four cards, big enough to tap. */
-.cmb-zoom {
-  position: absolute;
-  inset: 8px;
-  z-index: 8;
+/* ── A hand on the sand ────────────────────────────────────────────────── */
+.cmb-grid {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(2, var(--c));
+  gap: var(--grid-gap, 4px);
+}
+/* A third column for cards won by a wrong throw: everything shrinks to make room. */
+.cmb-grid[data-cols='3'] {
+  --c: calc(var(--c2) * 0.7);
+  grid-template-columns: repeat(3, var(--c));
+}
+.cmb-grid .cmb-card {
+  --w: var(--c);
+  display: block;
+  rotate: var(--lean, 0deg);
+}
+.cmb-at--0 {
+  grid-area: 1 / 1;
+}
+.cmb-at--1 {
+  grid-area: 1 / 2;
+}
+.cmb-at--2 {
+  grid-area: 2 / 1;
+}
+.cmb-at--3 {
+  grid-area: 2 / 2;
+}
+.cmb-at--4 {
+  grid-area: 1 / 3;
+}
+.cmb-at--5 {
+  grid-area: 2 / 3;
+}
+/* The print a card leaves when it's thrown as a match. */
+.cmb-gone {
+  width: var(--c);
+  box-sizing: border-box;
+  aspect-ratio: 5 / 7;
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: calc(var(--c) * 0.08);
+}
+
+/* ── Playing: everyone across the top, the piles, then your cards ──────── */
+.cmb--play {
+  --gap: clamp(6px, 1.4cqh, 14px);
+  --mine: clamp(52px, min(21cqw, 11.2cqh), 104px);
+  --other: min(13.2cqw, 7.8cqh, 84px);
+  --pile: min(19cqw, 9.8cqh, 110px);
+  max-width: none;
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 8px 12px max(10px, env(safe-area-inset-bottom));
   display: grid;
-  place-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  gap: var(--gap);
+}
+.cmb--play:has(.cmb-others[data-k='1']) {
+  --other: min(17cqw, 8.7cqh, 96px);
+}
+.cmb--play:has(.cmb-others[data-k='3']) {
+  --other: min(11.8cqw, 7.8cqh, 84px);
+}
+.cmb--play:has(.cmb-others[data-k='4']) {
+  --other: min(8.9cqw, 7.6cqh, 72px);
+}
+.cmb--play:has(.cmb-others:is([data-k='5'], [data-k='6'], [data-k='7'])) {
+  --mine: clamp(48px, min(19cqw, 9.4cqh), 92px);
+  --other: min(7.6cqw, 4.5cqh, 60px);
+  --pile: min(16cqw, 8.2cqh, 100px);
+}
+/* The smallest phones: everything a size down, so the piles never touch anyone's cards. */
+@container game (max-width: 619px) and (max-height: 560px) {
+  .cmb--play.cmb--play.cmb--play {
+    --gap: 4px;
+    --mine: 44px;
+    --pile: 44px;
+  }
+  .cmb--play.cmb--play:has(.cmb-others:is([data-k='1'], [data-k='2'])) {
+    --other: 40px;
+  }
+  .cmb--play.cmb--play.cmb--play:has(.cmb-others:is([data-k='5'], [data-k='6'], [data-k='7'])) {
+    --other: 20px;
+    --pile: 38px;
+  }
+}
+.cmb--play > .cmb__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cmb--play > .cmb__head h2 {
+  font-size: 22px;
+}
+.cmb--play > .cmb__head .cmb__sub {
+  margin: 0;
+  flex: none;
+  font: 700 15px/1.1 var(--ff-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* A phone keeps its one line for what's happening: the round is on the score page and the TV. */
+@container game (max-width: 619px) {
+  .cmb--play > .cmb__head .cmb__sub > span:first-child {
+    display: none;
+  }
+  .cmb--play > .cmb__head h2 {
+    font-size: 20px;
+  }
+}
+.cmb .jd-plaque.cmb-key__btn {
+  padding: 4px 10px;
+  background: transparent;
+  font-size: 15px;
+}
+.cmb-others {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px min(4cqw, 64px);
+}
+.cmb-others:is([data-k='4'], [data-k='5'], [data-k='6'], [data-k='7']) {
+  column-gap: min(2cqw, 40px);
+}
+.cmb-other {
+  --c2: var(--other);
+  --c: var(--other);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+  width: calc(var(--other) * 2 + 10px);
+}
+.cmb-other__open {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.cmb-other.is-target .cmb-other__open .cmb-card {
+  outline: 2px solid var(--cmb-accent);
+  outline-offset: 1px;
+}
+.cmb-plate {
+  width: 100%;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font: 700 14px/1.1 var(--ff-body);
+}
+.cmb-plate .jd-token {
+  --z: 20px;
+  flex: none;
+}
+.cmb-others:is([data-k='4'], [data-k='5'], [data-k='6'], [data-k='7']) .jd-token {
+  display: none;
+}
+.cmb-plate__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cmb-plate b,
+.cmb-hand-row__score b {
+  font: 800 1em/1 var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.cmb-plate b {
+  flex: none;
+  white-space: nowrap;
+}
+.cmb-plate b::before {
+  content: '· ';
+}
+.cmb-plate__tag {
+  flex: none;
+  color: var(--cmb-accent);
+  font: 800 12px/1 var(--font-body);
+}
+/* Whose turn it is: their name is underlined and their cards sit in a ring scratched in the sand. */
+.cmb-other.is-turn .cmb-plate__name {
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+.cmb-other.is-turn .cmb-grid,
+.cmb-hand-row.is-turn .cmb-mine:not(:has(.cmb-card--can)) {
+  outline: 3px solid var(--cmb-accent);
+  outline-offset: 5px;
+  border-radius: 6px;
+}
+
+.cmb-table {
+  min-height: 0;
+  align-self: center;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: min(5cqw, 34px);
+  --cap-h: 18px;
+}
+.cmb-table .cmb-pile__cap {
+  width: auto;
+  margin-top: 8px;
+  font: 700 15px/1 var(--ff-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.cmb-pile--held.is-mine .cmb-card {
+  outline: 3px solid var(--cmb-accent);
+  outline-offset: 3px;
+}
+.cmb-look {
+  display: flex;
+  gap: 10px;
+}
+.cmb-look > span {
+  width: var(--pile);
+  display: grid;
   justify-items: center;
   gap: 8px;
-  padding: 8px;
-  background: var(--cmb-rail);
-  border: 3px solid var(--cmb-accent);
-  color: var(--cmb-stock);
 }
-.cmb-zoom p {
-  margin: 0;
+.cmb-look .cmb-card {
+  --w: var(--pile);
+  animation: cmb-rise 340ms var(--ease-out) both;
+}
+.cmb-look small {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 800 var(--f-m) / 1 var(--font-plaque);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 700 15px/1.2 var(--ff-body);
 }
-.cmb-zoom__grid {
-  display: grid;
-  grid-template-columns: repeat(2, auto);
-  gap: 8px;
+@keyframes cmb-rise {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+    scale: 0.7;
+  }
 }
-.cmb-zoom .cmb-card {
-  --w: clamp(48px, 9cqw, 84px);
+.cmb-news {
+  margin: 0;
+  min-height: 20px;
+  text-align: center;
+  text-wrap: balance;
+  font: 700 15px/1.25 var(--ff-body);
+  animation: cmb-pop 360ms var(--ease-out) both;
 }
 
-/* ── Your cards and the dock ───────────────────────────────────────────── */
-.cmb-side {
+.cmb-hand-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: var(--space-3);
+  gap: 20px;
+  align-items: stretch;
 }
-.cmb-me__plate {
-  margin: 0 0 4px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font: 800 15px var(--font-plaque);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-.cmb-me__plate b {
-  margin-left: auto;
-  font: 800 16px var(--font-body);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-.cmb-me .jd-token {
-  --z: 26px;
-}
-.cmb-me__grid {
-  position: relative;
+.cmb-mine {
+  --c2: var(--mine);
+  --c: var(--mine);
+  --grid-gap: 7px;
+  width: calc(var(--mine) * 2 + 7px);
+  min-height: calc(var(--mine) * 2.8 + 7px);
   display: grid;
-  grid-template-columns: repeat(2, var(--mine));
-  gap: 10px;
-  padding: 8px;
-  background:
-    var(--cmb-weave),
-    var(--cmb-damask) var(--cmb-felt);
-  border: 1px solid var(--cmb-mark);
-  outline: 1px solid var(--rule);
-  outline-offset: -5px;
-  border-radius: 3px;
+  place-content: center;
 }
-.cmb-me.is-turn .cmb-me__grid {
-  outline: 3px solid var(--cmb-accent);
-  outline-offset: 3px;
+.cmb-hand-row__side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
-.cmb-me__card {
-  --w: var(--mine);
-}
-.cmb-me__grid .cmb-ribbon {
-  font-size: 18px;
-}
-.cmb-me__hint {
-  max-width: calc(var(--mine) * 2 + 36px);
-  margin: 6px 0 0;
-  color: var(--ink-2);
-  font: 700 12px / 1.2 var(--font-plaque);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+.cmb-hand-row__score {
+  margin: 0;
+  font: 700 16px/1.1 var(--ff-body);
 }
 .cmb-dock {
-  display: grid;
-  gap: var(--space-2);
-  align-content: start;
-  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.cmb-dock__say {
+  margin: 0 0 auto;
+  font: 700 17px/1.25 var(--ff-body);
+  text-wrap: pretty;
 }
 .cmb-dock .jd-plaque {
   width: 100%;
+  padding: 6px 10px;
+  font-size: 17px;
+  line-height: 1.1;
 }
-.cmb-dock__say {
+.cmb-dock__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cmb-zoomed {
+  --c2: clamp(64px, 22vw, 110px);
+  --c: var(--c2);
+  padding: 20px;
+  display: grid;
+  place-items: center;
+}
+.cmb-key {
+  padding: 4px 14px 14px;
+}
+.cmb-key dl {
   margin: 0;
-  color: var(--ink);
-  font: 700 var(--f-m) / 1.25 var(--font-body);
 }
-.cmb-dock__why {
+.cmb-key dl > div {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+  font: 600 16px/1.3 var(--ff-body);
+}
+.cmb-key dt {
+  font-weight: 800;
+}
+.cmb-key dd {
   margin: 0;
-  color: var(--ink-2);
-  font: 800 13px var(--font-plaque);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
-.cmb-dock__last {
-  margin: 0;
-  padding: 2px 8px;
-  background: var(--cmb-red);
-  color: var(--on-fill);
-  font: 800 13px / 1.25 var(--font-plaque);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+
+/* Laptop, and a phone on its side: the piles, your cards and your buttons share the bottom row. */
+@container game (min-width: 620px) and (min-aspect-ratio: 11/10) {
+  .cmb--play {
+    --mine: min(15.2cqh, 128px);
+    --other: min(12cqh, 9cqw, 104px);
+    --pile: min(19cqh, 132px);
+    padding-inline: 24px;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+  }
+  .cmb--play:has(.cmb-others[data-k='1']) {
+    --other: min(12.6cqh, 112px);
+  }
+  .cmb--play:has(.cmb-others[data-k='3']) {
+    --other: min(12cqh, 9cqw, 104px);
+  }
+  .cmb--play:has(.cmb-others:is([data-k='4'], [data-k='5'])) {
+    --other: min(12cqh, 7cqw, 92px);
+  }
+  .cmb--play:has(.cmb-others:is([data-k='6'], [data-k='7'])) {
+    --mine: min(15.2cqh, 128px);
+    --pile: min(19cqh, 132px);
+    --other: min(12cqh, 5.2cqw, 84px);
+  }
+  .cmb--play > :is(.cmb__head, .cmb-others, .cmb-news) {
+    grid-column: 1 / -1;
+  }
+  .cmb--play > .cmb-others {
+    align-content: center;
+  }
+  .cmb--play .cmb-plate {
+    font-size: 17px;
+  }
+  .cmb--play .cmb-others .jd-token {
+    display: grid;
+    --z: 26px;
+  }
+  .cmb--play > .cmb-news {
+    grid-row: 3;
+    font-size: 17px;
+  }
+  .cmb--play > .cmb-table {
+    grid-area: 4 / 1;
+    align-self: center;
+    justify-self: end;
+    margin-right: 28px;
+  }
+  .cmb--play > .cmb-hand-row {
+    grid-area: 4 / 2 / auto / span 2;
+    gap: 32px;
+  }
+  .cmb--play .cmb-hand-row__side {
+    max-width: 340px;
+  }
 }
+
 .cmb-dock__count {
   margin: 0;
   font: 800 var(--step-0) / 1.1 var(--font-plaque);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   font-variant-numeric: lining-nums tabular-nums;
-}
-.cmb-dock__row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.cmb-dock__row--two {
-  display: grid;
 }
 .cmb-ring-clock {
   position: relative;
@@ -1153,12 +1332,6 @@ button.cmb-pile__btn:focus-visible {
     container-type: size;
     place-items: center;
   }
-  .cmb--phone:not(.cmb--watch) > .cmb-main .cmb-felt {
-    width: 100cqw;
-    height: 100cqh;
-    aspect-ratio: auto;
-    min-height: 0;
-  }
   .cmb--phone:not(.cmb--watch) > .cmb-side {
     grid-column: 2;
     grid-row: 1;
@@ -1173,24 +1346,6 @@ button.cmb-pile__btn:focus-visible {
     grid-column: 2;
     grid-row: 3;
   }
-  .cmb--phone:not(.cmb--watch) > .cmb-pbp {
-    grid-column: 2;
-    grid-row: 4;
-    align-content: start;
-    overflow: hidden;
-  }
-  .cmb--phone:not(.cmb--watch) .cmb-pbp li {
-    white-space: normal;
-  }
-  .cmb--phone:not(.cmb--watch) .cmb-pbp li:nth-child(n + 3) {
-    display: block;
-  }
-  .cmb--phone:not(.cmb--watch) .cmb-pbp li:nth-child(n + 7) {
-    display: none;
-  }
-  .cmb--phone:not(.cmb--watch) .cmb-dock {
-    width: min(100%, 360px);
-  }
   .cmb--phone.is-scoring:not(.cmb--watch) {
     grid-template-rows: auto minmax(0, 1fr);
   }
@@ -1204,6 +1359,7 @@ button.cmb-pile__btn:focus-visible {
   }
   .cmb--phone.is-scoring:not(.cmb--watch) .cmb-hands {
     --hc: 56px;
+    zoom: 1.3;
   }
 }
 
@@ -1269,10 +1425,6 @@ button.cmb-pile__btn:focus-visible {
   .cmb--phone .cmb-side {
     gap: 8px;
   }
-  .cmb--phone .cmb-me__grid {
-    gap: 7px;
-    padding: 7px;
-  }
   .cmb--phone :is(.cmb-side--score, .cmb-watch) .cmb-scores {
     display: flex;
     flex-wrap: wrap;
@@ -1302,53 +1454,6 @@ button.cmb-pile__btn:focus-visible {
     order: 1;
     width: 100%;
     column-gap: 8px;
-  }
-  /* The controls take priority. Only show standings when the whole list fits. */
-  .cmb-running {
-    flex: 1;
-    container: standings / size;
-  }
-  .cmb-running .cmb-scores {
-    display: none;
-  }
-  @container standings (min-height: 115px) and (min-width: 164px) {
-    .cmb-running .cmb-scores {
-      display: grid;
-      border: 0;
-      border-block: 1px solid var(--rule);
-      background: transparent;
-      padding: 4px 0;
-      box-shadow: none;
-    }
-    .cmb-running .cmb-scores h3 {
-      font: 700 13px/1 var(--font-body);
-      letter-spacing: 0.04em;
-    }
-    .cmb-running .cmb-scores__goal {
-      display: none;
-    }
-    .cmb-running .cmb-scores li {
-      min-height: 20px;
-      grid-template-columns: 16px minmax(0, 1fr) auto;
-      gap: 5px;
-      font-size: 15px;
-    }
-    .cmb-running .cmb-scores__n {
-      font-size: 16px;
-      line-height: 1;
-      grid-column: -2;
-    }
-    .cmb-running ol:has(li:nth-child(5)) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 14px;
-    }
-    .cmb-running ol:has(li:nth-child(5)) li {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 2px;
-    }
-    .cmb-running ol:has(li:nth-child(5)) .cmb-scores__rank {
-      display: none;
-    }
   }
   .cmb--phone .cmb-rule {
     padding: 5px 8px;
@@ -1385,56 +1490,9 @@ button.cmb-pile__btn:focus-visible {
     --hc: min(32px, calc((100cqh / var(--rows) - 7px) / 1.4));
   }
 }
-/* Keep the compact layout for extra cards in the middle. Spend spare height on the deal. */
-.cmb--phone .cmb-felt:not(.cmb-felt--oval):not(:has(.cmb-held, .cmb-look, .cmb-pile--held)) {
-  --pile: min(94px, 14.5cqw, 19cqh);
-  --band: 6px;
-  &[data-count='3'] {
-    --mc: min(78px, 10.1cqw, 11cqh);
-  }
-  &[data-count='5'] {
-    --mc: min(60px, 7.9cqw, 10cqh);
-  }
-  &[data-count='7'] {
-    --mc: min(54px, 6.8cqw, 7.8cqh);
-  }
-}
-@container game (max-width:759px) {
-  .cmb--phone .cmb-pbp:has(.is-quiet) {
-    min-height: 0;
-  }
-  .cmb--phone .cmb-pbp .is-quiet {
-    display: none;
-  }
-  .cmb--phone:has(.cmb-held, .cmb-look) {
-    --mine: clamp(44px, 8.5cqh, 62px);
-  }
-  .cmb--phone .cmb-felt:has(.cmb-held, .cmb-look) {
-    --pile: min(11.5cqw, 12.5cqh);
-    --band: 5px;
-  }
-  .cmb--phone .cmb-felt:not(.cmb-felt--oval):not(:has(.cmb-chip)) {
-    --tag-h: 2px;
-  }
-  .cmb--phone .cmb-felt:has(.cmb-held, .cmb-look) .cmb-chit--stock {
-    top: 1px;
-  }
-  .cmb--phone .cmb-felt:has(.cmb-held, .cmb-look) .cmb-mid {
-    gap: 4px;
-  }
-}
 @container game (max-height:650px) and (orientation:portrait) {
   .cmb--phone {
     --mine: clamp(44px, 10.25cqh, 64px);
-  }
-  .cmb--phone .cmb-felt:not(.cmb-felt--oval) {
-    --hold: min(12cqw, 55px);
-  }
-  .cmb--phone .cmb-me__hint {
-    max-width: calc(2 * var(--mine) + 20px);
-    font: 700 12px/1.1 var(--ff-body);
-    text-transform: none;
-    letter-spacing: 0;
   }
   .cmb--phone .cmb__head {
     display: flex;
@@ -1457,7 +1515,6 @@ button.cmb-pile__btn:focus-visible {
   .cmb--phone .cmb-side--score {
     gap: 4px;
   }
-  .cmb--phone .cmb-dock .jd-plaque,
   .cmb--phone .cmb-side--score .jd-plaque {
     padding: 6px 8px;
     font-size: 17px;
@@ -1479,9 +1536,7 @@ button.cmb-pile__btn:focus-visible {
 .cmb-lobby__felt {
   position: absolute;
   inset: 7% 3%;
-  background:
-    var(--cmb-weave),
-    var(--cmb-damask) var(--cmb-felt);
+  background: transparent;
   border: 1px solid var(--cmb-mark);
   outline: 1px solid var(--rule);
   outline-offset: -5px;
@@ -1571,9 +1626,7 @@ button.cmb-pile__btn:focus-visible {
   width: var(--tok);
   min-width: 0;
   border-color: var(--cmb-mark);
-  background:
-    var(--cmb-weave),
-    var(--cmb-damask) var(--cmb-felt);
+  background: transparent;
 }
 .cmb-addseat:focus-visible {
   outline: 3px solid var(--cmb-mark);
@@ -1819,37 +1872,36 @@ button.cmb-pile__btn:focus-visible {
   place-items: center;
 }
 .cmb-felt--tv {
-  background-size:
-    8px 8px,
-    112px 140px;
   --ring: 24px;
-  --mc: 56px;
+  --mc: 68px;
   --pile: 104px;
   --hold: 104px;
-  --tag-h: 34px;
+  --tag-h: 30px;
   --band: 14px;
   --grid-gap: 6px;
   --row-gap: 8px;
   --pile-gap: 40px;
   --cap-h: 34px;
-  --plate-h: 64px;
-  --tok: 58px;
+  --plate-h: 50px;
+  --tok: 46px;
   --seat-w: 230px;
   width: 100cqw;
   height: 100cqh;
   min-height: 0;
-  border: 1px solid var(--cmb-mark);
-  outline: 1px solid var(--rule);
-  outline-offset: -5px;
-  border-radius: 3px;
 }
 .cmb-felt--tv[data-count='5'] {
-  --mc: 52px;
+  --mc: 68px;
 }
 .cmb-felt--tv[data-count='7'] {
-  --mc: 46px;
+  --mc: 54px;
   --hold: 120px;
   --seat-w: 230px;
+}
+/* Three: nobody sits across the top, so the piles move up and everything is bigger. */
+.cmb-felt--tv[data-seats='3'] {
+  --mc: 92px;
+  --pile: 120px;
+  --lift: 98px;
 }
 .cmb-felt--tv .cmb-seat__plate {
   padding-right: 10px;
@@ -1883,16 +1935,29 @@ button.cmb-pile__btn:focus-visible {
   right: -22px;
   top: -16px;
 }
-/* On the TV the stamp lies across the whole table, over the piles. */
+/* On the TV the stamp lands across the table, then clears so the piles can be read. */
 .cmb-felt--tv .cmb-stamp {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  z-index: 6;
-  font-size: 100px;
-  border-width: 6px;
+  z-index: 5;
+  border-width: 5px;
+  font-size: 120px;
+  animation: cmb-stamp-go 1700ms var(--ease-out) both;
 }
+@keyframes cmb-stamp-go {
+  0% {
+    opacity: 0;
+    scale: 1.6;
+  }
+  18%,
+  75% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 .cmb-tv .cmb-band {
   top: 38%;
   padding: 14px 40px;
@@ -2063,10 +2128,10 @@ button.cmb-pile__btn:focus-visible {
   }
   .cmb-card--can,
   .cmb-card__eye,
-  .cmb-seat.is-target .cmb-seat__grid,
   .cmb-ribbon,
   .cmb-stamp,
-  .cmb-held__card,
+  .cmb-look .cmb-card,
+  .cmb-news,
   .cmb-pile__btn.is-live .cmb-card:last-of-type,
   .cmb-pbp li.is-new,
   .cmb-lseat.is-landing .cmb-lseat__tok {
@@ -2082,7 +2147,7 @@ button.cmb-pile__btn:focus-visible {
 
 /* Hover on a computer: your cards rise to meet the pointer. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  button.cmb-me__card:not(:disabled):hover {
+  button.cmb-card:not(:disabled):hover {
     translate: 0 -4px;
   }
 }

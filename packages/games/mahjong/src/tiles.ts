@@ -34,6 +34,18 @@ export function tileKind(tile: TileId): TileKind {
   return tile >> 2;
 }
 
+// Advance within a suit, the four winds or the three dragons. No bonus tiles.
+export function nextWild(kind: TileKind): TileKind {
+  if (isSuit(kind)) return rankOf(kind) === 9 ? kind - 8 : kind + 1;
+  if (isWind(kind)) return kind === 30 ? 27 : kind + 1;
+  if (isDragon(kind)) return kind === 33 ? 31 : kind + 1;
+  throw new RangeError('Invalid indicator');
+}
+
+export function wildKind(indicator?: TileId): TileKind | undefined {
+  return indicator === undefined ? undefined : nextWild(tileKind(indicator));
+}
+
 export function isSuit(kind: TileKind): boolean {
   return kind >= 0 && kind < 27;
 }

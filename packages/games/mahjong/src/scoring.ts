@@ -40,6 +40,7 @@ export interface WinScoreBreakdown {
 
 export interface WinScoreContext {
   concealedTiles: readonly TileId[];
+  wild?: TileKind;
   exposedMelds: readonly MeldData[];
   seatWind: WindIndex;
   roundWind: WindIndex;
@@ -169,18 +170,16 @@ export function scoreWinningHand(ctx: WinScoreContext): WinScoreBreakdown {
   const counts = new Array<number>(34).fill(0);
   for (const t of ctx.concealedTiles) counts[tileKind(t)]!++;
 
-  const decomps = findWinDecompositions(counts, ctx.exposedMelds);
+  const decomps = findWinDecompositions(counts, ctx.exposedMelds, ctx.wild);
   if (decomps.length === 0) {
     throw new Error('Cannot score a non-winning hand.');
   }
 
-  const allKinds: TileKind[] = [
-    ...ctx.concealedTiles.map(tileKind),
-    ...ctx.exposedMelds.flatMap((m) => m.kinds),
-  ];
-
   let best: WinScoreBreakdown | null = null;
   for (const d of decomps) {
+    // Suit bonuses follow the faces the wilds represent in this reading.
+    const allKinds = d.sets.flatMap((s) => s.kinds);
+    if (d.pair !== null) allKinds.push(d.pair, d.pair);
     const scored = scoreOneDecomposition(d, allKinds, ctx.exposedMelds, ctx);
     if (!best || scored.rawPoints > best.rawPoints) {
       best = scored;

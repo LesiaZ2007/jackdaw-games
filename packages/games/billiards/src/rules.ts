@@ -143,9 +143,10 @@ export function ownBalls(s: Pick<BilliardsState, 'mode' | 'groups'>, side: numbe
 
 /** The balls the side at the table may hit first. */
 export function legalTargets(
-  s: Pick<BilliardsState, 'mode' | 'groups' | 'balls' | 'turn'>,
+  s: Pick<BilliardsState, 'mode' | 'groups' | 'balls' | 'turn' | 'ids'>,
 ): number[] {
   const up = s.balls.flatMap((p, n) => (p && n ? [n] : []));
+  if (s.ids.length === 1) return up;
   if (s.mode === 'Nine-ball') return up.slice(0, 1);
   if (s.mode === 'Cutthroat') return up;
   if (!s.groups) return up.filter((n) => n !== 8);
@@ -259,7 +260,11 @@ export function judge(s: BilliardsState, sim: Sim): Ruling {
   let won: Ruling['won'] = null;
   let again: boolean;
 
-  if (s.mode === 'Eight-ball') {
+  if (s.ids.length === 1) {
+    // Practice keeps every ball down, even on a scratch. A miss ends the run.
+    if (!balls.slice(1).some(Boolean)) won = { side: 0, why: 'cleared the table' };
+    again = !foul && down.length > 0;
+  } else if (s.mode === 'Eight-ball') {
     if (down.includes(8)) {
       if (isBreak) balls = respot(balls, 8);
       else if (foul) won = { side: others[0]!, why: 'the 8 went down on a foul' };
@@ -326,8 +331,34 @@ function pass(s: BilliardsState): Pick<BilliardsState, 'turn' | 'up'> {
   return { turn, up };
 }
 
+export function practiceScore(s: BilliardsState): string {
+  const { shots, fouls } = s.stats[s.ids[0]!]!;
+  return `${shots} ${shots === 1 ? 'shot' : 'shots'}, ${fouls} ${fouls === 1 ? 'foul' : 'fouls'}`;
+}
+
 function buildResult(s: BilliardsState): GameResult | null {
   if (!s.racks) return null;
+  if (s.ids.length === 1) {
+    const playerId = s.ids[0]!;
+    const { shots, fouls, pots, best } = s.stats[playerId]!;
+    return {
+      winners: [playerId],
+      summary: `Table cleared in ${practiceScore(s)}.`,
+      standings: [{ playerId, outcome: 'win' }],
+      recap: s.recap,
+      roundName: 'Rack',
+      reveal: {
+        mode: s.mode,
+        sides: s.sides,
+        wins: s.wins,
+        stats: s.stats,
+      } satisfies BilliardsReveal,
+      stats: {
+        columns: ['Shots', 'Fouls', 'Sunk', 'Best run'],
+        rows: [{ playerId, values: [shots, fouls, pots, best] }],
+      },
+    };
+  }
   const top = Math.max(...s.wins);
   const best = s.wins.flatMap((w, i) => (w === top ? [i] : []));
   const draw = best.length > 1;
@@ -475,23 +506,24 @@ export const billiards: GameModule<
     clock: 'Off',
   }),
   validateOptions: (o, n) =>
-    o.mode === 'Cutthroat' && n !== 3 ? 'Cutthroat is for exactly three players.' : null,
+    o.mode === 'Cutthroat' && n !== 3 && n !== 1 ? 'Cutthroat is for exactly three players.' : null,
 
   setup({ playerIds, options, rng }) {
-    if (playerIds.length < 2 || playerIds.length > 6) {
-      throw new GameError('BAD_PLAYER_COUNT', 'Billiards takes 2 to 6 players.');
+    if (playerIds.length < 1 || playerIds.length > 6) {
+      throw new GameError('BAD_PLAYER_COUNT', 'Billiards takes 1 to 6 players.');
     }
+    const solo = playerIds.length === 1;
     const sides =
-      options.mode === 'Eight-ball'
+      !solo && options.mode === 'Eight-ball'
         ? [playerIds.filter((_, i) => i % 2 === 0), playerIds.filter((_, i) => i % 2 === 1)]
         : playerIds.map((id) => [id]);
     return newRack(
       {
         ids: [...playerIds],
-        mode: options.mode,
+        mode: solo && options.mode === 'Cutthroat' ? 'Eight-ball' : options.mode,
         guide: options.guide,
-        target: Number(options.racks),
-        clockMs: options.clock === 'Off' ? null : parseInt(options.clock) * 1000,
+        target: solo ? 1 : Number(options.racks),
+        clockMs: solo || options.clock === 'Off' ? null : parseInt(options.clock) * 1000,
         sides,
         turn: 0,
         up: sides.map(() => 0),
@@ -560,7 +592,7 @@ export const billiards: GameModule<
       ...s.stats,
       [playerId]: {
         shots: was.shots + 1,
-        pots: was.pots + good,
+        pots: was.pots + (s.ids.length === 1 ? down.length : good),
         fouls: was.fouls + (r.foul ? 1 : 0),
         run,
         best: Math.max(was.best, was.run + good),
@@ -610,7 +642,10 @@ export const billiards: GameModule<
           {
             round: s.racks + 1,
             actor: playerId,
-            text: `${who} took the rack: ${r.won.why}`,
+            text:
+              s.ids.length === 1
+                ? `${who} cleared the table in ${practiceScore(next)}.`
+                : `${who} took the rack: ${r.won.why}`,
             tag: `${s.rackShot + 1} ${s.rackShot + 1 === 1 ? 'shot' : 'shots'}`,
             tone: 'good',
             key: true,
@@ -663,6 +698,7 @@ export const billiards: GameModule<
 
   announce(prev, next) {
     if (!prev || next.racks === prev.racks || !next.rackWon) return [];
+    if (next.ids.length === 1) return [`Table cleared in ${practiceScore(next)}.`];
     return [`${names(next.sides[next.rackWon.side]!)} took rack ${next.racks}.`];
   },
 

@@ -1,7 +1,7 @@
 'use client';
 
 import type { CSSProperties, ReactNode } from 'react';
-import type { ScreenPlayer } from '@jackdaw/ui';
+import { Shuffle, type ScreenPlayer } from '@jackdaw/ui';
 import { cardText, isRed, suitOf, SUITS, type Card, type Suit } from '../cards';
 import type { FoundationView, SeatView, Source } from '../rules';
 
@@ -330,7 +330,13 @@ export function StockWaste({
             />
           ))}
           {seat.stock > 0 ? (
-            <PlayingCard down back={back} />
+            <>
+              <PlayingCard down back={back} />
+              <Shuffle
+                on={seat.stock === 24 && seat.wasteCount === 0}
+                card={<PlayingCard down back={back} />}
+              />
+            </>
           ) : (
             <Slot>{seat.wasteCount > 0 ? <b aria-hidden="true">↻</b> : null}</Slot>
           )}

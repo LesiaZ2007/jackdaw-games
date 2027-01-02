@@ -2,7 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { Token, useMoment, VerdictMoment, type ScreenPlayer } from '@jackdaw/ui';
-import { legalTargets, ownBalls, shooterOf, sideOf, type BilliardsView } from '../rules';
+import {
+  legalTargets,
+  ownBalls,
+  practiceScore,
+  shooterOf,
+  sideOf,
+  type BilliardsView,
+} from '../rules';
 import { ballColor } from './stage';
 
 export const nameOf = (players: ScreenPlayer[], id: string, me?: string | null) =>
@@ -73,6 +80,19 @@ export function Sides({
   me?: string | null;
   tv?: boolean;
 }) {
+  if (v.ids.length === 1) {
+    const stats = v.stats[v.ids[0]!]!;
+    return (
+      <div className="blr-sides blr-practice" aria-label="Practice">
+        <div className="blr-side" data-up>
+          <b>Practice</b>
+          <span>Shots {stats.shots}</span>
+          <span>Fouls {stats.fouls}</span>
+          <b>{legalTargets(v).length} left</b>
+        </div>
+      </div>
+    );
+  }
   const up = v.phase === 'play' ? shooterOf(v) : null;
   // Six names in a row: "Bot Wren" is "Wren" there.
   const short = (name: string) => (v.sides.length > 3 ? name.replace(/^Bot /, '') : name);
@@ -129,11 +149,19 @@ export function statusOf(
   me: string | null,
   rolling: boolean,
 ): string {
+  if (v.ids.length === 1 && v.phase !== 'play') return 'Table cleared';
   if (v.phase !== 'play' || !v.sides.length) return v.rackWon ? 'Rack over' : '';
   const id = shooterOf(v);
   const mine = id === me;
   if (rolling) return mine ? 'Your shot' : `${nameOf(players, id)}’s shot`;
   const who = mine ? 'You' : nameOf(players, id);
+  if (v.ids.length === 1) {
+    if (v.last?.foul)
+      return `${v.last.foul}. ${mine ? 'Place the cue ball anywhere.' : 'Ball in hand.'}`;
+    return v.rackShot
+      ? 'Sink any ball. Every shot counts.'
+      : 'Clear the table in as few shots as you can.';
+  }
   if (v.rackShot === 0) {
     return mine ? 'Your break. Drag the cue ball along the line if you like.' : `${who} to break`;
   }
@@ -218,8 +246,16 @@ export function RackMoment({
       key={fresh}
       size={tv ? 'tv' : undefined}
       outcome={mine < 0 ? 'reveal' : won ? 'win' : 'loss'}
-      title={`${who} ${won || ids.length > 1 ? 'win' : 'wins'} ${plain}`}
-      detail={`${v.rackWon.text[0]!.toUpperCase()}${v.rackWon.text.slice(1)}`}
+      title={
+        v.ids.length === 1
+          ? 'Table cleared'
+          : `${who} ${won || ids.length > 1 ? 'win' : 'wins'} ${plain}`
+      }
+      detail={
+        v.ids.length === 1
+          ? practiceScore(v)
+          : `${v.rackWon.text[0]!.toUpperCase()}${v.rackWon.text.slice(1)}`
+      }
       avatar={players.find((p) => p.id === ids[0])?.avatar}
       ms={3400}
       onDone={dismiss}

@@ -2,10 +2,10 @@
 
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Reaction } from '@jackdaw/engine';
-import { PlayerReaction, Tally, Token, type ScreenPlayer } from '@jackdaw/ui';
+import { PlayerReaction, Shuffle, Tally, Token, type ScreenPlayer } from '@jackdaw/ui';
 import { COLOUR_NAME, cardName, cardOf, type Colour } from '../cards';
 import type { UnoTableView, Move } from '../rules';
-import { cardRectAt, flyFrom, tiltOf } from './fly';
+import { cardRectAt, flipFrom, flyFrom, tiltOf } from './fly';
 import { GameCard } from './pieces';
 
 /** What the newest moves did to each seat: "Skipped", "+2", "Caught! +2". */
@@ -60,22 +60,31 @@ export function flashOf(m: Move | undefined): string | null {
 }
 
 /**
- * The cloth the whole table is laid with: printed cotton in the color in play. When the color
- * changes, the new cloth spreads out over the old one from the pile.
+ * The whole table is one big UNO card in the color in play. When the color changes, the new one
+ * spreads out over the old from the pile.
  */
-export function Cloth({ colour }: { colour: Colour }) {
+export function Ground({ colour }: { colour: Colour }) {
   const [laid, setLaid] = useState<{ now: Colour; was: Colour | null }>({ now: colour, was: null });
   if (laid.now !== colour) setLaid({ now: colour, was: laid.now });
   return (
-    <div className="uno-cloth" aria-hidden="true">
-      {laid.was && <i className={`uno-cloth__piece uno-cloth__piece--${laid.was}`} />}
+    <div className="uno-ground" aria-hidden="true">
+      {laid.was && <i className={`uno-ground__c uno-ground__c--${laid.was}`} />}
       <i
         key={`${laid.was}${laid.now}`}
-        className={`uno-cloth__piece uno-cloth__piece--${laid.now}${laid.was ? ' is-spreading' : ''}`}
+        className={`uno-ground__c uno-ground__c--${laid.now}${laid.was ? ' is-spreading' : ''}`}
       />
     </div>
   );
 }
+
+/** The most backs drawn in someone's hand: one for each card until then. */
+const FAN = 12;
+/** A hand held like a hand: a few cards stand well apart, more of them close up. */
+const fanned = (i: number, n: number): CSSProperties => {
+  const spread = Math.min(84, (n - 1) * 15),
+    a = n > 1 ? -spread / 2 + (i * spread) / (n - 1) : 0;
+  return { rotate: `${a}deg` };
+};
 
 /** Where the others sit: over the top of the table from your left to your right, in percent. */
 export function seatAt(k: number, n: number): { x: number; y: number } {
@@ -96,36 +105,31 @@ export function seatAt(k: number, n: number): { x: number; y: number } {
   return { x: 50 + 36 * Math.sin(a), y: 44 - 34 * Math.cos(a) };
 }
 
-/** The way play turns: a stitched line that runs that way, with arrowheads on it. */
-function Ring({ dir, box }: { dir: 1 | -1; box: { w: number; h: number } }) {
-  const [rx, ry] = [box.w * 0.41, box.h * 0.38];
+/**
+ * The card's white oval, big enough to hold the piles, and four arrows that say
+ * which way play goes.
+ */
+export function Oval({ dir }: { dir: 1 | -1 }) {
   return (
-    <svg
+    <div
       key={dir}
-      className={dir === 1 ? 'uno-arrows' : 'uno-arrows uno-arrows--back'}
-      viewBox={`0 0 ${box.w} ${box.h}`}
+      className={dir === 1 ? 'uno-oval' : 'uno-oval uno-oval--back'}
+      aria-hidden="true"
     >
-      <ellipse cx={box.w / 2} cy={box.h * 0.49} rx={rx} ry={ry} strokeDasharray="14 9" />
-      {[-125, -55, 55, 125].map((deg) => {
-        const a = (deg * Math.PI) / 180;
-        const turn = (Math.atan2(ry * Math.sin(a), rx * Math.cos(a)) * 180) / Math.PI;
-        const [x, y] = [box.w / 2 + rx * Math.sin(a), box.h * 0.49 - ry * Math.cos(a)];
-        return (
-          <path
-            key={deg}
-            d="M-9 -11L7 0L-9 11"
-            transform={`translate(${x} ${y}) rotate(${turn + (dir === 1 ? 0 : 180)})`}
-          />
-        );
-      })}
-    </svg>
+      {Array.from({ length: 4 }, (_, i) => (
+        <svg key={i} viewBox="0 0 24 24">
+          <path d="M7 4L18 12L7 20Z" />
+        </svg>
+      ))}
+    </div>
   );
 }
 
 /**
  * The table from your seat: the draw pile and a large discard pile in the middle, the others
  * round the top with their token, name, how many cards they hold and their score in a longer
- * game, and you along the bottom edge. A stitched line runs round it the way play goes. The phone's table (the TV draws its own, in tv.tsx).
+ * game, and you along the bottom edge. Arrows round the oval run the way play goes. The TV draws
+ * its own table, in tv.tsx.
  */
 export function UnoTable({
   t,
@@ -163,16 +167,6 @@ export function UnoTable({
   const tableRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLSpanElement>(null);
   const ghostRef = useRef<HTMLSpanElement>(null);
-  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
-  useLayoutEffect(() => {
-    const el = tableRef.current;
-    if (!el) return;
-    const measure = () => setBox({ w: el.clientWidth, h: el.clientHeight });
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
   const seatEls = useRef(new Map<string, HTMLElement>());
   // What has already been animated: nothing flies for moves made before this screen opened.
   const shown = useRef(lastMove?.seq ?? 0);
@@ -189,12 +183,15 @@ export function UnoTable({
       const from =
         (lastMove.player === me ? launchedFrom?.(lastMove.card) : null) ??
         cardRectAt(seatEls.current.get(lastMove.player), pileW * 0.5);
-      if (!flyFrom(top, from, { duration: 480, spin: tiltOf(seq) - 24 })) {
-        top?.classList.add('uno-land');
-      }
+      // Yours is already face up; anyone else's turns over on the way.
+      const flew =
+        lastMove.player === me && launchedFrom?.(lastMove.card)
+          ? flyFrom(top, from, { duration: 480, spin: tiltOf(seq) - 24 })
+          : flipFrom(top, from, { duration: 620 });
+      if (!flew) top?.classList.add('uno-land');
     }
     // Cards drawn by someone else: backs from the deck to their seat (yours land in your hand).
-    const deck = table?.querySelector('.uno-deck .uno-card:last-of-type');
+    const deck = table?.querySelector('.uno-deck > .uno-card:not(.uno-deck__under)');
     const from = deck?.getBoundingClientRect();
     Array.from(ghostRef.current?.children ?? []).forEach((el, k) =>
       flyFrom(el, from, { delay: k * 90, duration: 420 }),
@@ -209,7 +206,7 @@ export function UnoTable({
       style={{ '--uno-now': `var(--uno-${t.colour})` } as CSSProperties}
     >
       <div className="uno-mat" aria-hidden="true">
-        {box && box.w > 0 && <Ring dir={t.dir} box={box} />}
+        <Oval dir={t.dir} />
       </div>
       <div className="uno-middle">
         <div className="uno-piles">
@@ -224,6 +221,7 @@ export function UnoTable({
           >
             <GameCard down className="uno-deck__under" />
             <GameCard down />
+            <Shuffle key={t.round} on={!done && t.moves.length === 0} card={<GameCard down />} />
             <span className="uno-deck__n">{t.deckCount}</span>
           </button>
           <span className="uno-discard" aria-live="polite">
@@ -295,12 +293,8 @@ export function UnoTable({
               <PlayerReaction reactions={reactions} playerId={id} name={name(id)} />
               {id !== me && count > 0 && (
                 <span className="uno-seat__fan" aria-hidden="true">
-                  {Array.from({ length: Math.min(count, 5) }, (_, i) => (
-                    <GameCard
-                      key={i}
-                      down
-                      style={{ rotate: `${(i - Math.min(count, 5) / 2) * 9}deg` }}
-                    />
+                  {Array.from({ length: Math.min(count, FAN) }, (_, i) => (
+                    <GameCard key={i} down style={fanned(i, Math.min(count, FAN))} />
                   ))}
                 </span>
               )}
@@ -310,12 +304,12 @@ export function UnoTable({
             </span>
             <span className="uno-seat__name" title={name(id)}>
               <span className="uno-seat__who">{id === me ? 'You' : name(id)}</span>
-              {t.target > 0 && (
-                <span className="uno-seat__score" aria-label={`${t.scores[id] ?? 0} points`}>
-                  <Tally value={t.scores[id] ?? 0} />
-                </span>
-              )}
             </span>
+            {t.target > 0 && Object.values(t.scores).some((v) => v > 0) && (
+              <span className="uno-seat__score">
+                <Tally value={t.scores[id] ?? 0} /> pts
+              </span>
+            )}
             {!done && t.called.includes(id) && <span className="uno-call">UNO!</span>}
             {!done && t.uncalled === id && (
               <span className="uno-call uno-call--open">One card</span>

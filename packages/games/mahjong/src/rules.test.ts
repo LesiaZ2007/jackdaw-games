@@ -15,6 +15,7 @@ import {
   countsFromTiles,
   suitKind,
   tileKind,
+  wildKind,
   TOTAL_TILES,
   type MeldData,
   type TileId,
@@ -369,11 +370,13 @@ describe('Claims, priority, hidden info leaks & refusal', () => {
     expect(next.hands.p1).toHaveLength(14);
   });
 
-  it('never leaks who can claim, who answered, wall order, or concealed kongs', () => {
+  it.each(['off', 'on'] as const)('keeps claims and hidden tiles private, wild %s', (wildTile) => {
     // Construct a state where p0 discards 2 of bamboo:
     // p1 can CHOW (has 1,3 bamboo), p2 can PUNG (has two 2 bamboo), p3 CANNOT claim.
     const discardTile = suitKind(2, 2) * 4 + 0;
     const s = makeBaseState({
+      options: { ...mahjong.defaultOptions(4), wildTile },
+      ...(wildTile === 'on' ? { indicator: 4 * 4 + 3, tailIndex: 134 } : {}),
       hands: {
         p0: [...tilesFromKinds([0, 0, 1, 1, 3, 3, 4, 4, 9, 9, 10, 10, 27]), discardTile],
         p1: tilesFromKinds([
@@ -425,6 +428,14 @@ describe('Claims, priority, hidden info leaks & refusal', () => {
     // Public TableView leak checks
     const tv = mahjong.getTableView(claimed);
     const tvJson = JSON.stringify(tv);
+    expect(tv.indicator).toBe(s.indicator);
+    const changed = {
+      ...claimed,
+      wall: [...claimed.wall].reverse(),
+      hands: { ...claimed.hands, p1: [...claimed.hands.p1!].reverse() },
+    };
+    expect(mahjong.getTableView(changed)).toEqual(tv);
+    expect(mahjong.getPlayerView(changed, 'p3')).toEqual(mahjong.getPlayerView(claimed, 'p3'));
     expect(tv).not.toHaveProperty('wall');
     expect(tv).not.toHaveProperty('hands');
     expect(tvJson).not.toContain('eligible');
@@ -543,7 +554,7 @@ describe('Claims, priority, hidden info leaks & refusal', () => {
 });
 
 describe('All-bot simulation', () => {
-  it('finishes full one-hand and East-round games with zero-sum scores', () => {
+  it.each(['off', 'on'] as const)('finishes both lengths at zero sum, wild %s', (wildTile) => {
     for (const [seed, length, level] of [
       [1, 'one', 'easy'],
       [2, 'one', 'normal'],
@@ -553,7 +564,7 @@ describe('All-bot simulation', () => {
       const rng = createRng(seed);
       let s = mahjong.setup({
         playerIds: IDS,
-        options: { length, claimSeconds: '15', westernNumbers: 'on' },
+        options: { length, wildTile, claimSeconds: '15', westernNumbers: 'on' },
         rng,
         now: 0,
       });
@@ -580,6 +591,9 @@ describe('All-bot simulation', () => {
             level,
           });
           if (action) {
+            if (action.type === 'discard')
+              expect(tileKind(action.tile)).not.toBe(wildKind(pv.indicator));
+            expect(mahjong.actionSchema.safeParse(action).success).toBe(true);
             s = mahjong.applyAction(s, id, action, rng, now);
             acted = true;
             break;
@@ -595,6 +609,10 @@ describe('All-bot simulation', () => {
       expect(result!.winners.length).toBeGreaterThanOrEqual(1);
       expect(result!.recap.length).toBeGreaterThan(0);
       expect(result!.story).toBeDefined();
+      if (wildTile === 'on') {
+        expect(s.history.every((h) => h.indicator !== undefined)).toBe(true);
+        expect(s.history.some((h) => h.winner)).toBe(true);
+      }
     }
   });
 });

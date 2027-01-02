@@ -171,11 +171,11 @@ export const reversiUi: GameUi = {
     pictures: [
       {
         src: '/games/reversi/phone.webp',
-        alt: 'Reversi on a phone: shell and lacquer discs on celadon with a narrow score rail.',
+        alt: 'Reversi on a phone: a jade board floating on a pond, with koi swimming under it.',
       },
       {
         src: '/games/reversi/desktop.webp',
-        alt: 'Reversi on a laptop: shell and lacquer discs on celadon with a narrow score rail.',
+        alt: 'Reversi on a laptop: a jade board floating on a pond, with koi swimming under it.',
         desktop: true,
       },
     ],

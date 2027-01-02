@@ -18,6 +18,7 @@ import {
   comboTag,
   EstateSeat,
   KittyStrip,
+  Riffle,
   nameOf,
   PloughMark,
   SealMark,
@@ -191,6 +192,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
           {/* Center trick & kitty */}
           <div className="lndrd-center">
             <KittyStrip v={v} size="kitty" />
+            <Riffle v={v} />
             <div className="lndrd-trick" aria-label="Current play on the table">
               {v.phase === 'bid' ? (
                 <p className="lndrd-trick__empty">
@@ -401,6 +403,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, reactions, ...props })
 
         <div className="lndrd-tv__center">
           <KittyStrip v={v} size="kitty" />
+          <Riffle v={v} />
           <div className="lndrd-tv__trick">
             {v.phase === 'bid' ? (
               <p>
@@ -478,6 +481,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({
       </div>
       <div className="lndrd-center">
         <KittyStrip v={v} size="kitty" />
+        <Riffle v={v} />
         <div className="lndrd-trick">
           {v.lastPlay ? (
             <div className="lndrd-trick__play">

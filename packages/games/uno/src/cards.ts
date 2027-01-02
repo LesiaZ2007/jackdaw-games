@@ -25,7 +25,7 @@ export type Face =
 export const COLOURS: Colour[] = ['r', 'y', 'g', 'b'];
 export const COLOUR_NAME: Record<Colour, string> = {
   r: 'Red',
-  y: 'Gold',
+  y: 'Yellow',
   g: 'Green',
   b: 'Blue',
 };

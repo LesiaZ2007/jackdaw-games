@@ -20,10 +20,10 @@ import {
   type UnoPlayerView,
   type UnoTableView,
 } from '../rules';
-import { buzz, flyFrom } from './fly';
+import { buzz, flipFrom } from './fly';
 import { handSlots, perRowFor } from './hand-layout';
 import { GameCard, Swatch } from './pieces';
-import { Cloth, UnoTable } from './table';
+import { Ground, UnoTable } from './table';
 import './uno.css';
 
 /** "Round 2 · first to 200". */
@@ -134,7 +134,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       className="uno uno--phone"
       style={{ '--uno-now': `var(--uno-${v.colour})` } as CSSProperties}
     >
-      <Cloth colour={v.colour} />
+      <Ground colour={v.colour} />
       <header className="uno__head">
         <h2 className="jd-display">
           {v.phase === 'play'
@@ -157,7 +157,15 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         />
       </div>
 
-      <Hand v={v} can={can} mine={mine && pick === null} onTap={tap} picking={pick} hit={hit} />
+      <Hand
+        key={v.round}
+        v={v}
+        can={can}
+        mine={mine && pick === null}
+        onTap={tap}
+        picking={pick}
+        hit={hit}
+      />
 
       {v.phase !== 'play' ? (
         <NextRound key={`next-${v.round}`} t={v} send={send} now={now} />
@@ -236,7 +244,10 @@ function Hand({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [perRow, setPerRow] = useState(7);
-  const seen = useRef<Set<number> | null>(null);
+  // A hand nobody has played from was just dealt, so all of it comes from the deck.
+  const fresh = v.moves.length === 0;
+  const seen = useRef<Set<number> | null>(fresh ? new Set() : null);
+  const dealt = useRef(fresh);
   const n = v.hand.length;
   const hasCards = n > 0;
 
@@ -254,19 +265,23 @@ function Hand({
     return () => ro.disconnect();
   }, [hasCards]);
 
-  // New cards fly in from the deck, one after another (the whole hand, on a deal).
+  // New cards come off the deck one after another and turn face up on the way (the whole hand,
+  // after the shuffle, on a deal).
   useLayoutEffect(() => {
     const el = box.current;
     const before = seen.current;
     seen.current = new Set(v.hand);
     if (!el || !before) return;
-    const deck = el.closest('.uno')?.querySelector('.uno-deck .uno-card:last-of-type');
+    const deck = el.closest('.uno')?.querySelector('.uno-deck > .uno-card:not(.uno-deck__under)');
     if (!deck) return;
     const from = deck.getBoundingClientRect();
+    const wait = dealt.current ? 1250 : 0;
+    dealt.current = false;
     let k = 0;
     v.hand.forEach((id, i) => {
       if (before.has(id)) return;
-      flyFrom(el.children[i], from, { delay: Math.min(k++, 9) * 70, duration: 460, spin: -12 });
+      const delay = wait + Math.min(k++, 9) * 110;
+      flipFrom(el.children[i] as HTMLElement, from, { delay, duration: 680 });
     });
   }, [v.hand]);
 

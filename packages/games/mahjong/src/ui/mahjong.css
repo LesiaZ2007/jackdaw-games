@@ -981,3 +981,46 @@ button.mjong-tile:disabled {
     transition: none;
   }
 }
+
+.mjong-stage,
+.mjong-watch__board {
+  display: flex;
+  flex-direction: column;
+}
+.mjong-table-wrap,
+.mjong-watch__board .mjong-t {
+  flex: 1;
+  min-height: 0;
+}
+.mjong-wild {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 0 6px;
+  background: var(--mj-panel);
+  border-top: 1px solid var(--mj-rule);
+  font-size: clamp(11px, 3.35vw, 15px);
+}
+.mjong-tile__wild {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: var(--mj-seal);
+  color: var(--mj-seal-on);
+  padding: 1px 3px;
+  font: 700 11px/1.1 var(--font-body);
+}
+.mjong-tv .mjong-wild {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 27px;
+  white-space: nowrap;
+  padding-inline: 16px;
+}
+.mjong-tv .mjong-wild .mjong-tile {
+  width: 36px;
+  height: 48px;
+}

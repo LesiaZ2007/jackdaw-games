@@ -14,6 +14,7 @@ export const mahjongUi: GameUi = {
       'Everyone has 13 tiles. On your turn you draw one and throw one away.',
       'A set is three of the same tile, or a run like 4-5-6 in one suit. You need four sets and a pair.',
       'If someone throws away a tile that finishes a set, you can take it. Runs can only be taken from the player before you.',
+      'With Wild tile on, the next tile after the one turned up is wild. Keep it for a hidden set or pair. Nobody can take a discarded wild.',
       'A tile can also be taken to win, and winning comes before anything else.',
       'When you win, everyone pays you. Rarer hands are worth more, and whoever throws you the winning tile pays double.',
     ],
@@ -60,6 +61,10 @@ export const mahjongUi: GameUi = {
       '8': '8 seconds to take a thrown tile.',
       '15': '15 seconds to take a thrown tile.',
       '0': 'Wait for everyone to decide.',
+    },
+    wildTile: {
+      off: 'Play without wild tiles.',
+      on: 'Turn up a tile. The next kind is wild in your hand. Discarded wilds stay out.',
     },
     westernNumbers: {
       on: 'A small number or letter in each corner.',

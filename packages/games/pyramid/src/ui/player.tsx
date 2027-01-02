@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { clockMs, useMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
+import { clockMs, Shuffle, useMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
 import { finished, plural, ranking, tookOf } from '@jackdaw/race';
 import { Lanes, LastCall, LaterVerdict, place, useTick } from '@jackdaw/race/ui';
 import {
@@ -338,7 +338,10 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
             onClick={tapStock}
           >
             {b.queue.length > 0 ? (
-              <CardBack labelText={`${b.queue.length} cards in stock`} />
+              <>
+                <CardBack labelText={`${b.queue.length} cards in stock`} />
+                <Shuffle key={v.board} on={!past && moves.length === 0} card={<CardBack />} />
+              </>
             ) : drawable ? (
               <span className="pyrmd-empty is-turn">↻</span>
             ) : (

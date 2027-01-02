@@ -1,5 +1,5 @@
 'use client';
-import { useMoment, useTheme, VerdictMoment, Tally, type ScreenPlayer } from '@jackdaw/ui';
+import { Shuffle, useMoment, useTheme, VerdictMoment, Tally, type ScreenPlayer } from '@jackdaw/ui';
 import type { CSSProperties, ReactNode } from 'react';
 import { Card, DeckSkin, type Skin } from './card';
 import { useTravel, type Lively } from './travel';
@@ -64,6 +64,7 @@ export function Table({
   revision,
   collect,
   lively,
+  fresh: deal,
   header,
   seats,
   event,
@@ -83,6 +84,8 @@ export function Table({
   collect?: string;
   /** Deal, throw and gather cards with more show. */
   lively?: Lively;
+  /** Names the deal while nobody has played to it yet: a pack shuffles mid-table once. */
+  fresh?: string;
   header: ReactNode;
   seats: ReactNode;
   event: string;
@@ -108,6 +111,7 @@ export function Table({
         {seats}
         <section className="jdck-field" data-drop="table">
           {children}
+          {deal && <Shuffle key={deal} on middle card={<Card travel={false} />} />}
         </section>
         <div className="jdck-event" role="status">
           {resolve(event)}

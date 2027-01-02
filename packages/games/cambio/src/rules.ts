@@ -19,6 +19,7 @@ import {
   houseValue,
   fullDeck,
   housePower,
+  sameRank,
   type House,
   type PowerCards,
   type PowerKind,
@@ -56,6 +57,9 @@ const BONUSES = ['0', 'Their total', '-5'] as const;
 const OPENING = ['Two', 'One', 'None'] as const;
 const EXACTLY = ['Off', 'Drops to 50'] as const;
 const JOKERS = ['None', 'Two per deck'] as const;
+const POWERS = ['Any card you throw', 'Only a drawn card'] as const;
+const MATCH = ['On', 'Off'] as const;
+const SWAP_LOOK = ['Look first', 'Blind'] as const;
 export const GOAL_LABELS = GOALS;
 export const MEMORY_LABELS = MEMORY;
 export const CLOCK_LABELS = CLOCKS;
@@ -69,9 +73,16 @@ export const CALLER_BONUS_LABELS = BONUSES;
 export const OPENING_PEEK_LABELS = OPENING;
 export const EXACTLY_100_LABELS = EXACTLY;
 export const JOKER_LABELS = JOKERS;
+export const POWERS_LABELS = POWERS;
+export const MATCH_LABELS = MATCH;
+export const SWAP_LOOK_LABELS = SWAP_LOOK;
 
-/** Cards in each player's grid. */
+/** Cards dealt to each player's grid. */
 export const SLOTS = 4;
+/** The most places a grid can grow to with penalty cards. */
+export const MAX_SLOTS = 6;
+/** In `hands`: this card was thrown as a match, and its place is empty. */
+export const GONE = -1;
 /** The slots every player may look at once at the start of a round (the two nearest them). */
 export const PEEK_SLOTS = [2, 3] as const;
 /** How long everyone has to look at their bottom cards before the round starts by itself. */
@@ -87,9 +98,12 @@ export const optionsSchema = z.object({
   goal: z.enum(GOALS).describe('Game length'),
   turnTimer: z.enum(CLOCKS).describe('Turn timer'),
   memory: z.enum(MEMORY).describe('Memory'),
+  powers: z.enum(POWERS).describe('Powers come from'),
+  match: z.enum(MATCH).describe('Throw a match'),
+  swapLook: z.enum(SWAP_LOOK).describe('Before a swap'),
   peekCards: z.enum(PEEK_CARDS).describe('Peek (your own)'),
   spyCards: z.enum(SPY_CARDS).describe('Spy (theirs)'),
-  swapCards: z.enum(SWAP_CARDS).describe('Blind swap'),
+  swapCards: z.enum(SWAP_CARDS).describe('Swap'),
   kingPower: z.enum(KING_POWER).describe('Look and swap'),
   redKings: z.enum(RED_KINGS).describe('Red Kings'),
   callerPenalty: z.enum(PENALTIES).describe('Caller loses'),
@@ -104,7 +118,7 @@ const slotSchema = z
   .number()
   .int()
   .min(0)
-  .max(SLOTS - 1);
+  .max(MAX_SLOTS - 1);
 const playerSchema = z.string().min(1).max(64);
 
 export const actionSchema = z.discriminatedUnion('type', [
@@ -124,7 +138,18 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('peekOwn'), slot: slotSchema }),
   /** 9 or 10: look at one card of another player. */
   z.object({ type: z.literal('spy'), player: playerSchema, slot: slotSchema }),
-  /** Jack or Queen: swap one of your cards with another player's, nobody looking. */
+  /** Jack or Queen, looking first: look at another player's card, then swap it or leave it. */
+  z.object({ type: z.literal('swapLook'), player: playerSchema, slot: slotSchema }),
+  /**
+   * Any time: throw one of your cards on the pile because it has the same rank as the top card.
+   * `top` is the card you saw there, so a slow tap is never punished for a pile that changed.
+   */
+  z.object({
+    type: z.literal('match'),
+    slot: slotSchema,
+    top: z.number().int().nonnegative(),
+  }),
+  /** Jack or Queen, blind: swap one of your cards with another player's, nobody looking. */
   z.object({
     type: z.literal('swap'),
     mySlot: slotSchema,
@@ -138,8 +163,8 @@ export const actionSchema = z.discriminatedUnion('type', [
     player: playerSchema,
     slot: slotSchema,
   }),
-  /** After a King's look: swap the two cards you looked at. */
-  z.object({ type: z.literal('kingSwap') }),
+  /** After a look: swap the two cards (after a Jack or Queen, `mySlot` says which of yours). */
+  z.object({ type: z.literal('kingSwap'), mySlot: slotSchema.optional() }),
   /** After a King's look: leave both cards where they are. */
   z.object({ type: z.literal('kingKeep') }),
   /** Give up the power and end your turn. */
@@ -171,6 +196,8 @@ export interface Move {
     | 'kingSwap'
     | 'kingKeep'
     | 'skip'
+    | 'match'
+    | 'miss'
     | 'shuffle';
   /** A card everyone saw: the one taken, discarded, or put on the pile by a `keep`. */
   card?: number;
@@ -189,7 +216,7 @@ export interface Move {
 export interface RoundResult {
   round: number;
   caller: string;
-  /** Every player's four cards added up. */
+  /** Every player's cards added up. */
   totals: Record<string, number>;
   /** What each player scored this round (the caller's 0 or total + 10 included). */
   scored: Record<string, number>;
@@ -218,7 +245,7 @@ export interface CambioState {
   round: number;
   phase: Phase;
   dealer: string;
-  /** Secret: everyone's grid (slots 0–3). */
+  /** Secret: everyone's grid, GONE where a card was thrown as a match. */
   hands: Record<string, number[]>;
   /** Secret: the stock, next card first. */
   stock: number[];
@@ -233,7 +260,7 @@ export interface CambioState {
   /** The power on offer after discarding a drawn card (the card is on the pile, so public). */
   power: { kind: PowerKind; card: number } | null;
   /** After a King's look: the two cards looked at. */
-  look: { mySlot: number; player: string; slot: number } | null;
+  look: { mySlot: number | null; player: string; slot: number } | null;
   caller: string | null;
   /** Turns taken this round. */
   turns: number;
@@ -272,6 +299,8 @@ export interface Tally {
   peeks: number;
   /** Times they took the top discard. */
   takes: number;
+  /** Cards thrown as a match. */
+  matches?: number;
 }
 
 /** Everything public: the TV and every phone render this. */
@@ -290,7 +319,7 @@ export interface CambioTableView {
   holding: { from: 'stock' | 'discard'; card: number | null } | null;
   /** The power the mover may use, and for a King, the two cards they looked at. */
   power: { kind: PowerKind; card: number } | null;
-  look: { mySlot: number; player: string; slot: number } | null;
+  look: { mySlot: number | null; player: string; slot: number } | null;
   caller: string | null;
   /** Players who still have a turn before the round ends, in order (empty before a call). */
   turnsLeft: string[];
@@ -299,6 +328,8 @@ export interface CambioTableView {
   ready: string[];
   nextReady: string[];
   scores: Record<string, number>;
+  /** Which places in each grid still hold a card. */
+  filled: Record<string, boolean[]>;
   /** The top of the discard pile. */
   top: number | null;
   discardCount: number;
@@ -306,7 +337,7 @@ export interface CambioTableView {
   decks: 1 | 2;
   moves: Move[];
   last: RoundResult | null;
-  /** Every grid, only once the round is over (all cards turn face up). */
+  /** Every grid, only once the round is over (all cards turn face up; GONE for an empty place). */
   hands: Record<string, number[]> | null;
   peekAt: number | null;
   nextAt: number | null;
@@ -356,6 +387,9 @@ export function houseOf(o: CambioOptions): House {
     peekSlots: o.openingPeek === 'Two' ? [...PEEK_SLOTS] : o.openingPeek === 'One' ? [2] : [],
     exactly100: o.exactly100 === 'Drops to 50',
     jokers: o.jokers === 'Two per deck',
+    anyThrow: o.powers === 'Any card you throw',
+    match: o.match === 'On',
+    lookFirst: o.swapLook === 'Look first',
   };
 }
 
@@ -386,7 +420,9 @@ function parseOptions(o: CambioOptions) {
 }
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
-const total = (hand: number[], house: House) => sum(hand.map((c) => houseValue(c, house)));
+/** The cards still in a grid. */
+const left = (hand: number[]) => hand.filter((c) => c !== GONE);
+const total = (hand: number[], house: House) => sum(left(hand).map((c) => houseValue(c, house)));
 
 /** The seat after `from`. */
 function seatAfter(s: Pick<CambioState, 'players'>, from: string): string {
@@ -403,7 +439,9 @@ function blankKnown(players: string[]): Known {
 
 /** Set one flag in `known`. */
 function mark(k: Known, viewer: string, owner: string, slot: number, value: boolean): Known {
-  const row = (k[viewer]?.[owner] ?? blankRow()).map((x, i) => (i === slot ? value : x));
+  const row = [...(k[viewer]?.[owner] ?? blankRow())];
+  while (row.length <= slot) row.push(false);
+  row[slot] = value;
   return { ...k, [viewer]: { ...k[viewer], [owner]: row } };
 }
 
@@ -449,9 +487,13 @@ function log(s: CambioState, m: Omit<Move, 'seq'>): CambioState {
           ? 'peeks'
           : m.kind === 'take'
             ? 'takes'
-            : null;
+            : m.kind === 'match'
+              ? 'matches'
+              : null;
   const mine: Tally = { swaps: 0, snoops: 0, peeks: 0, takes: 0, ...s.tally?.[m.player] };
-  const tally = key ? { tally: { ...s.tally, [m.player]: { ...mine, [key]: mine[key] + 1 } } } : {};
+  const tally = key
+    ? { tally: { ...s.tally, [m.player]: { ...mine, [key]: (mine[key] ?? 0) + 1 } } }
+    : {};
   return { ...s, seq, ...tally, moves: [...s.moves, { ...m, seq }].slice(-MOVES_KEPT) };
 }
 
@@ -542,7 +584,7 @@ function finishRound(s: CambioState): CambioState {
   const dropped =
     house.exactly100 && s.target === 100 ? s.players.filter((id) => scores[id] === 100) : [];
   for (const id of dropped) scores[id] = 50;
-  const hands = Object.fromEntries(s.players.map((id) => [id, [...s.hands[id]!]]));
+  const hands = Object.fromEntries(s.players.map((id) => [id, left(s.hands[id]!)]));
   const low = Math.min(...Object.values(totals));
   const lowPlayer = s.players.find((id) => totals[id] === low)!;
   const lowest =
@@ -627,16 +669,63 @@ const STEP_HINT: Record<Step, string> = {
   start: 'Draw, take the top discard, or call Cambio.',
   held: 'Put the card you’re holding into your grid, or discard it.',
   power: 'Use your power, or skip it.',
-  king: 'Swap the two cards you looked at, or keep them.',
+  king: 'Swap the cards, or leave them.',
 };
 
 function needStep(s: CambioState, step: Step) {
   if (s.step !== step) throw new GameError('wrong_step', STEP_HINT[s.step]);
 }
 
-function checkSlot(slot: number) {
-  if (!Number.isInteger(slot) || slot < 0 || slot >= SLOTS)
-    throw new GameError('bad_slot', 'That isn’t one of the four cards.');
+function checkSlot(s: CambioState, owner: string, slot: number) {
+  if ((s.hands[owner]?.[slot] ?? GONE) === GONE)
+    throw new GameError('bad_slot', 'There’s no card there.');
+}
+
+/** Offer the power of a card just thrown, or end the turn when it has none. */
+function afterThrow(s: CambioState, me: string, card: number): CambioState {
+  const kind = housePower(card, s.house);
+  return kind ? { ...s, holding: null, step: 'power', power: { kind, card } } : endTurn(s, me);
+}
+
+/**
+ * A card thrown as a match, by anyone and at any moment of the round. The right rank leaves the
+ * grid for good. A wrong one is seen by everyone, goes back, and costs a face-down penalty card.
+ * Nobody's turn moves on, and a match gives no power.
+ */
+function throwMatch(s: CambioState, me: string, slot: number, seen: number, rng: Rng): CambioState {
+  if (!s.house.match) throw new GameError('no_match', 'Throwing a match is off in this game.');
+  if (me === s.caller)
+    throw new GameError('locked', 'You called Cambio, so your cards are locked.');
+  checkSlot(s, me, slot);
+  const top = s.discard[s.discard.length - 1];
+  if (top === undefined || s.holding?.from === 'discard' || !sameRank(top, seen))
+    throw new GameError('too_late', 'Too late: the pile changed.');
+  const l = s.look;
+  if (l && ((l.player === me && l.slot === slot) || (s.toAct === me && l.mySlot === slot)))
+    throw new GameError('being_looked_at', 'That card is being looked at. Wait a moment.');
+  const hand = s.hands[me]!;
+  const card = hand[slot]!;
+  if (sameRank(card, top)) {
+    const hands = { ...s.hands, [me]: hand.map((c, i) => (i === slot ? GONE : c)) };
+    const known = s.players.reduce((k, v) => mark(k, v, me, slot, false), s.known);
+    return log(
+      { ...s, hands, known, discard: [...s.discard, card] },
+      { player: me, kind: 'match', slot, card },
+    );
+  }
+  const space = hand.indexOf(GONE);
+  const to = space >= 0 ? space : hand.length;
+  if (to >= MAX_SLOTS) throw new GameError('full', 'You have too many cards to risk a wrong one.');
+  const n = log(
+    { ...s, known: revealSlot(s.known, s.players, me, slot) },
+    { player: me, kind: 'miss', slot, card },
+  );
+  if (n.stock.length === 0 && n.discard.length <= 1) return n;
+  const d = drawStock(n, me, rng);
+  const grown = [...hand];
+  grown[to] = d.card;
+  const known = s.players.reduce((k, v) => mark(k, v, me, to, false), d.s.known);
+  return { ...d.s, hands: { ...d.s.hands, [me]: grown }, known };
 }
 
 /** Another player whose cards may be looked at or swapped. */
@@ -672,6 +761,7 @@ function move(
   if (s.phase === 'peek')
     throw new GameError('peeking', 'Everyone is still looking at their bottom cards.');
   if (s.phase !== 'play') throw new GameError('no_round', 'There’s no round being played.');
+  if (action.type === 'match') return throwMatch(s, me, action.slot, action.top, rng);
   if (s.toAct !== me) throw new GameError('not_your_turn', 'It’s not your turn.');
   const hand = s.hands[me]!;
 
@@ -699,6 +789,8 @@ function move(
       needStep(s, 'start');
       const card = s.discard[s.discard.length - 1];
       if (card === undefined) throw new GameError('empty', 'There’s nothing to take.');
+      if (!left(hand).length)
+        throw new GameError('no_cards', 'You have no cards to trade for it. Draw instead.');
       return log(
         {
           ...s,
@@ -711,7 +803,7 @@ function move(
     }
     case 'keep': {
       needStep(s, 'held');
-      checkSlot(action.slot);
+      checkSlot(s, me, action.slot);
       const held = s.holding!;
       const old = hand[action.slot]!;
       const hands = { ...s.hands, [me]: hand.map((c, i) => (i === action.slot ? held.card : c)) };
@@ -724,19 +816,18 @@ function move(
         { ...s, hands, known, discard: [...s.discard, old] },
         { player: me, kind: 'keep', slot: action.slot, card: old, from: held.from, late },
       );
-      return endTurn(n, me);
+      return s.house.anyThrow ? afterThrow(n, me, old) : endTurn(n, me);
     }
     case 'discard': {
       needStep(s, 'held');
       const held = s.holding!;
       if (held.from === 'discard')
         throw new GameError('took_it', 'You took that card, so it has to go into your grid.');
-      const kind = housePower(held.card, s.house);
       const n = log(
         { ...s, discard: [...s.discard, held.card], holding: null },
         { player: me, kind: 'discard', card: held.card, late },
       );
-      return kind ? { ...n, step: 'power', power: { kind, card: held.card } } : endTurn(n, me);
+      return afterThrow(n, me, held.card);
     }
     case 'skipPower': {
       if (s.step !== 'power' && s.step !== 'king')
@@ -747,7 +838,7 @@ function move(
       needStep(s, 'power');
       if (s.power?.kind !== 'peek')
         throw new GameError('wrong_power', 'That card doesn’t let you look at your own.');
-      checkSlot(action.slot);
+      checkSlot(s, me, action.slot);
       return endTurn(
         log(
           { ...s, known: mark(s.known, me, me, action.slot, true) },
@@ -760,8 +851,8 @@ function move(
       needStep(s, 'power');
       if (s.power?.kind !== 'spy')
         throw new GameError('wrong_power', 'That card doesn’t let you look at another player’s.');
-      checkSlot(action.slot);
       checkTarget(s, me, action.player);
+      checkSlot(s, action.player, action.slot);
       return endTurn(
         log(
           { ...s, known: mark(s.known, me, action.player, action.slot, true) },
@@ -770,13 +861,29 @@ function move(
         me,
       );
     }
+    case 'swapLook': {
+      needStep(s, 'power');
+      if (s.power?.kind !== 'swap' || !s.house.lookFirst)
+        throw new GameError('wrong_power', 'That card doesn’t let you look before a swap.');
+      checkTarget(s, me, action.player);
+      checkSlot(s, action.player, action.slot);
+      return log(
+        {
+          ...s,
+          known: mark(s.known, me, action.player, action.slot, true),
+          step: 'king',
+          look: { mySlot: null, player: action.player, slot: action.slot },
+        },
+        { player: me, kind: 'spy', target: action.player, targetSlot: action.slot, late },
+      );
+    }
     case 'swap': {
       needStep(s, 'power');
-      if (s.power?.kind !== 'swap')
-        throw new GameError('wrong_power', 'That card doesn’t let you swap.');
-      checkSlot(action.mySlot);
-      checkSlot(action.slot);
+      if (s.power?.kind !== 'swap' || s.house.lookFirst)
+        throw new GameError('wrong_power', 'That card doesn’t let you swap unseen.');
       checkTarget(s, me, action.player);
+      checkSlot(s, me, action.mySlot);
+      checkSlot(s, action.player, action.slot);
       const n = swapCards(
         s,
         { id: me, slot: action.mySlot },
@@ -798,9 +905,9 @@ function move(
       needStep(s, 'power');
       if (s.power?.kind !== 'king')
         throw new GameError('wrong_power', 'That card doesn’t let you look and swap.');
-      checkSlot(action.mySlot);
-      checkSlot(action.slot);
       checkTarget(s, me, action.player);
+      checkSlot(s, me, action.mySlot);
+      checkSlot(s, action.player, action.slot);
       const known = mark(
         mark(s.known, me, me, action.mySlot, true),
         me,
@@ -828,12 +935,15 @@ function move(
     case 'kingSwap': {
       needStep(s, 'king');
       const l = s.look!;
-      const n = swapCards(s, { id: me, slot: l.mySlot }, { id: l.player, slot: l.slot });
+      const mySlot = l.mySlot ?? action.mySlot;
+      if (mySlot === undefined) throw new GameError('bad_slot', 'Choose one of your cards.');
+      checkSlot(s, me, mySlot);
+      const n = swapCards(s, { id: me, slot: mySlot }, { id: l.player, slot: l.slot });
       return endTurn(
         log(n, {
           player: me,
           kind: 'kingSwap',
-          slot: l.mySlot,
+          slot: mySlot,
           target: l.player,
           targetSlot: l.slot,
           late,
@@ -901,6 +1011,9 @@ function view(s: CambioState): CambioTableView {
     ready: s.ready,
     nextReady: s.nextReady,
     scores: s.scores,
+    filled: Object.fromEntries(
+      s.players.map((id) => [id, (s.hands[id] ?? []).map((c) => c !== GONE)]),
+    ),
     top: s.discard[s.discard.length - 1] ?? null,
     discardCount: s.discard.length,
     stockCount: s.stock.length,
@@ -1032,7 +1145,8 @@ function cambioStory(s: CambioState, winners: string[]): GameStory | undefined {
     takes: 0,
     ...s.tally?.[id],
   });
-  const top = (key: keyof Tally) => [...ids].sort((a, b) => tally(b)[key] - tally(a)[key])[0]!;
+  const top = (key: 'swaps' | 'snoops' | 'takes') =>
+    [...ids].sort((a, b) => tally(b)[key] - tally(a)[key])[0]!;
   const swapper = top('swaps');
   if (tally(swapper).swaps >= 3)
     facts.push({
@@ -1053,6 +1167,14 @@ function cambioStory(s: CambioState, winners: string[]): GameStory | undefined {
       label: 'Discard diver',
       text: `{${scavenger}} took the top discard ${tally(scavenger).takes} times.`,
       playerIds: [scavenger],
+    });
+  const quick = [...ids].sort((a, b) => (tally(b).matches ?? 0) - (tally(a).matches ?? 0))[0]!;
+  if ((tally(quick).matches ?? 0) >= 2)
+    facts.push({
+      label: 'Quick hands',
+      text: `{${quick}} threw ${tally(quick).matches} matching cards.`,
+      playerIds: [quick],
+      tone: 'good',
     });
   for (const r of history)
     for (const id of r.dropped ?? [])
@@ -1169,6 +1291,9 @@ export const cambio: GameModule<
     goal: 'First to 100',
     turnTimer: 'Off',
     memory: 'Remember it yourself',
+    powers: 'Any card you throw',
+    match: 'On',
+    swapLook: 'Look first',
     peekCards: '7 and 8',
     spyCards: '9 and 10',
     swapCards: 'Jack and Queen',
@@ -1226,7 +1351,7 @@ export const cambio: GameModule<
       s.players.map((owner) => [
         owner,
         (s.hands[owner] ?? []).map((card, slot) =>
-          all || s.known[playerId]?.[owner]?.[slot] ? card : null,
+          card !== GONE && (all || s.known[playerId]?.[owner]?.[slot]) ? card : null,
         ),
       ]),
     );
@@ -1269,7 +1394,11 @@ export const cambio: GameModule<
       if (n.step === 'start') go({ type: 'draw' });
       if (n.toAct === who && n.step === 'held') {
         if (n.holding!.from === 'stock') go({ type: 'discard' });
-        else go({ type: 'keep', slot: rng.int(SLOTS) });
+        else
+          go({
+            type: 'keep',
+            slot: rng.pick(s.hands[who]!.flatMap((c, i) => (c === GONE ? [] : [i]))),
+          });
       }
       if (n.toAct === who && (n.step === 'power' || n.step === 'king')) go({ type: 'skipPower' });
       return stamp(s, n, now);

@@ -1,6 +1,6 @@
-import { countVisibleFromPublic, evaluateClaim, shanten, suggestDiscardTile } from '../coach';
+import { visibleToPlayer, evaluateClaim, shanten, usefulTiles, suggestDiscardTile } from '../coach';
 import type { MahjongPlayerView } from '../rules';
-import { countsFromTiles, tileKind, tileName } from '../tiles';
+import { wildKind, countsFromTiles, tileKind, tileName } from '../tiles';
 
 /**
  * Plain beginner guidance derived strictly from the player's own view and public table data.
@@ -25,7 +25,7 @@ export function coachLine(view: MahjongPlayerView | null | undefined, me: string
       return 'Someone may want that tile.';
     }
     const handKinds = view.hand.map(tileKind);
-    const visible = countVisibleFromPublic(view.discards, view.melds);
+    const visible = visibleToPlayer(view);
     const discardKind = tileKind(view.claim.tile);
     const hasWin = view.myClaims.some((c) => c.kind === 'win');
     if (hasWin) {
@@ -37,6 +37,7 @@ export function coachLine(view: MahjongPlayerView | null | undefined, me: string
         view.myMelds.length,
         { kind: c.kind, tileKind: discardKind, chowKinds: c.chowKinds },
         visible,
+        wildKind(view.indicator),
       ),
     );
     const advice = all.find((a) => a.worthIt) ?? all[0]!;
@@ -50,13 +51,25 @@ export function coachLine(view: MahjongPlayerView | null | undefined, me: string
     if (view.canSelfWin) {
       return 'You’ve won. Press the Mahjong button.';
     }
-    const visible = countVisibleFromPublic(view.discards, view.melds);
-    const best = suggestDiscardTile(view.hand, view.myMelds.length, visible);
+    const visible = visibleToPlayer(view);
+    const best = suggestDiscardTile(
+      view.hand,
+      view.myMelds.length,
+      visible,
+      wildKind(view.indicator),
+    );
     if (!best) return 'Choose a tile to throw away.';
     return `Throw away the ${tileName(best.kind)}: ${best.reason}.`;
   }
 
   // Someone else's turn: only worth a line when one tile would win.
+  if (view.indicator !== undefined) {
+    const wild = wildKind(view.indicator);
+    const counts = countsFromTiles(view.hand);
+    if (shanten(counts, view.myMelds.length, wild) !== 0) return null;
+    const wait = usefulTiles(counts, view.myMelds.length, visibleToPlayer(view), wild)[0];
+    return wait ? `Drawing the ${tileName(wait.kind)} wins. Discarded wilds stay out.` : null;
+  }
   return shanten(countsFromTiles(view.hand), view.myMelds.length) === 0
     ? 'You’re one tile from winning. Watch what the others throw away.'
     : null;

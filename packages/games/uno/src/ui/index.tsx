@@ -7,7 +7,7 @@ import { PlayerScreen } from './player';
 import { TvScreen } from './tv';
 import { WatchScreen } from './watch';
 
-/** UNO: catalog art, detail page and screens. It uses Jackdaw's lobby, seated around the mat. */
+/** UNO: catalog art, detail page and screens. It uses Jackdaw's lobby, seated around the table. */
 export const unoUi: GameUi = {
   helper,
   art: { band: 'gules', field: 'checky', glyph: 'uno' },
@@ -22,15 +22,15 @@ export const unoUi: GameUi = {
       'Tap UNO! on your last card, or draw two if caught. Go out first to win the round and score the leftovers.',
     ],
     credit:
-      'UNO is a trademark of Mattel. Played here by its published rules, with Jackdaw’s own cards, cut from a dyed cotton of 1790 (Cleveland Museum of Art, CC0).',
+      'UNO is a trademark of Mattel. Played here by its published rules, with Jackdaw’s own cards.',
     pictures: [
       {
         src: '/games/uno/phone.webp',
-        alt: 'UNO on a phone: the table from your seat with the draw pile and the discard pile ringed in the color in play, and your hand along the bottom.',
+        alt: 'UNO on a phone: the table from your seat with the draw pile and the discard pile on a big oval, everything in the color in play, and your hand along the bottom.',
       },
       {
         src: '/games/uno/desktop.webp',
-        alt: 'UNO on a laptop: the table printed in the color in play, the piles in the middle, every player’s card count around it, and your hand below.',
+        alt: 'UNO on a laptop: the whole table in the color in play, the piles in the middle, every player’s card count around it, and your hand below.',
         desktop: true,
       },
     ],

@@ -10,7 +10,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { Token, useMoment, VerdictMoment, type GameUi, type ScreenPlayer } from '@jackdaw/ui';
-import { HOLES, type Point } from '../courses';
+import { HOLES, strokeLimit, type Point } from '../courses';
 import {
   CLOCK_TICKS,
   clockTick,
@@ -21,13 +21,12 @@ import {
   TICKS_PER_SEC,
 } from '../physics';
 import {
-  MAX_STROKES,
   type LastPutt,
   type MiniGolfAction,
   type MiniGolfReveal,
   type MiniGolfView,
 } from '../rules';
-import { CarpetBoard, clientToCourse, type AimState, type GhostBall } from './carpet';
+import { Board, clientToCourse, type AimState, type GhostBall } from './board';
 import type { BallPose } from './solids';
 import './minigolf.css';
 
@@ -95,6 +94,7 @@ function useCountdown(deadline: number | null, nowFn: () => number): number | nu
 
 const TICK_MS = 1000 / TICKS_PER_SEC;
 /** How long a ball takes to drop into the cup, or under the water. */
+const SWING_MS = 100;
 const DROP_MS = 380;
 /** A TV runs this far behind, so a putt has arrived by the time its obstacles come round to it. */
 const TV_LAG_MS = 1800;
@@ -144,7 +144,8 @@ function sampleAnim(a: ActiveAnim, nowMs: number): { pose: BallPose; done: boole
   const i = Math.min(Math.max(0, end - 1), Math.floor(at));
   const p = a.path[i]!;
   const q = a.path[i + 1] ?? p;
-  const t = at - i;
+  // A pipe skips the intervening scenery.
+  const t = Math.hypot(q.x - p.x, q.y - p.y) > 70 ? (at === end ? 1 : 0) : at - i;
   const sink = a.sunk || a.water ? Math.min(1, Math.max(0, elapsed - end * TICK_MS) / DROP_MS) : 0;
   return {
     pose: {
@@ -168,9 +169,11 @@ function useShownGame(live: MiniGolfView, me: string | null, rolling: boolean, l
   if (!ahead && shown !== live) setShown(live);
   const last = live.lastHoleSummary?.last;
   const theirs = ahead && last && last.playerId !== me ? last : null;
-  const hold = theirs
-    ? animMs(makeAnim(shown.holeOrder[shown.hole] ?? 0, theirs.putt)) + lag + 700
-    : 450;
+  const hold = useMemo(
+    () =>
+      theirs ? animMs(makeAnim(shown.holeOrder[shown.hole] ?? 0, theirs.putt)) + lag + 700 : 450,
+    [theirs, shown.holeOrder, shown.hole, lag],
+  );
   useEffect(() => {
     if (!ahead || rolling) return;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -246,7 +249,10 @@ function useGhostAnims(v: MiniGolfView, excludeId: string | null, clock?: () => 
     for (const id of v.ids) {
       if (id === excludeId) continue;
       const lp: LastPutt | null = v.balls[id]?.lastPutt ?? null;
-      if (!lp) continue;
+      if (!lp) {
+        seenAt.current[id] = -1;
+        continue;
+      }
       if (seenAt.current[id] !== lp.at) {
         const hadPrev = seenAt.current[id] !== undefined;
         seenAt.current[id] = lp.at;
@@ -340,13 +346,13 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   }, [hole.cup.x, hole.cup.y, myState]);
 
   const [angle, setAngle] = useState(defaultAngle);
-  const [power, setPower] = useState(55);
-  /** A drag on the carpet: too short to putt yet (letting go calls it off), or aimed. */
+  const [power, setPower] = useState(50);
+  /** A drag on the board: too short to putt yet (letting go calls it off), or aimed. */
   const [pull, setPull] = useState<'none' | 'aimed' | null>(null);
   const [sending, setSending] = useState(false);
   const [animFrame, setAnimFrame] = useState<BallPose | null>(null);
   const [waterFlash, setWaterFlash] = useState(false);
-  const [trail, setTrail] = useState<Point[]>([]);
+  const [swing, setSwing] = useState<number>();
   // Where our putt came to rest, until the server has it: on a slow connection the ball stays put.
   const [landed, setLanded] = useState<BallPose | null>(null);
 
@@ -374,6 +380,10 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   };
   useEffect(() => () => stopHold(), []);
 
+  useEffect(() => {
+    dragStartRef.current = null;
+    stopHold();
+  }, [v.hole]);
   const startHold = (delta: number) => {
     stopHold();
     holdDidRepeatRef.current = false;
@@ -393,9 +403,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     setLanded(null);
     setLocalAnim(null);
     setAnimFrame(null);
-    setTrail([]);
+    setSwing(undefined);
     setWaterFlash(false);
-    setPower(55);
+    setPower(50);
     const b = v.balls[me];
     if (b) {
       const ang = normalizeAngle(
@@ -410,7 +420,9 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
     if (!localAnim) return;
     let raf = 0;
     const step = () => {
-      const s = sampleAnim(localAnim, performance.now());
+      const now = performance.now();
+      setSwing(now < localAnim.startMs ? (localAnim.startMs - now) / SWING_MS : undefined);
+      const s = sampleAnim(localAnim, now);
       setAnimFrame(s.pose);
       if (s.done) {
         if (localAnim.water) {
@@ -420,14 +432,21 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         setLocalAnim(null);
         setAnimFrame(null);
         // It lies the way it stopped, dimples and all.
-        if (!localAnim.water) setLanded(s.pose);
+        if (!localAnim.water)
+          setLanded({ ...s.pose, x: Math.round(s.pose.x), y: Math.round(s.pose.y) });
+        if (!localAnim.sunk && !localAnim.water)
+          setAngle(
+            normalizeAngle(
+              (Math.atan2(hole.cup.y - s.pose.y, hole.cup.x - s.pose.x) * 1800) / Math.PI,
+            ),
+          );
       } else {
         raf = requestAnimationFrame(step);
       }
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [localAnim]);
+  }, [localAnim, hole.cup]);
 
   const ghostFn = useGhostAnims(v, me);
   const ghosts = ghostFn(players);
@@ -436,20 +455,29 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   const firePutt = (puttAngle: number, puttPower: number) => {
     if (!myState || !canPutt) return;
+    stopHold();
+    dragStartRef.current = null;
+    setPull(null);
     const a = normalizeAngle(puttAngle);
     const p = Math.max(POWER_MIN, Math.min(POWER_MAX, Math.round(puttPower)));
-    const tick = clockTick(clock());
 
     // 1. Start local deterministic animation right away (zero wait).
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const anim = makeAnim(holeIdx, {
-      fromX: myState.x,
-      fromY: myState.y,
-      angle: a,
-      power: p,
-      tick,
-    });
-    setTrail(anim.path);
+    const delay = reduced ? 0 : SWING_MS;
+    const tick = clockTick(clock() + delay);
+    const anim = makeAnim(
+      holeIdx,
+      {
+        fromX: myState.x,
+        fromY: myState.y,
+        angle: a,
+        power: p,
+        tick,
+      },
+      performance.now() + delay,
+    );
+    setAngle(a);
+    setPower(p);
     setLanded({ x: anim.endX, y: anim.endY });
     if (reduced) {
       if (anim.water) {
@@ -457,6 +485,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         window.setTimeout(() => setWaterFlash(false), 700);
       }
     } else {
+      setSwing(1);
       setLocalAnim(anim);
       setAnimFrame({ x: myState.x, y: myState.y });
     }
@@ -477,14 +506,14 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         setSending(false);
         if (saved === false) {
           setLanded(null);
-          setTrail([]);
+          setSwing(undefined);
           setLocalAnim(null);
           setAnimFrame(null);
         }
       });
   };
 
-  // Pointer slingshot drag on the carpet SVG only. Pulls are measured on the glass, not the course,
+  // Pointer slingshot drag on the board SVG only. Pulls are measured on the glass, not the course,
   // so a small phone gives as much room for a careful putt as a laptop does.
   const pullOf = (e: ReactPointerEvent<SVGSVGElement>) => {
     const from = dragStartRef.current;
@@ -527,7 +556,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         }
       : raw;
     pullRef.current = now;
-    if (now.px < PULL_MIN) {
+    if (raw.px < PULL_MIN || now.px < PULL_MIN) {
       setPull('none');
       return;
     }
@@ -539,7 +568,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   // What was on screen is what gets hit: a finger rolls as it lifts, and that must not count.
   const onPointerUp = (e: ReactPointerEvent<SVGSVGElement>) => {
     if (dragStartRef.current?.id !== e.pointerId) return;
-    const aimed = pull === 'aimed';
+    const aimed = pull === 'aimed' && (pullOf(e)?.px ?? 0) >= PULL_MIN;
     dragStartRef.current = null;
     setPull(null);
     if (aimed) firePutt(angle, power);
@@ -552,6 +581,11 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
   const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (!canPutt) return;
+    if (e.key === 'Escape') {
+      onPointerCancel();
+      return;
+    }
+    if ((e.target as HTMLElement).tagName === 'INPUT' && e.key.startsWith('Arrow')) return;
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
       setAngle((a) => normalizeAngle(a - (e.shiftKey ? 50 : 10)));
@@ -578,8 +612,12 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
   const shownBall = animFrame ?? settled;
 
   const aim: AimState | null =
-    canPutt && pull !== 'none' ? { angle, power, active: pull === 'aimed' } : null;
-
+    swing !== undefined
+      ? { angle, power, active: true, swing }
+      : canPutt && pull !== 'none'
+        ? { angle, power, active: pull === 'aimed' }
+        : null;
+  const limit = strokeLimit(hole);
   const statusText = v.over
     ? 'Round complete.'
     : waterFlash
@@ -587,7 +625,7 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
       : myState?.sunk
         ? `Sunk in ${myState.strokes}! Waiting for the others.`
         : myState?.done
-          ? 'Max 7 strokes reached. Waiting for the others.'
+          ? 'Stroke limit reached. Waiting for the others.'
           : localAnim
             ? 'Rolling…'
             : pull === 'aimed'
@@ -597,20 +635,17 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                 : 'Drag back anywhere to aim, or nudge below.';
 
   return (
-    <div className="mgolf mgolf--play" tabIndex={-1} onKeyDown={onKeyDown}>
+    <div className="mgolf mgolf--play" data-place={hole.place} tabIndex={0} onKeyDown={onKeyDown}>
       <header className="mgolf-head">
         <div className="mgolf-head__hole">
           <strong>
             Hole {v.hole + 1}/{v.holeOrder.length}
           </strong>
           <span className="mgolf-head__name">
-            {hole.name} · Par {hole.par}
+            {hole.place} · {hole.name} · Par {hole.par}
           </span>
         </div>
         <div className="mgolf-head__stats">
-          <span>
-            Putts {myState?.strokes ?? 0} of {MAX_STROKES}
-          </span>
           <span>Total {v.totals[me] ?? 0}</span>
           {countdown !== null && (
             <span className="mgolf-timer" aria-label={`${countdown} seconds left on this hole`}>
@@ -622,21 +657,19 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
 
       <div className="mgolf-body">
         <section className="mgolf-stage" aria-label={`${hole.name}, par ${hole.par}`}>
-          <CarpetBoard
+          <Board
             hole={hole}
             landscape={landscape}
             myBall={shownBall}
             myBallSunk={myState?.sunk && !localAnim}
-            myBallWater={waterFlash}
             clock={clock}
             ghosts={ghosts}
             aim={aim}
-            trail={trail}
+
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerCancel}
-            className={landscape ? 'mgolf-carpet--landscape' : undefined}
           />
         </section>
       </div>
@@ -655,7 +688,11 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
                 {p && <Token avatar={p.avatar} size={24} away={p.online === false} />}
                 <span className="mgolf-player__name">{nameOf(players, id, me)}</span>
                 <span className="mgolf-player__hole">
-                  {b.sunk ? 'In the cup' : b.done ? 'Max 7 putts' : `On putt ${b.strokes + 1}`}
+                  {b.sunk
+                    ? 'In the cup'
+                    : b.done
+                      ? `Max ${strokeLimit(hole)}`
+                      : `On putt ${b.strokes + 1}`}
                 </span>
                 <strong className="mgolf-player__tot">{v.totals[id] ?? 0}</strong>
               </li>
@@ -664,81 +701,66 @@ export const PlayerScreen: GameUi['PlayerScreen'] = ({
         </ul>
 
         <div className="mgolf-controls">
-          <div className="mgolf-power-row" role="group" aria-label="Power">
+          <strong className="mgolf-count" role="status">
+            {waterFlash
+              ? 'Water +1'
+              : myState?.sunk && !localAnim
+                ? 'Sunk'
+                : myState?.done && !localAnim
+                  ? 'Limit'
+                  : 'Strokes'}
+            <span>
+              {myState?.strokes ?? 0}/{limit}
+            </span>
+          </strong>
+          {[-1, 1].map((by) => (
             <button
-              type="button"
-              className="mgolf-pbtn"
-              disabled={!canPutt}
-              aria-label="Less power"
-              onClick={() => setPower((p) => Math.max(POWER_MIN, p - 2))}
-            >
-              −
-            </button>
-            <div className="mgolf-power">
-              <span className="mgolf-power__label">Power {power}%</span>
-              <div className="mgolf-power__bar" aria-hidden="true">
-                <div className="mgolf-power__fill" style={{ width: `${power}%` }} />
-              </div>
-            </div>
-            <button
-              type="button"
-              className="mgolf-pbtn"
-              disabled={!canPutt}
-              aria-label="More power"
-              onClick={() => setPower((p) => Math.min(POWER_MAX, p + 2))}
-            >
-              +
-            </button>
-          </div>
-
-          <div className="mgolf-aim-row" role="group" aria-label="Aim controls">
-            <button
+              key={by}
               type="button"
               className="mgolf-btn"
               disabled={!canPutt}
-              aria-label="Turn aim left"
-              onPointerDown={() => canPutt && startHold(-10)}
+              aria-label={by < 0 ? 'Turn aim left' : 'Turn aim right'}
+              onPointerDown={() => startHold(by * 15)}
               onPointerUp={stopHold}
-              onPointerLeave={stopHold}
               onPointerCancel={stopHold}
-              onClick={() => {
-                if (holdDidRepeatRef.current) {
-                  holdDidRepeatRef.current = false;
-                  return;
-                }
-                setAngle((a) => normalizeAngle(a - 10));
+              onPointerLeave={stopHold}
+              onClick={(e) => {
+                if (!holdDidRepeatRef.current || !e.detail)
+                  setAngle((a) => normalizeAngle(a + by * 5));
+                holdDidRepeatRef.current = false;
               }}
             >
-              ↺ Left
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                <path
+                  d={by < 0 ? 'M16 4L8 12L16 20' : 'M8 4L16 12L8 20'}
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  fill="none"
+                  strokeLinecap="round"
+                />
+              </svg>
             </button>
-            <button
-              type="button"
-              className="mgolf-btn"
+          ))}
+          <label className="mgolf-power">
+            <span>Power {power}%</span>
+            <input
+              aria-label="Power"
+              type="range"
+              min="1"
+              max="100"
+              value={power}
               disabled={!canPutt}
-              aria-label="Turn aim right"
-              onPointerDown={() => canPutt && startHold(10)}
-              onPointerUp={stopHold}
-              onPointerLeave={stopHold}
-              onPointerCancel={stopHold}
-              onClick={() => {
-                if (holdDidRepeatRef.current) {
-                  holdDidRepeatRef.current = false;
-                  return;
-                }
-                setAngle((a) => normalizeAngle(a + 10));
-              }}
-            >
-              Right ↻
-            </button>
-            <button
-              type="button"
-              className="mgolf-btn mgolf-btn--putt"
-              disabled={!canPutt}
-              onClick={() => firePutt(angle, power)}
-            >
-              Putt
-            </button>
-          </div>
+              onChange={(e) => setPower(Number(e.target.value))}
+            />
+          </label>
+          <button
+            type="button"
+            className="mgolf-btn mgolf-btn--putt"
+            disabled={!canPutt}
+            onClick={() => firePutt(angle, power)}
+          >
+            Putt
+          </button>
         </div>
       </aside>
 
@@ -762,23 +784,16 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...prop
   const ranked = [...v.ids].sort((a, b) => (v.totals[a] ?? 0) - (v.totals[b] ?? 0));
 
   return (
-    <div className="mgolf mgolf-tv">
+    <div className="mgolf mgolf-tv" data-place={hole.place}>
       <div className="mgolf-tv__board">
-        <CarpetBoard
-          hole={hole}
-          landscape
-          myBall={null}
-          clock={clock}
-          ghosts={ghosts}
-          className="mgolf-carpet--landscape mgolf-carpet--watch"
-        />
+        <Board hole={hole} landscape myBall={null} clock={clock} ghosts={ghosts} />
       </div>
       <aside className="mgolf-tv__side">
         <h2>
           Hole {v.hole + 1} of {v.holeOrder.length}
         </h2>
         <p className="mgolf-tv__meta">
-          {hole.name} · Par {hole.par}
+          {hole.place} · {hole.name} · Par {hole.par}
         </p>
         {countdown !== null && <div className="mgolf-tv__timer">{countdown}s left on hole</div>}
         <ul className="mgolf-tv__list">
@@ -790,7 +805,11 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...prop
                 {p && <Token avatar={p.avatar} size={40} />}
                 <span className="mgolf-tv__name">{nameOf(players, id)}</span>
                 <span className="mgolf-tv__strokes">
-                  {b.sunk ? 'In the cup' : b.done ? 'Max 7' : `On putt ${b.strokes + 1}`}
+                  {b.sunk
+                    ? 'In the cup'
+                    : b.done
+                      ? `Max ${strokeLimit(hole)}`
+                      : `On putt ${b.strokes + 1}`}
                 </span>
                 <strong className="mgolf-tv__total">{v.totals[id] ?? 0}</strong>
               </li>
@@ -806,6 +825,7 @@ export const TvScreen: GameUi['TvScreen'] = ({ tableView, now: clockNow, ...prop
 export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, players, now }) => {
   const v = useShownGame(tableView as MiniGolfView, null, false, TV_LAG_MS);
   const clock = useSteadyClock(now, TV_LAG_MS);
+  const landscape = useIsLandscape();
   const ps = players as ScreenPlayer[];
   const holeIdx = v.holeOrder[v.hole] ?? 0;
   const hole = HOLES[holeIdx]!;
@@ -813,14 +833,14 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, pla
   const ghosts = ghostFn(ps);
 
   return (
-    <div className="mgolf mgolf-watch">
+    <div className="mgolf mgolf-watch" data-place={hole.place}>
       <header className="mgolf-head">
         <div className="mgolf-head__hole">
           <strong>
             Hole {v.hole + 1}/{v.holeOrder.length}
           </strong>
           <span className="mgolf-head__name">
-            {hole.name} · Par {hole.par}
+            {hole.place} · {hole.name} · Par {hole.par}
           </span>
         </div>
         <div className="mgolf-head__stats">
@@ -828,14 +848,7 @@ export const WatchScreen: NonNullable<GameUi['WatchScreen']> = ({ tableView, pla
         </div>
       </header>
       <section className="mgolf-stage">
-        <CarpetBoard
-          hole={hole}
-          landscape={false}
-          myBall={null}
-          clock={clock}
-          ghosts={ghosts}
-          className="mgolf-carpet--watch"
-        />
+        <Board hole={hole} landscape={landscape} myBall={null} clock={clock} ghosts={ghosts} />
       </section>
       <ul className="mgolf-watch__list">
         {v.ids.map((id) => {
@@ -871,7 +884,7 @@ function ScorecardReveal({
           <tr>
             <th>Player</th>
             {rv.holeOrder.map((idx, i) => (
-              <th key={i} title={HOLES[idx]?.name}>
+              <th key={i} title={HOLES[idx]?.place + ' · ' + HOLES[idx]?.name}>
                 H{i + 1}
               </th>
             ))}

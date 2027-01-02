@@ -201,3 +201,40 @@ describe('playing', () => {
     expect(billiards.onTimer!(n, t.id, createRng(1), t.at)).toBe(n);
   });
 });
+
+describe('solo practice', () => {
+  it.each(['Eight-ball', 'Nine-ball', 'Cutthroat'] as const)(
+    'uses one untimed %s rack with every ball playable',
+    (mode) => {
+      const options = opts({ mode, racks: '5', guide: 'Long', clock: '30 seconds' });
+      expect(billiards.meta.minPlayers).toBe(1);
+      expect(billiards.validateOptions!(options, 1)).toBeNull();
+      const s = start(['a'], options);
+      expect(s).toMatchObject({ target: 1, clockMs: null, guide: 'Long', sides: [['a']] });
+      expect(legalTargets(s)).toHaveLength(mode === 'Nine-ball' ? 9 : 15);
+      expect(judge(s, played(s, { first: 9, down: [8, 9] }))).toMatchObject({
+        won: null,
+        groups: null,
+        foul: null,
+      });
+      const miss = billiards.applyAction(
+        s,
+        'a',
+        { type: 'shoot', shot: 0, angle: 50000, power: 50 },
+        createRng(1),
+        100,
+      );
+      expect(miss.stats.a).toMatchObject({ shots: 1, fouls: 1 });
+      expect(miss.hand).toBe('anywhere');
+      expect(billiards.waitingOn!(miss)).toEqual(['a']);
+      expect(billiards.nextTimer!(miss)).toBeNull();
+      expect(billiards.partialResult!(miss)).toBeNull();
+      expect(judge(miss, played(miss, { rail: false })).foul).toMatch(/cushion/);
+      const last = { ...miss, balls: miss.balls.map((p, n) => (n === 0 || n === 4 ? p : null)) };
+      expect(judge(last, played(last, { first: 4, down: [4, 0] }))).toMatchObject({
+        won: { side: 0 },
+        foul: 'Cue ball down',
+      });
+    },
+  );
+});

@@ -31,7 +31,7 @@ export function flight(win: number[]): Flight {
   return { line, litAt: line.map((_, k) => Math.round(first + (k * step) / SPEED)) };
 }
 
-/** The blue dragon of the cloth under the tray, off the weave and after the winning pearls. */
+/** The blue dragon, after the winning pearls. */
 export function Dragon({
   gridRef,
   way,

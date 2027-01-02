@@ -5,6 +5,7 @@ import type { Reaction } from '@jackdaw/engine';
 import {
   OutcomeChip,
   PlayerReaction,
+  Shuffle,
   Token,
   useChipFlights,
   type ChipFlight,
@@ -166,6 +167,9 @@ export function PokerTable({
             </>
           )}
         </p>
+        {!last && !t.board.length && t.log.every((l) => l.kind === 'blind') && (
+          <Shuffle key={t.hand} on middle card={<PlayingCard down w="var(--shuffle)" />} />
+        )}
       </div>
 
       {order.map((id, k) => {

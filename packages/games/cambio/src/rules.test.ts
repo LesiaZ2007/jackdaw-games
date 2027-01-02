@@ -9,6 +9,7 @@ import {
   fullDeck,
   isRed,
   powerOf,
+  sameRank,
   type Suit,
 } from './cards';
 import {
@@ -23,6 +24,10 @@ import {
   OPENING_PEEK_LABELS,
   RED_KING_LABELS,
   PEEK_MS,
+  GONE,
+  MATCH_LABELS,
+  POWERS_LABELS,
+  SWAP_LOOK_LABELS,
   cambio as game,
   lastRoundPlayed,
   targets,
@@ -34,6 +39,9 @@ import {
 const ids = ['wren', 'rook', 'magpie'];
 const opts = (o: Partial<CambioOptions> = {}): CambioOptions => ({
   ...game.defaultOptions(3),
+  powers: 'Only a drawn card',
+  match: 'Off',
+  swapLook: 'Blind',
   ...o,
 });
 const deal = (players = ids, o: Partial<CambioOptions> = {}, seed = 1) =>
@@ -364,7 +372,7 @@ describe('a turn', () => {
 
   it('refuses a slot that does not exist', () => {
     fails(holding(c(4, 'C')), 'wren', { type: 'keep', slot: 4 }, 'bad_slot');
-    expect(game.actionSchema.safeParse({ type: 'keep', slot: 4 }).success).toBe(false);
+    expect(game.actionSchema.safeParse({ type: 'keep', slot: 6 }).success).toBe(false);
     expect(game.actionSchema.safeParse({ type: 'keep', slot: -1 }).success).toBe(false);
   });
 
@@ -885,6 +893,9 @@ describe('game length', () => {
       goal: 'First to 100',
       turnTimer: 'Off',
       memory: 'Remember it yourself',
+      powers: 'Any card you throw',
+      match: 'On',
+      swapLook: 'Look first',
       peekCards: '7 and 8',
       spyCards: '9 and 10',
       swapCards: 'Jack and Queen',
@@ -1152,9 +1163,10 @@ describe('actions', () => {
       { type: 'peekOwn', slot: 9 },
       { type: 'spy', player: '', slot: 0 },
       { type: 'spy', player: 'x'.repeat(65), slot: 0 },
-      { type: 'swap', mySlot: 4, player: 'a', slot: 0 },
+      { type: 'swap', mySlot: 6, player: 'a', slot: 0 },
       { type: 'kingLook', mySlot: 0, player: 'a', slot: -2 },
       { type: 'next', after: -1 },
+      { type: 'match', slot: 0 },
       { type: 'shout' },
     ];
     for (const a of bad) expect(game.actionSchema.safeParse(a).success).toBe(false);
@@ -1170,6 +1182,9 @@ describe('actions', () => {
       { type: 'swap', mySlot: 1, player: 'rook', slot: 2 },
       { type: 'kingLook', mySlot: 1, player: 'rook', slot: 2 },
       { type: 'kingSwap' },
+      { type: 'kingSwap', mySlot: 2 },
+      { type: 'swapLook', player: 'rook', slot: 2 },
+      { type: 'match', slot: 5, top: 3 },
       { type: 'kingKeep' },
       { type: 'skipPower' },
       { type: 'next' },
@@ -1183,6 +1198,96 @@ describe('actions', () => {
     const before = JSON.stringify(s);
     act(act(s, 'wren', { type: 'draw' }), 'wren', { type: 'keep', slot: 2 });
     expect(JSON.stringify(s)).toBe(before);
+  });
+});
+
+/* ---------- Thrown cards: powers, matches, look-first Jacks ---------- */
+
+describe('the friendly rules, on by default', () => {
+  const on = {
+    powers: 'Any card you throw',
+    match: 'On',
+    swapLook: 'Look first',
+  } as const;
+  const friendly = (over: Partial<CambioState> = {}, wren = W) =>
+    table({ wren, rook: R, magpie: M }, over, on);
+  const J = c(11, 'C');
+
+  it('a Jack thrown out of your grid lets you look at another player’s card, then swap it', () => {
+    const s = friendly({}, [J, c(3), c(4), c(5)]);
+    const thrown = act(act(s, 'wren', { type: 'take' }), 'wren', { type: 'keep', slot: 0 });
+    expect(thrown.toAct).toBe('wren');
+    expect(thrown.power).toEqual({ kind: 'swap', card: J });
+    const seen = act(thrown, 'wren', { type: 'swapLook', player: 'rook', slot: 1 });
+    expect(game.getPlayerView(seen, 'wren').grid.rook![1]).toBe(R[1]);
+    expect(game.getPlayerView(seen, 'magpie').grid.rook![1]).toBeNull();
+    fails(seen, 'wren', { type: 'kingSwap' }, 'bad_slot');
+    const done = act(seen, 'wren', { type: 'kingSwap', mySlot: 2 });
+    expect(done.hands.wren![2]).toBe(R[1]);
+    expect(done.hands.rook![1]).toBe(c(4));
+    expect(done.toAct).toBe('rook');
+    const kept = act(seen, 'wren', { type: 'kingKeep' });
+    expect(kept.hands.rook).toEqual(R);
+    expect(kept.toAct).toBe('rook');
+  });
+
+  it('a match leaves the grid for good, out of turn, and gives no power or turn', () => {
+    const s = friendly({ discard: [c(7, 'C')] });
+    const n = act(s, 'rook', { type: 'match', slot: 1, top: c(7, 'C') });
+    expect(n.hands.rook).toEqual([R[0], GONE, R[2], R[3]]);
+    expect(n.discard).toEqual([c(7, 'C'), R[1]]);
+    expect([n.toAct, n.step, n.power]).toEqual(['wren', 'start', null]);
+    expect(game.getTableView(n).filled.rook).toEqual([true, false, true, true]);
+    fails(n, 'rook', { type: 'match', slot: 1, top: R[1]! }, 'bad_slot');
+  });
+
+  it('a wrong match is seen by everyone, goes back, and costs a hidden card', () => {
+    const s = friendly({ discard: [c(7, 'C')] });
+    const n = act(s, 'rook', { type: 'match', slot: 0, top: c(7, 'C') });
+    expect(n.hands.rook).toEqual([...R, s.stock[0]]);
+    expect(n.stock).toHaveLength(s.stock.length - 1);
+    for (const p of ids) {
+      const grid = game.getPlayerView(n, p).grid.rook!;
+      expect(grid[0]).toBe(R[0]);
+      expect(grid[4]).toBeNull();
+    }
+    expect(JSON.stringify(game.getTableView(n).moves)).not.toContain(`"card":${s.stock[0]}`);
+  });
+
+  it('never punishes a tap that came too late, or one on a full grid', () => {
+    const s = friendly({ discard: [c(7, 'C')] });
+    fails(s, 'rook', { type: 'match', slot: 0, top: c(6, 'C') }, 'too_late');
+    const took = act(s, 'wren', { type: 'take' });
+    fails(took, 'rook', { type: 'match', slot: 1, top: c(7, 'C') }, 'too_late');
+    let full = s;
+    for (let i = 0; i < 2; i++)
+      full = act(full, 'rook', { type: 'match', slot: 0, top: c(7, 'C') });
+    fails(full, 'rook', { type: 'match', slot: 0, top: c(7, 'C') }, 'full');
+    fails({ ...s, caller: 'rook' }, 'rook', { type: 'match', slot: 1, top: c(7, 'C') }, 'locked');
+    const off = table({ wren: W, rook: R }, { discard: [c(7, 'C')] });
+    fails(off, 'rook', { type: 'match', slot: 1, top: c(7, 'C') }, 'no_match');
+  });
+
+  it('counts only the cards left, and a player with none can still draw and throw', () => {
+    const none = [GONE, GONE, GONE, GONE];
+    const s = friendly({}, none);
+    fails(s, 'wren', { type: 'take' }, 'no_cards');
+    const drew = act({ ...s, stock: [c(2, 'C'), ...s.stock] }, 'wren', { type: 'draw' });
+    fails(drew, 'wren', { type: 'keep', slot: 0 }, 'bad_slot');
+    expect(act(drew, 'wren', { type: 'discard' }).toAct).toBe('rook');
+    const last = { ...s, caller: 'wren', toAct: 'magpie', stock: [c(2, 'C')] };
+    const over = act(act(last, 'magpie', { type: 'draw' }), 'magpie', { type: 'discard' });
+    expect(over.last!.totals.wren).toBe(0);
+    expect(over.last!.hands.wren).toEqual([]);
+  });
+
+  it('a game under way from before these rules keeps its old ones', () => {
+    const s = friendly();
+    const { anyThrow: _a, match: _m, lookFirst: _l, ...house } = s.house;
+    const old = { ...s, house };
+    const n = act(act(old, 'wren', { type: 'take' }), 'wren', { type: 'keep', slot: 0 });
+    expect(n.toAct).toBe('rook');
+    fails(old, 'rook', { type: 'match', slot: 0, top: c(5, 'C') }, 'no_match');
   });
 });
 
@@ -1237,8 +1342,22 @@ function refApply(
       next[who]![who]![a.mySlot] = true;
       next[who]![a.player]![a.slot] = true;
       break;
+    case 'swapLook':
+      next[who]![a.player]![a.slot] = true;
+      break;
+    case 'match': {
+      const hand = before.hands[who]!;
+      const top = before.discard[before.discard.length - 1]!;
+      const right = sameRank(hand[a.slot]!, top);
+      for (const v of players) next[v]![who]![a.slot] = !right;
+      if (!right) {
+        const gap = hand.indexOf(GONE);
+        for (const v of players) next[v]![who]![gap < 0 ? hand.length : gap] = false;
+      }
+      break;
+    }
     case 'kingSwap':
-      swap(who, before.look!.mySlot, before.look!.player, before.look!.slot);
+      swap(who, before.look!.mySlot ?? a.mySlot!, before.look!.player, before.look!.slot);
       break;
     default:
   }
@@ -1261,6 +1380,9 @@ function randomHouse(rng: Rng): Partial<CambioOptions> {
     exactly100: rng.pick(EXACTLY_100_LABELS),
     jokers: rng.pick(JOKER_LABELS),
     memory: rng.pick(MEMORY_LABELS),
+    powers: rng.pick(POWERS_LABELS),
+    match: rng.pick(MATCH_LABELS),
+    swapLook: rng.pick(SWAP_LOOK_LABELS),
   };
 }
 
@@ -1268,37 +1390,63 @@ function randomHouse(rng: Rng): Partial<CambioOptions> {
 function randomMove(s: CambioState, rng: Rng): { who: string; a: CambioAction } {
   const me = s.toAct!;
   const others = s.players.filter((p) => p !== me && p !== s.caller);
-  const slot = () => rng.int(4);
-  const target = () => rng.pick(others);
+  const cards = (p: string) => s.hands[p]!.flatMap((x, i) => (x === GONE ? [] : [i]));
+  const mySlot = () => rng.pick(cards(me));
+  const theirs = () => {
+    const player = rng.pick(others.filter((p) => cards(p).length));
+    return { player, slot: rng.pick(cards(player)) };
+  };
+  // Anyone may throw a match, out of turn too: often a right one, now and then a wrong one.
+  const top = s.discard[s.discard.length - 1];
+  if (s.house.match && top !== undefined && s.holding?.from !== 'discard') {
+    const looked = (p: string, i: number) =>
+      (s.look?.player === p && s.look.slot === i) || (p === me && s.look?.mySlot === i);
+    const all = s.players
+      .filter((p) => p !== s.caller && (s.hands[p]!.length < 6 || s.hands[p]!.includes(GONE)))
+      .flatMap((p) => cards(p).flatMap((i) => (looked(p, i) ? [] : [{ p, i }])));
+    const right = all.filter(({ p, i }) => sameRank(s.hands[p]![i]!, top));
+    const pick = right.length && rng.next() < 0.6 ? right : rng.next() < 0.04 ? all : [];
+    if (pick.length) {
+      const { p, i } = rng.pick(pick);
+      return { who: p, a: { type: 'match', slot: i, top } };
+    }
+  }
   switch (s.step) {
     case 'start': {
       const r = rng.next();
       if (r < 0.12 && s.turns > 0 && !s.caller) return { who: me, a: { type: 'call' } };
-      return { who: me, a: { type: r < 0.4 ? 'take' : 'draw' } };
+      return { who: me, a: { type: r < 0.4 && cards(me).length ? 'take' : 'draw' } };
     }
     case 'held':
-      if (s.holding!.from === 'discard' || rng.next() < 0.5)
-        return { who: me, a: { type: 'keep', slot: slot() } };
+      if (cards(me).length && (s.holding!.from === 'discard' || rng.next() < 0.5))
+        return { who: me, a: { type: 'keep', slot: mySlot() } };
       return { who: me, a: { type: 'discard' } };
     case 'power': {
-      if (!others.length || rng.next() < 0.15) return { who: me, a: { type: 'skipPower' } };
+      if (!others.some((p) => cards(p).length) || !cards(me).length || rng.next() < 0.15)
+        return { who: me, a: { type: 'skipPower' } };
       switch (s.power!.kind) {
         case 'peek':
-          return { who: me, a: { type: 'peekOwn', slot: slot() } };
+          return { who: me, a: { type: 'peekOwn', slot: mySlot() } };
         case 'spy':
-          return { who: me, a: { type: 'spy', player: target(), slot: slot() } };
+          return { who: me, a: { type: 'spy', ...theirs() } };
         case 'swap':
-          return { who: me, a: { type: 'swap', mySlot: slot(), player: target(), slot: slot() } };
+          if (s.house.lookFirst) return { who: me, a: { type: 'swapLook', ...theirs() } };
+          return { who: me, a: { type: 'swap', mySlot: mySlot(), ...theirs() } };
         case 'king':
           return {
             who: me,
-            a: { type: 'kingLook', mySlot: slot(), player: target(), slot: slot() },
+            a: { type: 'kingLook', mySlot: mySlot(), ...theirs() },
           };
       }
       break;
     }
     case 'king':
-      return { who: me, a: { type: rng.next() < 0.5 ? 'kingSwap' : 'kingKeep' } };
+      if (rng.next() < 0.5 || (s.look!.mySlot === null && !cards(me).length))
+        return { who: me, a: { type: 'kingKeep' } };
+      return {
+        who: me,
+        a: { type: 'kingSwap', ...(s.look!.mySlot === null ? { mySlot: mySlot() } : {}) },
+      };
   }
   throw new Error('no move');
 }
@@ -1350,11 +1498,14 @@ describe('hidden information', () => {
           expect(json).not.toMatch(/"known"|"stock":/);
           expect(v.held !== null).toBe(s.toAct === p && s.holding !== null);
           for (const o of players) {
-            for (let slot = 0; slot < 4; slot++) {
+            for (let slot = 0; slot < s.hands[o]!.length; slot++) {
               const face = v.grid[o]![slot];
-              const should = revealed || ref[p]![o]![slot]!;
-              if (should) expect(face, `${p} sees ${o}/${slot}`).toBe(s.hands[o]![slot]);
-              else expect(face, `${p} must not see ${o}/${slot}`).toBeNull();
+              const gone = s.hands[o]![slot] === GONE;
+              if (v.filled[o]![slot] === gone) expect(v.filled[o]![slot]).toBe(!gone);
+              const should = !gone && (revealed || ref[p]![o]![slot]!);
+              // Asserting only on a mismatch keeps hundreds of thousands of checks quick.
+              const want = should ? s.hands[o]![slot] : null;
+              if (face !== want) expect(face, `${p} looking at ${o}/${slot}`).toBe(want);
               checked++;
             }
           }
@@ -1367,6 +1518,17 @@ describe('hidden information', () => {
   it('a fuzzed game never shows a player a face they don’t know', () => {
     const seeds = Array.from({ length: 24 }, (_, i) => i + 1);
     expect(fuzz(seeds, () => ({}))).toBeGreaterThan(10_000);
+  });
+
+  it('nor does one with matches, look-first Jacks and powers from any card', () => {
+    const seeds = Array.from({ length: 24 }, (_, i) => 200 + i);
+    expect(
+      fuzz(seeds, () => ({
+        powers: 'Any card you throw',
+        match: 'On',
+        swapLook: 'Look first',
+      })),
+    ).toBeGreaterThan(10_000);
   });
 
   it('nor does one played under random house rules', () => {

@@ -3,7 +3,9 @@
   --night: #18212b;
   --day: #f6f2e7;
   --face: #82a99d;
-  --ground: #d9e3db;
+  --ground: #d5e6dc;
+  --pond: #a5cabd;
+  --pond-art: url('/games/reversi/pond.webp');
   --type: #162c30;
   --line: #244943;
   --rim: #162c30;
@@ -15,7 +17,9 @@
   --night: #0e141c;
   --day: #e3dfd3;
   --face: #567e78;
-  --ground: #101f2a;
+  --ground: #11303a;
+  --pond: #143a44;
+  --pond-art: url('/games/reversi/pond-dark.webp');
   --type: #dce8e6;
   --mark: #d4af72;
   --line: #193a3c;
@@ -23,8 +27,18 @@
 }
 .orbitdisc .jdduel-stage,
 .orbitdisc .jdduel-example {
-  background: #102e37 url('/games/go/brocade.webp') center / 340px auto;
+  background: var(--pond) var(--pond-art) center / cover;
   padding: min(5cqw, 5cqh);
+}
+/* A koi may swim under the words, so they keep a little water round them. */
+.orbitdisc:has(.solid-ground) {
+  text-shadow:
+    0 0 3px var(--pond),
+    0 0 6px var(--pond),
+    0 0 12px var(--pond);
+}
+.orbitdisc:has(.solid-ground) button {
+  text-shadow: none;
 }
 .orbitdisc .jdduel-grid {
   background: var(--face);
@@ -36,10 +50,10 @@
   border: max(1px, 0.18cqw) solid var(--line);
   perspective: 25cqw;
 }
-/* On the rim, each in line with the middle of its row or column. */
+/* Beside the board, each in line with the middle of its row or column. */
 .orbitdisc .jdduel-rank,
 .orbitdisc .jdduel-file {
-  color: #d9c08c;
+  color: var(--type);
   font-size: max(10px, calc(24cqw / var(--cols)));
 }
 .orbitdisc .jdduel-rank {
@@ -153,7 +167,7 @@
     font-size: min(3.4em, 10cqh);
   }
 }
-/* With the 3D board the whole table is the cloth it stands on. */
+/* With the 3D board the whole table is the pond it floats on. */
 .orbitdisc:has(.solid-ground) .jdduel-stage {
   background: none;
   padding: 0;

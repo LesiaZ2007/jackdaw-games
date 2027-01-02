@@ -9,26 +9,31 @@ import {
 } from '@jackdaw/engine';
 import { z } from 'zod';
 import { choosePutt } from './bot';
-import { courseIndices, HOLES } from './courses';
-import { ANGLE_MAX, ANGLE_MIN, CLOCK_TICKS, POWER_MAX, POWER_MIN, simulatePutt } from './physics';
+import { courseIndices, HOLES, strokeLimit } from './courses';
+import {
+  ANGLE_MAX,
+  ANGLE_MIN,
+  CLOCK_TICKS,
+  POWER_MAX,
+  POWER_MIN,
+  safeLie,
+  simulatePutt,
+} from './physics';
 import { meta } from './meta';
 
 export const MAX_STROKES = 7;
 export const HOLE_GRACE_MS = 60_000; // 60 s after the first player finishes a hole
 
 export const optionsSchema = z.object({
-  holes: z.enum(['3', '6', '9']).default('6').describe('Holes'),
+  holes: z.enum(['3', '6', '9', '18']).default('6').describe('Holes'),
+  course: z.enum(['Mixed', 'Lawn', 'Pier', 'Snow']).default('Mixed').describe('Course'),
 });
-export type MiniGolfOptions = z.infer<typeof optionsSchema>;
+export type MiniGolfOptions = z.input<typeof optionsSchema>;
 
 export const actionSchema = z.object({
   type: z.literal('putt'),
-  hole: z.number().int().min(0).max(8),
-  stroke: z
-    .number()
-    .int()
-    .min(0)
-    .max(MAX_STROKES - 1),
+  hole: z.number().int().min(0).max(17),
+  stroke: z.number().int().min(0).max(MAX_STROKES),
   angle: z.number().int().min(ANGLE_MIN).max(ANGLE_MAX),
   power: z.number().int().min(POWER_MIN).max(POWER_MAX),
   /** The obstacles' clock when the ball was struck, so the putt plays out as the player saw it. */
@@ -64,7 +69,7 @@ export interface BallState {
   /** Strokes taken so far on the current hole (includes water penalty strokes). */
   strokes: number;
   sunk: boolean;
-  /** True once the ball is sunk or reached MAX_STROKES (or timer expired). */
+  /** True once the ball is sunk or reached the stroke limit (or timer expired). */
   done: boolean;
   /** Last putt info so all clients can animate the ball deterministically. */
   lastPutt: LastPutt | null;
@@ -121,6 +126,18 @@ export interface MiniGolfReveal {
 export const holeDefAt = (s: Pick<MiniGolfState, 'holeOrder' | 'hole'>) =>
   HOLES[s.holeOrder[s.hole] ?? 0]!;
 
+function restoreLies(s: MiniGolfState): MiniGolfState {
+  const hole = holeDefAt(s);
+  let balls = s.balls;
+  for (const id of s.ids) {
+    const ball = s.balls[id]!;
+    if (!safeLie(hole, ball)) {
+      if (balls === s.balls) balls = { ...balls };
+      balls[id] = { ...ball, ...(ball.sunk ? hole.cup : hole.tee), lastPutt: null };
+    }
+  }
+  return balls === s.balls ? s : { ...s, balls };
+}
 function freshBalls(ids: string[], holeIdx: number): Record<string, BallState> {
   const hole = HOLES[holeIdx]!;
   return Object.fromEntries(
@@ -161,7 +178,7 @@ function advanceIfHoleDone(s: MiniGolfState, playerId?: string): MiniGolfState {
   const holeWinners = s.ids.filter((id) => holeScores[id] === bestStroke);
   const lastHoleSummary = {
     holeNumber: s.hole + 1,
-    name: hole.name,
+    name: `${hole.place} · ${hole.name}`,
     par: hole.par,
     scores: holeScores,
     winners: holeWinners,
@@ -170,7 +187,7 @@ function advanceIfHoleDone(s: MiniGolfState, playerId?: string): MiniGolfState {
 
   const holeRecap: RecapEvent = {
     round: s.hole + 1,
-    text: `Hole ${s.hole + 1} (${hole.name}, par ${hole.par}): ${holeWinners.map((id) => `{${id}}`).join(' & ')} won in ${bestStroke}`,
+    text: `Hole ${s.hole + 1} (${hole.place} · ${hole.name}, par ${hole.par}): ${holeWinners.map((id) => `{${id}}`).join(' & ')} won in ${bestStroke}`,
     tag: `${bestStroke} / par ${hole.par}`,
     tone: bestStroke <= hole.par ? 'good' : undefined,
   };
@@ -354,14 +371,13 @@ export const minigolf: GameModule<
   meta,
   optionsSchema,
   actionSchema,
-  defaultOptions: () => ({ holes: '6' }),
+  defaultOptions: () => ({ holes: '6', course: 'Mixed' }),
 
   setup({ playerIds, options }) {
     if (playerIds.length < 1 || playerIds.length > 8) {
       throw new GameError('BAD_PLAYER_COUNT', 'Mini Golf takes 1 to 8 players.');
     }
-    const count = Number(options.holes) as 3 | 6 | 9;
-    const holeOrder = courseIndices(count);
+    const holeOrder = courseIndices(Number(options.holes ?? '6'), options.course);
     const firstHoleIdx = holeOrder[0]!;
     return {
       ids: [...playerIds],
@@ -380,11 +396,12 @@ export const minigolf: GameModule<
     };
   },
 
-  getPlayerView: (s) => s,
-  getTableView: (s) => s,
+  getPlayerView: restoreLies,
+  getTableView: restoreLies,
 
   applyAction(s, playerId, action, _rng, now) {
     if (s.over) throw new GameError('GAME_OVER', 'This round is over.');
+    s = restoreLies(s);
     const ball = s.balls[playerId];
     if (!ball) throw new GameError('NOT_SEATED', 'You are not in this game.');
     if (action.hole !== s.hole) {
@@ -410,10 +427,11 @@ export const minigolf: GameModule<
       false,
     );
 
-    // Water adds +1 penalty stroke on top of the putt stroke, capped at MAX_STROKES.
-    const nextStrokes = Math.min(MAX_STROKES, ball.strokes + 1 + (sim.water ? 1 : 0));
+    // Water adds +1 penalty stroke on top of the putt stroke, up to the hole limit.
+    const limit = strokeLimit(hole);
+    const nextStrokes = Math.min(limit, ball.strokes + 1 + (sim.water ? 1 : 0));
     const sunk = sim.sunk;
-    const done = sunk || nextStrokes >= MAX_STROKES;
+    const done = sunk || nextStrokes >= limit;
 
     const updatedBall: BallState = {
       x: sim.endX,
@@ -470,14 +488,16 @@ export const minigolf: GameModule<
   onTimer(s, timerId, _rng, now) {
     if (s.over || s.holeDeadline === null) return s;
     if (timerId !== `hole:${s.hole}` || now < s.holeDeadline) return s;
+    s = restoreLies(s);
+    const limit = strokeLimit(holeDefAt(s));
     const nextBalls = { ...s.balls };
     const nextTotals = { ...s.totals };
     for (const id of s.ids) {
       const b = nextBalls[id]!;
       if (!b.done) {
-        nextBalls[id] = { ...b, strokes: MAX_STROKES, done: true };
+        nextBalls[id] = { ...b, strokes: limit, done: true };
         const completed = (s.scores[id] ?? []).reduce((sum, e) => sum + e.strokes, 0);
-        nextTotals[id] = completed + MAX_STROKES;
+        nextTotals[id] = completed + limit;
       }
     }
     return advanceIfHoleDone({ ...s, balls: nextBalls, totals: nextTotals });

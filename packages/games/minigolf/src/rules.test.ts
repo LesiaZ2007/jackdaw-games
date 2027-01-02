@@ -173,27 +173,27 @@ describe('minigolf rules', () => {
   it('adds a penalty stroke on water hazards and keeps ball at start of putt', () => {
     let s = minigolf.setup({
       playerIds: ['wren'],
-      options: { holes: '6' }, // includes Canal Bridge as hole 1
+      options: { holes: '6', course: 'Pier' },
       rng: createRng(1),
       now: 0,
     });
-    // Force jump to Canal Bridge (index 1 in 6-hole order)
+    // A straight shot misses the bridge on the left.
     s = {
       ...s,
       hole: 1,
-      balls: { wren: { x: 195, y: 865, strokes: 0, sunk: false, done: false, lastPutt: null } },
+      balls: { wren: { x: 216, y: 952, strokes: 0, sunk: false, done: false, lastPutt: null } },
     };
     const after = minigolf.applyAction(
       s,
       'wren',
-      { type: 'putt', hole: 1, stroke: 0, angle: 2620, power: 80 },
+      { type: 'putt', hole: 1, stroke: 0, angle: 2700, power: 80 },
       createRng(1),
       500,
     );
     expect(after.balls.wren!.lastPutt!.water).toBe(true);
     expect(after.balls.wren!.strokes).toBe(2); // 1 stroke + 1 water penalty
-    expect(after.balls.wren!.x).toBe(195);
-    expect(after.balls.wren!.y).toBe(865);
+    expect(after.balls.wren!.x).toBe(216);
+    expect(after.balls.wren!.y).toBe(952);
   });
 
   it('plays a complete all-bot 4-player game over 6 holes', () => {
@@ -252,4 +252,56 @@ describe('minigolf rules', () => {
     const byPerson = minigolf.applyAction(s, 'rook', putt, createRng(1), 2000);
     expect(minigolf.nextTimer!(byPerson)).not.toBeNull();
   });
+});
+
+it('wraps named courses, mixes short rounds and restores old lies without mutating a save', () => {
+  const rng = createRng(2);
+  const old = minigolf.setup({ playerIds: ['a'], options: { holes: '9' }, rng, now: 0 });
+  old.holeOrder = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  old.hole = 2;
+  old.balls.a!.x = 480;
+  old.balls.a!.y = 820;
+  expect(minigolf.getTableView(old).balls.a).toMatchObject(HOLES[2]!.tee);
+  expect(minigolf.getPlayerView(old, 'a').balls.a).toMatchObject(HOLES[2]!.tee);
+  const after = minigolf.applyAction(
+    old,
+    'a',
+    { type: 'putt', hole: 2, stroke: 0, angle: 0, power: 1 },
+    rng,
+    0,
+  );
+  expect(after.balls.a!.lastPutt!.fromX).toBe(HOLES[2]!.tee.x);
+  expect(old.balls.a!.x).toBe(480);
+  for (const holes of ['3', '6', '9', '18'] as const) {
+    const mix = minigolf.setup({ playerIds: ['a'], options: { holes }, rng, now: 0 });
+    expect(new Set(mix.holeOrder).size).toBe(Number(holes));
+    expect(new Set(mix.holeOrder.map((i) => HOLES[i]!.place)).size).toBe(3);
+  }
+  const snow = minigolf.setup({
+    playerIds: ['a'],
+    options: { holes: '9', course: 'Snow' },
+    rng,
+    now: 0,
+  });
+  expect(snow.holeOrder).toEqual([12, 13, 14, 15, 16, 17, 0, 1, 2]);
+});
+it('allows the eighth stroke on the final par five and scores timeouts at eight', () => {
+  const rng = createRng(5);
+  const s = minigolf.setup({ playerIds: ['a', 'b'], options: { holes: '18' }, rng, now: 0 });
+  s.hole = 17;
+  for (const ball of Object.values(s.balls)) Object.assign(ball, HOLES[17]!.tee, { strokes: 6 });
+  const tap = { type: 'putt', hole: 17, stroke: 6, angle: 0, power: 1 } as const;
+  const seven = minigolf.applyAction(s, 'a', tap, rng, 1);
+  expect(seven.balls.a!.done).toBe(false);
+  const eight = minigolf.applyAction(
+    seven,
+    'a',
+    minigolf.actionSchema.parse({ ...tap, stroke: 7 }),
+    rng,
+    2,
+  );
+  expect(eight.balls.a!.done).toBe(true);
+  const over = minigolf.onTimer!(eight, 'hole:17', rng, 2 + HOLE_GRACE_MS);
+  expect(over.over).toBe(true);
+  expect(over.totals).toEqual({ a: 8, b: 8 });
 });

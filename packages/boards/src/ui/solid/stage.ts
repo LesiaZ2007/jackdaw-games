@@ -179,6 +179,9 @@ export abstract class Stage<I extends StageInput = StageInput> {
   private slow = 0;
   private lastFrame = 0;
   private dead = false;
+  /** When it last drifted, and whether this device is too slow for that. */
+  private drifted = 0;
+  private calm = false;
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -365,6 +368,31 @@ export abstract class Stage<I extends StageInput = StageInput> {
   protected get busy() {
     return this.acts.length > 0;
   }
+  /**
+   * Moves what has a life of its own (fish, water) on by `ms`, and says whether to go on. Nothing
+   * waits for it, and it's the first thing a slow device gives up.
+   */
+  protected drift(_ms: number): boolean {
+    return false;
+  }
+  /** Numbers for the floor's GLSL that change from frame to frame. */
+  protected live(): Hall {
+    return {};
+  }
+  /** How far the picture reaches from the middle of the board, in the board's own units. */
+  protected get room() {
+    const { left, top, width, height } = this.box,
+      half = Math.max(...this.world.outline(this.narrow).map(([x]) => x)),
+      unit = Math.min(width, height) / 2 / half,
+      x = left + width / 2,
+      y = top + height / 2;
+    return {
+      left: -x / unit,
+      right: (this.size.w - x) / unit,
+      top: -y / unit,
+      bottom: (this.size.h - y) / unit,
+    };
+  }
   private finish() {
     const acts = this.acts;
     this.acts = [];
@@ -389,8 +417,10 @@ export abstract class Stage<I extends StageInput = StageInput> {
       return u < 1;
     });
     this.acts = [...rest, ...this.acts];
+    const more = !this.calm && this.now.moving && this.drift(Math.min(50, time - this.drifted));
+    this.drifted = time;
     this.paint();
-    if (this.acts.length) {
+    if (this.acts.length || more) {
       this.pace(at);
       this.draw();
     } else this.lastFrame = 0;
@@ -403,10 +433,13 @@ export abstract class Stage<I extends StageInput = StageInput> {
     if (this.lastFrame && gap < 1000)
       this.slow = Math.max(0, this.slow + (gap > 30 ? Math.min(5, gap / 30) : -0.6));
     this.lastFrame = at;
-    if (this.slow > 9 && this.thrift < 3) {
+    if (this.slow > 9 && (this.thrift < 3 || !this.acts.length)) {
       this.slow = 0;
-      this.thrift++;
-      this.fit();
+      if (!this.acts.length) this.calm = true;
+      else {
+        this.thrift++;
+        this.fit();
+      }
     }
   }
 
@@ -497,6 +530,8 @@ export abstract class Stage<I extends StageInput = StageInput> {
     floor.set('uMirrorOn', mirrors ? 1 : 0);
     floor.set('uOpen', far ? 1 : 0);
     floor.set('uLow', 0);
+    const live = this.live();
+    for (const k in live) floor.set(k, live[k]!);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     if (!bare) {
       gl.enable(gl.BLEND);

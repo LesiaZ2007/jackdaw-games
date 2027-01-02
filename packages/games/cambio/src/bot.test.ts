@@ -32,11 +32,18 @@ function table(
   over: Partial<CambioState> = {},
   wren: boolean[] = [false, false, false, false],
   hands: Record<string, number[]> = { wren: W, rook: R, magpie: M },
+  o: Partial<CambioOptions> = {},
 ): CambioState {
   const players = Object.keys(hands);
   const s = game.setup({
     playerIds: players,
-    options: game.defaultOptions(players.length),
+    options: {
+      ...game.defaultOptions(players.length),
+      powers: 'Only a drawn card',
+      match: 'Off',
+      swapLook: 'Blind',
+      ...o,
+    },
     rng: createRng(1),
     now: 0,
   });
@@ -278,6 +285,24 @@ describe('the computer player', () => {
     const none = holdingCard(table(), c(4, 'C'));
     const a = ask(none, 'wren');
     expect(a).toMatchObject({ type: 'keep' });
+  });
+
+  it('throws a card it knows matches the pile, only where matching is on', () => {
+    const on = { match: 'On' } as const;
+    const s = table({ discard: [c(4, 'C')] }, [true, true, true, false], undefined, on);
+    expect(ask(s, 'wren')).toEqual({ type: 'match', slot: 2, top: c(4, 'C') });
+    const off = table({ discard: [c(4, 'C')] }, [true, true, true, false]);
+    expect(ask(off, 'wren')).toEqual({ type: 'draw' });
+  });
+
+  it('looks first with a Jack, then swaps only for a lower card', () => {
+    const hands = { wren: [c(12, 'S'), c(3, 'S'), c(4, 'S'), c(5, 'S')], rook: R };
+    const over = { step: 'power', power: { kind: 'swap', card: c(11, 'C') } } as const;
+    const s = table({ ...over }, [true, false, false, false], hands, { swapLook: 'Look first' });
+    const look = ask(s, 'wren')!;
+    expect(look).toMatchObject({ type: 'swapLook', player: 'rook' });
+    const seen = game.applyAction(s, 'wren', look, steady(), 0);
+    expect(ask(seen, 'wren')).toEqual({ type: 'kingSwap', mySlot: 0 });
   });
 
   it('discards a high drawn card it has no use for', () => {

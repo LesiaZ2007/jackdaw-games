@@ -38,7 +38,8 @@ const strike: Strike<Noise> = (ac, to, kind, at) => {
 };
 
 const STEP = 8 / SIZE;
-const HIGH = 0.82;
+/** Low, like real go stones, so the board reads as flat as it does on a table. */
+const HIGH = 0.44;
 
 /** The flame's outline, from the same drawing as the flat board's. */
 function flame() {
@@ -101,18 +102,18 @@ const world: World = {
       36,
     ),
     flame: flame(),
-    wide: rail(4.36, 4.76, 0.26),
-    slim: rail(4.32, 4.43, 0.1),
+    rim: rail(4.34, 4.46, 0.05),
   },
-  outline: (narrow) => rounded(narrow ? 4.42 : 4.75, narrow ? 4.42 : 4.75, 0.01),
-  depth: 0.45,
+  outline: () => rounded(4.45, 4.45, 0.03),
+  depth: 0.14,
   tilt: 0,
-  tall: 0.3,
+  tall: 0.1,
+  // Nearly overhead: short shadows.
+  sun: [-0.27, 0.94, 0.2],
   letters: LETTERS + '0123456789',
   marks: [SIZE, SIZE],
-  cloth: '/games/renju/cloth.webp',
   skin: `
-uniform vec3 uInlay,uLattice;
+uniform vec3 uInlay;
 vec3 skin(vec3 own,vec3 n,vec4 g,vec3 body,vec3 vein,inout float gloss){
   if(gloss>.85){
     // Nacre: rings of another color lie under the light, no two pearls alike.
@@ -121,20 +122,14 @@ vec3 skin(vec3 own,vec3 n,vec4 g,vec3 body,vec3 vein,inout float gloss){
     return c*(1.+.12*sin(w*3.+vec3(0.,2.1,4.2)));
   }
   if(gloss>.7){
-    // The rail: red lacquer rounded over a dark lattice of mother-of-pearl.
-    float m=max(abs(own.x),abs(own.z)),along=abs(own.x)>abs(own.z)?own.z:own.x;
-    if(m>4.46&&m<4.66&&n.y>.9){
-      vec2 q=vec2(along*9.,(m-4.46)*10.-1.),k=abs(fract(vec2(q.x+q.y,q.x-q.y)*.5)-.5);
-      float fleck=smoothstep(.2,.26,min(k.x,k.y));
-      vec3 hue=.86+.14*sin(floor(q.x+q.y)*2.4+vec3(0.,2.,4.));
-      return mix(vein,uLattice*hue,fleck*.8);
-    }
-    return mix(body,uInlay,.8*smoothstep(.02,.008,min(abs(m-4.45),abs(m-4.67))));
+    // The rim: one thin gold line let into the lacquer.
+    float m=max(abs(own.x),abs(own.z));
+    return mix(body,uInlay,.8*smoothstep(.016,.006,abs(m-4.4)));
   }
   return body;
 }`,
   floor: `
-uniform vec3 uFace,uFaceDeep,uLine,uFoul,uSilk,uThread;uniform float uFar;
+uniform vec3 uFace,uFaceDeep,uLine,uFoul,uWallA,uWallB;uniform float uFar;
 const float N=${SIZE}.;
 vec3 top(vec2 p,float ww,inout float mirror){
   vec4 g=texture(uGrain,p*.09),fine=texture(uGrain,p*.5+.3);
@@ -169,14 +164,10 @@ vec3 top(vec2 p,float ww,inout float mirror){
   mirror=.16;
   return c;
 }
-// The dragon tapestry, woven tone on tone in silk.
+// Plain plaster, so the board is all there is to look at.
 vec3 table(vec2 p,float ww){
-  vec2 u=abs(mod((p+vec2(4.4,7.))*vec2(.105,.056)+1.,2.)-1.);
-  vec3 t=texture(uCloth,u).rgb;
-  float weft=.5+.5*mix(sin(p.y*70.),0.,smoothstep(.03,.08,ww));
-  float l=smoothstep(.12,.62,dot(t,vec3(.35,.5,.15)));
-  vec3 c=mix(uSilk,uThread,l*.85)*(.97+.05*weft);
-  c=mix(c,c*(t/(dot(t,vec3(.333))+.05)),.28);
+  vec4 g=texture(uGrain,p*.05),h=texture(uGrain,p*.4);
+  vec3 c=mix(uWallA,uWallB,g.g)*(.97+.06*h.g);
   return c*mix(1.,uFar,smoothstep(4.,13.,length(p)));
 }`,
   looks: {
@@ -187,9 +178,8 @@ vec3 table(vec2 p,float ww){
         uLine: '#e6c79a',
         uFoul: '#f6e3bd',
         uInlay: '#dcae62',
-        uLattice: '#8fa79a',
-        uSilk: '#a9b9b2',
-        uThread: '#c9d2c6',
+        uWallA: '#c3cbc2',
+        uWallB: '#cfd5ca',
         uBody0: '#7d2f24',
         uBody1: '#1d2430',
         uVein1: '#3b6a6e',
@@ -225,9 +215,8 @@ vec3 table(vec2 p,float ww){
         uLine: '#c39f6b',
         uFoul: '#f0d9ae',
         uInlay: '#b48a4a',
-        uLattice: '#5f786f',
-        uSilk: '#131b27',
-        uThread: '#263545',
+        uWallA: '#1a222d',
+        uWallB: '#212b37',
         uBody0: '#481a18',
         uBody1: '#121720',
         uVein1: '#2f5b62',
@@ -270,9 +259,9 @@ export class PearlStage extends PointStage<PearlInput> {
   }
 
   protected override things(): Thing[] {
-    const rail = thing(this.narrow ? 'slim' : 'wide', 0, 0, { skin: 3, foot: 0 });
+    const rim = thing('rim', 0, 0, { skin: 3, foot: 0 });
     const halo = this.halo ? [this.halo] : [];
-    return [rail, ...halo, ...this.flames, ...this.beads, ...super.things()];
+    return [rim, ...halo, ...this.flames, ...this.beads, ...super.things()];
   }
 
   protected override lay(next: PearlInput) {

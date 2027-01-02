@@ -39,20 +39,24 @@ moves one seat on each round.
    saw the card, so everyone knows what is in that slot until it moves. A card taken from the pile
    can't be discarded again.
 
-**Powers.** Discarding a card you just drew from the stock may give you a power. Using it is
-optional (skip it to end your turn).
+**Powers.** Throwing a card on the pile may give you a power, whether you just drew it or traded it
+out of your grid. Using it is optional (skip it to end your turn).
 
 | Card          | Power                                                                           |
 | ------------- | ------------------------------------------------------------------------------- |
 | 7 or 8        | Look at one of your own cards.                                                  |
 | 9 or 10       | Look at one card of another player.                                             |
-| Jack or Queen | Swap one of your cards with another player's. Nobody looks.                     |
+| Jack or Queen | Look at another player's card, then swap it with one of yours or leave it.      |
 | Black King    | Look at one of yours and one of another player's, then swap them or leave them. |
 
-A red King has no power. Powers only come from a card drawn from the stock and discarded. A card
-you took from the discard pile, kept from a draw, or replaced out of your grid gives nothing. A
-caller's cards can't be a target. If every other player is locked out (two players, after a call),
-the power can only be skipped.
+A red King has no power, and neither does a card thrown as a match. A caller's cards can't be a
+target. If every other player is locked out (two players, after a call), the power can only be
+skipped.
+
+**Matching.** While the round is being played, anyone may throw one of their own cards on a top card
+of the same rank, in or out of turn, unless they called. The first one in counts. It leaves an empty
+place, which counts nothing. A wrong card is turned up for
+everyone for a moment, then goes back, and its owner gets one extra face-down card, up to six places.
 
 If the stock runs out, the discard pile (except its top card) is shuffled into a new stock.
 
@@ -159,7 +163,7 @@ without any face that wasn't on the table.
 - The caller doesn't act again. The round ends when play comes back round to them.
 - A drawn card can't be put back on the stock or looked at without being used.
 - Powers are optional, and `skipPower` is always allowed at the power step.
-- No "snapping" (throwing in a matching card out of turn) and no penalty draws.
+- The host can turn matching off, keep powers to drawn cards only, or make Jack and Queen swaps blind.
 - A bot or the turn timer that has to place a card taken from the discard pile does so without
   using a power, like any card from the pile.
 - Computer players call Cambio after a very long round (12 turns each) even without knowing
@@ -167,11 +171,12 @@ without any face that wasn't on the table.
 
 ## Table and score pad
 
-Dove wool in daylight and plum wool at night carry a woven pomegranate pattern.
-The border repeats the cloth from the card back. At the deal the cards grow to
-fill the felt, leaving space for held cards when needed. When there is room,
-the running scores sit below the controls beside your hand. The TV gives the table
-the full height below the heading and shows up to three recent plays.
+The table is a beach: pale rippled sand by day, blue sand at night. Cards have a teal wave print on
+the back. On a phone the other players are across the top, the stock, discard and held card in the
+middle, and your own cards and buttons at the bottom; on a wide screen the piles sit beside your
+hand. Tapping one of your cards out of turn lifts it, and a second button throws it on the pile.
+"What cards do" opens the list of powers. The TV gives the table the full height below the heading
+and shows up to three recent plays. The sand is Poly Haven's `aerial_beach_01` (CC0).
 Scores, ranks and timers use lining tabular figures.
 The lobby stack, stock, held cards and hands use the same cut. Exposed cards show a
 corner rank and one suit, with a star for a joker. Private notes and glimpses follow

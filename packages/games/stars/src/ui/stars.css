@@ -1,4 +1,5 @@
-/* Chinese Checkers: a marble star on a floor of three-sided tiles. The star is the screen;
+/* Chinese Checkers: a marble star in a six-sided board with stars and moons let into it, on a
+   floor of three-sided tiles. The star is the screen;
    everyone's name lies in the gap beside the point they started from. */
 .strmq {
   position: relative;
@@ -10,7 +11,9 @@
 }
 .strmq-star,
 .strmq--hand {
-  --strmq-floor: #aebbad;
+  --strmq-floor: #dcbfa8;
+  --strmq-facet: #83a9b1;
+  --strmq-facet-lit: #a6c6ca;
   --strmq-ink: #1b2a2b;
   --strmq-paper: #f3f2ea;
   --strmq-marble: #cfccca;
@@ -19,7 +22,9 @@
 }
 .strmq-star[data-look='dark'],
 .strmq--hand:has([data-look='dark']) {
-  --strmq-floor: #2b3a35;
+  --strmq-floor: #3c2e40;
+  --strmq-facet: #24405e;
+  --strmq-facet-lit: #355677;
   --strmq-ink: #f1eedf;
   --strmq-paper: #1b2a2b;
   --strmq-marble: #596070;
@@ -81,7 +86,7 @@
 }
 .strmq-board,
 .strmq-seats {
-  --u: min(100cqw / var(--wide), 100cqh / var(--long));
+  --u: min(100cqw / var(--wide), (100cqh - 84px) / var(--long));
   position: absolute;
   left: 50%;
   top: 50%;
@@ -142,30 +147,34 @@
   display: block;
   flex: none;
 }
-/* Nearest, then round against the clock. */
+/* Nearest, then round against the clock. The board's corners leave room for four names beside
+   it; the nearest and the farthest go under and over it. */
+.strmq-seat[data-at='0'],
+.strmq-seat[data-at='3'] {
+  left: 50%;
+  translate: -50% 0;
+}
 .strmq-seat[data-at='0'] {
-  right: calc(50% + var(--u) * 1.35);
-  bottom: 4px;
+  top: calc(100% + 4px);
 }
 .strmq-seat[data-at='3'] {
-  left: calc(50% + var(--u) * 1.35);
-  top: 4px;
+  bottom: calc(100% + 4px);
 }
 .strmq-seat[data-at='1'],
 .strmq-seat[data-at='2'] {
-  right: 8px;
+  right: 6px;
 }
 .strmq-seat[data-at='4'],
 .strmq-seat[data-at='5'] {
-  left: 8px;
+  left: 6px;
 }
 .strmq-seat[data-at='1'],
 .strmq-seat[data-at='5'] {
-  top: calc(var(--u) * 11.62);
+  bottom: calc(var(--u) * -0.3);
 }
 .strmq-seat[data-at='2'],
 .strmq-seat[data-at='4'] {
-  bottom: calc(var(--u) * 11.62);
+  top: calc(var(--u) * -0.3);
 }
 
 .strmq-actions {
@@ -183,7 +192,7 @@
   min-height: 48px;
   padding: 0 18px;
   border: 2px solid var(--strmq-ink);
-  border-radius: 0;
+  border-radius: 12px;
   background: var(--strmq-ink);
   color: var(--strmq-paper);
   font: 750 17px/1 var(--font-body);
@@ -262,22 +271,45 @@
     font-size: clamp(12px, 1.2cqw, 18px);
   }
 }
-/* A phone on its side: too short a star to have names in its gaps. */
-@container (min-aspect-ratio: 1.15) and (max-height: 520px) {
+/* Names stand beside the board, each level with its own point. */
+@container (min-aspect-ratio: 1.15) {
+  .strmq-board,
+  .strmq-seats {
+    --u: min(100cqw / var(--wide), 100cqh / var(--long));
+  }
   .strmq-seat[data-at]:is([data-at='1'], [data-at='2']) {
     right: auto;
-    left: calc(100% + 10px);
+    left: calc(100% + 14px);
   }
   .strmq-seat[data-at]:is([data-at='4'], [data-at='5']) {
     left: auto;
-    right: calc(100% + 10px);
+    right: calc(100% + 14px);
   }
   .strmq-seat[data-at]:not([data-at='0'], [data-at='3']) {
     width: max-content;
-    max-width: 210px;
   }
-  .strmq-seat[data-at='1'] {
-    top: 42%;
+  .strmq-seat[data-at='1'],
+  .strmq-seat[data-at='5'] {
+    bottom: 27%;
+  }
+  .strmq-seat[data-at='2'],
+  .strmq-seat[data-at='4'] {
+    top: 27%;
+  }
+  .strmq-seat[data-at='0'],
+  .strmq-seat[data-at='3'] {
+    translate: none;
+  }
+  .strmq-seat[data-at='0'] {
+    left: auto;
+    right: calc(50% + var(--u) * 1.6);
+    top: auto;
+    bottom: 2px;
+  }
+  .strmq-seat[data-at='3'] {
+    left: calc(50% + var(--u) * 1.6);
+    top: 2px;
+    bottom: auto;
   }
 }
 
@@ -337,6 +369,12 @@
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
+}
+.strmq-facet {
+  fill: var(--strmq-facet);
+}
+.strmq-facet[data-lit='true'] {
+  fill: var(--strmq-facet-lit);
 }
 .strmq-marble {
   fill: var(--strmq-marble);

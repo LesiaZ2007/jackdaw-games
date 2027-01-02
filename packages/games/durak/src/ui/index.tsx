@@ -176,7 +176,11 @@ function Screen({
                   <Card card={t.trump} travel={false} />
                 </div>
               )}
-              {t.stock > 1 ? <Pile count={t.stock} /> : <Card card={t.trump} travel={false} />}
+              {t.stock > 1 ? (
+                <Pile count={t.stock} fresh={t.rounds || t.pairs.length ? undefined : 'first'} />
+              ) : (
+                <Card card={t.trump} travel={false} />
+              )}
             </div>
             <b>{t.stock} left</b>
           </>

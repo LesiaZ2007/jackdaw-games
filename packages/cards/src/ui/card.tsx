@@ -1,5 +1,6 @@
 'use client';
 import { createContext, useContext, type ReactNode } from 'react';
+import { Shuffle } from '@jackdaw/ui';
 import { face, label, suit, type Code, type Play, type Suit } from '..';
 
 export interface Skin {
@@ -175,11 +176,23 @@ export function Card({
     </span>
   );
 }
-export function Pile({ count, card, from }: { count: number; card?: Code; from?: string }) {
+export function Pile({
+  count,
+  card,
+  from,
+  fresh,
+}: {
+  count: number;
+  card?: Code;
+  from?: string;
+  /** Names the deal while nobody has played to it yet: the pack shuffles itself once. */
+  fresh?: string;
+}) {
   return (
     <span className="jdck-pile" data-piece={card ? undefined : 'stock'}>
       {count > 1 && <i />}
       {count > 0 ? <Card card={card} from={from} /> : <span className="jdck-empty" />}
+      {fresh && <Shuffle key={fresh} on card={<Card travel={false} />} />}
     </span>
   );
 }

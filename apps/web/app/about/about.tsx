@@ -72,8 +72,8 @@ export function About() {
           everything else was made for Jackdaw.
         </p>
         <p className="cat-credit">
-          Visits are logged for 90 days: the name you play under, your city, whether you&rsquo;re on
-          a phone or a computer, and which games were played. Never your IP address.
+          Visits are logged for 90 days: the name you play under, your city, your device&rsquo;s
+          system, model and screen size, and which games were played. Never your IP address.
         </p>
       </section>
 

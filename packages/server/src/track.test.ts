@@ -4,7 +4,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { createHttpHandlers } from './http';
 import { createRoomRuntime } from './runtime';
 import { MemoryStorage } from './storage';
-import { cleanLooks, createTracker, trackChanges, trackFrom, type TrackEntry } from './track';
+import {
+  cleanLooks,
+  cleanScreen,
+  createTracker,
+  trackChanges,
+  trackFrom,
+  type TrackEntry,
+} from './track';
 
 const WREN = 'token-wren-0123456789';
 const ROOK = 'token-rook-0123456789';
@@ -373,6 +380,37 @@ describe('the visit log', () => {
         ms: 60_000,
       },
     ]);
+  });
+
+  it('keeps the screen with the visit, in the same write', async () => {
+    const env = setup();
+    const screen = { sw: 844, sh: 390, vw: 390, vh: 664.4, dpr: 3, touch: 5 };
+    await env.http.visit(env.request(WREN, { arrived: {}, screen }));
+    expect((await env.log())[0]).toMatchObject({
+      device: 'phone',
+      screen: { system: 'iPhone', size: [390, 844], window: [390, 664], dpr: 3 },
+    });
+  });
+
+  it('cleans what a browser says about its screen', () => {
+    const size = { sw: 1440, sh: 900, vw: 1200, vh: 700 };
+    const mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)';
+    expect(cleanScreen(size, LAPTOP)).toEqual({
+      screen: { system: 'Windows', size: [1440, 900], window: [1200, 700] },
+    });
+    expect(cleanScreen(size, mac).screen!.system).toBe('Mac');
+    expect(cleanScreen({ ...size, touch: 5 }, mac)).toMatchObject({
+      device: 'tablet',
+      screen: { system: 'iPad', size: [900, 1440] },
+    });
+    const pixel = cleanScreen(
+      { ...size, model: '<b>Pixel 10</b>\n', dpr: 'x' },
+      'Linux; Android 16',
+    );
+    expect(pixel.screen).toMatchObject({ system: 'Android', model: 'bPixel 10b' });
+    expect(pixel.screen).not.toHaveProperty('dpr');
+    for (const bad of [undefined, 'x', [], {}, { ...size, sw: -1 }, { ...size, vh: 1e9 }])
+      expect(cleanScreen(bad, LAPTOP)).toEqual({});
   });
 
   it('reads the device, and copes with odd headers', () => {

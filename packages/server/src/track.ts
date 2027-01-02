@@ -8,9 +8,10 @@ import type { RoomStorage } from './storage';
  * really changes: opened, joined, a game started or finished.
  *
  * It never holds a client address or a device token: the place is the city the host worked out,
- * what sent a visitor is only its name, and entries are deleted after 90 days. A device's own
- * entries share a short mark (`who`), so that one visitor's history can be read in order. It's cut
- * from the token's hash, and nothing can be opened or looked up with it.
+ * what sent a visitor is only its name, the device is its system, model and screen size, and
+ * entries are deleted after 90 days. A device's own entries share a short mark (`who`), so that one
+ * visitor's history can be read in order. It's cut from the token's hash, and nothing can be opened
+ * or looked up with it.
  */
 
 export const TRACK_DAYS = 90;
@@ -46,10 +47,26 @@ export interface TrackLook {
   reached?: string;
 }
 
+/** What a visit was seen on. Sizes are in CSS pixels, [width, height]. */
+export interface TrackScreen {
+  /** Windows, iPhone and so on. */
+  system: string;
+  /** Only when the browser gives it. iPhones and computers don't. */
+  model?: string;
+  /** A phone's or tablet's short side comes first, whichever way it's held. */
+  size: [number, number];
+  /** What the page had to fit in. */
+  window: [number, number];
+  /** Real pixels to a CSS pixel. */
+  dpr?: number;
+}
+
 /** What a request says about whoever sent it, beyond their address. */
 export interface TrackFrom {
   place?: TrackPlace;
   device?: TrackDevice;
+  /** Visits: the screen. Not set on entries from before it was kept. */
+  screen?: TrackScreen;
   /** Visits: what sent them, as `sourceOf` (source.ts) names it. */
   via?: string;
   /** The device's mark (`markOf`). Not set on entries from before it was kept. */
@@ -125,6 +142,42 @@ export function cleanLooks(raw: unknown): TrackLook[] {
     if (out.length === MAX_LOOKS) break;
   }
   return out;
+}
+
+function systemOf(agent: string, touch: boolean): string {
+  if (/iPhone|iPod/i.test(agent)) return 'iPhone';
+  // iPads say they're Macs, but no Mac has a touchscreen.
+  if (/iPad/i.test(agent) || (/Macintosh/i.test(agent) && touch)) return 'iPad';
+  if (/Android/i.test(agent)) return 'Android';
+  if (/Windows/i.test(agent)) return 'Windows';
+  if (/CrOS/i.test(agent)) return 'ChromeOS';
+  if (/Macintosh/i.test(agent)) return 'Mac';
+  return /Linux/i.test(agent) ? 'Linux' : 'Other';
+}
+
+/** The screen a browser says it has, made safe to keep. Empty when it makes no sense. */
+export function cleanScreen(raw: unknown, agent: string): Pick<TrackFrom, 'screen' | 'device'> {
+  const { sw, sh, vw, vh, dpr, touch, model } = (raw ?? {}) as Record<string, unknown>;
+  const sizes = [sw, sh, vw, vh].map((v) =>
+    typeof v === 'number' && v >= 1 && v <= 20_000 ? Math.round(v) : 0,
+  );
+  if (sizes.includes(0)) return {};
+  const [w, h, ww, wh] = sizes as [number, number, number, number];
+  const system = systemOf(agent, typeof touch === 'number' && touch > 1);
+  const turns = ['iPhone', 'iPad', 'Android'].includes(system);
+  const named = typeof model === 'string' ? line(model.replace(/[^\w .()+-]/g, ''), 40) : undefined;
+  return {
+    ...(system === 'iPad' ? { device: 'tablet' } : {}),
+    screen: {
+      system,
+      ...(named ? { model: named } : {}),
+      size: turns && w > h ? [h, w] : [w, h],
+      window: [ww, wh],
+      ...(typeof dpr === 'number' && dpr > 0 && dpr < 20
+        ? { dpr: Math.round(dpr * 100) / 100 }
+        : {}),
+    },
+  };
 }
 
 /** A latitude or longitude to a tenth of a degree. */

@@ -16,11 +16,13 @@ import {
   placeName,
   RANGES,
   rangeStart,
+  screenName,
   sentence,
   sums,
   whoIs,
   type Person,
   type Step,
+  type Tally,
 } from './sums';
 
 const PAGE = 100;
@@ -181,6 +183,16 @@ function Log({
             side: p.seen >= rangeStart(now, 1) ? clock.format(p.seen) : shortDay.format(p.seen),
           }))}
         />
+        <Count title="Days people came" none="Nobody yet." rows={plain(total.returning)} />
+        <Count title="Systems" none="None noted yet." rows={plain(total.systems)} />
+        <Count
+          title="Models"
+          none="None noted yet. iPhones and computers don’t say."
+          rows={plain(total.models)}
+        />
+        <Count title="Screen sizes" none="None noted yet." rows={plain(total.sizes)} />
+        <Count title="Screen shapes" none="None noted yet." rows={plain(total.shapes)} />
+        <Count title="Window widths" none="None noted yet." rows={plain(total.widths)} />
       </div>
 
       <section className="track__log" aria-labelledby="log">
@@ -207,7 +219,7 @@ function Log({
                         e.via && viaWords(e.via),
                         e.code && `Lobby ${e.code}`,
                         placeName(e.place),
-                        e.device && capital(e.device),
+                        screenName(e) ?? (e.device && capital(e.device)),
                       ]
                         .filter(Boolean)
                         .join(' · ')}
@@ -232,6 +244,8 @@ function Log({
     </>
   );
 }
+
+const plain = (rows: Tally[]) => rows.map((r) => ({ key: r.key, name: r.key, side: r.count }));
 
 const capital = (word: string) => word[0]!.toUpperCase() + word.slice(1);
 
@@ -289,7 +303,7 @@ function History({
     ['Games', person.games > 0 ? `${person.games}, won ${past.won}` : 'None'],
     ['Found it', past.via && viaWords(past.via)],
     ['Where', past.places.join(' · ')],
-    ['On', past.devices.join(' · ')],
+    ['On', (past.screens.length > 0 ? past.screens : past.devices).join('; ')],
   ].filter((f): f is [string, string] => !!f[1]);
 
   return (
@@ -345,7 +359,7 @@ function StepRow({ step: s, gameName }: { step: Step; gameName: (id: string) => 
             s.entry.via && viaWords(s.entry.via),
             s.entry.code && `Lobby ${s.entry.code}`,
             placeName(s.entry.place),
-            s.entry.device && capital(s.entry.device),
+            screenName(s.entry) ?? (s.entry.device && capital(s.entry.device)),
           ],
         ];
   return (

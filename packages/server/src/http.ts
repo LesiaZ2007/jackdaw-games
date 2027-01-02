@@ -8,7 +8,7 @@ import {
 import { RoomError, toErrorBody } from './errors';
 import { isValidDisplayId, isValidToken, type RoomRuntime } from './runtime';
 import { sourceOf } from './source';
-import { cleanLooks, trackFrom } from './track';
+import { cleanLooks, cleanScreen, trackFrom } from './track';
 
 /**
  * Web-standard HTTP handlers (Request → Response) around the room runtime. Next.js route
@@ -98,6 +98,8 @@ interface VisitBody {
   name?: unknown;
   /** With the day's first page: what the browser knows about how it got here (source.ts). */
   arrived?: { from?: unknown; tag?: unknown; at?: unknown; app?: unknown };
+  /** Also with the first page: its screen, window and model. */
+  screen?: unknown;
   /** Sent later, instead of the rest: the pages looked at so far. */
   pages?: unknown;
 }
@@ -197,7 +199,11 @@ export function createHttpHandlers(runtime: RoomRuntime, opts: { ipHeader?: stri
           name.success ? name.data : undefined,
           {
             ip: clientIp(req, opts.ipHeader),
-            from: { ...trackFrom(req.headers), ...(via ? { via } : {}) },
+            from: {
+              ...trackFrom(req.headers),
+              ...cleanScreen(body?.screen, req.headers.get('user-agent') ?? ''),
+              ...(via ? { via } : {}),
+            },
           },
           body?.pages === undefined ? undefined : cleanLooks(body.pages),
         );

@@ -8,7 +8,9 @@ import {
   pageName,
   placeName,
   rangeStart,
+  screenName,
   sentence,
+  shapeOf,
   sums,
 } from './sums';
 
@@ -114,6 +116,40 @@ describe('/track sums', () => {
     expect(historyOf(log, 'rook').steps).toMatchObject([{ won: false }, {}]);
     expect(historyOf(log, 'device x1').steps).toHaveLength(1);
     expect([45, 720, 3600, 3900].map(howLong)).toEqual(['45 s', '12 min', '1 h', '1 h 5 min']);
+  });
+
+  it('counts systems, models, screens and who came back', () => {
+    const seen = (who: string, ago: number, screen?: TrackEntry['screen']): TrackEntry => ({
+      kind: 'visit',
+      at: at - ago * 24 * 60 * min,
+      who,
+      screen,
+    });
+    const phone = { system: 'Android', model: 'Pixel 10', size: [412, 915], window: [412, 780] };
+    const laptop = { system: 'Windows', size: [1536, 864], window: [1536, 730] };
+    const log = [
+      seen('w1', 0, phone as TrackEntry['screen']),
+      seen('w1', 1, phone as TrackEntry['screen']),
+      seen('r1', 2, laptop as TrackEntry['screen']),
+      seen('x1', 3),
+    ];
+    const s = sums(log);
+    expect(s.systems).toEqual([
+      { key: 'Android', count: 2 },
+      { key: 'Windows', count: 1 },
+    ]);
+    expect(s.models).toEqual([{ key: 'Pixel 10', count: 2 }]);
+    expect(s.sizes.map((t) => t.key)).toEqual(['412 × 915', '1536 × 864']);
+    expect(s.shapes.map((t) => t.key)).toEqual(['20:9, upright', '16:9']);
+    expect(s.widths.map((t) => t.key)).toEqual(['400 to 599', '1400 to 1599']);
+    expect(s.returning).toEqual([
+      { key: 'One day', count: 2 },
+      { key: '2 or 3 days', count: 1 },
+    ]);
+    expect(log.map(screenName)[0]).toBe('Android, Pixel 10 · 412 × 915');
+    expect(screenName(log[3]!)).toBeNull();
+    expect(historyOf(log, 'device w1').screens).toEqual(['Android, Pixel 10 · 412 × 915']);
+    expect([shapeOf([390, 844]), shapeOf([1440, 900])]).toEqual(['19.5:9, upright', '16:10']);
   });
 
   it('frames the map around its dots', () => {

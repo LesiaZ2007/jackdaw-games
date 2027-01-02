@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { Sheet } from '@jackdaw/ui';
 import { deviceStore, getDeviceToken, rememberedName } from '@/lib/identity';
-import { arrival, isLogged, Looks, measure } from '@/lib/looks';
+import { arrival, isLogged, Looks, measure, screenOf } from '@/lib/looks';
 
 /** Registers the service worker (production only, so dev never serves stale assets). */
 export function ServiceWorker() {
@@ -50,7 +50,8 @@ export function Visit() {
     if (store.getItem('jackdaw:visit') === today) return;
     store.setItem('jackdaw:visit', today);
     new Looks(store).clear();
-    tell({ name: rememberedName(store) ?? undefined, arrived: arrival(installed()) });
+    const visit = { name: rememberedName(store) ?? undefined, arrived: arrival(installed()) };
+    void screenOf().then((screen) => tell({ ...visit, screen }));
   }, []);
 
   useEffect(() => {

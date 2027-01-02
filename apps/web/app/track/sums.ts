@@ -42,6 +42,56 @@ function tally(keys: (string | null | undefined)[]): Tally[] {
     .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key));
 }
 
+/** Long side over short side, and the names screens go by. */
+const RATIOS: [string, number][] = [
+  ['23:16', 23 / 16],
+  ['4:3', 4 / 3],
+  ['3:2', 3 / 2],
+  ['16:10', 16 / 10],
+  ['16:9', 16 / 9],
+  ['2:1', 2],
+  ['19.5:9', 19.5 / 9],
+  ['20:9', 20 / 9],
+  ['21:9', 21 / 9],
+  ['32:9', 32 / 9],
+];
+
+/** "16:9", or "16:9, upright" when it's taller than wide. */
+export function shapeOf([w, h]: [number, number]): string {
+  const ratio = Math.max(w, h) / Math.min(w, h);
+  const off = ([, r]: [string, number]) => Math.abs(r - ratio);
+  const [near] = RATIOS.reduce((a, b) => (off(b) < off(a) ? b : a));
+  return h > w ? `${near}, upright` : near;
+}
+
+/** The widths the page is read at, in steps of 200. */
+function widthOf([w]: [number, number]): string {
+  if (w >= 2000) return '2000 or more';
+  const from = Math.floor(w / 200) * 200;
+  return `${from} to ${from + 199}`;
+}
+
+const sizeName = ([w, h]: [number, number]) => `${w} × ${h}`;
+
+/** "Android, Pixel 10 · 412 × 915", or null for a visit from before screens were kept. */
+export function screenName({ screen: s }: TrackEntry): string | null {
+  if (!s) return null;
+  return `${s.system}${s.model ? `, ${s.model}` : ''} · ${sizeName(s.size)}`;
+}
+
+/** How many people came on one day of the range, on two, and so on. */
+function returning(all: Person[]): Tally[] {
+  const groups: [string, (days: number) => boolean][] = [
+    ['One day', (d) => d === 1],
+    ['2 or 3 days', (d) => d === 2 || d === 3],
+    ['4 to 6 days', (d) => d >= 4 && d <= 6],
+    ['7 days or more', (d) => d >= 7],
+  ];
+  return groups
+    .map(([key, fits]) => ({ key, count: all.filter((p) => fits(p.days)).length }))
+    .filter((t) => t.count > 0);
+}
+
 /** A place people visited from, and where it goes on the map when the host said. */
 export interface PlaceTally extends Tally {
   lat?: number;
@@ -232,6 +282,7 @@ export function historyOf(entries: TrackEntry[], key: string) {
     won,
     places: some(mine.map((e) => placeName(e.place))) as string[],
     devices: some(mine.map((e) => e.device)) as string[],
+    screens: some(mine.map(screenName)) as string[],
     /** How they came the first time in the range. */
     via: mine.filter((e) => e.kind === 'visit').at(-1)?.via,
     first: mine.at(-1)?.at,
@@ -249,6 +300,8 @@ export function howLong(secs: number): string {
 /** Everything the page counts, from a range's entries, newest first. */
 export function sums(entries: TrackEntry[]) {
   const visits = entries.filter((e) => e.kind === 'visit');
+  const everyone = people(entries);
+  const screens = visits.flatMap((e) => e.screen ?? []);
   return {
     visits: visits.length,
     lobbies: entries.filter((e) => e.kind === 'created').length,
@@ -258,7 +311,13 @@ export function sums(entries: TrackEntry[]) {
     unplaced: visits.filter((e) => e.place?.lat === undefined).length,
     sources: tally(visits.map((e) => e.via ?? 'Not noted')),
     pages: pages(visits),
-    people: people(entries),
+    people: everyone,
+    returning: returning(everyone),
+    systems: tally(screens.map((s) => s.system)),
+    models: tally(screens.map((s) => s.model)),
+    sizes: tally(screens.map((s) => sizeName(s.size))),
+    shapes: tally(screens.map((s) => shapeOf(s.size))),
+    widths: tally(screens.map((s) => widthOf(s.window))),
   };
 }
 

@@ -31,6 +31,28 @@ export function arrival(app: boolean) {
   };
 }
 
+type WithHints = Navigator & {
+  userAgentData?: { getHighEntropyValues?(hints: string[]): Promise<{ model?: string }> };
+};
+
+/** The screen and window, and the model where the browser says (Chrome on Android mostly does). */
+export async function screenOf() {
+  const size = {
+    sw: screen.width,
+    sh: screen.height,
+    vw: window.innerWidth,
+    vh: window.innerHeight,
+    dpr: window.devicePixelRatio,
+    touch: navigator.maxTouchPoints,
+  };
+  try {
+    const hints = await (navigator as WithHints).userAgentData?.getHighEntropyValues?.(['model']);
+    return { ...size, model: hints?.model || undefined };
+  } catch {
+    return size;
+  }
+}
+
 /** How far down the page the window is, in tens, and the last heading that has come up. */
 export function measure(): Omit<TrackLook, 'path'> {
   const room = (el: Element) => el.scrollHeight - el.clientHeight;

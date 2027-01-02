@@ -48,10 +48,6 @@ export const mahjongUi: GameUi = {
         text: 'If you can use that tile, buttons appear here. Each one says what it makes and if it’s a good idea.',
         at: '.mjong-actions',
       },
-      {
-        text: 'If Wild tile is on, keep marked tiles to fill gaps. You can’t use them in a claimed set.',
-        at: '.mjong-hand',
-      },
       { text: 'Not sure what to throw? Suggest marks one and says why.', at: '.mjong-suggest-btn' },
     ],
     now: (view, me) => coachLine(view, me),

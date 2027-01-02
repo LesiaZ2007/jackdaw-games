@@ -7,15 +7,15 @@ import { expect, test, type Page } from '@playwright/test';
 /** Draw, then swap the drawn card into the top left slot (always legal), ending the turn. */
 async function playATurn(page: Page) {
   await expect(page.getByRole('heading', { name: 'Your turn' })).toBeVisible({ timeout: 120_000 });
-  await page.getByRole('button', { name: 'Draw from the stock' }).click();
-  await expect(page.getByRole('button', { name: 'Discard', exact: false }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Draw a card' }).click();
+  await expect(page.getByRole('button', { name: 'Draw a card' })).toHaveCount(0);
   await page.getByRole('button', { name: /^Your card, top left/ }).click();
-  await expect(page.getByRole('heading', { name: 'Your turn' })).toHaveCount(0, {
-    timeout: 20_000,
-  });
   // The card that left the hand may have a power. Pass on it, so the turn ends either way.
   const skip = page.getByRole('button', { name: /^(Skip|Don’t swap)$/ });
-  await skip.click({ timeout: 2_500 }).catch(() => {});
+  await expect(async () => {
+    if (await skip.isVisible()) await skip.click({ timeout: 1_000 });
+    await expect(page.getByRole('heading', { name: 'Your turn' })).toHaveCount(0, { timeout: 500 });
+  }).toPass({ timeout: 20_000 });
 }
 
 test('cambio: the host seats bots, peeks, plays turns, and ends the game from the bar', async ({
@@ -48,7 +48,9 @@ test('cambio: the host seats bots, peeks, plays turns, and ends the game from th
   await expect(host.getByRole('group', { name: 'Your cards' })).toBeVisible();
   await playATurn(host);
   await playATurn(host);
-  await expect(host.getByRole('list', { name: 'What just happened' })).toBeVisible();
+  await expect(
+    host.getByText(/^Bot \w+ (drew|took|swapped|threw|looked|discarded)/).first(),
+  ).toBeVisible();
 
   // The TV shows the table, and no face from any grid is in the page.
   const tv = await (

@@ -5,7 +5,7 @@ import { helper } from './helper';
 import { PlayerScreen, Reveal, TvReveal, TvScreen, WatchScreen } from './screens';
 
 export const minigolfUi: GameUi = {
-  art: { band: 'vert', field: 'lozengy', glyph: 'banners' },
+  art: { band: 'tenne', field: 'lozengy', glyph: 'putt' },
   about: {
     description:
       'Play together on the lawn, out on the pier and up in the snow. Everyone putts at once. Other balls pass right through yours. The fewest strokes wins.',

@@ -599,14 +599,12 @@ export const GLYPHS: Record<string, ReactNode> = {
       <rect x="24" y="18" width="12" height="24" fill="currentColor" fillOpacity="0.18" />
     </g>
   ),
-  /** A Persian chahar-bagh garden carpet with central eight-pointed star cup (Mini Golf). */
-  chahar: (
+  /** A flag in the cup with a ball on its way there (Mini Golf). */
+  putt: (
     <g {...stroke(2.8)}>
-      <rect x="7" y="7" width="50" height="50" />
-      <rect x="14" y="14" width="36" height="36" />
-      <path d="M32 14v36M14 32h36" strokeDasharray="4 4" />
-      <path d="M32 19l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="currentColor" fillOpacity="0.22" />
-      <circle cx="32" cy="32" r="4" fill="currentColor" stroke="none" />
+      <path d="M36 50V9l17 8-17 8" fill="currentColor" fillOpacity="0.22" />
+      <ellipse cx="36" cy="50" rx="13" ry="5" />
+      <circle cx="13" cy="48" r="5" fill="currentColor" stroke="none" />
     </g>
   ),
   /** A medieval wrought balance scale with hanging pans (On Balance). */
